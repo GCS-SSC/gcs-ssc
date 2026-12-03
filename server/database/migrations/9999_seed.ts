@@ -125,6 +125,12 @@ export const up: Migration['up'] = async db => {
   const { default: snapshot } = await import('../seeds/demo.json' as string) as { default: DemoSnapshot }
   const seed = async (transaction: Transaction<unknown>) => {
     await restoreDemoSnapshot(transaction, addHealthCanadaTestUsers(snapshot))
+    await sql`INSERT INTO "Common_Status" (
+      egcs_cn_agency, egcs_cn_name_en, egcs_cn_name_fr, egcs_cn_color, egcs_cn_icon,
+      egcs_cn_readonly, egcs_cn_isintakesubmitted
+    )
+    SELECT id, 'Submitted', 'Soumis', '#2563eb', 'i-lucide-file-check', true, true
+    FROM "Agency_Profile" WHERE NOT _deleted`.execute(transaction)
     const demo = transaction as unknown as Transaction<Database>
     await seedReviewCopyDemo(demo)
     await seedHealthCanadaCatalogs(demo)

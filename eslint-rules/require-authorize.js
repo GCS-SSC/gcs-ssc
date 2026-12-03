@@ -43,6 +43,7 @@ export default {
       'authorizeActiveAgencyLineItem',
       'authorizeAgreementResource',
       'authorizeAgreementRequests',
+      'authorizeIntakeRequests',
       'authorizeAgreementRequestAttachment',
       'authorizeAmendmentDocumentResource',
       'authorizeEntityTeamResource',

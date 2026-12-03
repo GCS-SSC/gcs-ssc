@@ -3,19 +3,16 @@ import { FetchError } from 'ofetch'
 import CommonCorrespondence from '~/components/Common/Correspondence.vue'
 import { useCorrespondence } from '~/composables/useCorrespondence'
 import type { CorrespondenceCommand } from '~/composables/useCorrespondence'
-import type { AgreementRequestEntityType, AgreementRequestsOverview } from '~~/shared/types/agreement-requests'
-import type { CorrespondenceEntry, CorrespondenceThread } from '~~/shared/types/correspondence'
+import type { CorrespondenceEntry, CorrespondenceOverview, CorrespondenceThread } from '~~/shared/types/correspondence'
 
-const { agreementId, entityType, entityId, active } = defineProps<{
-  agreementId: string
-  entityType: AgreementRequestEntityType
-  entityId: string
+const { endpoint, active } = defineProps<{
+  endpoint: string
   active: boolean
 }>()
 
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const requestFetch = useRequestFetch()
-const url = computed(() => `/api/agreements/${agreementId}/requests/${entityType}/${entityId}`)
+const url = computed(() => endpoint)
 
 const discardsOverview = (error: unknown) => error instanceof FetchError && [401, 403, 404].includes(error.statusCode ?? 0)
 const invalidatesOverview = (error: unknown) => discardsOverview(error)
@@ -38,7 +35,7 @@ const correspondence = useCorrespondence({
   target: url,
   active: () => active,
   locale,
-  load: (target, signal) => requestFetch<AgreementRequestsOverview>(target, { signal }),
+  load: (target, signal) => requestFetch<CorrespondenceOverview & { proponentId?: string; externalExchange?: { enabled: boolean } }>(target, { signal }),
   write,
   discardsOverview,
   invalidatesOverview
@@ -52,8 +49,12 @@ const attachmentUrl = (thread: CorrespondenceThread, entry: CorrespondenceEntry,
 </script>
 
 <template>
-  <CommonCorrespondence
-    :correspondence="correspondence"
-    :attachment-url="attachmentUrl"
-    :contacts-url="contactsUrl" />
+  <div class="min-w-0 space-y-4">
+    <CommonNotice v-if="correspondence.data.value?.externalExchange?.enabled === false" tone="warning" :title="t('funding_case_intake.external_exchange_unavailable')" />
+    <CommonCorrespondence
+      :correspondence="correspondence"
+      :attachment-url="attachmentUrl"
+      :contacts-url="contactsUrl"
+      :internal-only="correspondence.data.value?.externalExchange?.enabled === false" />
+  </div>
 </template>

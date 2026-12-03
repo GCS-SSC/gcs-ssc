@@ -11,7 +11,7 @@ export type AgreementRequestEntityType = typeof AGREEMENT_REQUEST_ENTITY_TYPES[n
 export interface AgreementRequestThreadTable {
   id: Generated<string>
   egcs_fc_entityid: string
-  egcs_fc_entitytype: AgreementRequestEntityType
+  egcs_fc_entitytype: AgreementRequestEntityType | 'fundingcaseintake'
   egcs_fc_subject: string
   egcs_fc_internal: Generated<boolean>
   egcs_fc_status: Generated<AgreementRequestStatus>

@@ -641,6 +641,10 @@ AS $function$
         (NEW.id, 'Draft', 'Brouillon', '#64748b', 'i-lucide-file-pen-line', false, true),
         (NEW.id, 'Active', 'Actif', '#16a34a', 'i-lucide-circle-check', false, false),
         (NEW.id, 'Inactive', 'Inactif', '#71717a', 'i-lucide-circle-pause', true, false);
+      INSERT INTO "Common_Status" (
+        egcs_cn_agency, egcs_cn_name_en, egcs_cn_name_fr, egcs_cn_color, egcs_cn_icon,
+        egcs_cn_readonly, egcs_cn_isintakesubmitted
+      ) VALUES (NEW.id, 'Submitted', 'Soumis', '#2563eb', 'i-lucide-file-check', true, true);
       RETURN NEW;
     END;
     $function$;

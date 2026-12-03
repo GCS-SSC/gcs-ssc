@@ -42,10 +42,6 @@
 	path = extensions/gcs-agreement-number
 	url = https://github.com/GCS-SSC/gcs-agreement-number.git
 	branch = main
-[submodule "extensions/gcs-ssc-portal-connector"]
-	path = extensions/gcs-ssc-portal-connector
-	url = https://github.com/GCS-SSC/gcs-ssc-portal-connector.git
-	branch = main
 [submodule "extensions/gcs-machine-translation"]
 	path = extensions/gcs-machine-translation
 	url = https://github.com/GCS-SSC/gcs-machine-translation.git
@@ -67,4 +63,8 @@
 [submodule "extensions/gcs-file-authoring"]
 	path = extensions/gcs-file-authoring
 	url = https://github.com/GCS-SSC/gcs-file-authoring.git
+	branch = main
+[submodule "extensions/gcs-portal-connector"]
+	path = extensions/gcs-portal-connector
+	url = https://github.com/GCS-SSC/gcs-portal-connector.git
 	branch = main

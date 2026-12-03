@@ -7,9 +7,11 @@ import { sanitizeAuditInput } from './audit-inputs'
 const querySnapshots = new WeakMap<H3Event, { path: string; query: unknown }>()
 const agreementRequestsPath = /^\/api\/agreements\/[^/?]+\/requests\/[^/?]+\/[^/?]+(?:\/[^/?]+\/entries(?:\/([^/?]+))?)?\/?(?:\?|$)/
 
-const isAgreementCorrespondenceWrite = (event: H3Event): boolean => {
+const intakeRequestsPath = /^\/api\/funding-case-intakes\/[^/?]+\/requests(?:\/[^/?]+\/entries(?:\/([^/?]+))?)?\/?(?:\?|$)/
+
+const isCorrespondenceWrite = (event: H3Event): boolean => {
   if (event.method !== 'POST' && event.method !== 'PATCH') return false
-  const route = agreementRequestsPath.exec(event.path)
+  const route = agreementRequestsPath.exec(event.path) ?? intakeRequestsPath.exec(event.path)
   if (!route) return false
   const entryId = route[1]
   return event.method === 'POST' ? entryId === undefined : entryId !== undefined
@@ -56,7 +58,7 @@ const requestInputsRestricted = (event: H3Event): boolean => {
     const extension = getGcsExtensionByKey(decodedKey)
     if (extension) classifyExtensionAuditInputs(event, extension)
   }
-  if (isAgreementCorrespondenceWrite(event)) restrictRequestInputs(event)
+  if (isCorrespondenceWrite(event)) restrictRequestInputs(event)
   if (/\/auth(?:\/|$)|secret|credential/i.test(event.path)) event.context.auditRequestInputsRestricted = true
   return event.context.auditRequestInputsRestricted === true
 }

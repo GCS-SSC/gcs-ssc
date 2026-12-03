@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { getRouterParam, type H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
-import type { z } from 'zod'
+import { z } from 'zod'
 import type {
   AgreementRequestEntityType,
   AgreementRequestEntry,
@@ -16,12 +16,17 @@ import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { badRequest, forbidden, notFound, throwApiError } from './api-errors'
 import { authorizeAgreementResource } from './agreement'
 import { executeFreshAuthorizedAgreementWrite, lockAgreementProfileForUpdate } from './agreement-write-transaction'
-import { requireAuthContext } from './authorize'
+import { requireAuthContext, requireFreshAuthContext } from './authorize'
+import { requireFundingCaseAccess } from './funding-case-access'
+import { lockBusinessStatus, BusinessStatusViolation } from './business-status-runtime'
+import type { IntakeRequestsOverview } from '~~/shared/types/intake-correspondence'
 import { resolveAssignmentCommonUserId } from './entity-assignment'
 import { assertStagedFileProvider, cleanupStoredFileUploads, persistStagedFile, stageStoredFile, type StoredFileInput, type StoredFileUpload } from './file-storage'
 import { resolveAssignedItemTargetGrant } from './rbac'
 
-type RequestTarget = { entityType: AgreementRequestEntityType; entityId: string }
+type AgreementTarget = { entityType: AgreementRequestEntityType; entityId: string }
+type IntakeTarget = { entityType: 'fundingcaseintake'; entityId: string }
+type RequestTarget = AgreementTarget | IntakeTarget
 export type AgreementRequestFile = { filename: string; mimeType: string; bytes: Buffer }
 type CreateRequest = { kind: 'start'; input: z.output<typeof AgreementRequestCreateSchema> }
   | { kind: 'append'; threadId: string; input: z.output<typeof AgreementRequestEntryCreateSchema> }
@@ -51,7 +56,7 @@ export const requireAgreementRequestId = async (event: H3Event, param: 'threadId
   return isPositivePostgresBigintText(id) ? id : await requestNotFound(event)
 }
 
-const resolveProponentId = async (db: Kysely<Database>, agreementId: string, target: RequestTarget) => {
+const resolveProponentId = async (db: Kysely<Database>, agreementId: string, target: AgreementTarget) => {
   const table = target.entityType === 'fundingcaseagreementclaim'
     ? 'Funding_Case_Agreement_Claim'
     : 'Funding_Case_Agreement_Forecast'
@@ -78,15 +83,40 @@ export const authorizeAgreementRequests = async (event: H3Event, action: 'read' 
   if (!isPositivePostgresBigintText(agreementId) || !isPositivePostgresBigintText(entityId) || !entityType.success) {
     return await requestNotFound(event)
   }
-  const target: RequestTarget = { entityType: entityType.data, entityId }
+  const target: AgreementTarget = { entityType: entityType.data, entityId }
   const agreement = await authorizeAgreementResource(event, action, agreementId, db, { assignmentTarget: target })
   if (!agreement) return await requestNotFound(event)
   const proponentId = await resolveProponentId(db, agreementId, target)
   if (!proponentId) return await requestNotFound(event)
-  return { db, agreementId, agreement, target, proponentId }
+  return { kind: 'agreement' as const, db, agreementId, agreement, target, proponentId }
 }
 
-type PreparedRequest = Awaited<ReturnType<typeof authorizeAgreementRequests>>
+const findIntake = (db: Kysely<Database>, id: string) => db.selectFrom('Funding_Case_Intake_Profile')
+  .select(['egcs_fi_applicantrecipient', 'egcs_fi_status'])
+  .where('id', '=', id).where('_deleted', '=', false)
+
+export const authorizeIntakeRequests = async (event: H3Event, action: 'read' | 'update') => {
+  await requireAuthContext(event)
+  const db = event.context.$db
+  const entityId = getRouterParam(event, 'id') ?? ''
+  const scope = await requireFundingCaseAccess(event, entityId, action, db)
+  const intake = await findIntake(db, entityId).executeTakeFirst()
+  if (!intake) return await requestNotFound(event)
+  const target: IntakeTarget = { entityType: 'fundingcaseintake', entityId }
+  return { kind: 'intake' as const, db, scope, target, intake, proponentId: String(intake.egcs_fi_applicantrecipient) }
+}
+
+export type PreparedIntake = Awaited<ReturnType<typeof authorizeIntakeRequests>>
+type PreparedRequest = Awaited<ReturnType<typeof authorizeAgreementRequests>> | PreparedIntake
+
+const protectedSubmittedStatus = z.object({ egcs_cn_isintakesubmitted: z.literal(true) })
+
+const intakeRequestsLocked = async (db: Kysely<Database>, statusId: string, agencyId: string) => {
+  const status = await db.selectFrom('Common_Status').selectAll()
+    .where('id', '=', statusId).where('egcs_cn_agency', '=', agencyId).where('_deleted', '=', false).executeTakeFirst()
+  return !status || status.egcs_cn_terminal
+    || (status.egcs_cn_readonly && !protectedSubmittedStatus.safeParse(status).success)
+}
 
 const threadsForTarget = (db: Kysely<Database>, target: RequestTarget) => db
   .selectFrom('Funding_Case_Agreement_Request_Thread as thread')
@@ -107,11 +137,14 @@ export const requestFilesForTarget = (db: Kysely<Database>, target: RequestTarge
   .where('file._deleted', '=', false)
 
 export const listAgreementRequests = async (event: H3Event, prepared: PreparedRequest): Promise<AgreementRequestsOverview> => {
-  const { db, agreement, target, proponentId } = prepared
+  const { db, target, proponentId } = prepared
   const auth = await requireAuthContext(event)
-  const canWriteRole = auth.userAbilities.authorize('agreement', 'update', agreement.scope)
+  const owner = prepared.kind === 'agreement' ? prepared.agreement : prepared.scope
+  const canWriteRole = auth.userAbilities.authorize(prepared.kind === 'agreement' ? 'agreement' : 'funding_case', 'update', owner.scope)
   const assigned = canWriteRole && (await resolveAssignedItemTargetGrant(auth.userId, target, db))?.actions.has('update')
-  const eligibility = await requestTargetEligibility(db, target)
+  const locked = prepared.kind === 'intake'
+    ? await intakeRequestsLocked(db, String(prepared.intake.egcs_fi_status), prepared.scope.agencyId)
+    : await requestTargetEligibility(db, target) === 'cancelled'
   const [threads, entries, files] = await Promise.all([
     threadsForTarget(db, target).select(['thread.id', 'thread.egcs_fc_subject', 'thread.egcs_fc_status', 'thread.egcs_fc_internal']).execute(),
     entriesForTarget(db, target).leftJoin('Common_User as actor', 'actor.id', 'entry.egcs_fc_loggedby')
@@ -121,7 +154,7 @@ export const listAgreementRequests = async (event: H3Event, prepared: PreparedRe
         'entry.egcs_fc_contactname', 'entry.egcs_fc_contactemail', 'actor.egcs_cn_name as actorName'
       ])
       .orderBy('entry.egcs_fc_correspondenceat').orderBy('entry.id').execute(),
-    requestFilesForTarget(db, target, agreement.agencyId)
+    requestFilesForTarget(db, target, owner.agencyId)
       .select(['entry.id as entryId', 'link.id', 'file.egcs_cn_filename as name']).orderBy('link.id').execute()
   ])
   const filesByEntry = Map.groupBy(files, row => String(row.entryId))
@@ -153,7 +186,7 @@ export const listAgreementRequests = async (event: H3Event, prepared: PreparedRe
     if (latest) result.push({ id, subject: thread.egcs_fc_subject, status: thread.egcs_fc_status, internal: thread.egcs_fc_internal, latestCorrespondenceAt: latest.correspondenceAt, entries: conversation })
   }
   result.sort((left, right) => left.status.localeCompare(right.status) || right.latestCorrespondenceAt.localeCompare(left.latestCorrespondenceAt))
-  const admission = eligibility === 'cancelled'
+  const admission = locked
     ? 'terminal'
     : !canWriteRole
         ? 'role'
@@ -162,21 +195,79 @@ export const listAgreementRequests = async (event: H3Event, prepared: PreparedRe
   return { threads: result, proponentId, canWriteRole, canWrite: admission === 'writable', writeBlock }
 }
 
+export const listIntakeRequests = async (event: H3Event, prepared: PreparedIntake): Promise<IntakeRequestsOverview> => ({
+  ...await listAgreementRequests(event, prepared),
+  externalExchange: { enabled: false, reason: 'intake_admin_counterpart_unavailable' }
+})
+
+export const listIntakeRequestEvents = async ({ db, target }: PreparedIntake) => await entriesForTarget(db, target)
+  .select(['entry.id', 'entry.egcs_fc_thread', 'entry.egcs_fc_kind', 'entry.egcs_fc_loggedat'])
+  .orderBy('entry.egcs_fc_loggedat', 'desc').orderBy('entry.id', 'desc').execute()
+
 const assertRequestTargetWritable = async (event: H3Event, trx: Transaction<Database>, target: RequestTarget) => {
   if (await requestTargetEligibility(trx, target) === 'cancelled') {
     return await requestConflict(event, 'AGREEMENT_REQUEST_READ_ONLY', 'read_only')
   }
 }
 
+const lockIntakeRequestOwner = async (trx: Transaction<Database>, owner: PreparedIntake['scope']) => {
+  const agency = await trx.selectFrom('Agency_Profile').select('id')
+    .where('id', '=', owner.agencyId).where('_deleted', '=', false).forShare().executeTakeFirst()
+  if (!agency) return false
+  const program = await trx.selectFrom('Transfer_Payment_Profile').select('id')
+    .where('id', '=', owner.transferPaymentId).where('egcs_tp_agency', '=', owner.agencyId)
+    .where('_deleted', '=', false).forShare().executeTakeFirst()
+  if (!program) return false
+  const stream = await trx.selectFrom('Transfer_Payment_Stream').select('id')
+    .where('id', '=', owner.streamId).where('egcs_tp_transferpaymentprofile', '=', owner.transferPaymentId)
+    .where('_deleted', '=', false).forShare().executeTakeFirst()
+  if (!stream) return false
+  const opportunity = await trx.selectFrom('Funding_Opportunity_Profile').select('id')
+    .where('id', '=', owner.opportunityId).where('egcs_fo_transferpaymentstream', '=', owner.streamId)
+    .where('_deleted', '=', false).forShare().executeTakeFirst()
+  return Boolean(opportunity)
+}
+
 const executeRequestWrite = async <T>(event: H3Event, prepared: PreparedRequest, callback: (
   trx: Transaction<Database>, actorId: string, agencyId: string
-) => Promise<T>, admission: 'mutation' | 'check-replay-first' = 'mutation') => await executeFreshAuthorizedAgreementWrite(event, prepared.db, prepared.agreementId, prepared.agreement,
-  async (trx, scope, auth) => {
-    const actorId = await resolveAssignmentCommonUserId(trx, auth.userId)
-    if (!actorId) return await forbidden(event)
-    if (admission === 'mutation') await assertRequestTargetWritable(event, trx, prepared.target)
-    return await callback(trx, actorId, scope.agencyId)
-  }, { assignmentTarget: prepared.target, businessStatusMode: 'correspondence', allowDuringCloseout: true })
+) => Promise<T>, admission: 'mutation' | 'check-replay-first' = 'mutation') => {
+  if (prepared.kind === 'intake') {
+    return await prepared.db.transaction().execute(async trx => {
+      const auth = await requireFreshAuthContext(event, trx)
+      const id = prepared.target.entityId
+      if (!await lockIntakeRequestOwner(trx, prepared.scope)) return await requestNotFound(event)
+      const intake = await findIntake(trx, id).forUpdate().executeTakeFirst()
+      if (!intake || String(intake.egcs_fi_applicantrecipient) !== prepared.proponentId) return await requestNotFound(event)
+      const scope = await requireFundingCaseAccess(event, id, 'update', trx, auth)
+      const owner = prepared.scope
+      if (scope.agencyId !== owner.agencyId || scope.transferPaymentId !== owner.transferPaymentId
+        || scope.streamId !== owner.streamId || scope.opportunityId !== owner.opportunityId) return await forbidden(event)
+      const actorId = await resolveAssignmentCommonUserId(trx, auth.userId)
+      if (!actorId) return await forbidden(event)
+      if (admission === 'mutation') await assertIntakeRequestWritable(event, trx, prepared.target)
+      return await callback(trx, actorId, scope.agencyId)
+    })
+  }
+  return await executeFreshAuthorizedAgreementWrite(event, prepared.db, prepared.agreementId, prepared.agreement,
+    async (trx, scope, auth) => {
+      const actorId = await resolveAssignmentCommonUserId(trx, auth.userId)
+      if (!actorId) return await forbidden(event)
+      if (admission === 'mutation') await assertRequestTargetWritable(event, trx, prepared.target)
+      return await callback(trx, actorId, scope.agencyId)
+    }, { assignmentTarget: prepared.target, businessStatusMode: 'correspondence', allowDuringCloseout: true })
+}
+
+const assertIntakeRequestWritable = async (event: H3Event, trx: Transaction<Database>, target: IntakeTarget) => {
+  try {
+    const status = await lockBusinessStatus(trx, target.entityType, target.entityId, 'workflow')
+    if (status.status.readOnly && await intakeRequestsLocked(trx, status.status.id, status.agencyId)) {
+      return await requestConflict(event, 'AGREEMENT_REQUEST_READ_ONLY', 'read_only')
+    }
+  } catch (error) {
+    if (!(error instanceof BusinessStatusViolation)) throw error
+    return await requestConflict(event, 'AGREEMENT_REQUEST_READ_ONLY', 'read_only')
+  }
+}
 
 const threadToUpdate = async (event: H3Event, db: Transaction<Database>, target: RequestTarget, threadId: string) => {
   const thread = await threadsForTarget(db, target).select(['thread.id', 'thread.egcs_fc_status', 'thread.egcs_fc_internal']).where('thread.id', '=', threadId)
@@ -185,11 +276,15 @@ const threadToUpdate = async (event: H3Event, db: Transaction<Database>, target:
   return thread
 }
 
-const findUnreferencedRequestUploads = async ({ db, agreementId }: PreparedRequest, uploads: StoredFileUpload[]) => {
+const findUnreferencedRequestUploads = async (prepared: PreparedRequest, uploads: StoredFileUpload[]) => {
+  const { db, target } = prepared
   try {
     if (db.isTransaction) throw new Error('Upload verification requires a root database')
     return await db.transaction().setIsolationLevel('read committed').execute(async trx => {
-      if (!await lockAgreementProfileForUpdate(trx, agreementId)) throw new Error('Agreement lock unavailable')
+      const locked = prepared.kind === 'intake'
+        ? await trx.selectFrom('Funding_Case_Intake_Profile').select('id').where('id', '=', target.entityId).forUpdate().executeTakeFirst()
+        : await lockAgreementProfileForUpdate(trx, prepared.agreementId)
+      if (!locked) throw new Error('Correspondence target lock unavailable')
       const unreferenced: StoredFileUpload[] = []
       for (const upload of uploads) {
         const reference = await trx.selectFrom('Common_Attachment').select('id')
@@ -201,7 +296,10 @@ const findUnreferencedRequestUploads = async ({ db, agreementId }: PreparedReque
       return unreferenced
     })
   } catch {
-    console.error('Request upload cleanup skipped after an uncertain commit.', { agreementId, uploadCount: uploads.length })
+    console.error('Request upload cleanup skipped after an uncertain commit.', {
+      ...(prepared.kind === 'agreement' ? { agreementId: prepared.agreementId } : { intakeId: target.entityId }),
+      uploadCount: uploads.length
+    })
     return []
   }
 }
@@ -231,7 +329,8 @@ export const saveAgreementRequest = async (event: H3Event, prepared: PreparedReq
     if (replay?.hash === hash) {
       return { kind: 'replay', receipt: { threadId: String(replay.threadId), entryId: String(replay.entryId) } }
     }
-    await assertRequestTargetWritable(event, trx, prepared.target)
+    if (prepared.kind === 'intake') await assertIntakeRequestWritable(event, trx, prepared.target)
+    else await assertRequestTargetWritable(event, trx, prepared.target)
     if (replay) return await requestConflict(event, 'AGREEMENT_REQUEST_REPLAY_CONFLICT', 'request_conflict')
     if (command.kind === 'append') {
       const thread = await threadToUpdate(event, trx, prepared.target, command.threadId)

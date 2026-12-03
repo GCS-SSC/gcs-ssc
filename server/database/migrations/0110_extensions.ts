@@ -6,6 +6,15 @@ export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE SCHEMA "extensions";
 
+CREATE SEQUENCE "extensions"."portal_agency_context_revision" AS integer START WITH 1 CACHE 1 NO CYCLE;
+
+CREATE TABLE "extensions"."portal_agency_context_head" (
+  "agency_id" bigint PRIMARY KEY,
+  "source_revision" integer NOT NULL UNIQUE CHECK (source_revision > 0),
+  "fingerprint" text NOT NULL CHECK (fingerprint ~ '^[0-9a-f]{64}$'),
+  "captured_at" timestamp with time zone NOT NULL
+);
+
 CREATE TABLE "extensions"."system_enablement" (
   "extension_key" character varying(120) PRIMARY KEY,
   "enabled" boolean DEFAULT false NOT NULL
@@ -120,6 +129,8 @@ END $baseline$`.execute(db)
 
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
+ALTER TABLE "extensions"."portal_agency_context_head" ADD CONSTRAINT "portal_agency_context_head_agency_id_fkey" FOREIGN KEY (agency_id) REFERENCES "Agency_Profile"(id) ON DELETE RESTRICT;
+
 ALTER TABLE "extensions"."agency_enablement" ADD CONSTRAINT "agency_enablement_agency_id_fkey" FOREIGN KEY (agency_id) REFERENCES "Agency_Profile"(id) ON DELETE RESTRICT;
 
 ALTER TABLE "extensions"."agency_storage_selection" ADD CONSTRAINT "agency_storage_selection_agency_id_fkey" FOREIGN KEY (agency_id) REFERENCES "Agency_Profile"(id) ON DELETE RESTRICT;

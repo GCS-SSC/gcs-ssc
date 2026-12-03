@@ -120,11 +120,12 @@ const lockAssignmentTarget = async (
   }
 }
 
-const lockAndValidateAssignee = async (
+export const lockAndValidateAssignee = async (
   event: H3Event,
   trx: Transaction<Database>,
   commonUserId: string,
-  target: CoreEntityAssignmentTarget
+  target: CoreEntityAssignmentTarget,
+  options: { noWait?: boolean } = {}
 ): Promise<void> => {
   const commonUser = await trx.selectFrom('Common_User')
     .select(['id', 'egcs_cn_authuserid'])
@@ -139,7 +140,7 @@ const lockAndValidateAssignee = async (
     .select('id')
     .where('id', '=', commonUser.egcs_cn_authuserid)
     .where('_deleted', '=', false)
-    .forUpdate()
+    .forUpdate().$if(options.noWait === true, query => query.noWait())
     .executeTakeFirst()
   if (!applicationUser) {
     return await badRequest(event, 'ASSIGNMENT_USER_INACTIVE', 'apiErrors.assignments.invalid_assignee')
@@ -149,7 +150,7 @@ const lockAndValidateAssignee = async (
     .where('id', '=', commonUserId)
     .where('egcs_cn_authuserid', '=', String(applicationUser.id))
     .where('_deleted', '=', false)
-    .forUpdate()
+    .forUpdate().$if(options.noWait === true, query => query.noWait())
     .executeTakeFirst()
   if (!lockedCommonUser) {
     return await badRequest(event, 'ASSIGNMENT_USER_INACTIVE', 'apiErrors.assignments.invalid_assignee')
@@ -168,7 +169,7 @@ const lockAndValidateAssignee = async (
       .select('id')
       .where('id', 'in', roleIds)
       .orderBy('id')
-      .forUpdate()
+      .forUpdate().$if(options.noWait === true, query => query.noWait())
       .execute()
     await trx.selectFrom('user_role_assignment')
       .select('id')
@@ -177,7 +178,7 @@ const lockAndValidateAssignee = async (
       .where('_deleted', '=', false)
       .orderBy('role_id')
       .orderBy('id')
-      .forUpdate()
+      .forUpdate().$if(options.noWait === true, query => query.noWait())
       .execute()
     await trx.selectFrom('role_permission')
       .select('id')
@@ -185,7 +186,7 @@ const lockAndValidateAssignee = async (
       .where('_deleted', '=', false)
       .orderBy('role_id')
       .orderBy('id')
-      .forUpdate()
+      .forUpdate().$if(options.noWait === true, query => query.noWait())
       .execute()
     await trx.selectFrom('role_transfer_payment_scope')
       .select('id')
@@ -194,7 +195,7 @@ const lockAndValidateAssignee = async (
       .orderBy('role_id')
       .orderBy('transfer_payment_profile_id')
       .orderBy('id')
-      .forUpdate()
+      .forUpdate().$if(options.noWait === true, query => query.noWait())
       .execute()
   }
 

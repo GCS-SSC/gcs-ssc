@@ -308,6 +308,12 @@ export type Countries =
   | 'zw'
 
 export interface HostManagedExtensionsDatabase {
+  'extensions.portal_agency_context_head': {
+    agency_id: string
+    source_revision: number
+    fingerprint: string
+    captured_at: Date
+  }
   'extensions.system_enablement': ExtensionsSystemEnablementTable
   'extensions.agency_enablement': ExtensionsAgencyEnablementTable
   'extensions.agency_storage_selection': ExtensionsAgencyStorageSelectionTable
@@ -756,6 +762,7 @@ export interface CommonStatusTable {
   egcs_cn_readonly: Generated<boolean>
   egcs_cn_terminal: Generated<boolean>
   egcs_cn_isdraft: Generated<boolean>
+  egcs_cn_isintakesubmitted: Generated<boolean>
   _deleted: Generated<boolean>
 }
 
@@ -1443,6 +1450,10 @@ export interface FundingCaseIntakeProfileTable {
   egcs_fi_sourcesystem: Generated<string | null>
   egcs_fi_externalsourceid: Generated<string | null>
   egcs_fi_sourceexport: Generated<Record<string, JsonValue> | null>
+  egcs_fi_portalsharedat: Generated<Date | null>
+  egcs_fi_submissionrevision: Generated<number | null>
+  egcs_fi_submissionhistory: Generated<Record<string, JsonValue>>
+  egcs_fi_return: Generated<Record<string, JsonValue> | null>
   _deleted: Generated<boolean>
 }
 

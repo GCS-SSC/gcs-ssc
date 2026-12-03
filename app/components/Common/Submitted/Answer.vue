@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import type { SubmittedAnswer } from '~/utils/submitted-application'
+import PortalField from './PortalField.vue'
+import type { SubmittedAnswer, SubmittedField } from '~/utils/submitted-application'
 
-defineProps<{ answer: SubmittedAnswer }>()
+defineProps<{
+  answer: SubmittedAnswer
+  edit?: { value: (field: SubmittedField) => string; change: (field: SubmittedField, value: string) => void }
+}>()
 const { t } = useI18n()
 </script>
 
 <template>
   <div class="min-w-0">
-    <template v-if="answer.children">
+    <PortalField v-if="edit && answer.field" :field="answer.field" :label="answer.label" :value="edit.value(answer.field)" @change="edit.change(answer.field, $event)" />
+    <template v-else-if="answer.children">
       <h4 class="mb-3 text-sm font-semibold text-highlighted">
         {{ answer.label }}
       </h4>
       <div v-if="answer.children.length" class="space-y-5 border-l-2 border-default pl-4 sm:pl-5">
-        <Answer v-for="(child, index) in answer.children" :key="index" :answer="child" />
+        <Answer v-for="(child, index) in answer.children" :key="index" :answer="child" :edit="edit" />
       </div>
       <p v-else class="text-sm text-muted">
         {{ t('submitted_application.none') }}

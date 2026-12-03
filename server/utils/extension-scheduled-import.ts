@@ -1,14 +1,24 @@
 import type { Transaction } from 'kysely'
-import type { GcsExtensionWriteAuthorization } from '@gcs-ssc/extensions/server'
+import type {
+  GcsExtensionWriteAuthorization,
+  GcsPortalAdminAgencySnapshotV1,
+  GcsPortalAgencyContextOptionsV1,
+  GcsPortalAgencyContextPageRequestV1,
+  GcsPortalAgencyContextPageV1
+} from '@gcs-ssc/extensions/server'
 import type { Database } from '~~/shared/types/database'
-import { isExtensionEnabledForAgency, requireRegisteredExtension } from './extensions'
+import { isExtensionEnabledForAgency, lockExtensionLifecycleScope, requireRegisteredExtension } from './extensions'
 import { resolveAgreementScopeContext } from './agreement'
+import { projectPortalSubmissionStatusV1 } from './portal-submission-status'
+import { projectPortalAgencyContextV1 } from './portal-agency-context'
 import { lockTransferPaymentStreams } from './transfer-payment-stream-lock'
 import { lockBusinessStatus } from './business-status-runtime'
 import { hasActiveAgreementCloseoutWorkflow } from './agreement-closeout'
 import { createAgreementClaimAggregate } from './agreement-claim'
 import { createAgreementForecastAggregate } from './agreement-forecast-import'
-import { createScheduledFundingCaseIntake, ExternalFundingCaseIntakeInputSchema } from './funding-case-exchange'
+import {
+  createScheduledFundingCaseIntake, ExternalFundingCaseIntakeInputSchema, projectFundingOpportunityForPortal, receiveFundingCaseIntake
+} from './funding-case-exchange'
 
 const primaryAssignee = async (trx: Transaction<Database>, agreementId: string): Promise<string> => {
   const assignee = await trx.selectFrom('Common_Entity_Assignment as assignment')
@@ -30,25 +40,54 @@ export const createScheduledExtensionWriteAuthorization = (
   extensionKey: string, agencyId: string
 ): GcsExtensionWriteAuthorization => {
   let lockedDb: Transaction<Database> | null = null
-  const requireCurrent = async (rawDb: unknown): Promise<Transaction<Database>> => {
+  const operationCapabilities = {
+    agreement: 'scheduled-agreement-import',
+    intake: 'scheduled-intake-import',
+    receipt: 'agreement-submission-receipt',
+    projection: 'portal-agency-context-v1'
+  } as const
+  const operationNames = {
+    scope: 'scheduled import',
+    agreement: 'scheduled Agreement import',
+    intake: 'scheduled Intake import',
+    receipt: 'scheduled Agreement receipt',
+    projection: 'scheduled Portal agency projection'
+  } as const
+  const requireCurrent = async (
+    rawDb: unknown,
+    purpose: 'scope' | keyof typeof operationCapabilities
+  ): Promise<Transaction<Database>> => {
     const trx = rawDb as Transaction<Database>
     if (!trx?.isTransaction || lockedDb !== trx) throw new Error('Scheduled portal import lost its authorized transaction.')
     const extension = await requireRegisteredExtension(extensionKey)
-    if (!extension.requiredHostCapabilities.includes('scheduled-agreement-import')
-      && !extension.requiredHostCapabilities.includes('scheduled-intake-import'))
-      throw new Error('This extension has not declared scheduled import access.')
+    const capabilities = extension.requiredHostCapabilities
+    const permitted = purpose === 'scope'
+      ? Object.values(operationCapabilities).some(capability => capabilities.includes(capability))
+      : capabilities.includes(operationCapabilities[purpose])
+    if (!permitted) throw new Error(`This extension has not declared ${operationNames[purpose]} access.`)
+    if (capabilities.includes('agreement-submission-receipt') || capabilities.includes('portal-agency-context-v1')) {
+      await lockExtensionLifecycleScope(trx, extensionKey, agencyId)
+    }
     const agency = await trx.selectFrom('Agency_Profile').select('id')
       .where('id', '=', agencyId).where('_deleted', '=', false).forUpdate().executeTakeFirst()
     if (!agency || !await isExtensionEnabledForAgency(trx, extensionKey, agencyId))
       throw new Error('The portal connector is not enabled for this agency.')
     return trx
   }
+  async function project(rawDb: unknown, requestedAgencyId: string, page?: undefined, options?: GcsPortalAgencyContextOptionsV1): Promise<GcsPortalAdminAgencySnapshotV1>
+  async function project(rawDb: unknown, requestedAgencyId: string, page: GcsPortalAgencyContextPageRequestV1, options?: GcsPortalAgencyContextOptionsV1): Promise<GcsPortalAgencyContextPageV1>
+  // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
+  async function project(rawDb: unknown, requestedAgencyId: string, page?: GcsPortalAgencyContextPageRequestV1, options?: GcsPortalAgencyContextOptionsV1) {
+    if (requestedAgencyId !== agencyId) throw new Error('Scheduled Portal agency projection is outside its authorized agency.')
+    const trx = await requireCurrent(rawDb, 'projection')
+    const authority = { kind: 'agency_service', agencyId } as const
+    return page === undefined
+      ? await projectPortalAgencyContextV1(trx, authority, agencyId, undefined, options)
+      : await projectPortalAgencyContextV1(trx, authority, agencyId, page, options)
+  }
   const lockAgreement = async (rawDb: unknown, agreementId: string, streamId: string,
     recipientId?: string) => {
-    const trx = await requireCurrent(rawDb)
-    const extension = await requireRegisteredExtension(extensionKey)
-    if (!extension.requiredHostCapabilities.includes('scheduled-agreement-import'))
-      throw new Error('This extension has not declared scheduled Agreement import access.')
+    const trx = await requireCurrent(rawDb, 'agreement')
     if (!(await lockTransferPaymentStreams(trx, [streamId])).has(streamId))
       throw new Error('The Agreement stream is unavailable.')
     const agreement = await trx.selectFrom('Funding_Case_Agreement_Profile')
@@ -69,26 +108,56 @@ export const createScheduledExtensionWriteAuthorization = (
       throw new Error('The Agreement is in closeout and cannot accept portal submissions.')
     return { trx, assigneeId: await primaryAssignee(trx, agreementId) }
   }
+  const intakeReceiptTransaction = async (rawDb: unknown) => {
+    const trx = await requireCurrent(rawDb, 'intake')
+    const extension = await requireRegisteredExtension(extensionKey)
+    if (!extension.requiredHostCapabilities.includes('funding-case-intake-receipt')) {
+      throw new Error('This extension has not declared scheduled Intake receipt access.')
+    }
+    return trx
+  }
+  const agencyService = { kind: 'agency_service', agencyId } as const
   return {
+    projectPortalAgencyContextV1: project,
+    projectPortalSubmissionStatusV1: async (db, input) => {
+      const trx = input.kind === 'intake'
+        ? await intakeReceiptTransaction(db)
+        : await requireCurrent(db, 'receipt')
+      return await projectPortalSubmissionStatusV1(trx, { extensionKey, agencyId }, input)
+    },
+    portalAgreementSubmissionsV1: {
+      receive: async (db, command) => {
+        const { createExtensionAgreementSubmissionReceipt } = await import('./extension-agreement-submission-receipt')
+        const capability = createExtensionAgreementSubmissionReceipt(extensionKey, async rawDb => ({
+          trx: await requireCurrent(rawDb, 'receipt'), agencyId
+        }))
+        return await capability.receive(db, command)
+      }
+    },
     lockAuthState: async (rawDb) => {
       const trx = rawDb as Transaction<Database>
       if (!trx?.isTransaction) throw new Error('Scheduled portal import requires an active transaction.')
       lockedDb = trx
       try {
-        await requireCurrent(trx)
+        await requireCurrent(trx, 'scope')
       } catch (error) {
         lockedDb = null
         throw error
       }
     },
-    authorizeCurrentEntity: async (rawDb) => { await requireCurrent(rawDb) },
-    authorizeCurrentScope: async (rawDb) => { await requireCurrent(rawDb) },
+    authorizeCurrentEntity: async (rawDb) => { await requireCurrent(rawDb, 'scope') },
+    authorizeCurrentScope: async (rawDb) => { await requireCurrent(rawDb, 'scope') },
     createFundingCaseIntake: async (rawDb, rawInput) => {
-      const trx = await requireCurrent(rawDb)
-      const extension = await requireRegisteredExtension(extensionKey)
-      if (!extension.requiredHostCapabilities.includes('scheduled-intake-import'))
-        throw new Error('This extension has not declared scheduled Intake import access.')
+      const trx = await requireCurrent(rawDb, 'intake')
       return createScheduledFundingCaseIntake(trx, agencyId, ExternalFundingCaseIntakeInputSchema.parse(rawInput))
+    },
+    projectFundingOpportunity: async (rawDb, opportunityId) => {
+      const trx = await intakeReceiptTransaction(rawDb)
+      return projectFundingOpportunityForPortal(trx, agencyService, opportunityId, { agencyId }, { includeInactive: true })
+    },
+    receiveFundingCaseIntake: async (rawDb, input) => {
+      const trx = await intakeReceiptTransaction(rawDb)
+      return receiveFundingCaseIntake(trx, agencyService, input, { agencyId })
     },
     createAgreementClaim: async (rawDb, input) => {
       if (!input.applicantRecipientId) throw new Error('Scheduled Claim import requires a verified recipient.')

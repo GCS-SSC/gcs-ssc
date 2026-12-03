@@ -236,7 +236,9 @@ export default defineEventHandler(async event => {
         FROM "Funding_Case_Intake_Profile" intake
         JOIN "Common_Status" status ON status.id = intake.egcs_fi_status AND status._deleted = false
         WHERE intake._deleted = false AND intake.egcs_fi_group IS NOT NULL
-          AND status.egcs_cn_readonly = false AND status.egcs_cn_terminal = false
+          AND NOT status.egcs_cn_terminal
+          AND (NOT status.egcs_cn_readonly OR
+            (status.egcs_cn_isintakesubmitted AND intake.egcs_fi_submissionrevision IS NOT NULL AND intake.egcs_fi_return IS NULL))
           AND NOT EXISTS (SELECT 1 FROM "Common_Completion" completion
             WHERE completion.egcs_cn_entitytype = 'fundingcaseintake'
               AND completion.egcs_cn_entityid = intake.id AND completion._deleted = false)

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useSubmissionAnswerContexts, useSubmissionAnswerEditor } from '~/composables/useSubmissionAnswerEditor'
-import AgreementSubmissionAdditional from '~/components/Agreement/Submission/Additional.vue'
+import CommonSubmissionAdditional from '~/components/Common/Submission/Additional.vue'
 import { useCommittedSettlement } from '~/composables/useCommittedSettlement'
 import type { CapturedActionContext } from '~/composables/useActionContext'
 import { useEditorSettlement } from '~/composables/useEditorSettlement'
@@ -1455,12 +1455,10 @@ useFieldTooltipProvider(() => activeClaim.value && String(activeClaim.value.id) 
             <template v-else-if="selectedClaimTab === 'reconciliation' || selectedClaimTab === 'workflows'" #notices>
               <AgreementSubmissionLinkedReview :review="submissionReview" :busy="submissionReviewActionsBlocked" notice-only />
             </template>
-            <AgreementSubmissionRequests
+            <CommonSubmissionRequests
               v-show="selectedClaimTab === 'requests'"
               :active="selectedClaimTab === 'requests'"
-              :agreement-id="agreementId"
-              entity-type="fundingcaseagreementclaim"
-              :entity-id="claimId" />
+              :endpoint="`/api/agreements/${agreementId}/requests/fundingcaseagreementclaim/${claimId}`" />
             <div v-if="selectedClaimTab === 'submission'" data-help-target="casework.claims.submission.content" data-help-kind="section" data-help-view="casework.claims.submission" class="w-full min-w-0">
               <div class="space-y-8">
                 <div class="space-y-4">
@@ -1668,7 +1666,7 @@ useFieldTooltipProvider(() => activeClaim.value && String(activeClaim.value.id) 
               </div>
             </div>
 
-            <AgreementSubmissionAdditional
+            <CommonSubmissionAdditional
               v-else-if="selectedClaimTab === 'additional'"
               :editor="additionalInformationEditor"
               :fields="additionalInformationFields"

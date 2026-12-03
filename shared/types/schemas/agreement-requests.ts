@@ -51,3 +51,9 @@ export const AgreementRequestEntryEditSchema = z.strictObject({
   contactName: requiredText(255).optional(),
   contactEmail: z.email({ error: 'validation.invalid_email' }).max(255, { error: 'validation.max_length' }).optional()
 })
+
+export const IntakeRequestCreateSchema = AgreementRequestCreateSchema.extend({ internal: z.literal(true).default(true) })
+
+export const IntakeRequestThreadEditSchema = z.strictObject({
+  status: z.enum(AGREEMENT_REQUEST_STATUSES, { error: 'validation.invalid_selection' })
+})

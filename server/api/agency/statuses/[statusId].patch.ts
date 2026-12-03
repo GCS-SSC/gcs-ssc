@@ -12,6 +12,7 @@ export default defineEventHandler(async event => {
   if (!isPositivePostgresBigintText(statusId)) return await badRequest(event, 'INVALID_ID', 'apiErrors.request.invalid_id')
   const current = await authorizeStatusDefinition(event, statusId, 'update')
   if (current.egcs_cn_isdraft) return await throwApiError(event, { statusCode: 409, code: 'STATUS_DRAFT_IMMUTABLE', key: 'apiErrors.status.draft_immutable' })
+  if (current.egcs_cn_isintakesubmitted) return await throwApiError(event, { statusCode: 409, code: 'STATUS_SUBMITTED_IMMUTABLE', key: 'apiErrors.status.submitted_immutable' })
   const body = await readValidatedBodyI18n(event, StatusDefinitionPatchSchema)
   const changesFlags = body.readOnly !== undefined || body.terminal !== undefined
   if (changesFlags) await authorize(event, 'agency', 'delete', { type: 'agency', agencyId: current.egcs_cn_agency })
@@ -28,6 +29,7 @@ export default defineEventHandler(async event => {
         .executeTakeFirst()
       if (!locked || locked._deleted) return undefined
       if (locked.egcs_cn_isdraft) return await throwApiError(event, { statusCode: 409, code: 'STATUS_DRAFT_IMMUTABLE', key: 'apiErrors.status.draft_immutable' })
+      if (locked.egcs_cn_isintakesubmitted) return await throwApiError(event, { statusCode: 409, code: 'STATUS_SUBMITTED_IMMUTABLE', key: 'apiErrors.status.submitted_immutable' })
       const readOnly = body.readOnly ?? locked.egcs_cn_readonly
       const terminal = body.terminal ?? locked.egcs_cn_terminal
       if (readOnly && terminal) return await badRequest(event, 'STATUS_FLAGS_EXCLUSIVE', 'validation.status_flags_exclusive')

@@ -12,6 +12,7 @@ export default defineEventHandler(async event => {
   if (!isPositivePostgresBigintText(statusId)) return await badRequest(event, 'INVALID_ID', 'apiErrors.request.invalid_id')
   const current = await authorizeStatusDefinition(event, statusId, 'delete')
   if (current.egcs_cn_isdraft) return await throwApiError(event, { statusCode: 409, code: 'STATUS_DRAFT_IMMUTABLE', key: 'apiErrors.status.draft_immutable' })
+  if (current.egcs_cn_isintakesubmitted) return await throwApiError(event, { statusCode: 409, code: 'STATUS_SUBMITTED_IMMUTABLE', key: 'apiErrors.status.submitted_immutable' })
   const result = await withActiveAgencyMutationTransaction(event, current.egcs_cn_agency, async trx => {
     const locked = await trx.selectFrom('Common_Status').selectAll()
       .where('id', '=', statusId)
@@ -20,6 +21,7 @@ export default defineEventHandler(async event => {
       .executeTakeFirst()
     if (!locked || locked._deleted) return undefined
     if (locked.egcs_cn_isdraft) return await throwApiError(event, { statusCode: 409, code: 'STATUS_DRAFT_IMMUTABLE', key: 'apiErrors.status.draft_immutable' })
+    if (locked.egcs_cn_isintakesubmitted) return await throwApiError(event, { statusCode: 409, code: 'STATUS_SUBMITTED_IMMUTABLE', key: 'apiErrors.status.submitted_immutable' })
     await assertStatusCanBeDeleted(event, trx, statusId)
     await runExtensionStatusReferenceGuards(event, trx, {
       agencyId: current.egcs_cn_agency,

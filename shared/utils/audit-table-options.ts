@@ -7,6 +7,7 @@ export const AUDIT_TABLE_NAMES: readonly string[] = [
   'extensions.secret_entry',
   'extensions.stream_configuration',
   'extensions.system_enablement',
+  'extensions.portal_agency_context_head',
   'public.Agency_Account_Receivable_Type',
   'public.Agency_Address_Type',
   'public.Agency_Agreement_Relationship_Type',

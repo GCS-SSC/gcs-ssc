@@ -1,6 +1,7 @@
 type SectionUrlDefinition = { fr: string; aliases?: readonly string[] }
 
 const SECTION_URL_VALUES: Record<string, SectionUrlDefinition> = {
+  'profile': { fr: 'profil' },
   'general': { fr: 'general' },
   'steps': { fr: 'etapes' },
   'flow': { fr: 'deroulement' },

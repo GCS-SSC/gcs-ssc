@@ -1045,6 +1045,8 @@ CREATE TABLE "Common_Status" (
   "egcs_cn_readonly" boolean DEFAULT false NOT NULL,
   "egcs_cn_terminal" boolean DEFAULT false NOT NULL,
   "egcs_cn_isdraft" boolean DEFAULT false NOT NULL,
+  "egcs_cn_isintakesubmitted" boolean DEFAULT false NOT NULL,
+  CONSTRAINT cn_chk_status_intake_submitted_flags CHECK (NOT egcs_cn_isintakesubmitted OR (egcs_cn_readonly AND NOT egcs_cn_terminal AND NOT _deleted)),
   "_deleted" boolean DEFAULT false NOT NULL,
   CONSTRAINT "cn_uq_correction_status_owner" UNIQUE (id, egcs_cn_agency, _deleted),
   CONSTRAINT "cn_uq_correction_status_terminal" UNIQUE (id, egcs_cn_terminal),
@@ -1055,6 +1057,8 @@ CREATE TABLE "Common_Status" (
   CONSTRAINT "cn_chk_status_icon" CHECK (((egcs_cn_icon)::text ~ '^i-lucide-[a-z0-9]+(?:-[a-z0-9]+)*$'::text)),
   CONSTRAINT "cn_chk_status_names" CHECK (((length(btrim((egcs_cn_name_en)::text)) > 0) AND (length(btrim((egcs_cn_name_fr)::text)) > 0)))
 );
+
+CREATE UNIQUE INDEX cn_idx_status_intake_submitted_per_agency ON "Common_Status" (egcs_cn_agency) WHERE egcs_cn_isintakesubmitted;
 
 CREATE UNIQUE INDEX cn_idx_status_draft_per_agency ON "Common_Status" USING btree (egcs_cn_agency) WHERE (egcs_cn_isdraft = true);
 
@@ -1609,6 +1613,11 @@ AS $function$
       IF TG_OP = 'UPDATE' AND OLD.egcs_cn_terminal AND NOT NEW.egcs_cn_terminal THEN
         RAISE EXCEPTION 'Terminal status definitions cannot become nonterminal'
           USING ERRCODE = '23514', CONSTRAINT = 'cn_chk_status_terminal_permanent';
+      END IF;
+
+      IF (OLD.egcs_cn_isintakesubmitted AND TG_OP = 'DELETE') OR
+        (TG_OP = 'UPDATE' AND (OLD.egcs_cn_isintakesubmitted OR NEW.egcs_cn_isintakesubmitted) AND OLD IS DISTINCT FROM NEW) THEN
+        RAISE EXCEPTION 'The protected Intake Submitted status is immutable' USING ERRCODE = '23514';
       END IF;
 
       IF OLD.egcs_cn_isdraft THEN

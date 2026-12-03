@@ -25,7 +25,12 @@ export const requireFundingCaseAccess = async (
   if (!scope) return await notFound(event, 'FUNDING_CASE_INTAKE_NOT_FOUND', 'apiErrors.admin_common.not_found')
   if (fresh) {
     await authorizeWithFreshAuthContext(event, fresh, 'funding_case', action, scope.scope)
-    if (action !== 'read') await authorizeFreshAssignedItem(event, db, fresh, 'fundingcaseintake', id, action)
+    if (action !== 'read') {
+      const target = await db.selectFrom('Funding_Case_Intake_Profile').select('id')
+        .where('id', '=', id).where('_deleted', '=', false).forUpdate().executeTakeFirst()
+      if (!target) return await notFound(event, 'FUNDING_CASE_INTAKE_NOT_FOUND', 'apiErrors.admin_common.not_found')
+      await authorizeFreshAssignedItem(event, db, fresh, 'fundingcaseintake', id, action)
+    }
   } else {
     await authorize(event, 'funding_case', action, scope.scope)
     if (action !== 'read') await authorizeAssignedItem(event, 'fundingcaseintake', id)

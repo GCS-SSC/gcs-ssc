@@ -6,7 +6,11 @@ import { getMethod, getQuery, isError } from 'h3'
 import {
   isGcsExtensionUserError,
   type GcsExtensionAgreementAccess,
-  type GcsExtensionWriteAuthorization
+  type GcsExtensionWriteAuthorization,
+  type GcsPortalAdminAgencySnapshotV1,
+  type GcsPortalAgencyContextOptionsV1,
+  type GcsPortalAgencyContextPageRequestV1,
+  type GcsPortalAgencyContextPageV1
 } from '@gcs-ssc/extensions/server'
 import {
   canAccessExtensionEntity,
@@ -42,6 +46,7 @@ import {
 import { createAgreementClaimAggregate } from '~~/server/utils/agreement-claim'
 import {
   createExternalFundingCaseIntake,
+  receiveFundingCaseIntake,
   projectFundingOpportunityForPortal
 } from '~~/server/utils/funding-case-exchange'
 import { createAgreementForecastAggregate } from '~~/server/utils/agreement-forecast-import'
@@ -51,6 +56,7 @@ import { lockTransferPaymentStreams } from '~~/server/utils/transfer-payment-str
 import { assertBusinessStatusMutationAllowed } from '~~/server/utils/business-status-runtime'
 import { assertAgreementCloseoutWriteAllowed } from '~~/server/utils/agreement-write-transaction'
 import { createExtensionAgreementFinancials } from './extension-agreement-financials'
+import { projectPortalAgencyContextV1 } from './portal-agency-context'
 import { listApplicantRecipientContributionAgencies } from '~~/server/utils/applicant-recipient-auth'
 
 class ExtensionDispatchError extends Error {
@@ -285,11 +291,11 @@ const prepareExtensionRbacContext = async (
   }
 }
 
-const createExtensionWriteAuthorization = (
+const createExtensionWriteAuthorization = async (
   event: H3Event,
   extensionKey: string,
   resolvedHandler: NonNullable<Awaited<ReturnType<typeof resolveExtensionServerHandler>>>
-): GcsExtensionWriteAuthorization | undefined => {
+): Promise<GcsExtensionWriteAuthorization | undefined> => {
   const rbac = resolvedHandler.routeDefinition.rbac
   if (!rbac || 'global' in rbac) {
     return undefined
@@ -574,7 +580,66 @@ const createExtensionWriteAuthorization = (
         { includeInactive: true })
     }
   }
+  if (routeScope.agencyId && resolvedHandler.extension.requiredHostCapabilities.includes('agreement-submission-receipt')) {
+    const { createExtensionAgreementSubmissionReceipt } = await import('./extension-agreement-submission-receipt')
+    const agencyId = routeScope.agencyId
+    writeAuthorization.portalAgreementSubmissionsV1 = createExtensionAgreementSubmissionReceipt(extensionKey, async rawDb => {
+      if (!lockedAuthContext || !lockedDb?.isTransaction || lockedDb !== rawDb) {
+        throw new Error('Extension submission receipt requires auth-state locking on the same transaction first.')
+      }
+      const auth = lockedAuthContext
+      const trx = lockedDb as Transaction<Database>
+      await writeAuthorization.authorizeCurrentEntity(trx)
+      return { trx, agencyId, staff: { event, auth } }
+    })
+  }
+  if (resolvedHandler.extension.requiredHostCapabilities?.includes('funding-case-intake-receipt')) {
+    writeAuthorization.receiveFundingCaseIntake = async (rawDb, input) => {
+      const db = rawDb as Transaction<Database>
+      if (!db?.isTransaction || lockedDb !== db || !lockedAuthContext) {
+        throw new Error('Extension Intake receipt requires auth-state locking on the same transaction first.')
+      }
+      await writeAuthorization.authorizeCurrentEntity(db)
+      if (!routeScope.agencyId && !routeScope.streamId) return { status: 'opportunity_unavailable' }
+      return await receiveFundingCaseIntake(db, { kind: 'actor', auth: lockedAuthContext }, input, routeScope)
+    }
+  }
   writeAuthorization.authorizeCurrentScope = writeAuthorization.authorizeCurrentEntity
+  if ('agency' in rbac && subject === 'agency' && rbac.action === 'delete'
+    && resolvedHandler.extension.requiredHostCapabilities.includes('portal-agency-context-v1')) {
+    async function project(rawDb: unknown, agencyId: string, page?: undefined, options?: GcsPortalAgencyContextOptionsV1): Promise<GcsPortalAdminAgencySnapshotV1>
+    async function project(rawDb: unknown, agencyId: string, page: GcsPortalAgencyContextPageRequestV1, options?: GcsPortalAgencyContextOptionsV1): Promise<GcsPortalAgencyContextPageV1>
+    // eslint-disable-next-line prefer-arrow/prefer-arrow-functions
+    async function project(rawDb: unknown, agencyId: string, page?: GcsPortalAgencyContextPageRequestV1, options?: GcsPortalAgencyContextOptionsV1) {
+      const db = rawDb as Transaction<Database>
+      if (!db?.isTransaction || lockedDb !== db || !lockedAuthContext) {
+        throw new Error('Portal agency projection requires auth-state locking on the same transaction first.')
+      }
+      if (routeScope.agencyId !== agencyId) {
+        throwExtensionDispatchError(403, 'EXTENSION_RBAC_FORBIDDEN', 'apiErrors.auth.forbidden')
+      }
+      await writeAuthorization.authorizeCurrentEntity(db)
+      return page === undefined
+        ? await projectPortalAgencyContextV1(db, lockedAuthContext, agencyId, undefined, options)
+        : await projectPortalAgencyContextV1(db, lockedAuthContext, agencyId, page, options)
+    }
+    writeAuthorization.projectPortalAgencyContextV1 = project
+    writeAuthorization.validatePortalStatusVisibilityIds = async (rawDb, statusIds) => {
+      if (!lockedDb?.isTransaction || lockedDb !== rawDb || !lockedAuthContext) {
+        throw new Error('Portal status validation requires auth-state locking on the same transaction first.')
+      }
+      const agencyId = routeScope.agencyId
+      if (!agencyId) return false
+      await writeAuthorization.authorizeCurrentEntity(lockedDb)
+      const ids = [...new Set(statusIds)]
+      if (ids.some(id => !isPositivePostgresBigintText(id))) return false
+      if (ids.length === 0) return true
+      const statuses = await lockedDb.selectFrom('Common_Status').select('id')
+        .where('egcs_cn_agency', '=', agencyId).where('_deleted', '=', false)
+        .where('id', 'in', ids).orderBy('id').forShare().execute()
+      return statuses.length === ids.length
+    }
+  }
   return writeAuthorization
 }
 
@@ -679,7 +744,7 @@ const runExtensionServerRoute = async (
     await assertExtensionAgencyEnabled(event, extensionKey, handler.params.agencyId)
   }
   await prepareExtensionRbacContext(event, authContext, extensionKey, handler)
-  const writeAuthorization = createExtensionWriteAuthorization(event, extensionKey, handler)
+  const writeAuthorization = await createExtensionWriteAuthorization(event, extensionKey, handler)
   if (event.context.gcsExtension) {
     event.context.gcsExtension.agreementAccess = createExtensionAgreementAccess(authContext)
     const entity = event.context.gcsExtension.entity

@@ -383,93 +383,113 @@ export const receiveAgreementSubmission = async (
   }
   const authOptions = { authorize: authorizeCurrentAgency }
   const received = await executeFreshAuthorizedAgreementWrite(event, db, agreementId, initial, async (trx, owner) => {
-    const existing = await trx.selectFrom('Funding_Case_Agreement_Submission').selectAll()
-      .where('egcs_fc_fundingagreement', '=', agreementId)
-      .where('egcs_fc_sourcesystem', '=', input.sourceSystem).where('egcs_fc_sourceid', '=', input.sourceId)
-      .forUpdate().executeTakeFirst()
-
-    if (existing) {
-      if (existing._deleted || existing.egcs_fc_target !== input.target) {
-        return await conflict(event, 'SUBMISSION_SOURCE_CONFLICT', 'submission.errors.source_conflict')
-      }
-      const oldReceipt = await trx.selectFrom('Funding_Case_Agreement_Submission_Event')
-        .select('egcs_fc_formatversion')
-        .select(sql<boolean>`egcs_fc_payload = ${JSON.stringify(input.payload)}::jsonb`.as('samePayload'))
-        .where('egcs_fc_submission', '=', existing.id).where('egcs_fc_kind', '=', 'received')
-        .where('egcs_fc_sourcerevision', '=', input.sourceRevision).executeTakeFirst()
-      if (oldReceipt) {
-        if (!oldReceipt.samePayload || oldReceipt.egcs_fc_formatversion !== input.formatVersion) {
-          return await conflict(event, 'SUBMISSION_SOURCE_CONFLICT', 'submission.errors.source_conflict')
-        }
-        return existing
-      }
-    }
-    const transition = resolveAgreementSubmissionReceiptTransition(existing?.egcs_fc_state ?? null)
-    if (!transition) return await conflict(event, 'SUBMISSION_STATE', 'submission.errors.state')
-
-    if (input.formatVersion !== 1) return await conflict(event, 'SUBMISSION_FORMAT', 'submission.errors.format')
-    const agreement = await trx.selectFrom('Funding_Case_Agreement_Profile').select('egcs_fc_status')
-      .where('id', '=', agreementId).executeTakeFirstOrThrow()
-    await assertAgreementCloseoutWriteAllowed(event, trx, agreementId, agreement.egcs_fc_status)
-    await assertBusinessStatusMutationAllowed(event, trx, 'fundingcaseagreement', agreementId)
-    const resultId = await surfaceTargetError(event, async () => {
-      if (existing?.egcs_fc_result) {
-        const previousReceipt = await trx.selectFrom('Funding_Case_Agreement_Submission_Event')
-          .select(['egcs_fc_formatversion', 'egcs_fc_payload'])
-          .where('egcs_fc_submission', '=', existing.id).where('egcs_fc_kind', '=', 'received')
-          .where('egcs_fc_sourcerevision', '=', existing.egcs_fc_sourcerevision)
-          .where('_deleted', '=', false).executeTakeFirst()
-        if (previousReceipt?.egcs_fc_formatversion !== 1
-          || existing.egcs_fc_formatversion !== previousReceipt.egcs_fc_formatversion
-          || !previousReceipt.egcs_fc_payload
-          || !agreementSubmissionTargetSchemas[input.target].safeParse(previousReceipt.egcs_fc_payload).success) {
-          return await conflict(event, 'SUBMISSION_SOURCE_CONFLICT', 'submission.errors.source_conflict')
-        }
-        const revision = {
-          event, agreementId, target: input.target, targetId: existing.egcs_fc_result,
-          payload: input.payload, previousSourcePayload: previousReceipt.egcs_fc_payload,
-          returnedPayload: existing.egcs_fc_payload
-        }
-        await applyLinkedSubmissionRevision(trx, revision)
-        return existing.egcs_fc_result
-      }
-      const primaryUserId = await currentPrimary(trx, agreementId)
-      if (!primaryUserId) return await conflict(event, 'SUBMISSION_PRIMARY_REQUIRED', 'submission.errors.primary_required')
-      const target = await applyAgreementSubmissionTarget(trx, {
-        event,
-        agreementId,
-        agencyId: owner.agencyId,
-        streamId: owner.streamId,
-        target: input.target,
-        payload: input.payload,
-        primaryUserId
-      })
-      return target.id
-    })
-    const policy = await readSubmissionPolicy(trx, owner.streamId)
-    const updates = {
-      egcs_fc_mode: existing?.egcs_fc_mode ?? policy[input.target] ?? 'review',
-      egcs_fc_sourcerevision: input.sourceRevision,
-      egcs_fc_formatversion: input.formatVersion,
-      egcs_fc_state: transition.state,
-      ...nextSubmissionRevision(existing),
-      egcs_fc_payload: input.payload,
-      egcs_fc_result: resultId,
-      egcs_fc_updatedby: null
-    }
-    const row = existing
-      ? await trx.updateTable('Funding_Case_Agreement_Submission').set(updates)
-          .where('id', '=', existing.id).returningAll().executeTakeFirstOrThrow()
-      : await trx.insertInto('Funding_Case_Agreement_Submission').values({
-          ...updates,
-          egcs_fc_fundingagreement: agreementId,
-          egcs_fc_target: input.target,
-          egcs_fc_sourcesystem: input.sourceSystem,
-          egcs_fc_sourceid: input.sourceId
-        }).returningAll().executeTakeFirstOrThrow()
-    await appendEvent(trx, row, transition.event)
-    return row
+    return await persistAgreementSubmissionReceipt(event, trx, owner, input)
   }, { ...evidenceOnly, ...authOptions })
 
   return submissionDto(received)
+}
+
+export const persistAgreementSubmissionReceipt = async (
+  event: H3Event,
+  trx: Transaction<Database>,
+  owner: AgreementScopeContext,
+  input: AgreementSubmissionReceipt,
+  options: {
+    previousSourceRevision?: string | null
+    authorizePrimary?: (commonUserId: string) => Promise<void>
+  } = {}
+): Promise<Submission> => {
+  const { agreementId } = owner
+  const existing = await trx.selectFrom('Funding_Case_Agreement_Submission').selectAll()
+    .where('egcs_fc_fundingagreement', '=', agreementId)
+    .where('egcs_fc_sourcesystem', '=', input.sourceSystem).where('egcs_fc_sourceid', '=', input.sourceId)
+    .forUpdate().executeTakeFirst()
+
+  if (existing) {
+    if (existing._deleted || existing.egcs_fc_target !== input.target) {
+      return await conflict(event, 'SUBMISSION_SOURCE_CONFLICT', 'submission.errors.source_conflict')
+    }
+    const oldReceipt = await trx.selectFrom('Funding_Case_Agreement_Submission_Event')
+      .select('egcs_fc_formatversion')
+      .select(sql<boolean>`egcs_fc_payload = ${JSON.stringify(input.payload)}::jsonb`.as('samePayload'))
+      .where('egcs_fc_submission', '=', existing.id).where('egcs_fc_kind', '=', 'received')
+      .where('egcs_fc_sourcerevision', '=', input.sourceRevision).executeTakeFirst()
+    if (oldReceipt) {
+      if (!oldReceipt.samePayload || oldReceipt.egcs_fc_formatversion !== input.formatVersion) {
+        return await conflict(event, 'SUBMISSION_SOURCE_CONFLICT', 'submission.errors.source_conflict')
+      }
+      return existing
+    }
+  }
+  if (options.previousSourceRevision !== undefined
+    && ((existing?.egcs_fc_sourcerevision ?? null) !== options.previousSourceRevision
+      || (existing && !existing.egcs_fc_result))) {
+    return await conflict(event, 'SUBMISSION_SOURCE_CONFLICT', 'submission.errors.source_conflict')
+  }
+  const transition = resolveAgreementSubmissionReceiptTransition(existing?.egcs_fc_state ?? null)
+  if (!transition) return await conflict(event, 'SUBMISSION_STATE', 'submission.errors.state')
+
+  if (input.formatVersion !== 1) return await conflict(event, 'SUBMISSION_FORMAT', 'submission.errors.format')
+  const agreement = await trx.selectFrom('Funding_Case_Agreement_Profile').select('egcs_fc_status')
+    .where('id', '=', agreementId).executeTakeFirstOrThrow()
+  await assertAgreementCloseoutWriteAllowed(event, trx, agreementId, agreement.egcs_fc_status)
+  await assertBusinessStatusMutationAllowed(event, trx, 'fundingcaseagreement', agreementId)
+  const resultId = await surfaceTargetError(event, async () => {
+    if (existing?.egcs_fc_result) {
+      const previousReceipt = await trx.selectFrom('Funding_Case_Agreement_Submission_Event')
+        .select(['egcs_fc_formatversion', 'egcs_fc_payload'])
+        .where('egcs_fc_submission', '=', existing.id).where('egcs_fc_kind', '=', 'received')
+        .where('egcs_fc_sourcerevision', '=', existing.egcs_fc_sourcerevision)
+        .where('_deleted', '=', false).executeTakeFirst()
+      if (previousReceipt?.egcs_fc_formatversion !== 1
+        || existing.egcs_fc_formatversion !== previousReceipt.egcs_fc_formatversion
+        || !previousReceipt.egcs_fc_payload
+        || !agreementSubmissionTargetSchemas[input.target].safeParse(previousReceipt.egcs_fc_payload).success) {
+        return await conflict(event, 'SUBMISSION_SOURCE_CONFLICT', 'submission.errors.source_conflict')
+      }
+      const revision = {
+        event, agreementId, target: input.target, targetId: existing.egcs_fc_result,
+        payload: input.payload, previousSourcePayload: previousReceipt.egcs_fc_payload,
+        returnedPayload: existing.egcs_fc_payload
+      }
+      await applyLinkedSubmissionRevision(trx, revision)
+      return existing.egcs_fc_result
+    }
+    const primaryUserId = await currentPrimary(trx, agreementId)
+    if (!primaryUserId) return await conflict(event, 'SUBMISSION_PRIMARY_REQUIRED', 'submission.errors.primary_required')
+    await options.authorizePrimary?.(primaryUserId)
+    const target = await applyAgreementSubmissionTarget(trx, {
+      event,
+      agreementId,
+      agencyId: owner.agencyId,
+      streamId: owner.streamId,
+      target: input.target,
+      payload: input.payload,
+      primaryUserId
+    })
+    return target.id
+  })
+  const policy = await readSubmissionPolicy(trx, owner.streamId)
+  const updates = {
+    egcs_fc_mode: existing?.egcs_fc_mode ?? policy[input.target] ?? 'review',
+    egcs_fc_sourcerevision: input.sourceRevision,
+    egcs_fc_formatversion: input.formatVersion,
+    egcs_fc_state: transition.state,
+    ...nextSubmissionRevision(existing),
+    egcs_fc_payload: input.payload,
+    egcs_fc_result: resultId,
+    egcs_fc_updatedby: null
+  }
+  const row = existing
+    ? await trx.updateTable('Funding_Case_Agreement_Submission').set(updates)
+        .where('id', '=', existing.id).returningAll().executeTakeFirstOrThrow()
+    : await trx.insertInto('Funding_Case_Agreement_Submission').values({
+        ...updates,
+        egcs_fc_fundingagreement: agreementId,
+        egcs_fc_target: input.target,
+        egcs_fc_sourcesystem: input.sourceSystem,
+        egcs_fc_sourceid: input.sourceId
+      }).returningAll().executeTakeFirstOrThrow()
+  await appendEvent(trx, row, transition.event)
+  return row
 }

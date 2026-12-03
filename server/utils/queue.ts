@@ -96,7 +96,15 @@ export const runQueueHandler = async (
   let failed = false
   let failure: unknown
   try {
-    await handler.run(context)
+    await handler.run({
+      ...context,
+      createWriteAuthorization: (extensionKey, agencyId) => {
+        if (handler.extensionKey && extensionKey !== handler.extensionKey) {
+          throw new Error('Queue write authorization requires the registered extension identity.')
+        }
+        return context.createWriteAuthorization(extensionKey, agencyId)
+      }
+    })
   } catch (error) {
     failed = true
     failure = error

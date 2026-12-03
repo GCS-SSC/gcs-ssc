@@ -4,7 +4,7 @@ import type { z } from 'zod'
 import { MAX_REQUEST_ATTACHMENTS } from '~~/shared/types/correspondence'
 import { MAX_ATTACHMENT_FILENAME_LENGTH, MAX_ATTACHMENT_FILE_BYTES } from '~~/shared/utils/attachment-limits'
 import { authorizeAgreementRequests, requestFilesForTarget } from './agreement-requests'
-import type { AgreementRequestFile } from './agreement-requests'
+import type { AgreementRequestFile, authorizeIntakeRequests } from './agreement-requests'
 import { badRequest, notFound, throwApiError } from './api-errors'
 import { parseI18n } from './api-validate'
 import { MultipartLimitError, MultipartParseError, readBoundedMultipartFormData } from './bounded-multipart'
@@ -63,21 +63,24 @@ export const readAgreementRequestMultipart = async <Schema extends z.ZodType>(ev
 
 type RequestAttachmentIdentity = { threadId: string; entryId: string; attachmentId: string }
 
-export const authorizeAgreementRequestAttachment = async (event: H3Event, identity: RequestAttachmentIdentity) =>
+export const authorizeAgreementRequestAttachment = async (event: H3Event, identity: RequestAttachmentIdentity, authorizeRequests: typeof authorizeAgreementRequests | typeof authorizeIntakeRequests = authorizeAgreementRequests) =>
   await executeFreshReadSnapshot(event, async () => {
-    const { db, agreement, target } = await authorizeAgreementRequests(event, 'read')
-    const attachment = await requestFilesForTarget(db, target, agreement.agencyId)
+    const prepared = await authorizeRequests(event, 'read')
+    const { db, target } = prepared
+    const agencyId = prepared.kind === 'agreement' ? prepared.agreement.agencyId : prepared.scope.agencyId
+    const attachment = await requestFilesForTarget(db, target, agencyId)
       .where('thread.id', '=', identity.threadId).where('entry.id', '=', identity.entryId).where('link.id', '=', identity.attachmentId)
       .select([
         'file.egcs_cn_filename as filename', 'file.egcs_cn_mimetype as mimeType', 'file.egcs_cn_provider',
         'file.egcs_cn_providerobjectid', 'file.egcs_cn_providerlocator'
       ]).executeTakeFirst()
     if (!attachment) return await notFound(event, 'ATTACHMENT_NOT_FOUND', 'apiErrors.attachments.not_found')
-    return { identity, attachment, agencyId: agreement.agencyId, target }
+    return { identity, attachment, agencyId, target, proponentId: prepared.proponentId }
   }, { authorization: 'snapshot' })
 
 export const readAgreementRequestAttachment = async (
-  event: H3Event, authorized: Awaited<ReturnType<typeof authorizeAgreementRequestAttachment>>
+  event: H3Event, authorized: Awaited<ReturnType<typeof authorizeAgreementRequestAttachment>>,
+  authorizeRequests: typeof authorizeAgreementRequests | typeof authorizeIntakeRequests = authorizeAgreementRequests
 ) => {
   const { identity, attachment, agencyId, target } = authorized
   let bytes: Buffer
@@ -86,8 +89,8 @@ export const readAgreementRequestAttachment = async (
   } catch {
     return await throwApiError(event, { statusCode: 503, code: 'STORAGE_PROVIDER_READ_FAILED', key: 'apiErrors.attachments.provider_unavailable' })
   }
-  const fresh = await authorizeAgreementRequestAttachment(event, identity)
-  if (fresh.agencyId !== agencyId || fresh.attachment.egcs_cn_provider !== attachment.egcs_cn_provider
+  const fresh = await authorizeAgreementRequestAttachment(event, identity, authorizeRequests)
+  if (fresh.agencyId !== agencyId || fresh.proponentId !== authorized.proponentId || fresh.attachment.egcs_cn_provider !== attachment.egcs_cn_provider
     || fresh.attachment.egcs_cn_providerobjectid !== attachment.egcs_cn_providerobjectid
     || JSON.stringify(fresh.attachment.egcs_cn_providerlocator) !== JSON.stringify(attachment.egcs_cn_providerlocator)) {
     return await notFound(event, 'ATTACHMENT_NOT_FOUND', 'apiErrors.attachments.not_found')

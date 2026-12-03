@@ -77,7 +77,10 @@ const EXTENSION_HOST_CAPABILITIES = new Set([
   'coding-allocator',
   'configuration-access',
   'scheduled-agreement-import',
+  'agreement-submission-receipt',
   'scheduled-intake-import',
+  'funding-case-intake-receipt',
+  'portal-agency-context-v1',
   'background-queue',
   'agency-only-configuration',
   'system-extensions',
@@ -1127,6 +1130,7 @@ export const isDeferredExtensionNitroPlugin = (
   extension: Pick<GcsResolvedExtension, 'nitroPlugin' | 'requiredHostCapabilities'>
 ): boolean => Boolean(extension.nitroPlugin && (extension.requiredHostCapabilities.includes('scheduled-agreement-import')
   || extension.requiredHostCapabilities.includes('scheduled-intake-import')
+  || extension.requiredHostCapabilities.includes('portal-agency-context-v1')
   || extension.requiredHostCapabilities.includes('background-queue')))
 
 export const resolveNotificationProvider = async (

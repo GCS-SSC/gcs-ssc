@@ -58,6 +58,11 @@ export const FundingCaseIntakeCreateSchema = FundingCaseIntakeBaseSchema.omit({
   egcs_fi_application: true,
   egcs_fi_applicationid: true
 }).strict()
+export const FundingCaseIntakeRevisionSchema = z.number().int().min(1).max(2_147_483_647)
+
 export const FundingCaseIntakePatchSchema = FundingCaseIntakeBaseSchema.pick({
   egcs_fi_application: true
+}).extend({
+  expectedRevision: FundingCaseIntakeRevisionSchema,
+  expectedWorkingAnswersVersion: z.hash('sha256')
 }).partial()

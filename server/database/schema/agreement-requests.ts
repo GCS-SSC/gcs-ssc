@@ -6,9 +6,10 @@ export const installAgreementRequests = async (db: Kysely<Database>): Promise<vo
     CREATE TABLE "Funding_Case_Agreement_Request_Thread" (
       id bigserial CONSTRAINT fc_pk_request_thread PRIMARY KEY,
       egcs_fc_entityid bigint NOT NULL,
-      egcs_fc_entitytype varchar(128) NOT NULL CONSTRAINT fc_chk_request_thread_type CHECK (egcs_fc_entitytype IN ('fundingcaseagreementclaim', 'fundingcaseforecast')),
+      egcs_fc_entitytype varchar(128) NOT NULL CONSTRAINT fc_chk_request_thread_type CHECK (egcs_fc_entitytype IN ('fundingcaseagreementclaim', 'fundingcaseforecast', 'fundingcaseintake')),
       egcs_fc_subject varchar(255) NOT NULL CONSTRAINT fc_chk_request_thread_subject CHECK (length(btrim(egcs_fc_subject)) > 0),
-      egcs_fc_internal boolean NOT NULL DEFAULT true,
+      egcs_fc_internal boolean NOT NULL DEFAULT true
+        CONSTRAINT fc_chk_intake_request_internal CHECK (egcs_fc_entitytype <> 'fundingcaseintake' OR egcs_fc_internal),
       egcs_fc_status varchar(8) NOT NULL DEFAULT 'open' CONSTRAINT fc_chk_request_thread_status CHECK (egcs_fc_status IN ('open', 'resolved')),
       _deleted boolean NOT NULL DEFAULT false,
       CONSTRAINT fc_fk_request_thread_target FOREIGN KEY (egcs_fc_entityid, egcs_fc_entitytype) REFERENCES "Common_Entity" (id, egcs_cn_entitytype) ON DELETE RESTRICT

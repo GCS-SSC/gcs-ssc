@@ -8,10 +8,11 @@ import { MAX_REQUEST_ATTACHMENTS } from '~~/shared/types/correspondence'
 import type { CorrespondenceEntry, CorrespondenceThread } from '~~/shared/types/correspondence'
 import { MAX_ATTACHMENT_FILE_BYTES } from '~~/shared/utils/attachment-limits'
 
-const { correspondence, attachmentUrl, contactsUrl } = defineProps<{
+const { correspondence, attachmentUrl, contactsUrl, internalOnly = false } = defineProps<{
   correspondence: Correspondence
   attachmentUrl: (thread: CorrespondenceThread, entry: CorrespondenceEntry, attachmentId: string) => string
   contactsUrl: string
+  internalOnly?: boolean
 }>()
 const {
   data, loadStatus, refresh, opening, openEditor, draft, editorOpen, editorActionContext,
@@ -133,18 +134,18 @@ const threadActions = computed<DropdownMenuItem[][]>(() => {
     icon: 'i-lucide-sticky-note',
     onSelect: () => openEditor({ kind: 'note', threadId: thread.id }, thread)
   })
-  return [compose, [
-    {
-      label: t(thread.internal ? 'agreement_requests.make_shareable' : 'agreement_requests.make_internal'),
-      icon: thread.internal ? 'i-lucide-lock-open' : 'i-lucide-lock-keyhole',
-      onSelect: () => patch(thread, { internal: !thread.internal })
-    },
-    {
-      label: t(thread.status === 'open' ? 'agreement_requests.resolve' : 'agreement_requests.reopen'),
-      icon: thread.status === 'open' ? 'i-lucide-check' : 'i-lucide-rotate-ccw',
-      onSelect: () => patch(thread, { status: thread.status === 'open' ? 'resolved' : 'open' })
-    }
-  ]]
+  const changes: DropdownMenuItem[] = []
+  if (!internalOnly) changes.push({
+    label: t(thread.internal ? 'agreement_requests.make_shareable' : 'agreement_requests.make_internal'),
+    icon: thread.internal ? 'i-lucide-lock-open' : 'i-lucide-lock-keyhole',
+    onSelect: () => patch(thread, { internal: !thread.internal })
+  })
+  changes.push({
+    label: t(thread.status === 'open' ? 'agreement_requests.resolve' : 'agreement_requests.reopen'),
+    icon: thread.status === 'open' ? 'i-lucide-check' : 'i-lucide-rotate-ccw',
+    onSelect: () => patch(thread, { status: thread.status === 'open' ? 'resolved' : 'open' })
+  })
+  return [compose, changes]
 })
 </script>
 
@@ -318,8 +319,8 @@ const threadActions = computed<DropdownMenuItem[][]>(() => {
         <UFormField v-if="opening?.kind !== 'edit'" name="files" :required="false" :label="t('agreement_requests.attachments')">
           <UInput type="file" multiple class="w-full" @change="event => selectFiles(state, event)" />
         </UFormField>
-        <UFormField v-if="opening?.kind === 'start'" name="internal" :required="false" :description="t('agreement_requests.internal_help')">
-          <UCheckbox v-model="state.internal" :label="t('agreement_requests.internal_thread')" />
+        <UFormField v-if="opening?.kind === 'start'" name="internal" :required="false" :description="internalOnly ? undefined : t('agreement_requests.internal_help')">
+          <UCheckbox v-model="state.internal" :disabled="internalOnly" :label="t('agreement_requests.internal_thread')" />
         </UFormField>
       </template>
     </CommonFormDialog>

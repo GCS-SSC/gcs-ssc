@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { SUBMISSION_EDIT_COMMENT_MAX_LENGTH, SubmissionEditCommentSchema } from '~~/shared/types/schemas/funding-case-agreement'
-import AgreementSubmissionAdditional from '~/components/Agreement/Submission/Additional.vue'
+import CommonSubmissionAdditional from '~/components/Common/Submission/Additional.vue'
 import { useSubmissionAnswerContexts, useSubmissionAnswerEditor } from '~/composables/useSubmissionAnswerEditor'
 import { useCrudModal } from '~/composables/useCrudModal'
 import { useFieldTooltipProvider } from '~/composables/useFieldTooltipProvider'
@@ -1078,12 +1078,10 @@ useFieldTooltipProvider(() => activeForecast.value && String(activeForecast.valu
             <template v-else-if="selectedTab === 'completion' || selectedTab === 'workflows'" #notices>
               <AgreementSubmissionLinkedReview :review="submissionReview" :busy="submissionReviewActionsBlocked" notice-only />
             </template>
-            <AgreementSubmissionRequests
+            <CommonSubmissionRequests
               v-show="selectedTab === 'requests'"
               :active="selectedTab === 'requests'"
-              :agreement-id="agreementId"
-              entity-type="fundingcaseforecast"
-              :entity-id="forecastId" />
+              :endpoint="`/api/agreements/${agreementId}/requests/fundingcaseforecast/${forecastId}`" />
             <CommonSection v-if="selectedTab === 'breakdown'" data-help-view="casework.forecasts.breakdown" :show-header="false" :title="t('agreement.claims.amounts_tab')" :grid-cols="1">
               <div class="space-y-6">
                 <section data-help-target="casework.forecasts.breakdown.records">
@@ -1255,7 +1253,7 @@ useFieldTooltipProvider(() => activeForecast.value && String(activeForecast.valu
               </div>
             </CommonSection>
 
-            <AgreementSubmissionAdditional
+            <CommonSubmissionAdditional
               v-else-if="selectedTab === 'additional'"
               :editor="additionalInformationEditor"
               :fields="additionalInformationFields"
