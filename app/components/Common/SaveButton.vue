@@ -19,10 +19,6 @@ const {
 
 const isDisabled = computed(() => loading || disabled)
 
-/**
- * Keeps a pending Save focused while blocking mouse and keyboard activation.
- * @param event - The activation that would otherwise submit or invoke a caller.
- */
 const preventDisabledActivation = (event: MouseEvent) => {
   if (!isDisabled.value) return
   event.preventDefault()

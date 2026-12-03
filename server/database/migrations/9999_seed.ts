@@ -20,11 +20,6 @@ interface ForeignKey {
   constraint_name: string
 }
 
-/**
- * Adds a reusable Health Canada testing cohort to the curated demo identities.
- * @param snapshot The curated demo rows.
- * @returns The snapshot with the additional demo users and role assignments.
- */
 const addHealthCanadaTestUsers = (snapshot: DemoSnapshot): DemoSnapshot => {
   const officer = snapshot.user.find(user => 'email' in user && user.email === 'hc.officer5@example.com')
   const commonUsers = snapshot.Common_User ?? []
@@ -62,8 +57,6 @@ const addHealthCanadaTestUsers = (snapshot: DemoSnapshot): DemoSnapshot => {
   }
 }
 
-// The curated snapshot includes captured casework and authored approval evidence.
-// Restoring it through authoring triggers would duplicate Entity/Publication identities.
 export const restoreDemoSnapshot = async <DB>(db: Kysely<DB>, snapshot: DemoSnapshot): Promise<void> => {
   const tables = Object.entries(snapshot)
   const foreignKeys = await sql<ForeignKey>`
@@ -90,7 +83,6 @@ export const restoreDemoSnapshot = async <DB>(db: Kysely<DB>, snapshot: DemoSnap
       SELECT ${columns} FROM jsonb_populate_recordset(NULL::${identifier}, ${JSON.stringify(rows)}::jsonb)`.execute(db)
   }
 
-  // Never copy deployed account hashes, sessions or extension secrets.
   const password = await hashPassword('password123')
   for (const user of snapshot.user) {
     await sql`INSERT INTO account
@@ -99,7 +91,6 @@ export const restoreDemoSnapshot = async <DB>(db: Kysely<DB>, snapshot: DemoSnap
         ${password}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`.execute(db)
   }
 
-  // Force every foreign-key check before restoring the schema's original timing.
   await sql`SET CONSTRAINTS ALL IMMEDIATE`.execute(db)
   for (const [table, rows] of tables) {
     await sql`ALTER TABLE ${sql.id(...table.split('.'))} ENABLE TRIGGER USER`.execute(db)
@@ -118,7 +109,6 @@ export const restoreDemoSnapshot = async <DB>(db: Kysely<DB>, snapshot: DemoSnap
       ALTER CONSTRAINT ${sql.id(foreignKey.constraint_name)} NOT DEFERRABLE INITIALLY IMMEDIATE`.execute(db)
   }
   await restoreNciaTemplateObjects(db as unknown as Kysely<Database>)
-  // Publication state and transition history are validated together at the end of the seed.
   await sql`SET CONSTRAINTS ALL DEFERRED`.execute(db)
   if (!snapshot.Common_Guided_Help?.length) {
     await seedGuidedHelpExample(db as unknown as import('kysely').Transaction<Database>)
@@ -132,7 +122,6 @@ export const restoreDemoSnapshot = async <DB>(db: Kysely<DB>, snapshot: DemoSnap
 }
 
 export const up: Migration['up'] = async db => {
-  // One coherent snapshot includes NCIA, Maple and Health Canada, including publications.
   const { default: snapshot } = await import('../seeds/demo.json' as string) as { default: DemoSnapshot }
   const seed = async (transaction: Transaction<unknown>) => {
     await restoreDemoSnapshot(transaction, addHealthCanadaTestUsers(snapshot))

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useActionContext } from '~/composables/useActionContext'
-/* eslint-disable jsdoc/require-jsdoc -- Modal identity and draft recovery are covered by component regressions. */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useCrudModal, useCrudModalPending } from '~/composables/useCrudModal'
 import { useFormSession } from '~/composables/useFormSession'

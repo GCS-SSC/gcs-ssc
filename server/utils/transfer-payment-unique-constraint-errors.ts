@@ -116,14 +116,6 @@ const CONSTRAINT_ERROR_MAP: Record<string, ConstraintErrorMapping> = {
   }
 }
 
-/**
- * Checks if an error is a transfer payment unique constraint violation and throws a user-friendly API error.
- *
- * @param event - The H3 event.
- * @param error - The caught error object.
- * @returns Never returns if it's a known constraint error (throws), otherwise returns void to let caller handle it.
- * @throws ApiError if a known unique constraint violation is detected.
- */
 export const throwIfTransferPaymentUniqueConstraintError = async (event: H3Event, error: unknown): Promise<never> => {
   return await throwIfMappedConstraintError(event, error, [UNIQUE_VIOLATION_CODE], CONSTRAINT_ERROR_MAP)
 }

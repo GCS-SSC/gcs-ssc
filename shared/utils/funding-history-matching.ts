@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Public exports have concise inline documentation. */
 import Fuse from 'fuse.js'
 
 export type FundingHistoryWarningKind = 'agency' | 'program' | 'agreement_number'
@@ -27,15 +26,12 @@ export interface FundingHistorySimilarityWarning {
 const FUSE_THRESHOLD = 0.25
 const MAX_CANDIDATES = 5
 
-/** Canonicalizes agreement numbers for exact and near-match comparisons. */
 export const normalizeFundingAgreementNumber = (value: string): string =>
   value.normalize('NFKC').toLocaleLowerCase('en-CA').replaceAll(/[^\p{L}\p{N}]/gu, '')
 
-/** Canonicalizes lookup names without removing meaningful word boundaries. */
 export const normalizeFundingHistoryName = (value: string): string =>
   value.normalize('NFKC').trim().replaceAll(/\s+/g, ' ').toLocaleLowerCase('en-CA')
 
-/** Calculates the optimal-string-alignment Damerau-Levenshtein distance. */
 export const damerauLevenshteinDistance = (left: string, right: string): number => {
   const leftCharacters = [...left]
   const rightCharacters = [...right]
@@ -73,7 +69,6 @@ export const damerauLevenshteinDistance = (left: string, right: string): number 
   return matrix[leftCharacters.length]![rightCharacters.length]!
 }
 
-/** Applies the funding-history agreement-number warning boundary. */
 export const isNearFundingAgreementNumber = (left: string, right: string): boolean => {
   const normalizedLeft = normalizeFundingAgreementNumber(left)
   const normalizedRight = normalizeFundingAgreementNumber(right)
@@ -97,7 +92,6 @@ const fingerprintHash = (value: string): string => {
   return (hash >>> 0).toString(36)
 }
 
-/** Creates an opaque, stable confirmation token that changes with the proposed value. */
 export const createFundingHistoryWarningFingerprint = (
   kind: FundingHistoryWarningKind,
   candidateId: string,
@@ -109,7 +103,6 @@ export const createFundingHistoryWarningFingerprint = (
   normalizeFundingHistoryName(candidateValue)
 ].join('\u001f'))}`
 
-/** Returns bilingual Fuse.js name candidates using the agreed threshold and cap. */
 export const findFundingHistoryNameCandidates = (
   queryValues: Array<string | null | undefined>,
   candidates: FundingHistoryNameCandidate[]
@@ -143,7 +136,6 @@ export const findFundingHistoryNameCandidates = (
     .map(match => match.candidate)
 }
 
-/** Removes warnings whose exact fingerprints the caller confirmed. */
 export const getUnconfirmedFundingHistoryWarnings = (
   warnings: FundingHistorySimilarityWarning[],
   confirmations: string[]

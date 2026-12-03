@@ -43,21 +43,11 @@ const columns: TableColumnInput<SubmissionTableRow>[] = [
   { id: 'status', headerKey: 'submission.status' },
   { id: 'actions', headerKey: 'common.actions' }
 ]
-/**
- * Formats the recorded Claim period using the Agreement fiscal month order.
- * @param item - Submission list record.
- * @returns The localized period, or null when it does not apply.
- */
 const periodLabel = (item: AgreementSubmissionListItem) => {
   if (!item.claimPeriod) return null
   const { start, end } = item.claimPeriod
   return `${t(`agreement.claims.months.${FISCAL_MONTHS[start]}`)} – ${t(`agreement.claims.months.${FISCAL_MONTHS[end]}`)}`
 }
-/**
- * Labels the native record with its ID, fiscal year, and applicable period.
- * @param item - Submission linked to the native record.
- * @returns The record label.
- */
 const recordLabel = (item: AgreementSubmissionListItem) => [
   item.egcs_fc_result ? `#${item.egcs_fc_result}` : t('common.unavailable'),
   item.fiscalYearDisplay,
@@ -140,11 +130,6 @@ const states: Record<AgreementSubmissionState, 'neutral' | 'info' | 'warning' | 
 }
 const selectionIdentity = computed(() => JSON.stringify([identity.value, selectedId.value]))
 
-/**
- * Resolves the link to the financial record or saved submission history.
- * @param item Selected Submission.
- * @returns The localized destination.
- */
 const destination = (item: AgreementSubmissionListItem) => localePath(agreementSubmissionLocation({
   id: item.id, agreementId, targetId: item.targetAvailable ? item.egcs_fc_result : null, target: item.egcs_fc_target
 }))
@@ -172,10 +157,6 @@ watch(selection, current => {
   }
 }, { immediate: true })
 
-/**
- * Refreshes the collection after a committed review or via the retry button.
- * @returns Whether the request established current results.
- */
 const refresh = () => collection.refresh()
 </script>
 

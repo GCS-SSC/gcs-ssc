@@ -7,7 +7,6 @@ import { escapeLikePattern } from '~~/server/utils/sql-like'
 import { authorizeTransferPaymentProfileResource } from '~~/server/utils/transfer-payment-route-authorization'
 import { databaseMoneyText, parseDatabaseMoney } from '~~/server/utils/database-money'
 
-/** Lists active fiscal-year budgets scoped to the requested transfer payment and agency. */
 export default defineEventHandler(async event => {
   const profileId = getRouterParam(event, 'id')
   if (!profileId) {

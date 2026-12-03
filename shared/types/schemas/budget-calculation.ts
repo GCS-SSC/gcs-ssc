@@ -18,11 +18,6 @@ export const AgencyCalculationFields = {
   egcs_ay_allowpercentageoverride: z.boolean().optional()
 }
 
-/**
- * Validates complete configuration while permitting sparse PATCH fields to merge on the server.
- * @param data - Complete agency configuration.
- * @param ctx - Localized validation context.
- */
 export const validateAgencyCalculationFields = (data: z.infer<z.ZodObject<typeof AgencyCalculationFields>>, ctx: z.RefinementCtx) => {
   const mode = data.egcs_ay_calculationmode ?? 'manual'
   if (mode === 'manual') {

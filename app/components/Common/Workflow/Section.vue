@@ -5,7 +5,6 @@ import { useModalSession } from '~/composables/useModalSession'
 import { copyQuestionnaireResponses, QuestionnaireMutationResultSchema } from '~/utils/questionnaire-runtime'
 import { useResourceRequest } from '~/composables/useResourceRequest'
 import type { LocalizedToastText } from '~/composables/useLocalizedToast'
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, ref, shallowRef, watch, onBeforeUnmount, h, useId } from 'vue'
 import type { Ref } from 'vue'
 import type { GuideObservedContext } from '@gcs-ssc/guided-help/runtime'
@@ -179,9 +178,7 @@ const {
   entityType: Workflow_Target_Entity_Type
   entityId: string
   mutationRoleAllowed: boolean
-  /** Optional role-only visibility; omission preserves legacy readiness-based presentation. */
   actionRoleAllowed?: boolean
-  /** Localized owning-page prerequisite, separate from role permission. */
   actionPrerequisiteWarning?: LocalizedToastText
   startPrerequisiteWarning?: LocalizedToastText
   purpose?: Workflow_Purpose
@@ -773,7 +770,6 @@ const startPrimaryWorkflow = async () => {
     return
   }
   if (availableWorkflows.value.length === 1) {
-    // The server checks that the choice is still unambiguous inside the start transaction.
     return await start()
   }
   await refresh()

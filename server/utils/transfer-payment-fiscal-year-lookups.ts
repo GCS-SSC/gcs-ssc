@@ -12,13 +12,6 @@ export const TransferPaymentFiscalYearLookupQuerySchema = z.object({
 export const TransferPaymentFiscalYearLookupListQuerySchema = TransferPaymentFiscalYearLookupQuerySchema
   .extend(PaginationSchema.shape)
 
-/**
- * Selects fiscal years accepted by Program creation at the exact Agency.
- *
- * @param db - Request or snapshot database.
- * @param agencyId - Authorized Agency identifier.
- * @returns Nondeleted fiscal years belonging to a nondeleted Agency.
- */
 export const transferPaymentFiscalYearLookupQuery = (db: Kysely<Database>, agencyId: string) => db
   .selectFrom('Agency_Fiscal_Year')
   .innerJoin('Agency_Profile', 'Agency_Profile.id', 'Agency_Fiscal_Year.egcs_ay_organizationagency')
@@ -31,13 +24,6 @@ export const transferPaymentFiscalYearLookupQuery = (db: Kysely<Database>, agenc
     'Agency_Fiscal_Year.egcs_ay_fiscalyear as egcs_ay_fiscalyear'
   ])
 
-/**
- * Reads a bounded fiscal-year label page and count from one read-only snapshot.
- *
- * @param event - Authorized lookup request.
- * @param queryInput - Validated Agency, pagination and search values.
- * @returns Minimal labels and their filtered count.
- */
 export const listTransferPaymentFiscalYearLookups = async (
   event: H3Event,
   queryInput: z.infer<typeof TransferPaymentFiscalYearLookupListQuerySchema>

@@ -5,7 +5,6 @@ import { assertAgreementProponentType } from './agreement-proponent-type'
 import { captureParsedAuditRequestBody } from './audit-request'
 import { applyAgreementFinancialNumberPolicy } from '~~/server/utils/agreement-financial-number-provider'
 import { mergeAgreementCustomFields } from './agreement-custom-fields'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Temporary coverage while agreement profile helpers receive complete documentation. */
 import type { H3Event } from 'h3'
 import { readGcsExtensionRequestBody } from '@gcs-ssc/extensions/server'
 import { sql, type Kysely } from 'kysely'
@@ -81,7 +80,6 @@ const resolveNextAgreementStreamId = (
   ? String(validated.egcs_fc_transferpaymentstream)
   : existingContext.streamId
 
-/** Locks the agreement row so scope, defaults, authorization, and profile writes share one serialization point. */
 const lockAgreementProfile = async (
   db: Kysely<Database>,
   agreementId: string
@@ -111,7 +109,6 @@ const agreementScopeMatches = (
   && expected.profileId === current.profileId
   && expected.streamId === current.streamId
 
-/** Ensures a replacement stream belongs to the agreement's transfer payment program. */
 const validateAgreementProfileStream = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -140,7 +137,6 @@ const validateAgreementProfileStream = async (
   return null
 }
 
-/** Ensures a replacement subtype belongs to the agreement's agency. */
 const validateAgreementProfileSubtype = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -171,7 +167,6 @@ const validateAgreementProfileSubtype = async (
   return await badRequest(event, 'INVALID_AGREEMENT_SUBTYPE_STREAM', 'apiErrors.agreement.subtype_stream_mismatch')
 }
 
-/** Ensures a replacement risk score belongs to the agreement's assessment context. */
 const validateAgreementProfileRiskScore = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -231,7 +226,6 @@ const emitAgreementProfileUpdated = async (
   })
 }
 
-/** Applies subtype and risk validation before persisting an already stream-validated patch. */
 const patchValidatedAgreementProfile = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -335,7 +329,6 @@ const patchValidatedAgreementProfile = async (
   }
 }
 
-/** Validates cross-entity references before patching agreement profile fields. */
 export const patchAgreementProfile = async (
   event: H3Event,
   db: Kysely<Database>,

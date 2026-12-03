@@ -1,5 +1,4 @@
 import { withAuditExecution } from './audit-context'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Temporary coverage while transaction helpers receive complete API documentation. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { forbidden, throwApiError } from '~~/server/utils/api-errors'
@@ -58,7 +57,6 @@ const resolveExplicitAssignmentTarget = async (
   return target
 }
 
-/** Revalidates the role ceiling and exact casework assignment for approval-management actions. */
 export const authorizeFreshAgreementUpdate = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -86,7 +84,6 @@ export const lockAgreementProfileForUpdate = async (
   return agreement ? { id: String(agreement.id), status: agreement.egcs_fc_status } : null
 }
 
-/** Rejects ordinary writes when Closeout owns or has terminated the Agreement aggregate lifecycle. */
 export const assertAgreementCloseoutWriteAllowed = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -107,7 +104,6 @@ export const assertAgreementCloseoutWriteAllowed = async (
   }
 }
 
-/** Executes an agreement write only after its current scope and grants are locked and revalidated. */
 export const executeFreshAuthorizedAgreementWrite = async <T>(
   event: H3Event,
   db: Kysely<Database>,
@@ -146,7 +142,6 @@ export const executeFreshAuthorizedAgreementWrite = async <T>(
     lockAttempt += 1
     try {
       return await db.transaction().execute(async trx => {
-        // Global protected-write order starts with the caller's grant graph.
         const authContext = await requireFreshAuthContext(event, trx, { lockUserIds: options.lockUserIds })
         const relatedContext = options.relatedAgreementId
           ? await resolveAgreementScopeContext(options.relatedAgreementId, trx)
@@ -198,7 +193,6 @@ export const executeFreshAuthorizedAgreementWrite = async <T>(
         })
 
         if (options.relatedAgreementId) {
-          // Reciprocal links take every scope and Agreement lock in the same order.
           await trx.selectFrom('Funding_Case_Agreement_Profile').select('id')
             .where('id', 'in', [agreementId, options.relatedAgreementId])
             .where('_deleted', '=', false).orderBy('id').forUpdate().execute()
@@ -232,8 +226,6 @@ export const executeFreshAuthorizedAgreementWrite = async <T>(
         if (!agreementScopeMatches(lockContext, currentContext)) {
           throw new AgreementWriteScopeChanged(currentContext)
         }
-        // Resolve stale owner hints before rejecting the matched Agency. Its
-        // share lock keeps the nondeleted parent stable through the callback.
         if (!agency) {
           return await throwApiError(event, {
             statusCode: 404,

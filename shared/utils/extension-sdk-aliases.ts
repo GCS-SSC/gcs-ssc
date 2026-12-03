@@ -1,11 +1,5 @@
 import { resolve } from 'node:path'
 
-/**
- * Resolves local SDK source aliases for host and extension tooling.
- *
- * @param rootDir - Repository root directory.
- * @returns Alias map keyed by SDK import specifier.
- */
 export const sdkAliases = (rootDir: string): Record<string, string> => ({
   '@gcs-ssc/extensions/money': resolve(rootDir, 'packages/gcs-ssc-extensions/src/money.ts'),
   '@gcs-ssc/extensions/server': resolve(rootDir, 'packages/gcs-ssc-extensions/src/server.ts'),

@@ -5,19 +5,11 @@ import { useGuidedHelpDiscovery } from '~/composables/useGuidedHelpDiscovery'
 const { t, locale } = useI18n()
 const { items, loading, active, requestedGuideId } = useGuidedHelpDiscovery()
 const open = ref(false)
-/** Distinguish eligible agency publications on collection screens.
- * @param item Published catalog guide.
- * @returns Localized title and agency when supplied by collection discovery.
- */
 const guideLabel = (item: (typeof items.value)[number]) => {
   const language = locale.value === 'fr' ? 'fr' : 'en'
   const agency = item.agencyName?.[language]
   return item.document.title[language] + (agency ? ` — ${agency}` : '')
 }
-/**
- * Start a chosen guide through the launch authorization boundary.
- * @param id Agency catalog guide identity.
- */
 const launch = (id: string) => {
   open.value = false
   requestedGuideId.value = id

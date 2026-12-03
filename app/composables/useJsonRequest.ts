@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
 

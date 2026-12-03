@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Temporary coverage while extension operation helpers receive complete documentation. */
 import type { Kysely } from 'kysely'
 import type { AuthContext } from '~~/server/utils/authorize'
 import {
@@ -52,7 +51,6 @@ const canAccessExtensionOperation = async (
   rbac: GcsExtensionRbacRequirement
 ) => await canAccessExtensionEntity(authContext, rbac, entityContext, db)
 
-/** Lists enabled agreement-create descriptors permitted by role; activation retains assignment prerequisites. */
 export const listExtensionCreateActionItems = async (
   db: Kysely<Database>,
   authContext: AuthContext,
@@ -94,7 +92,6 @@ export const listExtensionCreateActionItems = async (
   return items
 }
 
-/** Lists payment-amount calculators enabled for the entity and permitted by canAccessExtensionOperation. */
 export const listExtensionPaymentAmountCalculatorItems = async (
   db: Kysely<Database>,
   authContext: AuthContext,

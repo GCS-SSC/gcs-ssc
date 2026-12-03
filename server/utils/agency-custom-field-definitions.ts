@@ -2,12 +2,6 @@ import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { AgencyCustomFieldDefinition } from '~~/shared/types/schemas/agreement-custom-fields'
 
-/**
- * Reads portable Agency field definitions for Workflow condition authoring.
- * @param db - Current database transaction.
- * @param agencyId - Owning Agency.
- * @returns Live Agency definitions and options, including inactive options for labels.
- */
 export const readAgencyCustomFieldDefinitions = async (
   db: Kysely<Database>, agencyId: string
 ): Promise<AgencyCustomFieldDefinition[]> => {

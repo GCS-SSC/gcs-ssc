@@ -25,11 +25,6 @@ const initialNewItem = {
   egcs_ay_inversename_fr: null
 }
 
-/**
- * Initializes or clears the reverse role on an unsaved definition.
- * @param state Current modal draft.
- * @param directional Whether to author a distinct reverse role.
- */
 const setDirectional = (state: Partial<AgencyProponentRelationshipTypeItem>, directional: boolean) => {
   const inverseValue = directional ? '' : null
   state.egcs_ay_inversecode = inverseValue

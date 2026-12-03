@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Multi-Agreement credit memo authority remains explicit through runtime children. */
 import type { Kysely } from 'kysely'
 import type { AssignableEntityType, Database } from '~~/shared/types/database'
 import type { AbilityAction } from '~~/shared/utils/abilities'

@@ -24,11 +24,6 @@ const workspaceRequest = useResourceRequest<{ items: ExtensionAgencyWorkspaceLis
   identity: () => JSON.stringify([extensionKey.value, agencyId.value, user.value?.id, permissionRevision.value]),
   refreshData: 'clear',
   failureData: 'clear',
-  /**
-   * Loads the authorized current workspace.
-   * @param signal - Owning request cancellation.
-   * @returns Current workspace evidence.
-   */
   load: async signal => {
     const response = await fetch(getClientRequestUrl('/api/extensions/workspaces'), { signal })
     if (!response.ok) throw new Error('Workspace list request failed')
@@ -39,11 +34,6 @@ const registryRequest = useResourceRequest<{ items: ExtensionAgencyRegistryItem[
   identity: () => JSON.stringify([extensionKey.value, agencyId.value, user.value?.id, permissionRevision.value]),
   refreshData: 'clear',
   failureData: 'clear',
-  /**
-   * Loads the authorized current workspace.
-   * @param signal - Owning request cancellation.
-   * @returns Current workspace evidence.
-   */
   load: async signal => {
     const response = await fetch(getClientRequestUrl(`/api/extensions/agency/${agencyId.value}`), { signal })
     if (!response.ok) throw new Error('Agency extension registry request failed')

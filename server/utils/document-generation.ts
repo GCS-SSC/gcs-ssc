@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { DocumentRenderBudgetError } from './document-render-budget'
 import { DocumentConditionError } from './document-conditions'
 import { DocumentConversionError, getFallbackValue, valueOrFallback, renderDocument } from './document-rendering'
@@ -66,11 +65,6 @@ export const readDocumentStoredFile = async (
 export const formatDocumentMoney = (value: Money, language: Language_Preference = 'eng'): string =>
   formatMoneyText(value, language === 'fra' ? 'fr-CA' : 'en-US')
 
-/**
- * Serializes exact minor-unit money as major-unit decimal text for document templates.
- * @param value - Prepared document context, including host or extension monetary values.
- * @returns Template data with display amounts independent of persistence units.
- */
 const documentMoneyText = (value: unknown): unknown => {
   if (isCanonicalMoney(value)) return majorMoneyText(value)
   if (Array.isArray(value)) return value.map(documentMoneyText)
@@ -1137,7 +1131,6 @@ export const hydrateCloseoutDocumentRenderInput = async (
   db: Kysely<Database>
 ) => {
   const input = await hydrateAgreementDocumentRenderInput(event, snapshot, language, db)
-  // Host Closeout fields retain precedence over extension fields, as in the original renderer.
   const context = deepMergeContext(input.context, { closeout: snapshot.closeoutContext })
   return {
     ...input,

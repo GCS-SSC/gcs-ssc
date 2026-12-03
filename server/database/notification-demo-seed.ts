@@ -24,11 +24,6 @@ const config = {
   ]
 }
 
-/**
- * Seeds demo setup without a usable credential or external service calls.
- * @param db - Owning demo-seed database or transaction.
- * @param rootKey - Encryption key shared with the development runtime.
- */
 export const seedNotificationDemo = async (
   db: Kysely<Database>,
   rootKey: string = process.env.GCS_EXTENSION_SECRETS_KEY ?? DEMO_EXTENSION_SECRETS_KEY

@@ -1,5 +1,4 @@
 import { applyOfficialReviewClauses } from './review-agreement-clauses'
-/* eslint-disable jsdoc/require-jsdoc -- canonical approval orchestration adapter */
 import { sql, type Kysely, type Transaction } from 'kysely'
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
 import { RUNTIME_TERMINAL_STATES, type RuntimeState } from '~~/shared/constants/system-lifecycle'

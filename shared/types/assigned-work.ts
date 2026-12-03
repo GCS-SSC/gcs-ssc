@@ -1,7 +1,6 @@
 import type { AssignableEntityType } from './schemas'
 import type { BusinessRecordStateFields } from './business-record-state'
 
-/** Open personal casework projected for the home dashboard. */
 export type AssignedWorkItem = BusinessRecordStateFields & {
   entity_id: string
   entity_type: AssignableEntityType
@@ -27,7 +26,6 @@ export type AssignedWorkItem = BusinessRecordStateFields & {
   variant: string | null
 }
 
-/** Claimable or claimed review and approval work projected for the home dashboard. */
 export type GroupWorkItem = {
   kind: 'review' | 'recommendation' | 'data_collection' | 'additional_reviewer' | 'approval' | 'intake'
   id: string

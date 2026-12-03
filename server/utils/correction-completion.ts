@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Corrections use the established independent Completion adapter and protected Agreement transaction. */
 import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'

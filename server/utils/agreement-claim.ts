@@ -1,7 +1,6 @@
 import { recordSubmissionEditComments } from './agreement-submission-edit-comments'
 import { assertLinkedSubmissionActionAllowed } from './agreement-linked-submission-access'
 import { assertAgreementCurrency, assertCurrencyMoneyValues, resolveAgreementCurrency } from '~~/server/utils/agreement-currency'
-/* eslint-disable jsdoc/require-jsdoc -- Existing exported claim helpers are intentionally documented by their descriptive names. */
 import { createHash } from 'node:crypto'
 import { getRouterParam, type H3Event } from 'h3'
 import { sql, type Kysely, type Selectable, type Transaction } from 'kysely'
@@ -70,19 +69,6 @@ export type AgreementClaimAggregateCreateResult =
   | CreatedAgreementClaimResult
   | Exclude<GcsExtensionAgreementClaimCreateResult, { status: 'created' }>
 
-/**
- * Creates a Claim, all supplied lines, and its creator assignment atomically.
- *
- * @param trx - Existing transaction that already holds fresh Agreement authorization and locks.
- * @param input - Host SDK Claim aggregate input.
- * @param agencyId - Freshly resolved owning Agency.
- * @param creatorId - Active Common User identity for the authenticated actor.
- * @param receipt - External Submission custom field validation context.
- * @param receipt.event - Localized source request.
- * @param receipt.answers - Supplied external answers.
- * @param event - Localized request for an ordinary Draft creation.
- * @returns Created identities or the stable unavailable result detected under lock.
- */
 export const createAgreementClaimAggregate = async (
   trx: Transaction<Database>,
   input: AgreementClaimAggregateCreateInput,
@@ -709,7 +695,6 @@ const validateAgreementClaimLineItemPatchReferences = async (
   }
 
   if (patchKeys.length === 1 && patchValues.egcs_fc_fundingsources?.length === 0) {
-    // A retired budget reference may keep the line while its former sources are removed.
     return { nextClaimId }
   }
 
@@ -848,7 +833,6 @@ export const syncAgreementClaimEditingStatus = async (
   _db: AgreementClaimDb,
   _claimId: string
 ) => {
-  // Ordinary edits preserve the Agency-configured business status.
 }
 
 export const patchAgreementClaimForRoute = async (
@@ -1479,15 +1463,6 @@ const compareDatabaseIds = (left: string, right: string): number => {
   return leftId < rightId ? -1 : leftId > rightId ? 1 : 0
 }
 
-/**
- * Sum the amounts contributed by successful sibling reconciliations.
- *
- * @param db - Database or the caller's write transaction.
- * @param claimId - Claim that owns the reconciliation.
- * @param reconcileId - Reconciliation excluded from the history.
- * @param currency - Owning Agreement currency.
- * @returns Exact totals keyed by Claim line ID.
- */
 export const readPreviouslyReconciledAmounts = async (
   db: Kysely<Database>,
   claimId: string,
@@ -1581,7 +1556,6 @@ export const reconcileAllAgreementClaimAmounts = async (
         }
         const overwriteCount = changes.filter(line => line.saved !== null).length
         if (overwriteCount > 0) {
-          // The same snapshot must still be current when the user confirms.
           const expectedConfirmation = createHash('sha256')
             .update(JSON.stringify([reconcileId, changes]))
             .digest('hex')
@@ -1777,7 +1751,6 @@ export const syncAgreementClaimReconcileEditingStatus = async (
   _db: AgreementClaimDb,
   _reconcileId: string
 ) => {
-  // Ordinary reconciliation edits preserve both parent and child business statuses.
 }
 
 export const resolveAgreementClaimReconcileRuntimeContext = async (

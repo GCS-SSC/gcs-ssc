@@ -1,10 +1,6 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../shared/types/database'
 
-/**
- * Installs row ownership capture, including SQL executed outside host route helpers.
- * @param db Migration transaction.
- */
 export const installAuditOwnershipCapture = async (db: Kysely<Database>): Promise<void> => {
   await sql`
 CREATE OR REPLACE FUNCTION audit.accumulate_statement_scope(incoming jsonb, evidence_kind text) RETURNS void LANGUAGE plpgsql AS $$
@@ -51,9 +47,9 @@ CREATE OR REPLACE FUNCTION audit.snapshot_actor_context() RETURNS trigger LANGUA
       first_statement boolean := nullif(current_setting('app.audit_statement_metadata',true),'') IS NULL;
     BEGIN
       IF current_setting('app.audit_bootstrap',true)='on' THEN RETURN NULL; END IF;
-      -- A statement targeting a partitioned parent can write any physical leaf.
-      -- Apply the union of enabled parent/leaf exclusions so the parent metadata
-      -- envelope can never expose a value forbidden by a stricter leaf policy.
+
+
+
       WITH RECURSIVE relations(oid) AS (
         SELECT TG_RELID
         UNION ALL
@@ -87,8 +83,8 @@ CREATE OR REPLACE FUNCTION audit.snapshot_actor_context() RETURNS trigger LANGUA
           INTO filtered FROM jsonb_array_elements(candidate->'sql') WITH ORDINALITY entries(binding,ordinal);
         PERFORM set_config('app.audit_inputs',filtered::text,true);
       END IF;
-      -- Resolve attempted zero-row writes in this STABLE business snapshot, never
-      -- from the driver's earlier ownership lookup. Matched row evidence wins.
+
+
       IF first_statement AND write_predicate->>'table'=table_identity
         AND current_setting('app.audit_capture_access_ownership',true)='on' THEN
         owner_rule := audit.ownership_registry()->table_identity;
@@ -106,7 +102,7 @@ CREATE OR REPLACE FUNCTION audit.snapshot_actor_context() RETURNS trigger LANGUA
                   write_scopes := write_scopes || '[{"type":"unresolved","reason":"ownership_update_expression"}]'::jsonb;
                 END IF;
               ELSIF owner_rule->>'kind' NOT IN ('agency','parent','global','actor-agencies') THEN
-                -- Complex polymorphic/switch projections need a complete row.
+
                 write_scopes := write_scopes || '[{"type":"unresolved","reason":"ownership_update_requires_rows"}]'::jsonb;
                 EXIT;
               END IF;
@@ -118,7 +114,7 @@ CREATE OR REPLACE FUNCTION audit.snapshot_actor_context() RETURNS trigger LANGUA
       IF actor IS NULL THEN RETURN NULL; END IF;
       snapshot := nullif(current_setting('app.audit_actor_agencies',true),'')::jsonb;
       IF query_key IS NOT NULL AND snapshot->>'queryId'=query_key AND snapshot->>'actor'=actor THEN RETURN NULL; END IF;
-      -- Minimal bootstrap databases can install capture before the authentication schema.
+
       IF to_regclass('public.user_role_assignment') IS NULL THEN RETURN NULL; END IF;
       SELECT coalesce(array_agg(DISTINCT r.agency_id::text ORDER BY r.agency_id::text),'{}') INTO agencies
         FROM public.user_role_assignment a
@@ -222,10 +218,6 @@ CREATE OR REPLACE FUNCTION audit.capture_change() RETURNS trigger LANGUAGE plpgs
   `.execute(db)
 }
 
-/**
- * Install capture for all application tables, including cleanup work and migration journals.
- * @param db Migration transaction.
- */
 export const installAuditCaptureReconciliation = async (db: Kysely<Database>): Promise<void> => {
   await sql`
     CREATE OR REPLACE FUNCTION audit.reconcile_capture() RETURNS void LANGUAGE plpgsql AS $$
@@ -247,9 +239,9 @@ export const installAuditCaptureReconciliation = async (db: Kysely<Database>): P
               AND existing.excluded_columns @> excluded)
           ON CONFLICT (table_schema, table_name) DO UPDATE
           SET excluded_columns = ARRAY(SELECT DISTINCT unnest(audit.capture_policy.excluded_columns || EXCLUDED.excluded_columns));
-        -- Replacing a correct trigger takes a table DDL lock. Online extension
-        -- publication already holds agency row locks; doing that on unrelated
-        -- tables can deadlock another publisher waiting for its advisory lock.
+
+
+
         FOR expected IN SELECT * FROM (VALUES
           ('audit_statement_context',30,'audit.snapshot_actor_context()',
             'BEFORE INSERT OR UPDATE OR DELETE','STATEMENT'),

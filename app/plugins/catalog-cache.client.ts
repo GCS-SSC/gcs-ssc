@@ -7,19 +7,15 @@ export default defineNuxtPlugin({
   name: 'catalog-cache',
   enforce: 'pre',
   dependsOn: ['nuxt:router'],
-  /**
-   * Installs the browser boundary before page and control requests start.
-   * @param nuxtApp - Application router and plugin lifecycle.
-   */
   setup: nuxtApp => {
     let storage: Storage | undefined
     try {
       storage = window.localStorage
-    } catch { /* Restricted storage still permits an in-memory check. */ }
+    // eslint-disable-next-line no-empty
+    } catch { }
     const session = authClient.useSession()
     const client = createCatalogCacheClient({
       storage,
-      /** Waits for Better Auth's existing session query before identifying a catalog request. */
       waitForIdentity: async () => {
         if (!session.value.isPending) return
         await new Promise<void>(resolve => {

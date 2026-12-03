@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc -->
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
 import { useLocalRowEditor } from '~/composables/useLocalRowEditor'

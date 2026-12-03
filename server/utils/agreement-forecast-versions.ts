@@ -2,13 +2,6 @@ import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { loadAgreementBudgetManagement } from './agreement-funding-breakdown'
 
-/**
- * Allocates the next header version under the caller's Agreement write lock, retaining deleted history.
- * @param trx - Authorized transaction holding the Agreement write lock.
- * @param agreementId - Owning Agreement identifier.
- * @param fiscalYearId - Stable budget fiscal-year identity.
- * @returns Next server-assigned version as exact bigint text.
- */
 export const nextAgreementForecastVersion = async (
   trx: Transaction<Database>,
   agreementId: string,
@@ -26,14 +19,6 @@ export const nextAgreementForecastVersion = async (
   return row.version
 }
 
-/**
- * Copies the active Forecast's breakdown into a draft under the current Stream mode.
- * @param trx - Authorized transaction holding the Agreement write lock.
- * @param agreementId - Owning Agreement identifier.
- * @param fiscalYearId - Stable budget fiscal-year identity.
- * @param forecastId - Newly inserted inactive draft Forecast.
- * @returns Whether source rows were omitted from the new draft.
- */
 export const copyActiveAgreementForecastLines = async (
   trx: Transaction<Database>,
   agreementId: string,
@@ -93,13 +78,6 @@ export const copyActiveAgreementForecastLines = async (
   return otherFundingOmitted
 }
 
-/**
- * Checks permanent Forecast numbering history before changing or removing a budget fiscal year.
- * @param db - Locked Agreement write transaction.
- * @param agreementId - Owning Agreement identifier.
- * @param fiscalYearId - Stable budget fiscal-year identity.
- * @returns Whether any Forecast, including deleted history, belongs to this fiscal year.
- */
 export const hasAgreementFiscalYearForecastHistory = async (
   db: Kysely<Database> | Transaction<Database>,
   agreementId: string,
@@ -113,13 +91,6 @@ export const hasAgreementFiscalYearForecastHistory = async (
   .where(sql<string>`COALESCE(${sql.ref('Funding_Case_Agreement_Budget_Fiscal_Year.egcs_fc_originalbudgetfiscalyear')}, ${sql.ref('Funding_Case_Agreement_Budget_Fiscal_Year.id')})`, '=', fiscalYearId)
   .executeTakeFirst())
 
-/**
- * Protects Forecast year identity when an approved amendment replaces the current budget.
- * @param trx - Authorized promotion transaction holding the Agreement lock.
- * @param agreementId - Owning Agreement identifier.
- * @param budgetVersionId - Approved snapshot about to supply the new current budget.
- * @returns Whether all permanent Forecast fiscal-year identities remain in the proposed budget.
- */
 export const agreementForecastYearsRetained = async (
   trx: Transaction<Database>,
   agreementId: string,

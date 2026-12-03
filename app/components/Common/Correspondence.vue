@@ -99,11 +99,6 @@ const draftSchema = computed(() => {
   }, { path: ['correspondenceAt'], error: 'validation.request_reply_before_question' })
 })
 
-/**
- * Copies contact details into the draft without retaining a contact relationship.
- * @param owner - Draft that opened this lookup.
- * @param items - Resolved lookup items for the current selection.
- */
 const autofillContact = (owner: NonNullable<typeof draft.value>, items: AdminCommonLookupResponseItem[]) => {
   const selected = savedContact.value
   if (!selected || autofilledContact === selected || !editorOpen.value || draft.value !== owner || pending.value) return
@@ -114,11 +109,6 @@ const autofillContact = (owner: NonNullable<typeof draft.value>, items: AdminCom
   owner.contactEmail = typeof item.egcs_cn_email === 'string' ? item.egcs_cn_email : ''
 }
 
-/**
- * Reads the current form's native file selection.
- * @param owner - Draft that rendered this picker.
- * @param event - Native file input change.
- */
 const selectFiles = (owner: NonNullable<typeof draft.value>, event: Event) => {
   if (event.target instanceof HTMLInputElement) setFiles(owner, Array.from(event.target.files ?? []))
 }

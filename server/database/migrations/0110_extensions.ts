@@ -1,9 +1,7 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-// Clean-cutover baseline: extensions. Edit this subject directly.
 
-/** Installs the current up definitions for this subject on a fresh database. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE SCHEMA "extensions";
@@ -120,7 +118,6 @@ ALTER SEQUENCE "extensions"."stream_configuration_id_seq" OWNED BY "extensions".
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installForeignKeys definitions for this subject on a fresh database. */
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 ALTER TABLE "extensions"."agency_enablement" ADD CONSTRAINT "agency_enablement_agency_id_fkey" FOREIGN KEY (agency_id) REFERENCES "Agency_Profile"(id) ON DELETE RESTRICT;

@@ -2,12 +2,6 @@ import { defineEventHandler, getRouterParam } from 'h3'
 import { authorizeTransferPaymentStreamResource } from '~~/server/utils/transfer-payment-route-authorization'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 // eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentStreamResource
 export default defineEventHandler(async event => {
   const profileId = getRouterParam(event, 'id')

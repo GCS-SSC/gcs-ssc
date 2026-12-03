@@ -32,12 +32,6 @@ interface TransferPaymentStreamSetupPatchRouteContext extends TransferPaymentStr
   streamContext: TransferPaymentAmendmentTypeScopeContext
 }
 
-/**
- * Checks whether a route id resolution produced all expected route params.
- *
- * @param value - Candidate route id result.
- * @returns True when all route ids are available.
- */
 const isTransferPaymentStreamSetupRouteIds = (value: unknown): value is TransferPaymentStreamSetupRouteIds => {
   return typeof value === 'object'
     && value !== null
@@ -49,12 +43,6 @@ const isTransferPaymentStreamSetupRouteIds = (value: unknown): value is Transfer
     && typeof value.childId === 'string'
 }
 
-/**
- * Checks whether stream setup preparation returned route context instead of an API error response.
- *
- * @param value - Candidate route context.
- * @returns True when the route can continue with stream setup mutation logic.
- */
 export const isTransferPaymentStreamSetupPatchRouteContext = (value: unknown): value is TransferPaymentStreamSetupPatchRouteContext => {
   return isTransferPaymentStreamSetupRouteIds(value)
     && 'streamContext' in value
@@ -62,13 +50,6 @@ export const isTransferPaymentStreamSetupPatchRouteContext = (value: unknown): v
     && value.streamContext !== null
 }
 
-/**
- * Reads the transfer payment profile, stream, and child ids required by stream setup PATCH routes.
- *
- * @param event - The active H3 event.
- * @param childParam - Router param name for the child setup record id.
- * @returns The resolved ids.
- */
 export const requireTransferPaymentStreamSetupRouteIds = async (
   event: H3Event,
   childParam: string
@@ -91,14 +72,6 @@ export const requireTransferPaymentStreamSetupRouteIds = async (
   return { profileId, streamId, childId }
 }
 
-/**
- * Resolves stream scope for stream setup PATCH routes.
- *
- * @param event - The active H3 event.
- * @param db - Database connection.
- * @param options - Route setup options.
- * @returns The route ids and stream context.
- */
 export const prepareTransferPaymentStreamSetupPatchRoute = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -122,15 +95,6 @@ export const prepareTransferPaymentStreamSetupPatchRoute = async (
   }
 }
 
-/**
- * Resolves a stream setup child record and throws the route-specific not found error when absent.
- *
- * @param event - The active H3 event.
- * @param query - Child lookup query promise.
- * @param code - Stable API error code.
- * @param key - Localized translation key.
- * @returns The resolved child row.
- */
 export const assertTransferPaymentStreamSetupExists = async <T>(
   event: H3Event,
   query: Promise<T | undefined>,
@@ -146,13 +110,6 @@ export const assertTransferPaymentStreamSetupExists = async <T>(
   return row
 }
 
-/**
- * Reads and validates a PATCH body for a stream setup route.
- *
- * @param event - The active H3 event.
- * @param schema - Zod schema for the PATCH payload.
- * @returns The validated payload.
- */
 export const readTransferPaymentStreamSetupPatchBody = async <TSchema extends z.ZodTypeAny>(
   event: H3Event,
   schema: TSchema
@@ -164,13 +121,6 @@ export const readTransferPaymentStreamSetupPatchBody = async <TSchema extends z.
   return payload
 }
 
-/**
- * Executes a stream setup update and preserves transfer-payment unique constraint error mapping.
- *
- * @param event - The active H3 event.
- * @param query - Update query promise.
- * @returns The updated row.
- */
 export const executeTransferPaymentStreamSetupUpdate = async <T>(
   event: H3Event,
   query: Promise<T>

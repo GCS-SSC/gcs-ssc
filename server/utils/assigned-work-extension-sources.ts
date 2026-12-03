@@ -1,10 +1,6 @@
 import { sql, type RawBuilder } from 'kysely'
 import { getRegisteredExtensions, loadExtensionLifecycleEntity } from './extensions'
 
-/**
- * Builds canonical, enabled qualified-source bindings against the caller's base_work CTE.
- * @returns SQL projecting available typed source identities and their canonical owner identities.
- */
 export const buildAssignedWorkExtensionSources = async (): Promise<RawBuilder<unknown>> => {
   const extensions = await getRegisteredExtensions()
   const definitions = await Promise.all(extensions.flatMap(extension =>

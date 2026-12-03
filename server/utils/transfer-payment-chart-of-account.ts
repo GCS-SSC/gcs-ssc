@@ -3,13 +3,6 @@ import type { Database } from '~~/shared/types/database'
 
 type DbClient = Kysely<Database> | Transaction<Database>
 
-/**
- * Checks whether Commitment, AR or Credit Memo casework uses a Stream chart entry.
- *
- * @param db - Active database client or transaction.
- * @param chartOfAccountId - Chart entry to delete.
- * @returns Whether an active agreement line references the chart entry.
- */
 export const hasActiveStreamChartCasework = async (
   db: DbClient,
   chartOfAccountId: string

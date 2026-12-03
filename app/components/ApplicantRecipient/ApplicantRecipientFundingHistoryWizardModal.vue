@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useActionContext, type CapturedActionContext } from '~/composables/useActionContext'
 import { useFormSession } from '~/composables/useFormSession'
-/* eslint-disable jsdoc/require-jsdoc -- local wizard event helpers are self-documenting and not public APIs */
 import { computed, nextTick, onScopeDispose, ref, shallowRef, useId, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { FormError } from '#ui/types'

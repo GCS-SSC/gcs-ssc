@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { sql, type Kysely, type Selectable, type Transaction } from 'kysely'
 import { readPublicationMetadataBatch } from './system-publication'
 import { publishedAttachmentPolicy, publishedStepAttachmentPolicy } from './approval-template-versioning'
@@ -334,14 +333,6 @@ export const getApprovalTemplate = async (
   return templates.find(item => String(item.id) === templateId) ?? null
 }
 
-/**
- * Merges patch-shaped nested children with their current parent-owned records.
- * Returns null when any supplied child identifier belongs outside the aggregate.
- *
- * @param existing - Current aggregate loaded under the template scope lock.
- * @param patch - Validated patch-shaped template input.
- * @returns Parent-merged persistence input, or null for an ownership mismatch.
- */
 export const mergeApprovalTemplatePatch = (
   existing: ApprovalTemplateItem,
   patch: ApprovalTemplatePatch
@@ -549,8 +540,6 @@ const syncCertifications = async (
     }
   }
 
-  // Release the active name/order indexes inside the caller's transaction. Only
-  // IDs proven active in this step above can be restored; omitted rows stay deleted.
   await softDeleteCertifications(db, stepId, [...existingIds])
 
   for (const certification of certifications) {
@@ -603,8 +592,6 @@ const syncAdditionalApprovalCertifications = async (
     }
   }
 
-  // Release active name/order slots in the caller's transaction. Only IDs
-  // proven active in this template above can be restored; omissions stay deleted.
   if (existingIds.size > 0) {
     await db
       .updateTable('Common_Certification')

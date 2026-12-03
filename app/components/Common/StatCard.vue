@@ -17,7 +17,6 @@ const { title, value, icon, color, trend, progress } = defineProps<{
       body: 'p-8',
       root: 'ring-1 ring-zinc-200 dark:ring-zinc-800 bg-white dark:bg-zinc-900 transition-all hover:shadow-xl hover:-tranzinc-y-2 duration-300'
     }">
-    <!-- Background subtle pattern/icon -->
     <UIcon
       :name="icon"
       class="absolute -right-8 -bottom-8 size-40 -rotate-12 text-zinc-50 transition-transform duration-500 group-hover:rotate-0 dark:text-zinc-800/20" />

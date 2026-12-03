@@ -5,12 +5,6 @@ type BusinessRecordStatus = {
   isCompleted?: boolean
 }
 
-/**
- * Resolves client-side business mutability from the Agency catalog and immutable completion evidence.
- * Unknown statuses remain locked until the authenticated catalog finishes loading.
- *
- * @returns Status-definition lookup and business-record lock helpers.
- */
 export const useBusinessStatusState = () => {
   const catalog = useStatusCatalog()
   void catalog.load()

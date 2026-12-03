@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- exported schema helpers are self-descriptive */
 import type {
   AssessmentDefinitionEditorState,
   AssessmentImpactorRow,

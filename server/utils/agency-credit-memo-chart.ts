@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agency chart links use the existing fresh Agency catalog transaction. */
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
 import type { Database, Currency_Codes } from '~~/shared/types/database'

@@ -8,12 +8,6 @@ const decode = (value: string): string => value.replace(/&(#x[0-9a-f]+|#\d+|amp|
 })
 const encode = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/**
- * Normalizes tags across Word runs without changing paragraph/list properties.
- * @param xml - A Word XML part.
- * @param conditions - Compiled expressions shared by this render.
- * @returns XML with canonical tags and preserved formatting.
- */
 export const prepareWordConditionTags = (xml: string, conditions: CompiledDocumentConditions): string => {
   const nodes: TextNode[] = []
   let text = ''
@@ -50,7 +44,7 @@ export const prepareWordConditionTags = (xml: string, conditions: CompiledDocume
     const tag = original.trim().replace(/^([#/^])\s+/u, '$1')
     if (end === text.length) {
       if (/^#if\b/.test(tag)) throw new DocumentConditionError('syntax', tag.slice(3).trim())
-      break // Preserve ordinary malformed tags for Docxtemplater's existing validation.
+      break
     }
     cursor = end + (double ? 2 : 1)
     let replacement: string | undefined = double ? `{${tag}}` : undefined

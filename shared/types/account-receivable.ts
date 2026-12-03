@@ -71,7 +71,6 @@ export type AccountReceivableOffsetMemoApplication = {
 export type AccountReceivableOffsetMemoLine = {
   id: string
   egcs_fc_linenumber: number
-  /** Historical read-only offset evidence may lack a selection; every new persisted line requires one. */
   egcs_fc_transferpaymentstreamchartofaccount: string | null
   egcs_fc_creditmemochartofaccount: string
   egcs_fc_creditmemoaccountingdimensions: JsonValue

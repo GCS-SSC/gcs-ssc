@@ -59,11 +59,6 @@ export default defineEventHandler(async event => {
     return update
   }, {
     action: 'create',
-    /**
-     * Resolves and locks the monitor aggregate owning the requested follow-up.
-     * @param trx Active protected-write transaction.
-     * @returns Exact monitor target, or null when the follow-up no longer exists.
-     */
     assignmentTarget: async trx => {
       const followup = await trx.selectFrom('Funding_Case_Agreement_Monitor_Followup')
         .select('egcs_fc_fundingagreementmonitor')

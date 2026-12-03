@@ -39,8 +39,6 @@ export default defineNitroPlugin(app => {
     signalClose = resolve
   })
 
-  // Generation acquisition can await an older generation's retirement. Local jobs
-  // never wait for that acquisition, and a late acquisition is released on close.
   void acquireDbLease().then(async acquired => {
     if (!isRunning()) await acquired.release()
     else database = { kind: 'ready', lease: acquired }
@@ -49,7 +47,6 @@ export default defineNitroPlugin(app => {
     console.error('Queue database acquisition failed', error)
   })
 
-  /** Offers shared cycles without blocking local work on primary database availability. */
   const tickCluster = async (): Promise<void> => {
     if (database.kind !== 'ready') return
     const currentLease = database.lease
@@ -83,10 +80,6 @@ export default defineNitroPlugin(app => {
     }
   }
 
-  /**
-   * Offers every process and cluster queue level through one timer.
-   * @returns After dispatching work and scheduling the next polling cycle.
-   */
   const poll = (): void => withSystemAudit(() => {
     if (!isRunning()) return
     for (const handler of getRegisteredQueueHandlers(app)) {
@@ -123,7 +116,6 @@ export default defineNitroPlugin(app => {
       }
     }
   })
-  // Starting on the next event-loop turn lets startup plugins register first.
   const timer = setTimeout(poll, 0)
   runner = { kind: 'polling', timer }
   timer.unref?.()

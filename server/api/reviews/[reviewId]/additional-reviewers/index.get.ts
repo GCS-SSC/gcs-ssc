@@ -51,8 +51,6 @@ export default defineEventHandler(async (event): Promise<AdditionalReviewersResp
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
-  // Additional reviewers are stored against the executable runtime entity, but visibility still
-  // resolves through the same parent-entity read gate as the assessment itself.
   try {
     await authorizeReviewRuntimeAction(event, 'read_assessment', executableContext.runtimeEntity)
   } catch (error: unknown) {

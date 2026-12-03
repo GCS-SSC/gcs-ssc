@@ -50,11 +50,6 @@ const {
 type IndicatorForm = Partial<TransferPaymentPerformanceIndicatorItem & { egcs_tp_transferpaymentoutcome?: string }>
 
 const indicatorModal = useCrudModal<TransferPaymentPerformanceIndicatorRow, IndicatorForm>({
-  /**
-   * Factory function that creates a new performance indicator form state with pre-selected outcome.
-   *
-   * @returns A partial performance indicator object.
-   */
   createState: () => ({
     ...(selectedOutcomeId.value && selectedOutcomeId.value !== 'all'
       ? { egcs_tp_transferpaymentoutcome: selectedOutcomeId.value }
@@ -65,14 +60,12 @@ const indicatorModal = useCrudModal<TransferPaymentPerformanceIndicatorRow, Indi
 
 const isIndicatorModalOpen: Ref<boolean> = indicatorModal.isOpen
 const selectedIndicator: Ref<IndicatorForm | null> = indicatorModal.selected
-/** Opens a new indicator only while the caller can update the Program. */
 const openCreateIndicator = () => {
   if (resourceContext.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = null
   editingOutcomeId.value = null
   indicatorModal.openCreate()
 }
-/** @param row - Indicator selected for editing. */
 const openUpdateIndicator = (row: TransferPaymentPerformanceIndicatorRow) => {
   if (resourceContext.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = String(row.id)
@@ -109,11 +102,6 @@ onScopeDispose(() => {
   indicatorModal.close()
 })
 
-/**
- * Saves the currently selected performance indicator record.
- * Performs a PATCH if the record has an ID (update), or a POST if it doesn't (new).
- * Correctly handles the association with an outcome, closes the modal, refreshes data, and provides success feedback.
- */
 const saveIndicator = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -156,13 +144,6 @@ const saveIndicator = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific performance indicator record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes indicator data and providing feedback on successful deletion.
- *
- * @param {TransferPaymentPerformanceIndicatorRow} row - The performance indicator record to be deleted.
- */
 const deleteIndicator = async (row: TransferPaymentPerformanceIndicatorRow) => {
   const targetId = String(row.id)
   const context = resourceContext.value

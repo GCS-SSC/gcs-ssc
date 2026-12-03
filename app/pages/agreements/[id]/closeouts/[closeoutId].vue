@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useFieldTooltipProvider } from '~/composables/useFieldTooltipProvider'
 import { usePageResourceError } from '~/composables/usePageResourceError'
-/* eslint-disable jsdoc/require-jsdoc -- page-local callbacks are self-descriptive */
 import { computed, onMounted, ref } from 'vue'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'
 import type { Ref } from 'vue'

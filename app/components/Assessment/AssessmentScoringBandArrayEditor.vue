@@ -8,12 +8,6 @@ const { title, fieldPath } = defineProps<{ title: string, fieldPath: string }>()
 const { t, locale } = useI18n()
 const activeLocale = computed<'en' | 'fr'>(() => locale.value === 'fr' ? 'fr' : 'en')
 
-/**
- * Returns the localized display name for an assessment scoring band.
- *
- * @param row - Assessment scoring band row.
- * @returns Localized display name.
- */
 const getBandName = (row: AssessmentBandRow) => getAssessmentLocaleLabel(
   row.label,
   activeLocale.value,

@@ -1,6 +1,5 @@
 import type { GuideDocument } from '@gcs-ssc/guided-help/contracts'
 
-/** System example showing one route per named option and an Otherwise route for Other. */
 export const agreementTypeGuide: GuideDocument = {
   formatVersion: 1,
   title: { en: 'Add an agency agreement type', fr: 'Ajouter un type d’entente à un organisme' },

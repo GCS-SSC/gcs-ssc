@@ -1,12 +1,6 @@
 import { sql, type RawBuilder, type Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 
-/**
- * Projects reference eligibility for an Agreement-Proponent row. It does not grant
- * delete authority: the write route still checks Manager, assignment and lifecycle.
- *
- * @returns SQL Boolean projection for the unaliased Agreement-Proponent table.
- */
 export const agreementApplicantRecipientCanDelete = (): RawBuilder<boolean> => sql<boolean>`
   NOT EXISTS (
     SELECT 1 FROM "Funding_Case_Agreement_Budget_Line_Item" AS budget_line
@@ -43,16 +37,6 @@ export const agreementApplicantRecipientCanDelete = (): RawBuilder<boolean> => s
   )
 `
 
-/**
- * Checks the same reference policy as the list projection under the owning
- * Agreement write lock. Relationship replacement and deletion both preserve
- * existing Agreement evidence; type-only edits retain the relationship identity.
- *
- * @param trx Active transaction holding the owning Agreement write lock.
- * @param agreementId Owning Agreement ID.
- * @param relationshipId Agreement-Proponent relationship ID.
- * @returns Whether any active Agreement item still references this Proponent.
- */
 export const isAgreementApplicantRecipientInUse = async (
   trx: Transaction<Database>,
   agreementId: string,

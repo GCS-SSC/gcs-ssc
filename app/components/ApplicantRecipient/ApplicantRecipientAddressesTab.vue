@@ -51,12 +51,6 @@ const getNumericFieldModelValue = (state: ApplicantRecipientAddressForm, key: Nu
   return String(state[key] ?? '')
 }
 
-/**
- * Preserves bigint text while retaining numeric values for smaller integer fields.
- * @param state - Current address draft.
- * @param key - Address field being edited.
- * @param value - Exact input text.
- */
 const updateNumericFieldValue = (state: ApplicantRecipientAddressForm, key: NumericAddressField, value: string) => {
   if (key === 'egcs_cn_gcaddressid') {
     state[key] = value === '' ? undefined : value

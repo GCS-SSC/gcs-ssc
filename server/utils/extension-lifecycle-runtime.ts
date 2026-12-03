@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- public host bridge is covered by lifecycle contract tests */
 import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
 import type { Database, Entity_Type } from '~~/shared/types/database'
@@ -51,16 +50,6 @@ export const authorizeExtensionLifecycleRead = async (
   return allowed ? auth : await forbidden(event)
 }
 
-/**
- * Runs an extension lifecycle mutation under the host-owned fresh authorization,
- * canonical lifecycle-scope/owner/entity locks, and exact-assignment contract.
- * @param event - Active request event.
- * @param initial - Initially resolved adapter target used to plan locks.
- * @param work - Mutation executed with the freshly locked adapter context.
- * @param options - Additional authorization locks acquired before fresh authorization is rebuilt.
- * @param options.lockUserIds - Application-user identifiers to lock for roster eligibility checks.
- * @returns The mutation result, or null when the target disappeared.
- */
 export const executeExtensionLifecycleWrite = async <Result>(
   event: H3Event,
   initial: ResolvedExtensionLifecycleRuntime,

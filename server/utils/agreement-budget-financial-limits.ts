@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { TransferPaymentBudgetFundingMode } from '~~/shared/types/schemas/transfer-payment'
@@ -35,7 +34,6 @@ export class AgreementBudgetFinancialLimitError extends Error {
   }
 }
 
-/** A denomination-neutral configured cap cannot be expressed in the Agreement's currency. */
 export class AgreementBudgetFinancialLimitConfigurationError extends Error {
   constructor() {
     super('The configured financial limit is not representable in the Agreement currency.')
@@ -86,18 +84,6 @@ export const findAgreementBudgetFinancialLimitViolation = (
   return stackingRatio !== null && compareScaledMoney(stacking, one, totalCost, stackingRatio) > 0 ? { kind: 'stacking' } : null
 }
 
-/**
- * Validates the complete saved version after proposed and calculated writes.
- * @param db - Owning authorized write transaction.
- * @param target - Exact Agreement, budget version and its Stream.
- * @param target.agreementId - Owning Agreement.
- * @param target.versionId - Complete proposed budget version.
- * @param target.streamId - Current authoritative Stream.
- * @param proposed - Exact calculated amounts and the pending candidate being evaluated, when applicable.
- * @param proposed.amounts - Proposed Program Funding by physical budget line ID.
- * @param proposed.totals - Proposed Total Cost by physical budget line ID.
- * @param proposed.pendingLineId - Pending row participating in this activation attempt.
- */
 export const assertAgreementBudgetFinancialLimits = async (
   db: Db,
   target: { agreementId: string, versionId: string, streamId: string },

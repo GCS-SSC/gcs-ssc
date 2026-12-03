@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Compatibility adapter signatures mirror the package-owned authorization services. */
 import {
   isRoleAbilitySubject,
   UserAbilities
@@ -12,7 +11,6 @@ import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { getActiveStructuralRoleAssignments } from './active-user-scopes'
 
-/** Builds the canonical static authorization evaluator for an active user. */
 export const defineUserAbilities = async (
   userId: string,
   db: Kysely<Database>
@@ -21,7 +19,6 @@ export const defineUserAbilities = async (
   return await repository.loadUserAbilities(userId)
 }
 
-/** Builds canonical static authorization evaluators for several active users in one repository pass. */
 export const defineUsersAbilities = async (
   userIds: string[],
   db: Kysely<Database>
@@ -30,7 +27,6 @@ export const defineUsersAbilities = async (
   return await repository.loadUsersAbilities(userIds)
 }
 
-/** Returns agency scopes contributed by active structural role assignments. */
 export const getUserAssignmentAgencyScopes = async (
   userId: string,
   db: Kysely<Database>

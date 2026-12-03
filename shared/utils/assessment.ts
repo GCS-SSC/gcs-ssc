@@ -1,7 +1,6 @@
 import { findAssessmentBand } from './assessment-scoring'
 import { assessmentValuesEqual, findAssessmentHelperBand, resolveAssessmentHelperWeight } from './assessment-helper-values'
 import { isCanonicalMoney } from './money'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- typed runtime helpers expose their contracts through explicit signatures */
 import type {
   AssessmentDefinition,
   AssessmentQuestionItem,
@@ -64,7 +63,6 @@ const COMPLETION_LABEL: EnFrLabel = {
   fr: 'Achèvement'
 }
 
-/** Rounds runtime numeric values to two decimal places. */
 const normalizeNumber = (value: number) => {
   if (!Number.isFinite(value)) {
     return 0
@@ -76,7 +74,6 @@ const normalizeNumber = (value: number) => {
 const buildAnswerKey = (section: string, subsection: string, question: string) =>
   [section, subsection, question].map(encodeURIComponent).join('::')
 
-/** Builds a stable key for persisted outcome rows. */
 const buildOutcomeKey = (
   section: string,
   subsection: string,
@@ -84,7 +81,6 @@ const buildOutcomeKey = (
   nameFr: string
 ) => [section, subsection, nameEn, nameFr].map(encodeURIComponent).join('::')
 
-/** Collapses child statuses into a single parent status for scorecard rendering. */
 const getAggregateStatus = (
   items: Array<{ status: AssessmentRuntimeStatus }>,
   statusWhenEmpty: AssessmentRuntimeStatus = 'empty'
@@ -104,7 +100,6 @@ const getAggregateStatus = (
   return 'in_progress'
 }
 
-/** Resolves the bilingual score band label for a numeric score. */
 const getScoreLabel = (scoringMatrixItems: ScoringMatrixItem[], score?: number): EnFrLabel => {
   if (score === undefined) {
     return EMPTY_LABEL
@@ -113,7 +108,6 @@ const getScoreLabel = (scoringMatrixItems: ScoringMatrixItem[], score?: number):
   return findAssessmentBand(scoringMatrixItems, score)?.label ?? EMPTY_LABEL
 }
 
-/** Resolves the configured color indicator for a numeric score. */
 const getScoreIndicator = (scoringMatrixItems: ScoringMatrixItem[], score?: number) => {
   if (score === undefined) {
     return ''
@@ -122,7 +116,6 @@ const getScoreIndicator = (scoringMatrixItems: ScoringMatrixItem[], score?: numb
   return findAssessmentBand(scoringMatrixItems, score)?.indicator ?? ''
 }
 
-/** Indexes answer rows by section, subsection, and question identity. */
 const getResponseAnswerMap = (response: AssessmentResponse) => response.answers.reduce<Map<string, AssessmentResponseAnswer>>(
   (acc, answer) => {
     acc.set(buildAnswerKey(answer.section, answer.subsection, answer.question), answer)
@@ -131,7 +124,6 @@ const getResponseAnswerMap = (response: AssessmentResponse) => response.answers.
   new Map<string, AssessmentResponseAnswer>()
 )
 
-/** Indexes answer values by section, subsection, and question identity. */
 const getResponseAnswerValueMap = (response: AssessmentResponse) => response.answers.reduce<Map<string, number | null | undefined>>(
   (acc, answer) => {
     acc.set(buildAnswerKey(answer.section, answer.subsection, answer.question), answer.value)
@@ -140,7 +132,6 @@ const getResponseAnswerValueMap = (response: AssessmentResponse) => response.ans
   new Map<string, number | null | undefined>()
 )
 
-/** Indexes outcome rows by review outcome identity. */
 const getResponseOutcomeMap = (response: AssessmentResponse) => response.outcomes.reduce<Map<string, AssessmentResponseOutcome>>(
   (acc, outcome) => {
     acc.set(buildOutcomeKey(outcome.section, outcome.subsection, outcome.nameEn, outcome.nameFr), outcome)
@@ -149,7 +140,6 @@ const getResponseOutcomeMap = (response: AssessmentResponse) => response.outcome
   new Map<string, AssessmentResponseOutcome>()
 )
 
-/** Reads a saved answer row by schema coordinates. */
 const getAnswer = (
   answerMap: Map<string, AssessmentResponseAnswer>,
   section: string,
@@ -157,7 +147,6 @@ const getAnswer = (
   question: string
 ) => answerMap.get(buildAnswerKey(section, subsection, question))
 
-/** Reads a saved numeric answer value by schema coordinates. */
 const getAnswerValue = (
   answerValueMap: Map<string, number | null | undefined>,
   section: string,
@@ -165,7 +154,6 @@ const getAnswerValue = (
   question: string
 ) => answerValueMap.get(buildAnswerKey(section, subsection, question))
 
-/** Resolves a dependency target value from either helpers or previous answers. */
 const getDependencyValue = (
   answerValueMap: Map<string, number | null | undefined>,
   helpers: Record<string, unknown>,
@@ -178,7 +166,6 @@ const getDependencyValue = (
   return getAnswerValue(answerValueMap, on.section, on.subsection, on.question)
 }
 
-/** Evaluates a single dependency clause against the current runtime state. */
 const evaluateDependencyClause = (
   answerValueMap: Map<string, number | null | undefined>,
   helpers: Record<string, unknown>,
@@ -193,7 +180,6 @@ const evaluateDependencyClause = (
   return assessmentValuesEqual(currentValue, clause.value)
 }
 
-/** Evaluates a dependency group, supporting OR groups inside an AND list. */
 const evaluateDependency = (
   answerValueMap: Map<string, number | null | undefined>,
   helpers: Record<string, unknown>,
@@ -206,7 +192,6 @@ const evaluateDependency = (
   return evaluateDependencyClause(answerValueMap, helpers, dependency)
 }
 
-/** Determines whether every configured dependency currently evaluates as applicable. */
 const dependenciesMet = (
   answerValueMap: Map<string, number | null | undefined>,
   helpers: Record<string, unknown>,
@@ -219,7 +204,6 @@ const dependenciesMet = (
   return depends.every(dependency => evaluateDependency(answerValueMap, helpers, dependency))
 }
 
-/** Determines whether a dependent subsection or question is currently applicable. */
 export const questionSubsectionNeedsAnswering = (
   response: AssessmentResponse,
   helpers: Record<string, unknown>,
@@ -229,7 +213,6 @@ export const questionSubsectionNeedsAnswering = (
   return dependenciesMet(answerValueMap ?? getResponseAnswerValueMap(response), helpers, depends)
 }
 
-/** Resolves manual and calculated answers into a single value map for runtime scoring. */
 const buildResolvedAssessmentAnswerState = (
   response: AssessmentResponse,
   schema: AssessmentRuntimeSchema,
@@ -289,7 +272,6 @@ const buildResolvedAssessmentAnswerState = (
   }
 }
 
-/** Resolves a static or helper-adjusted weight definition into a numeric weight. */
 const resolveWeight = (
   answerValueMap: Map<string, number | null | undefined>,
   helpers: Record<string, unknown>,
@@ -316,7 +298,6 @@ const resolveWeight = (
   return normalizeNumber(weightConfig.weight)
 }
 
-/** Determines whether the selected score requires a reviewer comment. */
 export const commentsRequired = (fieldValue: number | null | undefined, commentThreshold?: CommentThreshold) => {
   if (fieldValue === undefined || fieldValue === null || !commentThreshold) {
     return false
@@ -325,7 +306,6 @@ export const commentsRequired = (fieldValue: number | null | undefined, commentT
   return fieldValue >= commentThreshold.min && fieldValue <= commentThreshold.max
 }
 
-/** Builds completion status rows for applicable subsections in a section. */
 const getSubSectionStatusItems = (
   answerMap: Map<string, AssessmentResponseAnswer>,
   answerValueMap: Map<string, number | null | undefined>,
@@ -381,7 +361,6 @@ const getSubSectionStatusItems = (
   return acc
 }, [])
 
-/** Returns the completion status for a single subsection. */
 export const getSubSectionStatus = (
   section: Section,
   subsection: SubSection,
@@ -402,7 +381,6 @@ export const getSubSectionStatus = (
   return subsectionStatus?.status ?? 'empty'
 }
 
-/** Computes per-question and per-subsection scores for a section. */
 const getSubSectionScores = (
   answerValueMap: Map<string, number | null | undefined>,
   section: Section,
@@ -448,7 +426,6 @@ const getSubSectionScores = (
   return acc
 }, [])
 
-/** Calculates section, impactor, and final assessment scores. */
 export const calculateScore = (
   response: AssessmentResponse,
   schema: AssessmentRuntimeSchema,
@@ -529,7 +506,6 @@ export const calculateScore = (
   }
 }
 
-/** Generates applicable outcome rows from the final score and schema definitions. */
 const getSelectedOutcomeStrategy = (
   savedOutcome: AssessmentResponseOutcome | undefined,
   strategy: AssessmentRuntimeSchema['outcomes'][number]['strategies'][number]
@@ -545,7 +521,6 @@ const isRecommendedOutcomeStrategyAccepted = (
   recommendedStrategy: string
 ): boolean => selectedStrategy !== '' && selectedStrategy === recommendedStrategy
 
-/** Projects an outcome into its selectable state and accepted recommendation strategy. */
 const buildApplicableOutcome = (
   outcomeGroup: AssessmentRuntimeSchema['outcomes'][number],
   strategy: AssessmentRuntimeSchema['outcomes'][number]['strategies'][number],
@@ -579,7 +554,6 @@ const buildApplicableOutcome = (
   }
 }
 
-/** Filters assessment outcomes by dependency rules and recommendation acceptance. */
 export const getApplicableOutcomes = (
   response: AssessmentResponse,
   schema: AssessmentRuntimeSchema,
@@ -610,7 +584,6 @@ const buildAssessmentSectionStatuses = (
   }
 })
 
-/** Reports missing required answers and threshold-triggered reviewer comments. */
 const collectAssessmentAnswerBlockingIssues = (
   response: AssessmentResponse,
   schema: AssessmentRuntimeSchema,
@@ -665,7 +638,6 @@ const collectAssessmentAnswerBlockingIssues = (
   return blockingIssues
 }
 
-/** Reports missing outcome strategies and required recommendation overrides. */
 const collectAssessmentOutcomeBlockingIssues = (
   response: AssessmentResponse,
   generatedOutcomes: AssessmentRuntimeGeneratedOutcome[]
@@ -699,7 +671,6 @@ const collectAssessmentOutcomeBlockingIssues = (
   return blockingIssues
 }
 
-/** Reports repeated answer paths at their duplicate response indexes. */
 const collectDuplicateAssessmentAnswerIssues = (
   answers: AssessmentResponseAnswer[]
 ): AssessmentRuntimeBlockingIssue[] => {
@@ -722,7 +693,6 @@ const collectDuplicateAssessmentAnswerIssues = (
   return blockingIssues
 }
 
-/** Reports repeated bilingual outcome keys at their duplicate response indexes. */
 const collectDuplicateAssessmentOutcomeIssues = (
   outcomes: AssessmentResponseOutcome[]
 ): AssessmentRuntimeBlockingIssue[] => {
@@ -797,7 +767,6 @@ const getAdditionalReviewersStatus = (
   return pendingAdditionalReviewerCount > 0 ? 'in_progress' : 'completed'
 }
 
-/** Derives blocking and completion statuses for each review in an assessment. */
 const buildAssessmentReviewStatuses = (
   response: AssessmentResponse,
   reviewContext?: AssessmentRuntimeReviewContext
@@ -827,7 +796,6 @@ const buildAssessmentReviewStatuses = (
   ]
 }
 
-/** Builds the complete runtime summary used by both server validation and UI rendering. */
 export const buildAssessmentRuntimeSummary = (
   response: AssessmentResponse,
   schema: AssessmentRuntimeSchema,
@@ -870,9 +838,6 @@ export const buildAssessmentRuntimeSummary = (
 
   const outcomesStatus = getAggregateStatus(outcomeStatuses, answersComplete ? 'completed' : 'empty')
 
-  // Review-tab work combines mutable assessment fields with server-owned runtime activities.
-  // Keep that blend explicit here so future entities can plug in their own runtime activity
-  // counts while still reusing the same scorecard/status rendering contract.
   const reviewStatuses = buildAssessmentReviewStatuses(response, reviewContext)
   const reviewStatus = getAggregateStatus(reviewStatuses)
 

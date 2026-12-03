@@ -4,14 +4,6 @@ import { authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/serve
 import type { Database } from '~~/shared/types/database'
 import type { AbilityAction } from '~~/shared/utils/abilities'
 
-/**
- * Runs a GWCOA mutation with freshly rebuilt global authorization.
- *
- * @param event - Current request event.
- * @param action - GWCOA mutation being authorized.
- * @param callback - Mutation executed inside the authorized transaction.
- * @returns The mutation result.
- */
 export const executeFreshAuthorizedGwcoaWrite = async <T>(
   event: H3Event,
   action: Extract<AbilityAction, 'create' | 'update'>,

@@ -1,6 +1,5 @@
 type SectionUrlDefinition = { fr: string; aliases?: readonly string[] }
 
-// URL vocabulary is deliberately independent of interface labels and their translations.
 const SECTION_URL_VALUES: Record<string, SectionUrlDefinition> = {
   'general': { fr: 'general' },
   'steps': { fr: 'etapes' },
@@ -209,22 +208,9 @@ for (const [value, definition] of Object.entries(SECTION_URL_VALUES)) {
   for (const alias of definition.aliases ?? []) sectionAliasToValue.set(alias, value)
 }
 
-/**
- * Resolve the stable section identity without consulting a display label.
- * @param root0 - Tab metadata.
- * @param root0.key - Stable translation or extension key.
- * @param root0.value - Optional explicit internal identity.
- * @returns Stable internal section identity.
- */
 export const getSectionTabValue = ({ key, value }: { key: string; value?: string }): string =>
   value || (Object.hasOwn(SECTION_TAB_KEYS, key) ? SECTION_TAB_KEYS[key]! : key)
 
-/**
- * Translate a known section URL token; preserve opaque extension and authored identities.
- * @param value - Canonical or localized section token.
- * @param locale - Destination locale.
- * @returns Localized URL token or the original unknown identity.
- */
 export const localizeSectionValue = (value: string, locale: string): string => {
   const canonicalValue = sectionAliasToValue.get(value)
   if (!canonicalValue) return value
@@ -233,22 +219,11 @@ export const localizeSectionValue = (value: string, locale: string): string => {
     : canonicalValue
 }
 
-/**
- * Accept the stable identity, both localized URL tokens, and established entry-link aliases.
- * @param value - Stable internal section identity.
- * @returns Recognized URL aliases for this section.
- */
 export const sectionValueAliases = (value: string): string[] => {
   const definition = Object.hasOwn(SECTION_URL_VALUES, value) ? SECTION_URL_VALUES[value] : undefined
   return definition ? [...new Set([value, definition.fr, ...(definition.aliases ?? [])])] : [value]
 }
 
-/**
- * Translate every section parameter while preserving the route path and other URL state.
- * @param path - Relative route URL.
- * @param locale - Destination locale.
- * @returns Relative URL with localized section query values.
- */
 export const localizeSectionUrl = (path: string, locale: string): string => {
   const url = new URL(path, 'https://gcs-ssc.invalid')
   if (!url.searchParams.has('section')) return path

@@ -10,10 +10,6 @@ type LocalRowEditorState<T, Target> =
   | EditingRow<T, Target>
   | { kind: 'closing'; editor: EditingRow<T, Target> }
 
-/**
- * Owns a disposable local row draft and its create/edit target together.
- * @returns Draft bindings and explicit editor transitions.
- */
 export const useLocalRowEditor = <T, Target>() => {
   const state: Ref<LocalRowEditorState<T, Target>> = shallowRef({ kind: 'closed' })
   const close = () => {
@@ -22,12 +18,10 @@ export const useLocalRowEditor = <T, Target>() => {
   const editor = computed(() => state.value.kind === 'closing' ? state.value.editor : state.value)
   const isOpen = computed({
     get: () => state.value.kind === 'create' || state.value.kind === 'edit',
-    /** @param open - The editor's modal visibility. */
     set: (open: boolean) => {
       if (open || state.value.kind === 'closed' || state.value.kind === 'closing') return
       const closing: LocalRowEditorState<T, Target> = { kind: 'closing', editor: state.value }
       state.value = closing
-      // Editors emit closure before save/cancel; retain its payload through that synchronous event pair.
       void nextTick(() => {
         if (state.value === closing) close()
       })
@@ -42,16 +36,11 @@ export const useLocalRowEditor = <T, Target>() => {
     }
   })
 
-  /** @param value - Isolated initial draft for a new row. */
   const openCreate = (value: T) => {
     const rowDraft: Ref<T | null> = ref(null)
     rowDraft.value = value
     state.value = { kind: 'create', draft: rowDraft }
   }
-  /**
-   * @param rowTarget - Existing row identity, using the owning collection policy.
-   * @param value - Isolated editable draft.
-   */
   const openEdit = (rowTarget: Target, value: T) => {
     const rowDraft: Ref<T | null> = ref(null)
     rowDraft.value = value

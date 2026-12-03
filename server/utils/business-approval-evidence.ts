@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- exact approval-evidence query primitives */
 import type { Kysely, Transaction } from 'kysely'
 import type { RuntimeState } from '~~/shared/constants/system-lifecycle'
 import type { Database, Entity_Type } from '~~/shared/types/database'
@@ -11,7 +10,6 @@ export type TargetApprovalEvidence = {
   routingSlipId: string
 }
 
-/** Resolves only routing slips attached to the exact business target, excluding nested review approvals. */
 export const resolveLatestTargetApprovalEvidence = async (
   db: DbClient,
   entityType: Entity_Type,

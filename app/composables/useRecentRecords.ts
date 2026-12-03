@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Device-local history has one reader and one writer composable. */
 import { computed, onScopeDispose, ref, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { z } from 'zod'
@@ -61,8 +60,8 @@ export const useTrackRecentRecord = (kind: RecentKind, successfulId: MaybeRefOrG
     const records = readHistory(key).filter(record => record.id !== id)
     try {
       window.localStorage.setItem(key, JSON.stringify([{ id, openedAt: Date.now() }, ...records].slice(0, RECENT_RECORDS_LIMIT)))
+    // eslint-disable-next-line no-empty
     } catch {
-      // A browser that blocks storage can still open records.
     }
   }, { immediate: true })
 }

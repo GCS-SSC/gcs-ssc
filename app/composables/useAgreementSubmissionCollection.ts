@@ -5,13 +5,6 @@ import type { AgreementSubmissionList } from '~~/shared/types/agreement-submissi
 import { useResourceRequest } from './useResourceRequest'
 
 type CollectionActivation = { kind: 'inactive' } | { kind: 'activated' }
-/**
- * Keeps Submission collection evidence alive across section changes.
- * @param options - The Agreement page's collection context.
- * @param options.agreementId - The current owning Agreement.
- * @param options.active - Whether the Submissions section is selected.
- * @returns Collection evidence, the security identity, and the API path.
- */
 export const useAgreementSubmissionCollection = (options: {
   agreementId: MaybeRefOrGetter<string>
   active: MaybeRefOrGetter<boolean>

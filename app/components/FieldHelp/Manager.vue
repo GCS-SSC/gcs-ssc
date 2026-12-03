@@ -53,11 +53,6 @@ const statusOptions = computed(() => [
   { value: 'all', label: t('common.all_statuses') },
   ...['enabled', 'disabled', 'unavailable', 'extension_disabled'].map(value => ({ value, label: t(`field_tooltips.status.${value}`) }))
 ])
-/**
- * Filters an owner’s current catalog using the shared toolbar.
- * @param group - Explicit Agency owner.
- * @returns Matching tooltip entries.
- */
 const matchingItems = (group: AgencyGroup) => {
   const query = search.value.trim().toLocaleLowerCase()
   return (group.catalog?.items ?? []).filter(item =>
@@ -80,10 +75,6 @@ const rows = computed<FieldRow[]>(() => filteredGroups.value.slice(pagination.va
   return (items.length ? items : [null]).map(item => ({ id: `${group.id}:${item?.id ?? 'empty'}`, agency: group.id, name: group.name, item }))
 }))
 const columns: TableColumnInput<FieldRow>[] = [{ id: 'agency', accessorKey: 'agency', headerKey: 'field_tooltips.agency' }, { id: 'field', headerKey: 'field_tooltips.field' }, { id: 'screen', headerKey: 'field_tooltips.screen' }, { id: 'status', headerKey: 'common.status' }, { id: 'actions', headerKey: 'common.actions' }]
-/**
- * Loads each owner's catalog independently so one failure can be retried.
- * @param group - Explicit Agency owner.
- */
 const fetchGroup = async (group: AgencyGroup) => {
   const operation = actorContext.capture()
   if (!operation?.canDispatch()) return
@@ -105,11 +96,6 @@ const fetchGroup = async (group: AgencyGroup) => {
     }
   }
 }
-/**
- * Reuses an in-flight load when expansion and editing request the same owner.
- * @param group - Explicit Agency owner.
- * @returns Catalog load completion.
- */
 const loadGroup = (group: AgencyGroup): Promise<void> => {
   if (initialization.status.value === 'disposed' || !groups.value.includes(group)) return Promise.resolve()
   if (group.catalog && group.status !== 'error') return Promise.resolve()
@@ -121,7 +107,6 @@ const loadGroup = (group: AgencyGroup): Promise<void> => {
   catalogRequests.set(group.id, request)
   return request
 }
-/** Loads only authorized Help owner groups. */
 const initialize = async () => {
   const operation = actorContext.capture()
   if (!operation?.canDispatch()) return
@@ -143,29 +128,16 @@ const initialize = async () => {
     if (operation.isCurrent() && initialization.fail(request, error)) showError(error)
   }
 }
-/**
- * Retires collection reads superseded by a committed editor readback.
- * @param group - Agency whose catalog the editor owns.
- */
 const retireGroupRead = (group: AgencyGroup) => {
   groupRequests.get(group.id)?.dispose()
   groupRequests.delete(group.id)
   catalogRequests.delete(group.id)
 }
-/**
- * Accepts committed editor evidence ahead of older collection reads.
- * @param group - Agency owning the readback.
- * @param catalog - Current readback evidence.
- */
 const acceptCatalog = (group: AgencyGroup, catalog: FieldTooltipList) => {
   retireGroupRead(group)
   group.catalog = catalog
   group.status = 'success'
 }
-/**
- * Keeps failed readback recovery visible until a new explicit GET settles.
- * @param group - Agency owning the readback failure.
- */
 const failCatalog = (group: AgencyGroup) => {
   retireGroupRead(group)
   group.status = 'error'
@@ -174,10 +146,6 @@ const toggle = (row: { original: FieldRow; getIsExpanded: () => boolean; toggleE
   if (!row.getIsExpanded()) void loadGroup(groupFor(row.original))
   row.toggleExpanded()
 }
-/**
- * Opens the existing editor at the row's explicit Agency owner.
- * @param row - Owner and optional tooltip.
- */
 const edit = async (row: FieldRow) => {
   const request = editorSelection.begin('select')
   if (!request) return
@@ -188,10 +156,6 @@ const edit = async (row: FieldRow) => {
   await nextTick()
   if (editorSelection.isCurrent(request)) editor.value.find(instance => instance.agencyId === group.id)?.edit(row.item)
 }
-/**
- * Deletes through the existing owner-scoped confirmation.
- * @param row - Tooltip owner and identity.
- */
 const remove = async (row: FieldRow) => {
   if (!row.item) return
   const request = editorSelection.begin('select')
@@ -201,7 +165,6 @@ const remove = async (row: FieldRow) => {
   await nextTick()
   if (editorSelection.isCurrent(request)) await editor.value.find(instance => instance.agencyId === group.id)?.remove(row.item)
 }
-/** Loads unopened owners when the shared filters need their entries. */
 const loadFilteredGroups = () => {
   if (search.value.trim() || screenFilter.value !== 'all' || statusFilter.value !== 'all') {
     for (const group of groups.value) void loadGroup(group)

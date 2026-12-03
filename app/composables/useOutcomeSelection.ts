@@ -10,15 +10,6 @@ type OutcomeSelectionOptions = {
   initialOutcomeId?: string
 }
 
-/**
- * Manages outcome list loading and selected outcome state for transfer payments.
- *
- * @param options - Program id and selection behavior options.
- * @param options.programId - The ID of the transfer payment program to load outcomes for.
- * @param options.outcomesRefreshKey - Optional reactive key to trigger outcome list refreshes.
- * @param options.initialOutcomeId - The initially selected outcome ID, defaults to 'all'.
- * @returns Outcomes list, selected outcome id, and refresh controls.
- */
 export const useOutcomeSelection = async ({
   programId,
   outcomesRefreshKey = 0,

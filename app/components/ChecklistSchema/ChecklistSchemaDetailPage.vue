@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { provideBilingualFieldScope } from '~/utils/bilingual-field-context'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-returns -- local visual-editor mutations are self-descriptive */
 import { computed, nextTick, onMounted, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { FetchError } from 'ofetch'
@@ -248,7 +247,6 @@ const fetchPayload = async () => {
   return await response.json() as SchemaPayload
 }
 
-/** Reloads the editor as a new session and creates stable editor-only row keys. */
 const loadSession = async () => {
   if (!isActive) return
   try {
@@ -374,7 +372,6 @@ const persist = async (token: EditorMutationToken, showSuccess: boolean) => {
   return true
 }
 
-/** Validates and saves the visual editor state. */
 const save = async () => {
   if (!state.value || !definition.value || !canEdit.value || mutation.isPending.value) return false
   const session = formOwner.captureSession()
@@ -396,7 +393,6 @@ const save = async () => {
   }) === true
 }
 
-/** Saves and publishes the current checklist schema. */
 const publish = async () => {
   if (!state.value || !canEdit.value || mutation.isPending.value) return
   await mutation.run('publish', async token => {
@@ -424,7 +420,6 @@ const publish = async () => {
   })
 }
 
-/** Permanently retires the current published checklist schema. */
 const retire = async () => {
   if (!state.value || !canManagePublication.value || state.value.publicationState !== 'published' || mutation.isPending.value) return
   if (blockDirtyAction()) return

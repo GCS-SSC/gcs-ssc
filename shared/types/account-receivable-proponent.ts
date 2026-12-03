@@ -3,7 +3,6 @@ import type { Money } from '../utils/money'
 import type { Currency_Codes } from './database'
 import type { AccountReceivableOffsetMemoApplication } from './account-receivable'
 
-/** Retained debit evidence; credits are not matched to individual receivables. */
 export type ProponentAccountReceivableRow = {
   id: string
   egcs_fc_fundingagreement: string
@@ -20,13 +19,11 @@ export type ProponentAccountReceivableRow = {
   egcs_fc_effectiverecoverymethod: AccountReceivableRecoveryMethod | null
 }
 
-/** Independent credits and Payment offset plans share Proponent/Agency/currency context. */
 export type ProponentCreditMemoApplication = AccountReceivableOffsetMemoApplication & {
   egcs_fc_fundingagreement: string
   egcs_fc_agreementnumber: string
 }
 
-/** Payment provenance is independently filtered by Agreement read authority. */
 export type ProponentCreditMemoRow = {
   id: string
   egcs_fc_creditmemoreference: string
@@ -41,14 +38,12 @@ export type ProponentCreditMemoRow = {
   | {
     egcs_fc_kind: 'automatic'
     egcs_fc_status: null
-    /** Outstanding balance of the linked AR; this is not unused memo credit. */
     egcs_fc_receivableoutstanding: Money
     egcs_fc_originapplication: ProponentCreditMemoApplication | null
     egcs_fc_applications: ProponentCreditMemoApplication[]
   }
 )
 
-/** One complete, independently authorized ledger in its native denomination. */
 export type ProponentAccountBalanceRow = {
   id: string
   egcs_fc_agency: string

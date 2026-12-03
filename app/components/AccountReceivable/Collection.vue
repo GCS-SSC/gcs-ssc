@@ -48,10 +48,6 @@ const deleteContext = useActionContext({
   identity: [() => agreementId],
   authority: () => canAny('account_receivable', 'delete')
 })
-/**
- * Deletes an eligible draft from its owning collection after confirmation.
- * @param row - Selected independently assigned draft record.
- */
 const deleteDraft = async (row: CollectionRow) => {
   if (!row.egcs_fc_candeleterole || deletingId.value || status.value !== 'success') return
   if (!row.egcs_fc_candelete) {

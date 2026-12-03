@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Authorization helpers use explicit typed names. */
 import type { H3Event } from 'h3'
 import { getQuery } from 'h3'
 import type { Kysely, Transaction } from 'kysely'

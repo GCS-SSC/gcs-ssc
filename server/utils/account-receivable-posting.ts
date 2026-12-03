@@ -2,7 +2,6 @@ import { compareMoney } from '~~/shared/utils/money'
 import { applyAccountReceivableClaimReductions } from './account-receivable-claim-reductions'
 import { readAccountReceivableCashBalance } from './account-receivable-cash-balance'
 import { validateAccountReceivableCreditMemoLines } from './account-receivable-credit-memo-lines'
-/* eslint-disable jsdoc/require-jsdoc -- Immutable, latest Completion-linked terminal postings. */
 import type { Kysely, Transaction } from 'kysely'
 import { sql } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'

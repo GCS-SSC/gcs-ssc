@@ -54,11 +54,6 @@ export const customFieldDateSchema = z.iso.date({ error: 'validation.custom_fiel
   .refine(value => !value.startsWith('0000-'), { error: 'validation.custom_field_date' })
 const decimalSchema = z.string().max(500).regex(/^-?(?:\d+(?:\.\d+)?|\.\d+)$/u)
 
-/**
- * Sums table decimal strings without losing precision.
- * @param values - Decimal cell drafts.
- * @returns An exact sum or null for an invalid draft.
- */
 const sumDecimals = (values: string[]): string | null => {
   const populated = values.filter(value => value.trim() !== '')
   if (populated.some(value => !decimalSchema.safeParse(value).success)) return null
@@ -77,11 +72,6 @@ const sumDecimals = (values: string[]): string | null => {
   return negative ? `-${formatted}` : formatted
 }
 
-/**
- * @param columns - Captured table columns.
- * @param rows - Ordered table rows.
- * @returns Exact numeric totals keyed by row and column ID.
- */
 export const customFieldTableTotals = (
   columns: Extract<CustomFieldStructure, { kind: 'table' }>['columns'],
   rows: CustomFieldStructuredAnswer['rows']
@@ -97,23 +87,11 @@ export const customFieldTableTotals = (
   }
 }
 
-/**
- * @param value - A finite numeric answer.
- * @returns Fractional digits in its canonical decimal representation.
- */
 export const customFieldDecimalPlaces = (value: number): number => {
   const [coefficient = '', exponent = '0'] = String(value).split('e')
   return Math.max(0, (coefficient.split('.')[1]?.length ?? 0) - Number(exponent))
 }
 
-/**
- * Checks an answer against the Claim's captured definition.
- * @param structure - Captured table or repeat definition.
- * @param answer - Submitted rows.
- * @param requireAnswers - Whether missing required cells block the operation.
- * @param issue - Reports a relative validation path and localized message key.
- * @param currency - Owning Agreement denomination, when known.
- */
 export const validateStructuredCustomField = (
   structure: CustomFieldStructure,
   answer: CustomFieldStructuredAnswer,

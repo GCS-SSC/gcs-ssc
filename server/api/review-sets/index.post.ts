@@ -54,7 +54,6 @@ export default defineEventHandler(async event => {
     return await respondReviewRuntimeEntityNotFound(event, body.entityType)
   }
 
-  // Create stays review-specific: review runtime creation maps to entity update, not entity create.
   if (extensionRuntime) await authorizeExtensionLifecycleRead(event, extensionRuntime)
   else await authorizeReviewRuntimeAction(event, 'create_review_set', runtimeEntity)
 

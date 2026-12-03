@@ -30,12 +30,9 @@ const {
   mode?: WorkflowPreActionMode
   entityType: Workflow_Target_Entity_Type
   entityId: string
-  /** Optional role-only visibility; omission preserves legacy readiness-based presentation. */
   actionRoleAllowed?: boolean
   mutationRoleAllowed: boolean
-  /** Localized owning-page prerequisite, separate from role permission. */
   actionPrerequisiteWarning?: LocalizedToastText
-  /** Additional prerequisite for submitting completion or starting the workflow. */
   completionPrerequisiteWarning?: LocalizedToastText
   canEdit?: boolean
   isLocked?: boolean

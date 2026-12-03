@@ -1,5 +1,4 @@
 import { zeroMoney } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns, jsdoc/require-jsdoc -- Host allocation dispatch keeps its policy in narrow named helpers. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { GcsCodingAllocator, GcsCodingAllocatorContext, GcsCodingAllocationCatalogLine, GcsCodingAllocationOutput } from '@gcs-ssc/extensions/server'
@@ -23,15 +22,6 @@ const allocationError = async (event: H3Event, code: string): Promise<never> => 
   statusCode: 409, code, key: 'apiErrors.agreement.invalid_coding_allocation'
 })
 
-/**
- * Validates exact totals, stream catalog membership, uniqueness, and aggregate paid floors.
- * @param amount - Declared financial transaction total.
- * @param catalog - Authoritative stream-selected catalog.
- * @param result - Untrusted extension allocation response.
- * @param existingLines - Existing commitment rows and host-provided paid floors.
- * @param codingPaidFloors - Aggregate shared coding floors for batch replacement.
- * @returns Validated allocations with authoritative catalog metadata.
- */
 export const validateCodingAllocation = (
   amount: Money,
   catalog: GcsCodingAllocationCatalogLine[],
@@ -65,7 +55,6 @@ export const validateCodingAllocation = (
   return allocations
 }
 
-/** Reads Agency accounts solely for Agency-level configuration validation. */
 export const readAgencyCodingCatalog = async (db: DbClient, input: {
   agencyId: string; currency: Currency_Codes; kind: 'commitment' | 'account_receivable' | 'credit_memo'; agencyFiscalYearId?: string
 }): Promise<GcsCodingAllocationCatalogLine[]> => {
@@ -80,7 +69,6 @@ export const readAgencyCodingCatalog = async (db: DbClient, input: {
     commitmentChartOfAccountId: line.commitmentChartOfAccountId ? String(line.commitmentChartOfAccountId) : null }))
 }
 
-/** Reads the authoritative Stream-selected account catalog for every financial output. */
 export const readAgreementCodingCatalog = async (db: DbClient, input: {
   agencyId: string; streamId: string; currency: Currency_Codes
   kind: 'commitment' | 'account_receivable' | 'credit_memo'; agencyFiscalYearId?: string; retainedCodingLineIds?: string[]; retainedAgencyChartOfAccountIds?: string[]
@@ -236,7 +224,6 @@ export const allocateAgreementCommitment = async (
   if (!allocations) return false
   let nextNumber = Math.max(0, ...existing.map(line => line.egcs_fc_commitmentlinenumber))
   const remaining = new Map(allocations.map(line => [line.codingLineId, line.amount]))
-  // Preserve every paid row before assigning the remainder to an existing row or a new one.
   const firstByCoding = new Set<string>()
   for (const line of existingLines) {
     const sameCoding = existingLines.filter(candidate => candidate.codingLineId === line.codingLineId)

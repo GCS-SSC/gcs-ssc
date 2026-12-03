@@ -27,7 +27,6 @@ import type { RiskTarget } from '~~/shared/types/risk'
 import { hashPublicationDefinition } from './system-publication'
 import { captureWorkflowRouting } from './workflow-routing'
 import { WorkflowRouteValidationError, type WorkflowRoutingEvidence } from './workflow-routing-contract'
-/* eslint-disable jsdoc/require-jsdoc -- canonical workflow orchestration is covered by focused lifecycle tests */
 import { sql, type Kysely, type Selectable, type Transaction } from 'kysely'
 import type { H3Event } from 'h3'
 import { useTranslation } from '@intlify/h3'
@@ -160,12 +159,6 @@ const runtimeSummary = (run: WorkflowRun) => ({
     : String(run.egcs_cn_completion)
 })
 
-/**
- * Projects attempts that precede the latest attempt, independent of which
- * historical attempt the client is currently displaying.
- * @param runs All attempts for the same target and purpose in newest-first order.
- * @returns Earlier attempts in query order.
- */
 export const projectPreviousWorkflowRuns = (runs: WorkflowRun[]) =>
   runs.slice(1).map(runtimeSummary)
 
@@ -576,7 +569,6 @@ const authoredTerminalFailure = async (
   const entityType = run.egcs_cn_entitytype
   if (!usesWorkflowResultConditions(definition) || run.egcs_cn_purpose !== 'approval_submission'
     || !isCoreEntityType(entityType) || !requiresTerminalApprovalSubmissionSuccess(entityType)) return
-  // The structurally validated definition reserves the terminal status for its final member.
   if (!finishingMember || finishingMember.memberId !== definition.members.at(-1)?.memberId) {
     return 'workflow_terminal_status_required'
   }
@@ -753,17 +745,6 @@ export const startCompletionWorkflowForSource = async (
   return context ? await startWorkflow(event, trx, context, initiatedBy, { completionId, purpose }) : null
 }
 
-/**
- * Creates immutable Completion evidence and atomically resolves its point-in-time Workflow.
- * @param event - Active request event.
- * @param trx - Open transaction holding the target and selection locks.
- * @param entityType - Exact completion target type.
- * @param entityId - Exact completion target identifier.
- * @param input - Actor and immutable completion comments.
- * @param input.initiatedBy - Common user creating Completion evidence.
- * @param input.comments - Comments captured with the Completion.
- * @returns The Completion and optional first Workflow attempt.
- */
 export const createCompletionTransition = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -852,16 +833,6 @@ export const createCompletionTransition = async (
   return { completion, workflow }
 }
 
-/**
- * Selects published Agency configuration for independent proponent Credit Memos.
- * @param db Database client.
- * @param context Exact independently owned memo context.
- * @param purpose Requested workflow purpose.
- * @param options Published setup selection and lock policy.
- * @param options.setupId Optional explicitly selected publication.
- * @param options.lockRows Locks the retained publication during materialization.
- * @returns Published memo workflows for the owning Agency.
- */
 const resolveCreditMemoWorkflowSetups = async (
   db: DbClient,
   context: ReviewRuntimeEntityContext,
@@ -890,8 +861,6 @@ const resolveCreditMemoWorkflowSetups = async (
   return rows.flatMap(row => {
     const definition = readPublishedWorkflowConfiguration(row.publicationDefinition)
     if (definition.entityType !== context.entityType || (definition.purpose ?? 'standard') !== purpose) return []
-    // Agreement conditions remain valid in captured legacy runs, but cannot be
-    // evaluated when starting a new independently owned Proponent memo.
     if (definition.members.some(member => member.conditions?.some(condition => !isWorkflowResultCondition(condition)))) return []
     return [{ ...applyPublishedWorkflowConfiguration(row, definition), publicationId: String(row.publicationId),
       publicationState: row.publicationState, publicationVersionId: String(row.publicationVersionId),
@@ -950,13 +919,6 @@ const resolveStreamWorkflowSetups = async (
   })
 }
 
-/**
- * Determines whether the Stream has a published workflow for this risk target.
- * @param db Database connection or protected read snapshot.
- * @param streamId Exact owning Stream.
- * @param entityType Risk target type.
- * @returns Whether the risk workflow workspace has configuration to show.
- */
 export const hasLinkedRiskRatingWorkflow = async (db: DbClient, streamId: string, entityType: RiskTarget['entityType']): Promise<boolean> =>
   (await resolveStreamWorkflowSetups(db, entityType, [streamId], 'risk_rating', { lockRows: false })).length > 0
 
@@ -967,13 +929,6 @@ const resolveRiskSetupRestriction = async (db: DbClient, target: RiskTarget, str
   return success ? undefined : policy.setupId
 }
 
-/**
- * Lists live published risk workflows available for this exact target and its current prerequisite.
- * @param db Database connection or authorized write transaction.
- * @param context Exact workflow target context.
- * @param lockRows Whether to lock the selected publication records.
- * @returns Risk workflow catalogue before status and permission checks.
- */
 export const resolvePublishedRiskWorkflowSetups = async (
   db: DbClient,
   context: ReviewRuntimeEntityContext,
@@ -1012,14 +967,6 @@ export const resolveActiveWorkflowSetup = async (
   return (await resolveStreamWorkflowSetups(db, context.entityType, streamIds, purpose, { lockRows, setupIds }))[0] ?? null
 }
 
-/**
- * Returns the published standard-workflow catalog applicable to an exact target.
- * @param db Database or transaction used to read the immutable publication catalog.
- * @param context Exact authorized workflow target context.
- * @param workflowSetupId Optional explicit setup selection.
- * @param lockRows Whether publication rows must be locked for a protected start.
- * @returns Every applicable published standard setup, optionally narrowed to one selection.
- */
 export const resolvePublishedStandardWorkflowSetups = async (
   db: DbClient,
   context: ReviewRuntimeEntityContext,
@@ -1139,9 +1086,6 @@ export const resolveRetryableWorkflowSetup = async (
   if (lockRows) runQuery = runQuery.forUpdate(['Common_Runtime', 'Common_Workflow_Run'])
   const row = await runQuery.executeTakeFirst()
   if (!row) return null
-  // Retry authorization is evaluated against the target's current owner scope by the caller.
-  // Configuration applicability remains historical: a retry must retain the predecessor's exact
-  // pinned setup even when the target has since moved between otherwise-authorized scopes.
   const definition = readPublishedWorkflowConfiguration(row.publicationDefinition)
   if (!definition.allowRetry) return null
   return {
@@ -1668,11 +1612,6 @@ const startWorkflowUnchecked = async (
     : await finishWorkflowRun(trx, String(run.id), 'succeeded', undefined, initiatedBy)
 }
 
-/**
- * Starts a workflow and converts stale publication graphs into a stable localized conflict for every caller.
- * @param args - Canonical workflow start arguments.
- * @returns The existing, newly started, or completed workflow projection.
- */
 export const startWorkflow = async (...args: Parameters<typeof startWorkflowUnchecked>): Promise<Awaited<ReturnType<typeof startWorkflowUnchecked>>> => {
   try {
     return await startWorkflowUnchecked(...args)
@@ -1952,13 +1891,6 @@ export const advanceWorkflowAfterReviewSet = async (
     : null
 }
 
-/**
- * Advances a workflow after its independently assigned collection reaches a terminal state.
- * @param trx Locked workflow transaction.
- * @param dataCollectionRuntimeItemId Exact collection runtime item.
- * @param actorId User responsible for the terminal transition.
- * @returns The resulting workflow advancement.
- */
 export const advanceWorkflowAfterDataCollection = async (
   trx: Transaction<Database>,
   dataCollectionRuntimeItemId: string,
@@ -2372,20 +2304,6 @@ const getWorkflowRuntimeInSnapshot = async (
   }
 }
 
-/**
- * Reads a complete workflow runtime projection from one consistent database snapshot.
- *
- * @param db Database connection.
- * @param entityType Runtime entity type.
- * @param entityId Runtime entity identifier.
- * @param runtimeId Optional historical runtime identifier.
- * @param purpose Workflow purpose.
- * @param resolvedContext Optional pre-resolved entity context.
- * @param retryTargetState Optional retry target state.
- * @param retryTargetState.statusId Target status identity.
- * @param retryTargetState.terminal Whether the target status is terminal.
- * @returns Consistent runtime projection.
- */
 export const getWorkflowRuntime = async (
   db: Kysely<Database>,
   entityType: Entity_Type,

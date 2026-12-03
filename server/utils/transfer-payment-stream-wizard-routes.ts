@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns */
 import type { H3Event } from 'h3'
 import { sql } from 'kysely'
 import type { Selectable, Transaction } from 'kysely'
@@ -22,7 +21,6 @@ interface ValidateStreamWizardReferencesOptions {
   payload: StreamWizardPayload
 }
 
-/** Returns a bad-request response while preserving route-test global stubs. */
 const routeBadRequest = async (
   event: H3Event,
   code: string,
@@ -31,18 +29,15 @@ const routeBadRequest = async (
   return await badRequestApiError(event, code, key)
 }
 
-/** Checks whether a lookup result missed at least one requested id. */
 const hasMissingId = (requestedIds: string[], rows: Array<{ id: string | number }>): boolean => {
   const validIds = new Set(rows.map(item => String(item.id)))
   return requestedIds.some(id => !validIds.has(id))
 }
 
-/** Builds a de-duplicated string id list from wizard child rows. */
 const uniqueStrings = <T>(items: T[], getValue: (item: T) => string | number): string[] => {
   return [...new Set(items.map(item => String(getValue(item))))]
 }
 
-/** Validates that an optional parent stream belongs to the current transfer payment. */
 const assertParentStreamReference = async (
   event: H3Event,
   db: StreamWizardTransaction,
@@ -73,7 +68,6 @@ const assertParentStreamReference = async (
   return null
 }
 
-/** Validates stream budget references against the transfer payment profile. */
 const assertBudgetReferences = async (
   event: H3Event,
   db: StreamWizardTransaction,
@@ -144,7 +138,6 @@ const assertBudgetReferences = async (
   return null
 }
 
-/** Validates eligible recipient subtype references against the agency. */
 const assertEligibleRecipientReferences = async (
   event: H3Event,
   db: StreamWizardTransaction,
@@ -177,7 +170,6 @@ const assertEligibleRecipientReferences = async (
   return null
 }
 
-/** Validates cost category line item references against the agency. */
 const assertCostCategoryReferences = async (
   event: H3Event,
   db: StreamWizardTransaction,
@@ -216,7 +208,6 @@ const assertCostCategoryReferences = async (
   return null
 }
 
-/** Validates agency holdback bases selected for the new stream. */
 const assertHoldbackBasisReferences = async (
   event: H3Event,
   db: StreamWizardTransaction,
@@ -234,7 +225,6 @@ const assertHoldbackBasisReferences = async (
   return null
 }
 
-/** Validates Agency Monitor Type definitions selected for a new Stream. */
 const assertMonitorTypeReferences = async (
   event: H3Event,
   db: StreamWizardTransaction,
@@ -252,7 +242,6 @@ const assertMonitorTypeReferences = async (
   return null
 }
 
-/** Validates agreement subtype agreement-type references against the agency. */
 const assertAgreementTypeReferences = async (
   event: H3Event,
   db: StreamWizardTransaction,
@@ -281,7 +270,6 @@ const assertAgreementTypeReferences = async (
   return null
 }
 
-/** Validates wizard-local amendment subtype references before insert transactions begin. */
 const assertAmendmentSubtypeTempReferences = async (
   event: H3Event,
   payload: StreamWizardPayload
@@ -302,7 +290,6 @@ const assertAmendmentSubtypeTempReferences = async (
   return null
 }
 
-/** Validates Agency finance selections against the Stream's proposed fiscal-year budgets. */
 const assertAgencyFinanceReferences = async (
   event: H3Event,
   db: StreamWizardTransaction,
@@ -339,7 +326,6 @@ const assertAgencyFinanceReferences = async (
   return null
 }
 
-/** Validates all external references in the stream wizard payload before inserts. */
 export const validateTransferPaymentStreamWizardReferences = async ({
   event,
   db,
@@ -369,7 +355,6 @@ export const validateTransferPaymentStreamWizardReferences = async ({
   return null
 }
 
-/** Inserts the root transfer payment stream row. */
 const insertStreamWizardRoot = async (
   trx: StreamWizardTransaction,
   profileId: string,
@@ -401,7 +386,6 @@ const insertStreamWizardRoot = async (
     .executeTakeFirstOrThrow()
 }
 
-/** Inserts stream child rows that do not depend on generated ids from other inserts. */
 const insertSimpleStreamWizardChildren = async (
   trx: StreamWizardTransaction,
   streamId: string,
@@ -453,7 +437,6 @@ const insertSimpleStreamWizardChildren = async (
   return streamBudgetIdByTempId
 }
 
-/** Inserts amendment types and maps temp ids to generated database ids. */
 const insertAmendmentTypes = async (
   trx: StreamWizardTransaction,
   streamId: string,
@@ -505,7 +488,6 @@ const insertAmendmentTypes = async (
   return amendmentTypeIdMap
 }
 
-/** Inserts amendment subtypes using generated amendment type ids. */
 const insertAmendmentSubtypes = async (
   trx: StreamWizardTransaction,
   streamId: string,
@@ -538,7 +520,6 @@ const insertAmendmentSubtypes = async (
   }
 }
 
-/** Inserts remaining direct stream setup child rows. */
 const insertRemainingStreamWizardChildren = async (
   trx: StreamWizardTransaction,
   streamId: string,
@@ -583,7 +564,6 @@ const insertRemainingStreamWizardChildren = async (
   }
 }
 
-/** Inserts the optional financial limit row for the new stream. */
 const insertStreamWizardFinancialLimit = async (
   trx: StreamWizardTransaction,
   streamId: string,
@@ -607,7 +587,6 @@ const insertStreamWizardFinancialLimit = async (
     .execute()
 }
 
-/** Creates a stream and all nested wizard setup records inside an existing locked transaction. */
 export const createTransferPaymentStreamFromWizardInTransaction = async (
   trx: StreamWizardTransaction,
   profileId: string,

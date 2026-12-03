@@ -1,4 +1,4 @@
-/* eslint-disable jsdoc/require-jsdoc, @stylistic/multiline-ternary -- compact snapshot normalization and query fallbacks */
+/* eslint-disable @stylistic/multiline-ternary */
 import { createHash } from 'node:crypto'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { H3Event } from 'h3'
@@ -31,14 +31,6 @@ export const ACTIVE_WORKFLOW_RUN_STATUSES = [
 export class AgreementApprovalSubmissionHashMismatchError extends Error {}
 export class AgreementApprovalSubmissionPromotionError extends Error {}
 
-/**
- * Reads the durable evidence of successful initial Agreement approval.
- * Enforce write prerequisites with this check inside the locked Agreement transaction.
- *
- * @param db - Database or authorized Agreement write transaction.
- * @param agreementId - Agreement whose initial approval is required.
- * @returns Whether the successful initial approval and its revision are recorded.
- */
 export const hasSuccessfulInitialAgreementApproval = async (
   db: Kysely<Database>,
   agreementId: string
@@ -134,11 +126,6 @@ export const resolveApprovalPacketDomains = (
   title: entityType === 'fundingcaseamendment' && amendedDomains.includes('title')
 })
 
-/**
- * Reads only explicitly captured Title scope; existing packets have no title effect.
- * @param packet Immutable approval evidence.
- * @returns The submitted title, or null when Title is outside the captured scope.
- */
 export const readApprovalPacketTitle = (packet: AgreementApprovalSnapshot): { en: string, fr: string } | null => {
   const title = packet.amendment?.proposedTitle
   if (title === undefined) return null
@@ -236,7 +223,6 @@ export const buildAgreementApprovalSnapshot = async (
     : null
   const agreementId = amendment ? String(amendment.egcs_fc_fundingagreement) : entityId
   const agreement = await trx.selectFrom('Funding_Case_Agreement_Profile').selectAll().where('id', '=', agreementId).where('_deleted', '=', false).forUpdate().executeTakeFirstOrThrow()
-  // Retry retains submitted risk decisions, labels and readiness even after configuration changes.
   const previousSubmission = retryRuntimeId ? await trx.selectFrom('Funding_Case_Agreement_Approval_Submission')
     .innerJoin('Common_Runtime', 'Common_Runtime.id', 'Funding_Case_Agreement_Approval_Submission.egcs_fc_workflowrun')
     .select(['egcs_fc_packet', 'egcs_fc_canonicalhash'])
@@ -252,8 +238,6 @@ export const buildAgreementApprovalSnapshot = async (
   const risk = previousPacket
     ? previousPacket.risk
     : await captureSubmissionRisk(event, trx, { entityType, entityId })
-  // Both targets enforce risk readiness when capturing their first approval submission.
-  // Amendment Completion shares this transaction, so rejection also rolls back its evidence.
   if (amendment && !previousPacket && risk?.readiness.workflowManaged) {
     await trx.updateTable('Funding_Case_Agreement_Amendment').set({ egcs_fc_changerisk: true })
       .where('id', '=', entityId).where('_deleted', '=', false).executeTakeFirstOrThrow()

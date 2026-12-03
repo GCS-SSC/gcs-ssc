@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- catalog composition and template handlers. */
 import { computed, ref, watch } from 'vue'
 import { useActionContext } from '~/composables/useActionContext'
 import { useCommittedSettlement } from '~/composables/useCommittedSettlement'

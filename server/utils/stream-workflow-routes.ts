@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Stream Workflow link operations are covered by route tests. */
 import { getRouterParam, type H3Event } from 'h3'
 import { z } from 'zod'
 import { authorize } from './authorize'

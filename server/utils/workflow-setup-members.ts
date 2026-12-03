@@ -12,13 +12,6 @@ type WorkflowMemberReference = Pick<WorkflowMember, 'egcs_cn_kind'> & Partial<Pi
   'egcs_cn_reviewset' | 'egcs_cn_recommendationset' | 'egcs_cn_datacollection' | 'egcs_cn_approvaltemplate'
 >>
 
-/**
- * Confirms a selected workflow member belongs to the setup's Agency; review sets also match target type.
- * @param trx Transaction used to resolve the referenced setup.
- * @param setup Owning workflow setup identity.
- * @param member Proposed workflow member reference.
- * @returns Whether the reference is active and belongs to the workflow setup.
- */
 export const isValidWorkflowSetupMemberReference = async (
   trx: Transaction<Database>,
   setup: WorkflowSetupIdentity,
@@ -69,13 +62,6 @@ export const isValidWorkflowSetupMemberReference = async (
   return false
 }
 
-/**
- * Replaces owner defaults after validating nested members, user identities and Agency-owned groups.
- * @param trx Transaction used for validation and replacement.
- * @param member Persisted workflow setup member.
- * @param owners Proposed nested-member owner mappings.
- * @returns Whether every mapping was valid and the replacement was applied.
- */
 export const replaceWorkflowSetupMemberOwners = async (
   trx: Transaction<Database>,
   member: WorkflowMember,

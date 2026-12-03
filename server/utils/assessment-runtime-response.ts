@@ -6,12 +6,6 @@ import { prepareAssessmentPersistence, type AssessmentMutationReview } from './a
 import { badRequest } from './api-errors'
 import type { AssessmentResponse } from '~~/shared/types/schemas/assessment/assessmentresponse'
 
-/**
- * Loads editable assessment evidence, excluding calculated answers.
- * @param db - Database connection.
- * @param review - Review identity and alignment fields.
- * @returns The editable assessment response.
- */
 export const loadAssessmentResponse = async (
   db: Kysely<Database>,
   review: Pick<AssessmentMutationReview, 'id' | 'egcs_cn_reviewalignment' | 'egcs_cn_reviewalignresult' | 'egcs_cn_reviewalignmentnarrative'>
@@ -94,13 +88,6 @@ export const loadAssessmentResponse = async (
   }
 }
 
-/**
- * Revalidates a prior response against the destination and rejects lossy copies.
- * @param event - Request for localized validation.
- * @param target - Destination review and captured runtime settings.
- * @param saved - Editable response from a submitted source.
- * @returns A draft response with destination calculations and no source row IDs.
- */
 export const prepareAssessmentCopy = async (
   event: H3Event,
   target: AssessmentMutationReview,

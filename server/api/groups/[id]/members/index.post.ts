@@ -11,8 +11,6 @@ export default defineEventHandler(async event => {
   const body = await readValidatedBodyI18n(event, GroupMemberSchema)
   return await event.context.$db.transaction().execute(async trx => {
     await authorizeFreshGroup(event, trx, id, 'update')
-    // Group retirement takes this lock before tombstoning members. Keep it through
-    // the INSERT so a concurrent retirement cannot leave a live member behind.
     const group = await trx.selectFrom('Common_Group').select(['id', 'egcs_cn_agency'])
       .where('id', '=', id).where('_deleted', '=', false).forUpdate().executeTakeFirst()
     if (!group) return await notFound(event, 'GROUP_NOT_FOUND', 'apiErrors.admin_common.not_found')

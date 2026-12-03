@@ -38,25 +38,12 @@ const resourceAction: ResourceCrudAction = {
   kind: 'remote', create: createContext, update: updateContext, delete: deleteContext
 }
 const permitted = (action: 'create' | 'update' | 'delete') => action === 'create' ? canCreate : action === 'update' ? canUpdate : canDelete
-/**
- * Checks current action prerequisites before opening the editor.
- * @param action Requested editor action.
- * @param _original Original record supplied by the editor.
- * @param current Whether the captured editor context remains current.
- * @returns Whether the editor may open.
- */
 const beforeOpen = (action: 'create' | 'update', _original: unknown, current: () => boolean) => {
   const generation = actionGeneration
   const proceed = () => generation === actionGeneration && current() && permitted(action)
   return proceed() ? check(action, 'proponent-relationship', proceed) : Promise.resolve(false)
 }
 const beforeSave = (_state: unknown, original: unknown, current: () => boolean) => beforeOpen(original ? 'update' : 'create', original, current)
-/**
- * Checks current delete prerequisites before and after confirmation.
- * @param _id Record identifier supplied by the table.
- * @param current Whether the captured delete context remains current.
- * @returns Whether deletion may proceed.
- */
 const beforeDelete = async (_id: string, current: () => boolean) => {
   const generation = actionGeneration
   const proceed = () => generation === actionGeneration && current() && permitted('delete')
@@ -65,12 +52,6 @@ const beforeDelete = async (_id: string, current: () => boolean) => {
   return await check('delete', 'proponent-relationship', proceed) && proceed()
 }
 
-/**
- * Explains a blocked action before opening its editor or deletion confirmation.
- * @param allowed Whether assignment and lifecycle permit the action.
- * @param proceed The existing CRUD action.
- * @param referenced Whether agreement evidence prevents deletion.
- */
 const exerciseAction = (allowed: boolean, proceed: () => unknown, referenced = false) => {
   if (!allowed || referenced) {
     toast.add({
@@ -112,12 +93,6 @@ const bilingualColumns: BilingualColumnConfig<{ id: string } & Record<string, un
   }
 ]
 
-/**
- * Builds the permission-scoped lookup URL while retaining the edited relationship's current option.
- *
- * @param state Current relationship form state.
- * @returns Lookup URL for the create or update session.
- */
 const getApplicantRecipientLookupUrl = (state: FundingCaseAgreementApplicantRecipientForm) => {
   const permissionAction = state.id ? 'update' : 'create'
   const relationship = state.id ? `&relationship_id=${encodeURIComponent(state.id)}` : ''

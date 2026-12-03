@@ -8,17 +8,8 @@ import { redactAuditSql } from './audit-driver'
 import { getAccessLogDatabase } from './access-log-storage'
 import { finalizeAuditInputs, prepareAuditInputCandidate } from './audit-statement-metadata'
 
-/**
- * Captures application history reads without instrumenting internal storage maintenance.
- * Identity and inputs are copied before asynchronous destination acquisition. The remote
- * connection is released before evidence enters the business generation's best-effort queue.
- * @param business - Business generation owning request identity and the access queue.
- * @param query - Browser query whose bindings remain unclassified and redacted.
- * @returns Native query results; full result values are never copied into evidence.
- */
 export const executeAccessLogRead = async <R>(business: Kysely<Database>, query: RawBuilder<R>): Promise<QueryResult<R>> => {
   const control = auditControls.get(business)
-  // Standalone fixtures can use the business store, whose existing driver captures reads.
   if (!control?.enabled || !control.accessDatabase || !control.recordAccess || control.accessEnabled === false || auditScope.getStore()?.bypass) {
     return await query.execute(await getAccessLogDatabase(business))
   }

@@ -42,24 +42,10 @@ const agreementOwnerResolvers = {
 
 type AgreementOwnerEntityType = keyof typeof agreementOwnerResolvers
 
-/**
- * Identifies review entities that inherit access from an exact Agreement.
- *
- * @param entityType - Candidate runtime review entity type.
- * @returns True when the entity has an Agreement owner resolver.
- */
 const isAgreementOwnerEntityType = (
   entityType: Database['Common_Review_Set']['egcs_cn_entitytype']
 ): entityType is AgreementOwnerEntityType => entityType in agreementOwnerResolvers
 
-/**
- * Resolves the exact Agreement that owns a supported review runtime entity.
- *
- * @param db - Database used to resolve the runtime entity.
- * @param entityType - Runtime review entity type.
- * @param entityId - Runtime entity identifier.
- * @returns The exact Agreement id, or null when the type is unsupported or missing.
- */
 const resolveAgreementOwnerId = async (
   db: Kysely<Database>,
   entityType: Database['Common_Review_Set']['egcs_cn_entitytype'],
@@ -91,15 +77,6 @@ export type AdditionalReviewerRowContext = AdditionalReviewerExecutableContext &
   }
 }
 
-/**
- * Additional reviewers attach to the executable runtime entity (`commonreview` today),
- * but authorization still resolves through the owning business entity behind that review.
- * This keeps the storage model generic without introducing a separate review-only RBAC model.
- *
- * @param db - Database connection used to resolve the executable runtime entity.
- * @param reviewId - Runtime review identifier backing the executable activity.
- * @returns The executable activity context and parent-entity authorization context.
- */
 export const resolveAdditionalReviewerExecutableContextFromReview = async (
   db: Kysely<Database>,
   reviewId: string
@@ -165,14 +142,6 @@ export const resolveAdditionalReviewerExecutableContextFromReview = async (
   }
 }
 
-/**
- * Resolves an additional reviewer row back to the executable runtime entity and its
- * parent-entity authorization context.
- *
- * @param db - Database connection used to load the row and its executable review.
- * @param additionalReviewerId - Additional reviewer row identifier.
- * @returns The row details plus executable and parent-entity context.
- */
 export const resolveAdditionalReviewerRowContext = async (
   db: Kysely<Database>,
   additionalReviewerId: string
@@ -220,15 +189,6 @@ export const resolveAdditionalReviewerRowContext = async (
   }
 }
 
-/**
- * Runtime activity assignees are stored as `Common_User`, while authenticated sessions are
- * backed by Better Auth's `user` table. Resolve that bridge server-side so the client never
- * has to reason about the two user identifiers.
- *
- * @param event - Active H3 event for the authenticated request.
- * @param db - Database or transaction used to resolve the current Common User.
- * @returns The matching `Common_User` row for the authenticated application user.
- */
 export const resolveCurrentCommonUser = async (
   event: H3Event,
   db: Kysely<Database> = event.context.$db
@@ -259,15 +219,6 @@ export const resolveCurrentCommonUser = async (
   }
 }
 
-/**
- * Assignee options stay limited to the assessment schema's agency. This route intentionally
- * does not reuse `/api/users`, because assignment here should not require a separate `user.read`
- * grant beyond the executable activity's own update access.
- *
- * @param db - Database connection used to resolve agency-scoped users.
- * @param agencyId - Schema agency that constrains the assignee options.
- * @returns Agency-scoped `Common_User` options that can be assigned.
- */
 export const listAgencyScopedCommonUsers = async (
   db: Kysely<Database>,
   agencyId: string
@@ -312,15 +263,6 @@ export const listAgencyScopedCommonUsers = async (
   }))
 }
 
-/**
- * Returns a bounded, stable page of active Common Users eligible through the Agency's structural roles.
- * @param db Database connection.
- * @param agencyId Agency that constrains role eligibility.
- * @param page One-based page number.
- * @param limit Maximum page size.
- * @param search Optional literal name search.
- * @returns Eligible page and filtered total.
- */
 export const listAgencyScopedCommonUsersPage = async (
   db: Kysely<Database>,
   agencyId: string,
@@ -341,8 +283,6 @@ export const listAgencyScopedCommonUsersPage = async (
     const escapedSearch = escapeLikePattern(search.trim())
     query = query.where('Common_User.egcs_cn_name', 'ilike', `%${escapedSearch}%`)
   }
-  // One statement keeps the page and count coherent without changing the caller's
-  // core/qualified runtime authorization transaction protocol.
   const rows = await db
     .with('eligible_users', () => query
       .select(['Common_User.id', 'Common_User.egcs_cn_name as name']).distinct())
@@ -363,14 +303,6 @@ export const listAgencyScopedCommonUsersPage = async (
   }
 }
 
-/**
- * Shared count query for additional reviewer rows, with an optional pending-only filter.
- *
- * @param db - Database connection.
- * @param reviewId - Executable runtime review id.
- * @param pendingOnly - Whether to restrict to incomplete reviewer rows.
- * @returns The number of matching reviewer rows.
- */
 const countReviewAdditionalReviewersBase = async (
   db: Kysely<Database>,
   reviewId: string,
@@ -392,37 +324,16 @@ const countReviewAdditionalReviewersBase = async (
   return Number(result?.total ?? 0)
 }
 
-/**
- * Counts all active additional reviewer rows attached to a runtime review.
- *
- * @param db - Database connection.
- * @param reviewId - Runtime review identifier.
- * @returns Total number of active reviewer rows.
- */
 export const countReviewAdditionalReviewers = async (
   db: Kysely<Database>,
   reviewId: string
 ): Promise<number> => await countReviewAdditionalReviewersBase(db, reviewId, false)
 
-/**
- * Counts incomplete additional reviewer rows attached to a runtime review.
- *
- * @param db - Database connection.
- * @param reviewId - Runtime review identifier.
- * @returns Number of pending reviewer rows.
- */
 export const countPendingReviewAdditionalReviewers = async (
   db: Kysely<Database>,
   reviewId: string
 ): Promise<number> => await countReviewAdditionalReviewersBase(db, reviewId, true)
 
-/**
- * Authorizes catalog access for ordinary editors or an explicitly bound own-row editor.
- * @param event Authenticated lookup request.
- * @param reviewId Review containing the row being edited.
- * @param additionalReviewerId Optional canonical own-row editing context.
- * @returns The live canonical Review context.
- */
 export const authorizeAdditionalReviewerLookup = async (
   event: H3Event,
   reviewId: string,

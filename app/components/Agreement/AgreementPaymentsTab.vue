@@ -6,7 +6,6 @@ import { useFormSession } from '~/composables/useFormSession'
 import { moneyMatchesSearch } from '~/utils/money-search'
 import { useCrudModalPending } from '~/composables/useCrudModal'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'
-/* eslint-disable jsdoc/require-jsdoc -- Payment table callbacks are exercised by focused component tests. */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { FormError } from '#ui/types'
@@ -223,8 +222,8 @@ const validatePayment = withFormRequirements(async (state: PaymentWizardForm) =>
       if (expected && compareMoney(sumMoney(memo.egcs_fc_lines.map(line => parseMoney(line.egcs_fc_amount)), agreementCurrency), expected) !== 0) errors.push({
         name: `egcs_fc_offsetcreditmemos.${memoIndex}.egcs_fc_lines`, message: t('agreement.payments.wizard.coding_total', { amount: formatMoney(expected) })
       })
+    // eslint-disable-next-line no-empty
     } catch {
-      // The schema keeps invalid money on its individual field.
     }
   }
   if (isCurrent()) wizardErrors.value = errors
@@ -595,14 +594,14 @@ watch(
       if (!useSuggestion && lastSuggestedPaymentAmount !== null && currentAmount !== null) {
         try {
           useSuggestion = compareMoney(parseMoney(currentAmount), lastSuggestedPaymentAmount) === 0
+        // eslint-disable-next-line no-empty
         } catch {
-          // Keep invalid manual input visible for form validation.
         }
       }
       if (useSuggestion) selectedPayment.value.egcs_fc_paymentamount = suggestion
       lastSuggestedPaymentAmount = suggestion
+    // eslint-disable-next-line no-empty
     } catch {
-      // Invalid extension results never enter the host form contract.
     }
   }
 )

@@ -3,20 +3,11 @@ import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { badRequest } from '~~/server/utils/api-errors'
 
-/**
- * Rejects deleting a fiscal year referenced by a nondeleted financial record.
- * @param event - The authorized deletion request.
- * @param trx - The transaction holding the Agency and fiscal-year locks.
- * @param fiscalYearId - The locked fiscal-year identity.
- * @returns Resolves when no financial reference remains; otherwise throws.
- */
 export const assertAgencyFiscalYearNotInUse = async (
   event: H3Event,
   trx: Transaction<Database>,
   fiscalYearId: string
 ) => {
-  // The caller holds the Agency and fiscal-year locks. Do not lock referencing
-  // casework rows here: their writers may already hold those rows before the FY.
   const programBudget = await trx.selectFrom('Transfer_Payment_Fiscal_Year_Budget')
     .select('id').where('egcs_tp_fiscalyear', '=', fiscalYearId)
     .where('_deleted', '=', false).executeTakeFirst()

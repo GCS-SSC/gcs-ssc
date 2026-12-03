@@ -1,5 +1,4 @@
 import { RequiredDateSchema } from './form-input'
-/* eslint-disable jsdoc/require-jsdoc -- Exported schemas and inferred types are self-describing. */
 import { z } from 'zod'
 import { CURRENCY_CODES_ENUM } from '~~/shared/constants/enums'
 import type { WithId } from './common'

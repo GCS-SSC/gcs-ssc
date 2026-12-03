@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- schema declarations and preprocessors are self-describing */
 import { z } from 'zod'
 import { isPositivePostgresBigintText } from '../../utils/database-id'
 import { EXECUTION_ENTITY_TYPE_ENUM } from './admin-common'

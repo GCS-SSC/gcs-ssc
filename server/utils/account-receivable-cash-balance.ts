@@ -1,5 +1,4 @@
 import { subtractMoney } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc -- Credit Memo lines reduce their explicitly tagged receivable. */
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { parseDatabaseMoney } from './database-money'

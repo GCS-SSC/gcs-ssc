@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Funding-history route helpers are covered by focused route tests. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -208,9 +207,6 @@ export const collectFundingHistorySimilarityWarnings = async (
       .where('_deleted', '=', false)
       .select(['id', 'egcs_tp_name_en as nameEn', 'egcs_tp_name_fr as nameFr'])
       .execute(),
-    // Both externally entered history and system Agreements must be compared.
-    // Excluding system rows here made Agreement-to-Agreement near duplicates
-    // bypass the confirmation preview and transaction guard entirely.
     listFundingAgreementCandidates(db, true)
   ])
 

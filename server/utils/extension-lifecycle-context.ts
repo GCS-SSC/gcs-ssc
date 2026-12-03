@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- low-level adapter context is covered by lifecycle host-contract tests */
 import { createExtensionAgreementFinancials } from './extension-agreement-financials'
 import { createError, type H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'

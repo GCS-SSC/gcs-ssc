@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-returns, jsdoc/require-param-description -- access helpers mirror the guarded route contract */
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -9,14 +8,6 @@ import { resolveFundingCaseScope, resolveFundingOpportunityScope } from './fundi
 
 type ResourceAction = 'read' | 'update' | 'delete'
 
-/**
- *
- * @param event
- * @param id
- * @param action
- * @param db
- * @param fresh
- */
 export const requireFundingOpportunityAccess = async (
   event: H3Event, id: string, action: ResourceAction, db: Kysely<Database>, fresh?: AuthContext
 ) => {
@@ -27,14 +18,6 @@ export const requireFundingOpportunityAccess = async (
   return scope
 }
 
-/**
- *
- * @param event
- * @param id
- * @param action
- * @param db
- * @param fresh
- */
 export const requireFundingCaseAccess = async (
   event: H3Event, id: string, action: ResourceAction, db: Kysely<Database>, fresh?: AuthContext
 ) => {

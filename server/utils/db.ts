@@ -24,7 +24,6 @@ const dependencies: DatabaseRuntimeDependencies = {
   config: () => useRuntimeConfig(),
   context: {
     type: 'http',
-    /** @returns The current request's response lifecycle independently of its actor. */
     accessRequest: () => {
       try {
         return useEvent().context.accessLogRequest
@@ -32,12 +31,12 @@ const dependencies: DatabaseRuntimeDependencies = {
         return undefined
       }
     },
-    /** @returns Immutable query attribution from the verified request context. */
     identity: () => {
       let event
       try {
         event = useEvent()
-      } catch { /* Background callers must supply an explicit audit scope. */ }
+      // eslint-disable-next-line no-empty
+      } catch {}
       if (!event) throw new Error('Audit execution requires an HTTP event or explicit identity')
       const actorUserId = event.context.$authContext?.userId ?? event.context.auditActorUserId ?? null
       return { execution: { type: 'global' }, http: auditRequestSnapshot(event), actorUserId, actorKind: actorUserId ? 'user' : 'anonymous',
@@ -47,11 +46,8 @@ const dependencies: DatabaseRuntimeDependencies = {
   }
 }
 
-/** @returns The process database with Nitro runtime configuration and HTTP attribution. */
 export const useDb = (): Kysely<Database> => useDatabase(dependencies)
 
-/** @returns A generation-bound lease shared by this process's Nitro lifecycle owners. */
 export const acquireDbLease = async (): Promise<DatabaseLease> => await acquireDatabaseLease(dependencies)
 
-/** Closes the current process database generation and its independent access store. */
 export const destroyDb = destroyDatabase

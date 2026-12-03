@@ -63,20 +63,6 @@ export const TRANSFER_PAYMENT_STREAM_TAB_KEYS = {
   extensions: 'extensions.tab'
 } as const
 
-/**
- * Builds transfer payment stream detail page state.
- *
- * @param id - Transfer payment profile id.
- * @param streamId - Transfer payment stream id.
- * @param options - Detail-read lifecycle options.
- * @param options.immediate - Whether the ancestor route should load its own detail state immediately.
- * @returns Profile/stream data, permissions, tabs, and breadcrumb state.
- *
- * @example
- * ```typescript
- * const state = await useTransferPaymentStreamDetailState(profileId, streamId)
- * ```
- */
 export const useTransferPaymentStreamDetailState = (
   id: string,
   streamId: string,
@@ -125,11 +111,6 @@ export const useTransferPaymentStreamDetailState = (
     eligible: () => profile.value?.id === id && stream.value?.id === streamId
   })
   const settingsPending = ref(false)
-  /**
-   * Persists Stream settings and accepts the acknowledged draft even if the section closes.
-   * @param draft - Settings captured by the currently mounted editor.
-   * @returns Whether the response still belongs to the current Stream context.
-   */
   const saveStreamSettings = async (
     draft: TransferPaymentStreamBudgetManagement | TransferPaymentStreamRiskManagement
   ): Promise<boolean> => {
@@ -176,7 +157,6 @@ export const useTransferPaymentStreamDetailState = (
         value: 'budget-management',
         icon: 'i-lucide-settings-2',
         component: TransferPaymentStreamBudgetManagementTab,
-        /** @returns The parent-owned write and current persisted Stream. */
         getProps: () => ({
           stream: stream.value,
           actionContext: settingsContext,
@@ -234,7 +214,6 @@ export const useTransferPaymentStreamDetailState = (
         value: 'risk-management',
         icon: 'i-lucide-shield-check',
         component: TransferPaymentStreamRiskManagementTab,
-        /** @returns The current Stream settings and their parent-owned save operation. */
         getProps: () => ({
           stream: stream.value,
           transferPaymentId: id,
@@ -299,7 +278,6 @@ export const useTransferPaymentStreamDetailState = (
     baseUrl: `/api/transfer-payments/${id}/streams/${streamId}`,
     canUpdate: canUpdateChild,
     canConfigurePolicy: canDeleteChild,
-    /** @returns The Stream settings section that activates its initial read. */
     selected: () => {
       switch (selectedTabKey.value) {
         case TRANSFER_PAYMENT_STREAM_TAB_KEYS.customFields: return 'agreement'

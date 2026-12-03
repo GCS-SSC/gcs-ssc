@@ -25,17 +25,12 @@ watch(() => [props.agencyId, props.workflowSetupId], () => {
   viewerMode.value = 'usual'
 })
 
-/** Keeps keyboard focus on the view switch when changing renderers replaces the toolbar. */
 const switchViewer = async () => {
   viewerMode.value = viewerMode.value === 'usual' ? 'bpmn' : 'usual'
   await nextTick()
   toggle.value?.focus()
 }
 
-/**
- * Restores the usual diagram when BPMN fails.
- * @param phase - Renderer download or diagram rendering.
- */
 const restoreUsualViewer = async (phase: 'load' | 'render') => {
   viewerMode.value = phase === 'load' ? 'bpmn-reload' : 'bpmn-failed'
   await nextTick()

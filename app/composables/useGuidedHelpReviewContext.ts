@@ -9,15 +9,6 @@ type LoadedReview = {
   egcs_cn_entityid: string
 }
 
-/** Publishes only the loaded review's identity and the current local draft.
- * @param options Loaded record and current draft observations.
- * @param options.view Registered view key.
- * @param options.record Authorized loaded record.
- * @param options.reviewId Current route identity.
- * @param options.draft Local editable business draft.
- * @param options.facts Facts established by the selected section.
- * @returns Current task context and draft revision.
- */
 export const useGuidedHelpReviewContext = (options: {
   view: string
   record: MaybeRefOrGetter<LoadedReview | null | undefined>

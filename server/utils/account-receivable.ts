@@ -2,7 +2,6 @@ import { assertCurrencyMoneyValues } from './agreement-currency'
 import { compareMoney, parseMoney, subtractMoney, sumMoney, zeroMoney, type Money } from '~~/shared/utils/money'
 import { executeFreshReadSnapshot } from './fresh-read-snapshot'
 import { readAccountReceivableCashBalance, readAccountReceivableCurrency } from './account-receivable-cash-balance'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- AR aggregate domain, retained reads and exact assigned writes. */
 import type { H3Event } from 'h3'
 import { readAccountReceivableType, readAccountReceivableAccount } from './account-receivable-configuration'
 import { assertAccountReceivableSourceOrigin } from './account-receivable-source-entry'
@@ -66,7 +65,6 @@ export const readAccountReceivableCoding = async (db: Kysely<Database>, id: stri
   return rows.map(row => ({ ...row, egcs_fc_amount: parseDatabaseMoney(row.egcs_fc_amount, currency), egcs_fc_paidbasis: parseDatabaseMoney(row.egcs_fc_paidbasis, currency), egcs_fc_sharedpaidbasis: parseDatabaseMoney(row.egcs_fc_sharedpaidbasis, currency) }))
 }
 
-/** Effective line principal counts signed posted adjustments once. */
 export const readAccountReceivableLinePrincipals = async (db: Kysely<Database>, id: string) => {
   const currency = await readAccountReceivableCurrency(db, id)
   const lines = await readAccountReceivableLines(db, id)
@@ -95,12 +93,10 @@ export const assertAccountReceivableEditable = async (event: H3Event, trx: Trans
   return row
 }
 
-/** Stable proportional cents, with retained positive paid capacity and no fabricated coding. */
 export const allocateRetainedAccountReceivableCoding = (amount: Money, coding: Array<{ id: string; basis: Money; capacity: Money }>, currency: string) =>
   allocateAccountReceivableCoding(amount, coding.map(row => ({ id: row.id, egcs_fc_weight: row.basis, egcs_fc_capacity: row.capacity })), currency)
     .map(row => ({ id: row.id, amount: row.egcs_fc_amount }))
 
-/** The latest posted linked adjustment defines the approved policy for the original debt. */
 export const readAccountReceivableApprovedRecoveryMethod = async (db: Kysely<Database>, id: string) => {
   const header = await db.selectFrom('Funding_Case_Agreement_Account_Receivable')
     .select(['id', 'egcs_fc_linkedreceivable', 'egcs_fc_recoverymethod']).where('id', '=', id).executeTakeFirstOrThrow()
@@ -510,7 +506,6 @@ export const getAccountReceivableDetail = async (event: H3Event, id: string) => 
         .where('egcs_fc_receivable', '=', id).where('_deleted', '=', false).orderBy('id', 'desc').execute()
     : []
   const visibleOffsets = await Promise.all(relatedOffsets.map(async memo => {
-    // Keep the immutable first origin. A later readable Payment must not replace an unreadable first one.
     const origin = await db.selectFrom('Funding_Case_Account_Receivable_Offset_Memo_Application as application')
       .innerJoin('Funding_Case_Account_Receivable_Recovery as recovery', 'recovery.id', 'application.egcs_fc_recovery')
       .innerJoin('Funding_Case_Agreement_Payment as payment', 'payment.id', 'recovery.egcs_fc_payment')

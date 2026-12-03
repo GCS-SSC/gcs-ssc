@@ -2,11 +2,9 @@ import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 import { ACCESS_EVENT_TABLE_SQL } from '../access-log-schema'
 
-// Clean-cutover baseline: audit. Edit this subject directly.
 import { installAuditOwnershipFunctions } from '../audit-ownership-functions'
 import { installAuditOwnershipCapture, installAuditCaptureReconciliation } from '../audit-ownership-capture'
 
-/** Installs the current up definitions for this subject on a fresh database. */
 const createTables = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE SCHEMA "audit";
@@ -112,7 +110,6 @@ ALTER SEQUENCE "audit"."security_audit_event_id_seq" OWNED BY "audit"."security_
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installFunctions definitions for this subject on a fresh database. */
 export const installFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE FUNCTION audit.capture_security_access_scope()
@@ -232,14 +229,12 @@ AS $function$
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installForeignKeys definitions for this subject on a fresh database. */
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 ALTER TABLE "audit"."security_audit_event" ADD CONSTRAINT "security_audit_event_actor_user_id_fkey" FOREIGN KEY (actor_user_id) REFERENCES "user"(id) ON DELETE RESTRICT;
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installTriggers definitions for this subject on a fresh database. */
 export const installTriggers = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE TRIGGER append_only BEFORE DELETE OR UPDATE ON audit.access_event FOR EACH ROW EXECUTE FUNCTION audit.protect_event();
@@ -270,7 +265,6 @@ CREATE TRIGGER security_event_ownership BEFORE INSERT ON audit.security_audit_ev
 END $baseline$`.execute(db)
 }
 
-/** Installs audit after every business subject and its integrity definitions exist. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await createTables(db)
   await installFunctions(db)

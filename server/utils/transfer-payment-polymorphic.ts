@@ -1,5 +1,4 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns */
 import type { Kysely } from 'kysely'
 import type { Database, Entity_Type } from '~~/shared/types/database'
 import type { PublicationState } from '~~/shared/constants/system-lifecycle'
@@ -34,7 +33,6 @@ type ReviewSchemaValidationTarget = {
   schemaId: string
 }
 
-/** Confirms the published approval template belongs to the Stream's Agency. */
 export const validateApprovalTemplateForScope = async (
   db: Kysely<Database>,
   streamId: string,
@@ -68,7 +66,6 @@ export const validateApprovalTemplateForScope = async (
   return Boolean(await (options.forUpdate ? query.forUpdate() : query).executeTakeFirst())
 }
 
-/** Ensures every requested published approval template belongs to the Stream's Agency. */
 export const validateApprovalTemplatesForScope = async (
   db: Kysely<Database>,
   streamId: string,
@@ -104,13 +101,6 @@ export const validateApprovalTemplatesForScope = async (
   return existingApprovalTemplates.length === uniqueApprovalTemplateIds.length
 }
 
-/**
- * Ensures every requested review schema exists for the same agency.
- *
- * Empty input is treated as invalid for review-set validation, but the helper
- * returns `false` instead of throwing so existing routes can map that case to a
- * standard validation error response.
- */
 export const validateReviewSchemasForAgency = async (
   db: Kysely<Database>,
   agencyId: string,
@@ -156,7 +146,6 @@ export const validateReviewSchemasForAgency = async (
   return uniqueTargets.every(target => validTargets.has(`${target.entityType}:${target.schemaId}`))
 }
 
-/** Confirms the recommendation schema belongs to the same Agency. */
 export const validateRecommendationSchemaForAgency = async (
   db: Kysely<Database>,
   agencyId: string,
@@ -173,7 +162,6 @@ export const validateRecommendationSchemaForAgency = async (
   return Boolean(schema)
 }
 
-/** Ensures every requested recommendation schema exists for the same Agency. */
 export const validateRecommendationSchemasForAgency = async (
   db: Kysely<Database>,
   agencyId: string,
@@ -201,7 +189,6 @@ export const validateRecommendationSchemasForAgency = async (
   return existingSchemas.length === uniqueSchemaIds.length
 }
 
-/** Groups review setup members by their parent review set setup ID. */
 export const groupReviewSetupMembers = (members: ReviewSetupMemberRow[]) => {
   const membersBySetId = new Map<string, ReviewSetupMemberRow[]>()
   for (const member of members) {
@@ -217,7 +204,6 @@ export const groupReviewSetupMembers = (members: ReviewSetupMemberRow[]) => {
   return membersBySetId
 }
 
-/** Normalizes review setup member rows for API responses. */
 export const mapReviewSetupMembers = (members: ReviewSetupMemberRow[]) => members.map(member => ({
   id: String(member.id),
   egcs_cn_reviewschema: String(member.egcs_cn_reviewschema),

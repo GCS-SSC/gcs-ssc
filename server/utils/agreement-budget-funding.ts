@@ -8,12 +8,6 @@ import { sql } from 'kysely'
 
 type Db = Kysely<Database> | Transaction<Database>
 
-/**
- * Loads display metadata and amounts for saved Budget funding allocations.
- * @param db - Database connection.
- * @param lineIds - Physical Budget line IDs.
- * @returns Saved allocations with bilingual labels and type flags.
- */
 export const loadBudgetFundingSources = async (db: Db, lineIds: string[]) => {
   if (lineIds.length === 0) return []
   const rows = await db.selectFrom('Funding_Case_Agreement_Budget_Line_Item_Funding as funding')
@@ -38,11 +32,6 @@ export const loadBudgetFundingSources = async (db: Db, lineIds: string[]) => {
   return rows.map(({ currency, ...row }) => ({ ...row, egcs_fc_amount: parseDatabaseMoney(row.egcs_fc_amount, currency) }))
 }
 
-/**
- * Groups saved allocations by physical Budget line identity.
- * @param sources - Saved allocations.
- * @returns Allocations keyed by Budget line ID.
- */
 export const budgetFundingSourcesByLine = <T extends { egcs_fc_budgetlineitem: string }>(sources: T[]) => {
   const byLine = new Map<string, T[]>()
   for (const source of sources) {
@@ -54,15 +43,6 @@ export const budgetFundingSourcesByLine = <T extends { egcs_fc_budgetlineitem: s
   return byLine
 }
 
-/**
- * Verifies each selected subtype is available to the Stream or retained on this line.
- * @param event - Current request event.
- * @param db - Database connection.
- * @param streamId - Owning Stream ID.
- * @param sources - Proposed allocations.
- * @param retainedLineId - Physical Budget line ID for an existing edit.
- * @returns Nothing after successful validation.
- */
 export const validateBudgetFundingSources = async (
   event: H3Event,
   db: Db,
@@ -105,12 +85,6 @@ export const validateBudgetFundingSources = async (
   }
 }
 
-/**
- * Replaces allocations inside the caller's authorized write transaction.
- * @param db - Write transaction.
- * @param lineId - Physical Budget line ID.
- * @param sources - Complete replacement allocations.
- */
 export const replaceBudgetFundingSources = async (
   db: Db,
   lineId: string,

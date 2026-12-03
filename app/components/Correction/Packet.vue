@@ -25,12 +25,6 @@ const lines = computed(() => asRecords(packet.value.lines))
 const sources = computed(() => asRecords(packet.value.sources))
 const attachments = computed(() => asRecords(packet.value.attachments))
 const text = (value: JsonValue | undefined) => typeof value === 'string' || typeof value === 'number' ? String(value) : t('common.none')
-/**
- * Reads currency-bearing money only from the current captured evidence.
- * @param value - Exact amount captured in the packet.
- * @param currency - Retained denomination of the owning Correction or source.
- * @returns Validated money, or null when captured money is unavailable.
- */
 const money = (value: JsonValue | undefined, currency = header.value.egcs_fc_currency): Money | null => {
   try {
     const amount = parseMoney(value)

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc */
 import { ref, watch } from 'vue'
 import type {
   ApprovalTemplateEditorCertification,

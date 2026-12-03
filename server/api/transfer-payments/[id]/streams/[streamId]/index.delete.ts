@@ -14,24 +14,12 @@ import {
 } from '~~/server/utils/extensions'
 import { lockTransferPaymentStreams } from '~~/server/utils/transfer-payment-stream-lock'
 
-/** Internal retry signal when a stream's agency changes while locks are acquired. */
 class TransferPaymentStreamScopeChanged extends Error {
-  /**
-   * Creates a retry signal carrying the current agency identifier.
-   *
-   * @param agencyId - Current agency identifier discovered under the stream lock.
-   */
   constructor(readonly agencyId: string) {
     super('Transfer-payment stream scope changed while acquiring lifecycle locks.')
   }
 }
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 // eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentStreamResource
 export default defineEventHandler(async event => {
   const db = event.context.$db

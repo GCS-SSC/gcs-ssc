@@ -4,16 +4,6 @@ import type { ClaimSubmissionReferenceSnapshot } from '~~/shared/types/agreement
 import { claimCustomFieldSnapshot } from '~~/shared/utils/claim-custom-field-snapshot'
 import { PersistedClaimCustomFieldDefinitionsSchema, type AssignedAgencyCustomFieldDefinition } from '~~/shared/types/schemas/agreement-custom-fields'
 
-/**
- * Captures the submission event's business labels and the Claim's pinned fields.
- * @param db - The event-writing transaction.
- * @param claimId - Claim linked to the submission.
- * @param parseDefinitions - Stored definition parser, with optional request-localized errors.
- * @param sourceReferences - References from the received payload when it differs from the staff-edited Claim.
- * @param sourceReferences.applicantRecipientId - Proponent ID in the received payload.
- * @param sourceReferences.fiscalYearId - Stable Agreement budget fiscal-year ID in the received payload.
- * @returns Display evidence for the event.
- */
 export const readClaimSubmissionEvidence = async (
   db: Kysely<Database>,
   claimId: string,

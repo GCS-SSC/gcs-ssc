@@ -29,19 +29,10 @@ const isInteractionDisabled = computed(() => disabled || Boolean(form?.disabled.
 const isEditable = computed(() => !isInteractionDisabled.value && !readonly)
 const isOpen = ref(false)
 
-/** Opens only while entry is allowed; dismissal remains available while disabled.
- * @param open Requested popover visibility.
- */
 const updateOpen = (open: boolean) => {
   if (!open || isEditable.value) isOpen.value = open
 }
 
-/**
- * Converts a date-like value into a YYYY-MM-DD string when possible.
- *
- * @param value - String or Date value to normalize.
- * @returns A YYYY-MM-DD value or an empty string.
- */
 const normalizeToIsoDate = (value: string | Date | null | undefined): string => {
   if (!value) {
     return ''
@@ -67,11 +58,6 @@ const normalizeToIsoDate = (value: string | Date | null | undefined): string => 
 
 type InputCalendarValue = ReturnType<typeof parseDate> | CalendarProps['modelValue'] | InputDateProps['modelValue']
 
-/**
- * Maps the bound value into a calendar date for Nuxt UI date controls.
- *
- * @returns Parsed calendar date or undefined.
- */
 const getInputDateValue = (): InputCalendarValue => {
   const normalized = normalizeToIsoDate(modelValue.value)
   if (!normalized) {
@@ -85,11 +71,6 @@ const getInputDateValue = (): InputCalendarValue => {
   }
 }
 
-/**
- * Stores selected date values as YYYY-MM-DD strings.
- *
- * @param value - The selected date object from Nuxt UI date components.
- */
 const setInputDateValue = (value: InputCalendarValue) => {
   const nextValue = value ? normalizeToIsoDate(value.toString()) : ''
   modelValue.value = nextValue || null
@@ -97,9 +78,6 @@ const setInputDateValue = (value: InputCalendarValue) => {
 
 const inputDateValue: Ref<InputCalendarValue> = ref(getInputDateValue()) as Ref<InputCalendarValue>
 
-/** Admits calendar and segmented updates through the same owning-form gate.
- * @param value Selected calendar date or cleared value.
- */
 const updateInputDateValue = (value: InputCalendarValue) => {
   if (!isEditable.value) return
   inputDateValue.value = value

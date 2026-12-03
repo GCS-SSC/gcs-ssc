@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { nanoid } from 'nanoid'
 import type { ApprovalTemplateCertificationItem } from '~~/shared/types/schemas'
 import type { ApprovalTemplateEditorCertification } from '~~/app/types/approval-template-editor'

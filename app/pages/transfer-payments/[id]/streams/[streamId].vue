@@ -108,7 +108,6 @@ watch(writeContext.version, () => {
   persistedStream.value = null
 }, { flush: 'sync' })
 
-/** Copies the current Stream into the shared edit modal. */
 const openUpdateStream = () => {
   if (!stream.value || !canUpdateChild.value || isSavingStream.value || streamModal.isDisposed()) return
   persistedStream.value = { ...stream.value } as TransferPaymentStreamRow
@@ -116,7 +115,6 @@ const openUpdateStream = () => {
   isUpdateModalOpen.value = true
 }
 
-/** Saves the edited Stream and refreshes the detail view. */
 const saveStream = async () => {
   const operation = writeContext.capture()
   const session = streamModal.captureSession()

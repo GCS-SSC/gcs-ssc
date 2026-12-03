@@ -1,5 +1,4 @@
 import { compareMoney, getCurrencyFractionDigits, zeroMoney } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Posting runs only within the locked Completion-linked workflow transaction. */
 import type { Kysely, Transaction } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'
 import { databaseMoneyValue } from './database-money'
@@ -49,7 +48,6 @@ export const captureCorrectionPacket = async (db: DbClient, correctionId: string
   }
 }
 
-/** Resolves the exact Completion-linked submission, never an arbitrary Workflow or status. */
 const lockCorrectionSubmission = async (trx: Transaction<Database>, correctionId: string, runtimeId: string) => {
   const run = await trx.selectFrom('Common_Runtime as runtime')
     .innerJoin('Common_Workflow_Run as run', 'run.id', 'runtime.id')
@@ -71,7 +69,6 @@ const lockCorrectionSubmission = async (trx: Transaction<Database>, correctionId
   return run
 }
 
-/** A pinned preparation Workflow must never leave an open Correction with a terminal business status. */
 export const assertCorrectionWorkflowStatusTransition = async (
   trx: Transaction<Database>, correctionId: string, runtimeId: string, statusId: string
 ): Promise<void> => {

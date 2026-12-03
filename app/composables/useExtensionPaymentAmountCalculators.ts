@@ -2,13 +2,6 @@ import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import type { ExtensionPaymentAmountCalculatorsResponse } from '~~/shared/types/schemas/extensions'
 
-/**
- * Selects the sole non-conflicting extension payment calculator for an agreement.
- *
- * @param options - Calculator lookup options.
- * @param options.agreementId - Agreement whose calculators should be loaded.
- * @returns The selected calculator and conflict state.
- */
 export const useExtensionPaymentAmountCalculators = (options: {
   agreementId: MaybeRefOrGetter<string>
 }) => {

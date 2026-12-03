@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Localized presentation of workflow authoring, without evaluating routing. */
 import { isCoreEntityType, requiresTerminalApprovalSubmissionSuccess } from '~~/shared/constants/entity-registry'
 import { isWorkflowResultCondition } from '~~/shared/types/schemas/agreement-custom-fields'
 import { workflowResultPredicateLabel, workflowResultSourceLabel } from '~/utils/workflow-result-conditions'

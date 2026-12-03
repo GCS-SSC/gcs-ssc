@@ -30,26 +30,11 @@ interface ThrowApiErrorOptions {
   warnings?: unknown[]
 }
 
-/**
- * Resolves a message through the request translation service.
- *
- * @param event - Current H3 event.
- * @param key - Translation key.
- * @param params - Optional translation params.
- * @returns The localized message.
- */
 const translate = async (event: H3Event, key: string, params?: Record<string, unknown>): Promise<string> => {
   const t = await useTranslation(event)
   return t(key, params ?? {})
 }
 
-/**
- * Throws a standardized API error with localization support.
- *
- * @param event - The H3 event.
- * @param options - Error options including status code, error code, and localization key.
- * @returns Never returns (throws error).
- */
 export const throwApiError = async (event: H3Event, options: ThrowApiErrorOptions): Promise<never> => {
   const key = options.key ?? 'common.unknown_error'
   const message = options.message ?? await translate(event, key, options.params)
@@ -68,12 +53,6 @@ export const throwApiError = async (event: H3Event, options: ThrowApiErrorOption
   })
 }
 
-/**
- * Throws a 401 Unauthorized error.
- *
- * @param event - The H3 event.
- * @returns Never returns.
- */
 export const unauthorized = async (event: H3Event): Promise<never> => {
   return await throwApiError(event, {
     statusCode: 401,
@@ -82,12 +61,6 @@ export const unauthorized = async (event: H3Event): Promise<never> => {
   })
 }
 
-/**
- * Throws a 403 Forbidden error.
- *
- * @param event - The H3 event.
- * @returns Never returns.
- */
 export const forbidden = async (event: H3Event): Promise<never> => {
   return await throwApiError(event, {
     statusCode: 403,
@@ -96,15 +69,6 @@ export const forbidden = async (event: H3Event): Promise<never> => {
   })
 }
 
-/**
- * Throws a 400 Bad Request error.
- *
- * @param event - The H3 event.
- * @param code - The error code.
- * @param key - The localization key.
- * @param params - Optional localization parameters.
- * @returns Never returns.
- */
 export const badRequest = async (
   event: H3Event,
   code: string,
@@ -119,15 +83,6 @@ export const badRequest = async (
   })
 }
 
-/**
- * Throws a 404 Not Found error.
- *
- * @param event - The H3 event.
- * @param code - The error code.
- * @param key - The localization key.
- * @param params - Optional localization parameters.
- * @returns Never returns.
- */
 export const notFound = async (
   event: H3Event,
   code: string,
@@ -142,13 +97,6 @@ export const notFound = async (
   })
 }
 
-/**
- * Throws a 400 Bad Request error for Zod validation failures.
- *
- * @param event - The H3 event.
- * @param error - The ZodError object.
- * @returns Never returns.
- */
 export const validationError = async (event: H3Event, error: ZodError): Promise<never> => {
   return await throwApiError(event, {
     statusCode: 400,
@@ -158,12 +106,6 @@ export const validationError = async (event: H3Event, error: ZodError): Promise<
   })
 }
 
-/**
- * Presents validation details for an error response or a readiness blocker.
- * @param event - Current H3 event.
- * @param error - Answer validation issues.
- * @returns Details with display text and any translation metadata.
- */
 export const resolveValidationDetails = async (event: H3Event, error: ZodError): Promise<ApiErrorDetail[]> => {
   const t = await useTranslation(event)
   const locale = resolveRequestLocale(event)

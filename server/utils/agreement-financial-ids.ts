@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Internal Agreement relationship policy. */
 import type { Kysely } from 'kysely'
 import type { H3Event } from 'h3'
 import { sql } from 'kysely'

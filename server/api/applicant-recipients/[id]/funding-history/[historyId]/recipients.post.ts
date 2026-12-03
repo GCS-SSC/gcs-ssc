@@ -36,7 +36,6 @@ export default defineEventHandler(async event => {
       const context = await requireFreshAuthContext(event, trx)
       await assertFundingHistoryExistsForRecipient(event, historyId, applicantRecipientId, trx, true)
       const currentRecipientIds = await listFundingHistoryRecipientIds(historyId, trx)
-      // Serialize exact-assignment checks with Proponent roster changes.
       await trx.selectFrom('Applicant_Recipient_Profile')
         .where('id', 'in', [...new Set([...currentRecipientIds, body.applicantRecipientId])])
         .where('_deleted', '=', false)

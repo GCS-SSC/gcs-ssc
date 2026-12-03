@@ -7,7 +7,6 @@ import { useFormSession } from '~/composables/useFormSession'
 import { moneyMatchesSearch } from '~/utils/money-search'
 import { useCrudModalPending } from '~/composables/useCrudModal'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'
-/* eslint-disable jsdoc/require-jsdoc */
 import { onBeforeUnmount, computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { useExtensionCreateActions } from '~/composables/useExtensionCreateActions'

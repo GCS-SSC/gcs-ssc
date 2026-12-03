@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Host-owned exact financial projection. */
 import { sql, type Kysely } from 'kysely'
 import type { Currency_Codes, Database } from '~~/shared/types/database'
 import { CURRENCY_CODES_ENUM } from '~~/shared/constants/enums'
@@ -27,7 +26,6 @@ type CreditMemoPaidAdjustment = Omit<CreditMemoCodingRow, 'amount'> & {
   amount: Money
 }
 
-/** Effective signed entries preserve exact-line attribution and owning Agency coding identity. */
 export const readEffectiveCorrectionAdjustments = async (
   db: Kysely<Database>, agreementId: string, options: { currency?: Currency_Codes } = {}
 ) => {
@@ -48,7 +46,6 @@ export const readEffectiveCorrectionAdjustments = async (
   return rows.map(row => ({ ...row, amount: parseDatabaseMoney(row.amount, row.currency) }))
 }
 
-/** Approved linked Credit Memo coding reduces paid once; receivable principal never changes paid. */
 export const readEffectiveAccountReceivableRecoveries = async (
   db: Kysely<Database>, agreementId: string, options: { currency?: Currency_Codes } = {}
 ): Promise<CreditMemoPaidAdjustment[]> => {
@@ -100,7 +97,6 @@ export const readEffectiveAccountReceivableRecoveries = async (
     for (const [index, line] of candidates.entries()) {
       const available = paidByLine.get(String(line.id)) ?? ZERO
       const nonnegativePaid = compareMoney(available, ZERO) < 0 ? ZERO : available
-      // Preserve the entire signed amount even for historically over-credited coding.
       const attributed = index === candidates.length - 1 || compareMoney(remaining, nonnegativePaid) <= 0 ? remaining : nonnegativePaid
       if (compareMoney(attributed, ZERO) === 0) continue
       const amount = subtractMoney(ZERO, attributed)
@@ -114,7 +110,6 @@ export const readEffectiveAccountReceivableRecoveries = async (
   return result
 }
 
-/** Claim reductions activate only after their owning receivable has fully cleared. */
 export const readEffectiveAccountReceivableClaimRecoveries = async (
   db: Kysely<Database>, agreementId: string,
   options: { currency?: Currency_Codes; fiscalYearBasis?: 'current-budget' | 'claim-source' } = {}
@@ -147,7 +142,6 @@ export const readEffectiveAccountReceivableClaimRecoveries = async (
     .map(row => ({ ...row, amount: negateMoney(parseDatabaseMoney(row.amount, row.currency)) }))
 }
 
-/** Actual recorded paid components, never the protective paid floor used by capacity checks. */
 export const getAgreementAccountingLines = async (
   db: Kysely<Database>, agreementId: string,
   options: { excludePaymentId?: string; paymentMode?: 'reserved' | 'finalized'; omitCreditMemos?: boolean } = {}
@@ -197,7 +191,6 @@ export const getAgreementAccountingLines = async (
     const ZERO = zeroMoney(line.currency)
     const original = sumMoney(payments.filter(row => row.currency === line.currency && String(row.commitmentLineId) === String(line.id))
       .map(row => parseDatabaseMoney(row.amount, row.currency)), line.currency)
-    // JV incoming coding belongs to its shared pool; it is attributed to this exact line only for this same coding.
     const jv = sumMoney(voucherRows.filter(row => row.currency === line.currency && successful.has(String(row.voucherId))
       && String(row.paymentId) !== options.excludePaymentId && String(row.commitmentLineId) === String(line.id)
       && String(row.agencyChartId) === String(line.egcs_fc_agencychartofaccount)).map(row => parseDatabaseMoney(row.amount, row.currency)), line.currency)
@@ -205,14 +198,12 @@ export const getAgreementAccountingLines = async (
     const recovered = sumMoney(recoveries.filter(row => row.currency === line.currency && String(row.commitmentLineId) === String(line.id)
       && String(row.agencyChartId) === String(line.egcs_fc_agencychartofaccount)).map(row => row.amount), line.currency)
     if (!active && [original, jv, prior, recovered].every(amount => compareMoney(amount, ZERO) === 0)) return []
-    // Historical paid keeps its exact source row; only active rows contribute committed funds.
     return [{ ...line, egcs_fc_commitmentamount: active ? parseDatabaseMoney(line.egcs_fc_commitmentamount, line.currency) : ZERO,
       egcs_fc_originalpaid: original, egcs_fc_jveffect: jv, egcs_fc_priorcorrections: prior, egcs_fc_arrecoveries: recovered,
       egcs_fc_correctedpaid: sumMoney([original, jv, prior, recovered], line.currency) }]
   })
 }
 
-/** Coding capacity combines the entire owning Agreement once per Agency coding key. */
 export const getAgreementAccountingCodingPools = async (db: Kysely<Database>, agreementId: string) => {
   const lines = await getAgreementAccountingLines(db, agreementId, { paymentMode: 'finalized' })
   const pools = new Map<string, { committed: Money; paid: Money }>()
@@ -230,7 +221,6 @@ export const getAgreementAccountingCodingPools = async (db: Kysely<Database>, ag
     pool.paid = addMoney(pool.paid, row.amount)
     pools.set(key, pool)
   }
-  // Include incoming JV coding exactly once, even when its source row has different coding.
   const vouchers = await db.selectFrom('Funding_Case_Agreement_Journal_Voucher_Line as line')
     .innerJoin('Funding_Case_Agreement_Journal_Voucher as voucher', 'voucher.id', 'line.egcs_fc_journalvoucher')
     .innerJoin('Funding_Case_Agreement_Payment as payment', 'payment.id', 'voucher.egcs_fc_payment')
@@ -254,7 +244,6 @@ export const getAgreementAccountingCodingPools = async (db: Kysely<Database>, ag
   return pools
 }
 
-/** Cash and signed accounting entries by Agency fiscal year and fiscal month, without paid floors. */
 export const getAgreementPaidAccountingProjection = async (
   db: Kysely<Database>, agreementId: string,
   options: { excludePaymentId?: string; paymentMode?: 'reserved' | 'finalized'; currency?: string } = {}
@@ -336,7 +325,6 @@ export const getAgreementPaidAccountingProjection = async (
   return { agreementId, entries }
 }
 
-/** Document totals retain currency boundaries instead of adding unrelated units. */
 export const summarizePaidAccountingByCurrency = (entries: Awaited<ReturnType<typeof getAgreementPaidAccountingProjection>>['entries']) =>
   [...new Set(entries.map(entry => entry.currency))].map(currency => {
     const selected = entries.filter(entry => entry.currency === currency)
@@ -347,7 +335,6 @@ export const summarizePaidAccountingByCurrency = (entries: Awaited<ReturnType<ty
       correctedRecordedPaid: sumMoney(selected.map(entry => entry.amount), currency) }
   })
 
-/** Cumulative period accounting plus posted credits through the selected fiscal year. */
 export const getAgreementRecordedPaidToDate = async (
   db: Kysely<Database>, agreementId: string,
   input: { fiscalYearId: string; periodEnd: number; excludePaymentId?: string; currency?: string }
@@ -361,7 +348,6 @@ export const getAgreementRecordedPaidToDate = async (
   const projection = await getAgreementPaidAccountingProjection(db, agreementId, input)
   const selected = projection.entries.filter(row => BigInt(row.fiscalYearOrder) < BigInt(year.yearOrder)
     || (String(row.fiscalYearOrder) === String(year.yearOrder) && row.month <= input.periodEnd))
-  // Posted credits restore payment entitlement even when received after the requested payment period.
   const credits = projection.entries.filter(row => row.kind === 'account_receivable_recovery'
     && BigInt(row.fiscalYearOrder) <= BigInt(year.yearOrder))
   const currencies = new Set([...selected, ...credits].map(row => row.currency))

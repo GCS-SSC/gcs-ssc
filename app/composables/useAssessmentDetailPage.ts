@@ -2,7 +2,6 @@ import { findAssessmentBand } from '~~/shared/utils/assessment-scoring'
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
 import type { FetchError } from 'ofetch'
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- composable callbacks use self-descriptive local signatures */
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import type { AssessmentDefinition, ScoringMatrixItem } from '~~/shared/types/schemas/assessment/assessment'
@@ -88,9 +87,6 @@ const getCurrentOverallResultOption = (
   weightedScore: number
 ) => findAssessmentBand(scoringMatrixItems, weightedScore) ?? null
 
-/**
- * Coordinates assessment detail page state, persistence, and runtime derivations.
- */
 export const useAssessmentDetailPage = () => {
   const route = useRoute<'assessments-reviewId___en' | 'assessments-reviewId___fr'>()
   const returnRouter = useRouter()
@@ -243,7 +239,6 @@ export const useAssessmentDetailPage = () => {
     assessmentResponse.value.answers.find(answer => createAnswerKey(answer.section, answer.subsection, answer.question)
       === createAnswerKey(sectionName, subSectionName, questionName))
 
-  /** Ensures there is a mutable answer record for the requested question. */
   const ensureAnswerRecord = (sectionName: string, subSectionName: string, questionName: string) => {
     const existing = getAnswerRecord(sectionName, subSectionName, questionName)
     if (existing) {
@@ -261,7 +256,6 @@ export const useAssessmentDetailPage = () => {
     return nextValue
   }
 
-  /** Returns the legacy question-state shape still used by existing tests. */
   const ensureQuestionState = (sectionName: string, subSectionName: string, questionName: string) => {
     const answer = ensureAnswerRecord(sectionName, subSectionName, questionName)
     return {
@@ -270,9 +264,6 @@ export const useAssessmentDetailPage = () => {
     }
   }
 
-  /**
-   * Stores a numeric answer value, clearing invalid or empty inputs back to null.
-   */
   const setAnswerValue = (sectionName: string, subSectionName: string, questionName: string, value: string | null) => {
     const answer = ensureAnswerRecord(sectionName, subSectionName, questionName)
     if (value === null || value === '') {
@@ -289,14 +280,12 @@ export const useAssessmentDetailPage = () => {
     answer.comment = value
   }
 
-  /** Resolves the exact persisted outcome identity shared by display and editing. */
   const getOutcomeRecord = (section: string, subsection: string, nameEn: string, nameFr: string) => {
     const expectedKey = createOutcomeKey(section, subsection, nameEn, nameFr)
     return assessmentResponse.value.outcomes.find(outcome =>
       createOutcomeKey(outcome.section, outcome.subsection, outcome.nameEn, outcome.nameFr) === expectedKey)
   }
 
-  /** Applies the selected strategy and resets justification when the choice matches the recommendation. */
   const setOutcomeSelection = (section: string, subsection: string, nameEn: string, nameFr: string, value: string) => {
     const outcome = getOutcomeRecord(section, subsection, nameEn, nameFr)
     if (!outcome) return
@@ -305,19 +294,16 @@ export const useAssessmentDetailPage = () => {
     if (outcome.accepted) outcome.justification = ''
   }
 
-  /** Stores reviewer justification for a non-recommended outcome selection. */
   const setOutcomeJustification = (section: string, subsection: string, nameEn: string, nameFr: string, value: string) => {
     const outcome = getOutcomeRecord(section, subsection, nameEn, nameFr)
     if (outcome) outcome.justification = value
   }
 
-  /** Stores reviewer comments for the selected outcome row. */
   const setOutcomeComment = (section: string, subsection: string, nameEn: string, nameFr: string, value: string) => {
     const outcome = getOutcomeRecord(section, subsection, nameEn, nameFr)
     if (outcome) outcome.comment = value
   }
 
-  /** Adds a new empty custom outcome row to the assessment payload. */
   const addCustomOutcome = () => {
     if (customOutcomesDisabled.value) {
       return
@@ -331,12 +317,10 @@ export const useAssessmentDetailPage = () => {
     assessmentResponse.value.customOutcomes.push(nextValue)
   }
 
-  /** Removes a custom outcome row by index. */
   const removeCustomOutcome = (index: number) => {
     assessmentResponse.value.customOutcomes.splice(index, 1)
   }
 
-  /** Updates a single custom outcome field. */
   const updateCustomOutcome = (
     index: number,
     field: 'name' | 'outcome',
@@ -381,7 +365,6 @@ export const useAssessmentDetailPage = () => {
   const validateAssessmentResponse = computed(() => createValidator(assessmentValidationSchema.value))
   const validateReviewAlignment = computed(() => createValidator(reviewAlignmentSchema.value))
 
-  /** Toggles reviewer alignment documentation and clears dependent fields when disabled. */
   const setReviewAlignment = (value: boolean) => {
     assessmentResponse.value.egcs_cn_reviewalignment = value
 
@@ -399,16 +382,11 @@ export const useAssessmentDetailPage = () => {
     assessmentResponse.value.egcs_cn_reviewalignmentnarrative = value
   }
 
-  /**
-   * Reviewer rows are edited through a child runtime component. Mirror its row counts back into
-   * the parent composable so the shared runtime summary can keep the scorecard current.
-   */
   const setAdditionalReviewerProgress = (value: { total: number; pending: number }) => {
     totalAdditionalReviewerCount.value = value.total
     pendingAdditionalReviewerCount.value = value.pending
   }
 
-  /** Validates and persists the current full assessment response payload. */
   const saveAssessment = async (onSaved?: () => void) => {
     if (lifetime === 'disposed' || isSaving.value || !canUpdateAssessment.value || String(assessment.value?.id) !== reviewId.value) {
       return

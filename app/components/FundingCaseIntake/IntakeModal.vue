@@ -51,11 +51,6 @@ const fileErrorKey = ref<string | undefined>(undefined)
 const fileError = computed(() => fileErrorKey.value ? t(fileErrorKey.value) : undefined)
 let nextAttachmentKey = 0
 
-/**
- * Adds selected files as attachment drafts that can be reviewed before saving the Intake.
- *
- * @param event - The file input change event.
- */
 const addFiles = (event: Event) => {
   const input = event.target as HTMLInputElement
   if (inlineUploadState.value !== 'supported') {
@@ -82,11 +77,6 @@ const addFiles = (event: Event) => {
   input.value = ''
 }
 
-/**
- * Removes an unsaved attachment draft.
- *
- * @param key - The local attachment draft key.
- */
 const removeFile = (key: string) => {
   state.value.attachments = state.value.attachments.filter(draft => draft.key !== key)
 }

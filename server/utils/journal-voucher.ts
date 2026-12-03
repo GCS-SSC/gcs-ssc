@@ -1,6 +1,5 @@
 import { compareMoney } from '~~/shared/utils/money'
 import { assertAgreementCurrency, assertCurrencyMoneyValues } from '~~/server/utils/agreement-currency'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Domain helpers expose explicit accounting and authorization contracts. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -61,7 +60,6 @@ const persistJournalVoucherLines = async (trx: Transaction<Database>, id: string
 }
 export { persistJournalVoucherLines }
 
-/** Agency/Stream/fiscal-year choices are authorized by the JV root, without a Program read grant. */
 export const readJournalVoucherCodingChoices = async (db: Kysely<Database>, context: NonNullable<Awaited<ReturnType<typeof resolveJournalVoucherRuntimeContext>>>, fiscalYearId: string, currency: Database['Funding_Case_Agreement_Journal_Voucher']['egcs_fc_currency']) =>
   await db.selectFrom('Transfer_Payment_Stream_Chart_of_Account as s')
     .innerJoin('Agency_Chart_of_Account as a', 'a.id', 's.egcs_tp_agencychartofaccount')
@@ -72,7 +70,6 @@ export const readJournalVoucherCodingChoices = async (db: Kysely<Database>, cont
     .where('a.egcs_ay_kind', '=', 'commitment')
     .where('s._deleted', '=', false).where('a._deleted', '=', false).where('a.egcs_ay_active', '=', true).orderBy('s.id').forShare('a').execute()
 
-/** Matches actual coding identities, independently of operational commitment line numbers. */
 export const readJournalVoucherAgreementCoding = async (db: Kysely<Database>, agreementId: string) => {
   const rows = await db.selectFrom('Funding_Case_Agreement_Commitment_Line as line')
     .innerJoin('Funding_Case_Agreement_Commitment as commitment', 'commitment.id', 'line.egcs_fc_commitment')
@@ -83,7 +80,6 @@ export const readJournalVoucherAgreementCoding = async (db: Kysely<Database>, ag
   return new Set(rows.map(row => String(row.egcs_tp_agencychartofaccount)))
 }
 
-/** Resolved negative submissions may be superseded while their retained accounting stays frozen. */
 export const hasNegativeJournalVoucherCompletion = async (db: Kysely<Database>, id: string): Promise<boolean> => {
   const latest = await db.selectFrom('Common_Completion as completion')
     .innerJoin('Common_Workflow_Run as run', 'run.egcs_cn_completion', 'completion.id')
@@ -94,7 +90,6 @@ export const hasNegativeJournalVoucherCompletion = async (db: Kysely<Database>, 
   return latest !== undefined && ['unsuccessful', 'denied', 'cancelled', 'failed'].includes(latest.egcs_cn_state)
 }
 
-/** Agreement lock serializes all correction/reversal/replacement sequences for a Payment. */
 const assertJournalVoucherSequence = async (event: H3Event, trx: Transaction<Database>, paymentId: string,
   options: { replacementOf?: string; reversalOf?: string }) => {
   await trx.selectFrom('Funding_Case_Agreement_Payment').select('id').where('id', '=', paymentId).forUpdate().executeTakeFirstOrThrow()
@@ -134,7 +129,6 @@ export const createJournalVoucher = async (event: H3Event, input: JournalVoucher
       .where('p.id', '=', input.egcs_fc_payment).where('p.egcs_fc_fundingagreement', '=', context.agreementId)
       .where('p._deleted', '=', false).executeTakeFirstOrThrow()
     if (!finality.isFinal) return await journalVoucherError(event, 'JV_PAYMENT_NOT_FINAL')
-    // A reversal reads retained JV evidence; it does not confer source Payment read access.
     const source = accountingSource
       ? accountingSource.header
       : await trx.selectFrom('Funding_Case_Agreement_Journal_Voucher')
@@ -202,7 +196,6 @@ export const editJournalVoucher = async (event: H3Event, id: string, input: Jour
     for (const line of input.egcs_fc_allocations) {
       const commitment = original.find(row => row.egcs_fc_commitmentline === line.egcs_fc_commitmentline)
       if (!commitment) return await journalVoucherError(event, 'JV_COMMITMENT_MISMATCH')
-      // Retain saved historical coding when reusing it; new selections must be in the current catalog.
       const historical = saved.find(row => row.egcs_fc_chartofaccount === line.egcs_fc_chartofaccount && row.egcs_fc_kind !== 'adjustment')
       const choice = choices.find(row => String(row.id) === line.egcs_fc_chartofaccount)
       if (!historical && !choice) return await journalVoucherError(event, 'JV_CODING_NOT_ELIGIBLE')

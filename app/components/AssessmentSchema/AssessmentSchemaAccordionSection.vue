@@ -18,14 +18,12 @@ const scopedPersistenceKey = computed(() => persistenceKey
   ? `${String(('schemaId' in route.params ? route.params.schemaId : undefined) ?? 'shared')}:${persistenceKey}`
   : null)
 const accordionValue = computed<string[]>({
-  /** @returns The locally or route-persisted expanded item value. */
   get: () => {
     const key = scopedPersistenceKey.value
     if (!key) return localValue.value
     const persisted = persistedExpansion.value[key]
     return (persisted ?? defaultOpen) ? ['content'] : []
   },
-  /** @param value The newly expanded accordion item values. */
   set: (value) => {
     localValue.value = value
     const key = scopedPersistenceKey.value

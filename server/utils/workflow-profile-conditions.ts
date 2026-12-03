@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Shared workflow authoring catalogs and immutable labels. */
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { AgreementProfileCondition } from '~~/shared/types/schemas/agreement-custom-fields'
@@ -28,8 +27,6 @@ const readAmendmentChoices = async (
     .where('program.egcs_tp_agency', '=', agencyId)
     .where('choice._deleted', '=', false).where('stream._deleted', '=', false).where('program._deleted', '=', false)
     .$if(ids !== undefined, query => query.where('choice.id', 'in', ids ?? []))
-    // Capture already owns its target Stream. Lock catalog rows without locking
-    // another Stream or Program; Agency authoring serializes Program transfers.
     .orderBy('choice.id').forShare(['choice']).execute()
   return rows.map(row => ({ id: String(row.id), name_en: row.name_en, name_fr: row.name_fr,
     category_en: `${row.program_en} / ${row.stream_en}`, category_fr: `${row.program_fr} / ${row.stream_fr}` }))

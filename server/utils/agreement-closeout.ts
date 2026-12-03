@@ -1,5 +1,4 @@
 import { readEffectiveAccountReceivableClaimRecoveries, readEffectiveAccountReceivableRecoveries } from './agreement-accounting-projection'
-/* eslint-disable jsdoc/require-jsdoc -- Closeout domain helpers are covered by executable tests and architecture documentation. */
 import { createHash } from 'node:crypto'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Currency_Codes, Database, Entity_Type, JsonValue } from '~~/shared/types/database'
@@ -499,14 +498,6 @@ const activeAgreementCloseoutWorkflowQuery = (db: DbClient, agreementId: string)
 export const hasActiveAgreementCloseoutWorkflow = async (db: DbClient, agreementId: string): Promise<boolean> =>
   Boolean(await activeAgreementCloseoutWorkflowQuery(db, agreementId).executeTakeFirst())
 
-/**
- * Detects an Agreement Closeout lock owned by a different Closeout.
- *
- * @param db Database connection or transaction.
- * @param agreementId Agreement aggregate identifier.
- * @param closeoutId Closeout allowed to own the current workflow lock.
- * @returns Whether a different Closeout owns an active workflow.
- */
 export const hasCompetingAgreementCloseoutWorkflow = async (
   db: DbClient,
   agreementId: string,

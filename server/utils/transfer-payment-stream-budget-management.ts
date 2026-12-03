@@ -8,15 +8,6 @@ import type { TransferPaymentStreamWriteContext } from './transfer-payment-write
 import { buildAgreementScope } from './agreement'
 import { badRequest } from './api-errors'
 
-/**
- * Checks all working financial records while the Stream write lock prevents concurrent changes.
- * @param event - Localizes the blocking result.
- * @param trx - Transaction holding the Stream lock.
- * @param context - Current locked Stream and Program identity.
- * @param authContext - Fresh authority to disclose individual working record references.
- * @param mode - Prospective funding mode.
- * @returns Throws a localized validation error when working records prevent the change.
- */
 export const assertStreamBudgetFundingModeChange = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -26,7 +17,6 @@ export const assertStreamBudgetFundingModeChange = async (
 ) => {
   if (mode === 'manual') return
 
-  // Sum amounts as database NUMERIC minor units. A zero-valued source still blocks program-only mode.
   const result = await sql<{
     agreement_id: string
     agreement_number: string

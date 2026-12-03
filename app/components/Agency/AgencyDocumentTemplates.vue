@@ -4,7 +4,6 @@ import { useCrudModalPending } from '~/composables/useCrudModal'
 import { useActionContext } from '~/composables/useActionContext'
 import { useFormSession } from '~/composables/useFormSession'
 import { throwFetchResponseError } from '~/utils/fetch-error'
-/* eslint-disable jsdoc/require-jsdoc -- component-local callbacks are self-descriptive */
 import { getClientRequestUrl } from '~/utils/client-request-url'
 import { onScopeDispose, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'

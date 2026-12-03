@@ -1,8 +1,3 @@
-/**
- * Manually maintained host tables available to the audit browser.
- * The migrated-database catalog test checks the host tables and their capture triggers.
- * Additional extension tables are discovered from their installed database capture policies.
- */
 export const AUDIT_TABLE_NAMES: readonly string[] = [
   'audit.capture_policy',
   'extensions.agency_enablement',
@@ -225,7 +220,6 @@ export const AUDIT_TABLE_NAMES: readonly string[] = [
   'public.verification'
 ]
 
-/** Access history also records reads of the immutable evidence tables. */
 export const AUDIT_ACCESS_TABLE_NAMES: readonly string[] = [
   ...AUDIT_TABLE_NAMES,
   'audit.access_event',

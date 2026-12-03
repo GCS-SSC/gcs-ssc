@@ -1,17 +1,9 @@
-/* eslint-disable jsdoc/require-jsdoc -- Request lifecycle helpers are local to the palette. */
 import { computed, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useDebouncedRequest } from '~/composables/useDebouncedRequest'
 import type { SearchResponse } from '~~/shared/types/search'
 import { getClientRequestUrl } from '~/utils/client-request-url'
 
-/**
- * Fetches open-palette results, isolating every text, locale and open-state change.
- * @param open - Whether remote search is visible.
- * @param search - Optional user-entered identity text.
- * @param locale - Current request locale.
- * @returns Accepted results, progress, safe failure state and retry action.
- */
 export const usePaletteSearch = (
   open: MaybeRefOrGetter<boolean>,
   search: MaybeRefOrGetter<string>,

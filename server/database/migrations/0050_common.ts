@@ -1,9 +1,7 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-// Clean-cutover baseline: common. Edit this subject directly.
 
-/** Installs the current up definitions for this subject on a fresh database. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`CREATE TABLE "Common_Notification" (
     id bigserial PRIMARY KEY,
@@ -531,7 +529,7 @@ CREATE UNIQUE INDEX cn_idx_entityassignment_active_primary ON "Common_Entity_Ass
 
 CREATE UNIQUE INDEX cn_idx_entityassignment_active_user ON "Common_Entity_Assignment" USING btree (egcs_cn_entityid, egcs_cn_entitytype, egcs_cn_user) WHERE (_deleted = false);
 
--- Personal work starts from the actor's roster, including independently assigned children.
+
 CREATE INDEX cn_idx_entityassignment_active_actor ON "Common_Entity_Assignment" USING btree (egcs_cn_user, egcs_cn_isprimary DESC, egcs_cn_entitytype, egcs_cn_entityid) WHERE (_deleted = false);
 
 CREATE TABLE "Common_Entity_Attachment" (
@@ -1405,7 +1403,6 @@ CREATE TABLE "Common_Guided_Help" (
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installFunctions definitions for this subject on a fresh database. */
 export const installFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE FUNCTION bind_extension_entity_owner()
@@ -1902,7 +1899,7 @@ AS $function$
       JOIN "Transfer_Payment_Stream" stream ON stream.id = opportunity.egcs_fo_transferpaymentstream
       WHERE opportunity.id = opportunity_id FOR UPDATE OF opportunity;
       IF NOT FOUND THEN RETURN; END IF;
-      -- Serializes concurrent selection/name checks across this Program.
+
       PERFORM 1 FROM "Transfer_Payment_Profile" WHERE id = anchor_program FOR UPDATE;
       IF NOT EXISTS (SELECT 1 FROM "Funding_Opportunity_Stream" link
         WHERE link.egcs_fo_fundingopportunity = opportunity_id
@@ -4169,7 +4166,6 @@ END $fn$;
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installForeignKeys definitions for this subject on a fresh database. */
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`ALTER TABLE "Common_Notification"
     ADD CONSTRAINT cn_fk_notification_agency FOREIGN KEY (egcs_cn_agency) REFERENCES "Agency_Profile" (id) ON DELETE RESTRICT,
@@ -4505,7 +4501,6 @@ ALTER TABLE "Common_Guided_Help" ADD CONSTRAINT cn_ref_guidedhelppublication FOR
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installTriggers definitions for this subject on a fresh database. */
 export const installTriggers = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE TRIGGER trg_reset_additional_reviewer_completion BEFORE INSERT OR UPDATE ON "Common_Additional_Reviewers" FOR EACH ROW EXECUTE FUNCTION trg_fn_reset_additional_reviewer_completion();

@@ -1,6 +1,5 @@
 import { computed, ref } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
-/* eslint-disable jsdoc/require-jsdoc -- The client factory exposes a compact cache contract exercised by focused tests. */
 import type { StatusDefinition } from '~~/shared/types/status'
 import { throwFetchResponseError } from '~/utils/fetch-error'
 

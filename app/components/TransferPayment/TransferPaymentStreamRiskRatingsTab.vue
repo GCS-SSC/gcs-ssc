@@ -63,11 +63,6 @@ const bilingualColumns: BilingualColumnConfig<TransferPaymentStreamRiskRatingIte
   { id: 'name', accessorKey: { en: 'egcs_tp_name_en', fr: 'egcs_tp_name_fr' } }
 ]
 
-/**
- * Confirms and soft deletes a stream risk rating.
- *
- * @param row - Risk rating row selected for deletion.
- */
 const onDelete = async (row: TransferPaymentStreamRiskRatingItem) => {
   const operation = deleteActionContext.capture()
   if (!operation) return

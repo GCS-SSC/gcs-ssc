@@ -5,10 +5,6 @@ const state = defineModel<Partial<AgencyCostCategoryLineItem>>({ required: true 
 const { categoryId } = defineProps<{ categoryId: string }>()
 const { t } = useI18n()
 const modes = computed(() => ['manual', 'category', 'all_other'].map(value => ({ value, label: t(`budget_calculation.${value}`) })))
-/**
- * Resets incompatible fields when selecting a calculation mode.
- * @param value - Selected calculation mode.
- */
 const changeMode = (value: string | undefined) => {
   if (!value) return
   state.value.egcs_ay_calculationmode = value as 'manual' | 'category' | 'all_other'

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, inject, provide } from 'vue'
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { AssessmentEntityHelperDefinition } from '~~/shared/utils/assessment-helpers'

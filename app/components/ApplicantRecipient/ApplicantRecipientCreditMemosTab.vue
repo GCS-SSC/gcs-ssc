@@ -37,7 +37,6 @@ const deleteContext = useActionContext({
 const canCreate = computed(() => status.value === 'success' && profile !== null
   && (response.value as { egcs_fc_cancreate_role?: boolean } | undefined)?.egcs_fc_cancreate_role === true)
 const createPending: Ref<boolean> = ref(false)
-/** Refreshes creation prerequisites without discarding the visible role action. */
 const openCreate = async () => {
   if (createPending.value) return
   const ownerId = applicantRecipientId
@@ -56,11 +55,6 @@ const openCreate = async () => {
     createPending.value = false
   }
 }
-/**
- * Retains both Proponent names when the modal changes language.
- * @param language - Requested name language.
- * @returns The available legal or operating name.
- */
 const proponentName = (language: 'en' | 'fr') => {
   const legalName = language === 'en' ? profile?.egcs_ar_legalname_en : profile?.egcs_ar_legalname_fr
   if (legalName?.trim()) return legalName.trim()
@@ -80,10 +74,6 @@ const created = async (id: string, proponentId: string) => {
   if (proponentId !== applicantRecipientId) return
   await navigateTo(localePath(appRouteLocations.proponentCreditMemoDetail(proponentId, id)))
 }
-/**
- * Deletes an eligible cash draft after confirmation, then refreshes the table.
- * @param memo - Independently authorized collection row.
- */
 const deleteMemo = async (memo: ProponentCreditMemoRow) => {
   if (memo.egcs_fc_kind !== 'cash' || !memo.egcs_fc_candelete_role || deletingId.value || status.value !== 'success') return
   const ownerId = applicantRecipientId
@@ -135,11 +125,6 @@ const columns: TableColumnInput<ProponentCreditMemoRow>[] = [
 ]
 const amount = (value: Money) =>
   formatAccountReceivableAmount(value, locale.value) ?? t('common.not_available')
-/**
- * Opens a cash memo or the Payment that generated an automatic offset memo.
- * @param memo - Independently authorized collection row.
- * @returns The localized destination, when its target is readable.
- */
 const memoDetailPath = (memo: ProponentCreditMemoRow): string | undefined => {
   if (memo.egcs_fc_kind === 'cash') return localePath(appRouteLocations.proponentCreditMemoDetail(applicantRecipientId, memo.id))
   const origin = memo.egcs_fc_originapplication

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-param-description, jsdoc/require-returns -- page-local exact-money helpers are self-documenting */
 import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { AgreementClaimReconciliationTableLine } from '~~/shared/types/agreement-claim-reconciliation-ui'
@@ -26,10 +25,6 @@ const emit = defineEmits<{
 const { locale, t } = useI18n()
 const { getGroupedDisclosureControlsId } = useGroupedDisclosureIds()
 const formatMoney = (value: Money): string => formatMoneyText(value, locale.value)
-/**
- *
- * @param value
- */
 const tryParseMoney = (value: MoneyInput): Money | null => {
   try {
     return value == null ? null : parseMoney(value)
@@ -80,22 +75,12 @@ watch(groupedLines, groups => {
   expandedGroups.value = next
 }, { immediate: true })
 const isExpanded = (key: string) => expandedGroups.value.has(key)
-/**
- * Toggles one category or subsection group.
- *
- * @param key - Stable group key.
- */
 const toggleGroup = (key: string) => {
   const next = new Set(expandedGroups.value)
   if (next.has(key)) next.delete(key)
   else next.add(key)
   expandedGroups.value = next
 }
-/**
- *
- * @param groupLines
- * @param key
- */
 const sumLines = (groupLines: AgreementClaimReconciliationTableLine[], key: 'submittedAmount' | 'previouslyReconciledAmount' | 'reconciledAmount' | 'sampledAmount') =>
   sumMoney(groupLines.flatMap(line => {
     const amount = tryParseMoney(line[key])

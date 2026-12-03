@@ -1,6 +1,5 @@
 import { assertCurrencyMoneyValues } from './agreement-currency'
 import { addMoney, compareMoney, maxMoney, subtractMoney, sumMoney, zeroMoney } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc -- AR-owned reconciliation plans retain original Claim evidence. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { AccountReceivableClaimReductionChoice } from '~~/shared/types/account-receivable'
@@ -138,11 +137,6 @@ export const saveAccountReceivableClaimReductions = async (event: H3Event, id: s
   }, { target: { entityType: context.entityType, entityId: id } })
 }
 
-/**
- * Called in the final credit posting transaction; partial receipts never alter Claim totals.
- * @param trx - Protected final Credit Memo posting transaction.
- * @param id - Original Claims receivable being fully cleared.
- */
 export const applyAccountReceivableClaimReductions = async (trx: Transaction<Database>, id: string) => {
   const currency = await readAccountReceivableCurrency(trx, id)
   const debt = await trx.selectFrom('Funding_Case_Agreement_Account_Receivable').select(['egcs_fc_claimrelated', 'egcs_fc_outcome']).where('id', '=', id).forUpdate().executeTakeFirstOrThrow()

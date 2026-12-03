@@ -11,7 +11,6 @@ export type RegisteredHelpJourney = Omit<GuideJourneyDefinition, 'stages'> & {
   })[]
 }
 
-/** Host-owned, server-safe registration: authored documents can select only these recipes. */
 export const guidedHelpJourneys: RegisteredHelpJourney[] = [
   {
     adapter: 'agreement.risk-assessment',
@@ -34,11 +33,6 @@ export const guidedHelpJourneys: RegisteredHelpJourney[] = [
   }
 ]
 
-/** Validate published recipes against registered stage order, kinds and supported screens.
- * @param document Published guide to validate.
- * @param ledger Supported application views and targets.
- * @returns Structural and registered-journey incompatibilities.
- */
 export const checkHostGuideCompatibility = (document: GuideDocument, ledger: TargetLedger): ContractDiagnostic[] => {
   const diagnostics = checkGuideCompatibility(document, ledger)
   if (!document.journey) return diagnostics

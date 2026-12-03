@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- typed publication primitives */
 import type { Kysely, Selectable, Transaction } from 'kysely'
 import type { PublicationMetadata, PublishedDefinition } from './system-publication'
 import { publishDefinition, retirePublication } from './system-publication'

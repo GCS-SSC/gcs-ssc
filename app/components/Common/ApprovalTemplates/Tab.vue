@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc */
 import type { Ref } from 'vue'
 import { onScopeDispose, watch } from 'vue'
 import type { TableColumnInput } from '~/composables/useTableColumns'

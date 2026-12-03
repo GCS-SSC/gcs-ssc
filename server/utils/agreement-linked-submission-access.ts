@@ -4,15 +4,6 @@ import type { Database, Entity_Type } from '~~/shared/types/database'
 import { allowsLinkedSubmissionAction } from '~~/shared/utils/agreement-linked-submission-policy'
 import { throwApiError } from './api-errors'
 
-/**
- * Checks native action admission while the owning Agreement lock is held.
- * @param event - Authenticated request.
- * @param trx - Transaction holding the Agreement lock.
- * @param target - The contained financial record.
- * @param target.kind - Financial target kind.
- * @param target.id - Linked Draft identifier.
- * @param action - Native editing or an operation that could end review.
- */
 export const assertLinkedSubmissionActionAllowed = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -29,14 +20,6 @@ export const assertLinkedSubmissionActionAllowed = async (
   }
 }
 
-/**
- * Checks lifecycle admission for the core financial targets that can have a Submission.
- * @param event - Authenticated request.
- * @param trx - Transaction holding the Agreement and target locks.
- * @param target - Workflow target.
- * @param target.entityType - Target entity type.
- * @param target.entityId - Target record ID.
- */
 export const assertLinkedSubmissionLifecycleAllowed = async (
   event: H3Event, trx: Transaction<Database>, target: { entityType: Entity_Type, entityId: string }
 ) => {

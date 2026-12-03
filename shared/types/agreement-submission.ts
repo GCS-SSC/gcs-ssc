@@ -17,11 +17,6 @@ export type AgreementSubmissionEventKind = 'received' | 'review_started' | 'retu
 
 const postgresText = (value: string) => !value.includes('\0') && !/\p{Surrogate}/u.test(value)
 
-/**
- * Copies JSON evidence without reserving user-supplied property names.
- * @param value - Candidate JSON value.
- * @returns A JSON snapshot, or undefined if it cannot be stored as JSON.
- */
 const copyJsonEvidence = (value: unknown): JsonValue | undefined => {
   if (value === null || typeof value === 'boolean') return value
   if (typeof value === 'string') return postgresText(value) ? value : undefined

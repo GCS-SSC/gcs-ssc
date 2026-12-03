@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local dialog presentation helpers are self-documenting */
 import type { FundingHistorySimilarityWarning } from '~/types/funding-history'
 
 const { warnings } = defineProps<{

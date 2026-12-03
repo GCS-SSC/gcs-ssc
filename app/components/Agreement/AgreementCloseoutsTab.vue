@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- component-local callbacks are self-descriptive */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'
 import type { FundingCaseAgreementProfileRow } from '~~/shared/types/funding-case-agreement-ui'

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agency Clause route adapter. */
 import { getRouterParam, type H3Event } from 'h3'
 import type { Selectable, Transaction } from 'kysely'
 import {

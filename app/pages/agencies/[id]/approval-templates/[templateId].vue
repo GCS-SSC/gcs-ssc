@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { usePageResourceError } from '~/composables/usePageResourceError'
-/* eslint-disable jsdoc/require-jsdoc -- page-local loading and navigation */
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import { appRouteLocations } from '~/utils/route-locations'

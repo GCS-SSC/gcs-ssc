@@ -9,12 +9,6 @@ const isBlankAnswer = (answer: Answer) =>
   || (Array.isArray(answer) && answer.length === 0)
   || (typeof answer === 'object' && !Array.isArray(answer) && 'rows' in answer && answer.rows.length === 0)
 
-/**
- * Compares answer values without treating a different selection order as an edit.
- * @param left - First answer.
- * @param right - Second answer.
- * @returns Whether both answers mean the same thing.
- */
 export const sameCustomFieldAnswer = (left: Answer, right: Answer): boolean => {
   if (isBlankAnswer(left)) return isBlankAnswer(right)
   if (isCanonicalMoney(left)) return isCanonicalMoney(right) && left.amount === right.amount && left.currency === right.currency
@@ -35,12 +29,6 @@ export const sameCustomFieldAnswer = (left: Answer, right: Answer): boolean => {
   return left === right
 }
 
-/**
- * Compares complete answer sets and creates a partial patch.
- * @param baseline - Saved answers as they were when editing began.
- * @param draft - Answers being saved.
- * @returns Changed answers, including explicit clears.
- */
 export const changedCustomFieldAnswers = (
   baseline: AgreementCustomFieldPatch,
   draft: AgreementCustomFieldPatch

@@ -33,9 +33,6 @@ const { columns, bilingualColumns } = buildAdminCommonColumns(
 )
 
 const statsResponse: Ref<AdminCommonResourceStatsResponse> = ref({ stats: { total: 0 } })
-/**
- *
- */
 const refreshStats = async () => {
   const requestUrl = getClientRequestUrl('/api/admin/gwcoa')
   requestUrl.searchParams.set('page', '1')

@@ -69,14 +69,9 @@ watch(() => agreementId, () => {
 watch([outcome, fiscalYear], () => {
   pagination.value.pageIndex = 0
 })
-/**
- * Opens the newly created independent workspace.
- * @param id - Newly created Correction identity.
- */
 const created = async (id: string) => {
   await navigateTo(localePath(appRouteLocations.agreementCorrectionDetail(agreementId, id)))
 }
-/** Downloads the same scoped, filtered evidence shown in the collection. */
 const exportCorrections = async () => {
   if (disposed || exporting.value) return
   const ownerAgreement = agreementId
@@ -170,7 +165,6 @@ const preferenceFilters = { outcome: tableFilter(outcome, 'all', () => CORRECTIO
 </template>
 
 <style scoped>
-/* Keep the shared toolbar responsive to an Agreement workspace as well as a full page. */
 .correction-collection :deep(div:has(> .toolbar-filters)) {
   flex-wrap: wrap;
 }

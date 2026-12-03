@@ -3,7 +3,6 @@ import { useActionContext } from '~/composables/useActionContext'
 import { useModalSession } from '~/composables/useModalSession'
 import { useFormSession } from '~/composables/useFormSession'
 import { provideBilingualFieldScope } from '~/utils/bilingual-field-context'
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, nextTick, onMounted, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import { DataCollectionSetupCreateSchema, DataCollectionDefinitionSchema } from '~~/shared/types/schemas/data-collection'

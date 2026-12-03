@@ -4,23 +4,16 @@ import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 const expressions = expressionBuilder<never>()
 
-/** Stable public identifier for a budget fiscal-year row across version copies. */
 export const budgetFiscalYearStableId = sql<string>`COALESCE(
   ${sql.ref('Funding_Case_Agreement_Budget_Fiscal_Year.egcs_fc_originalbudgetfiscalyear')},
   ${sql.ref('Funding_Case_Agreement_Budget_Fiscal_Year.id')}
 )`
 
-/** Stable public identifier for a budget line-item row across version copies. */
 export const budgetLineItemStableId = sql<string>`COALESCE(
   ${sql.ref('Funding_Case_Agreement_Budget_Line_Item.egcs_fc_originalbudgetlineitem')},
   ${sql.ref('Funding_Case_Agreement_Budget_Line_Item.id')}
 )`
 
-/**
- * Resolves one display value for projections that expose a single budget label.
- * @param column Qualified reference to the original English budget column.
- * @returns English text when present, otherwise the French translation.
- */
 export const budgetLineDisplayText = (column: `${string}.egcs_fc_${'costsubsection' | 'description'}`) => {
   const trimmed = expressions.fn<string | null>('pg_catalog.btrim', [sql.ref(column)])
   return expressions.fn<string | null>('coalesce', [
@@ -29,15 +22,6 @@ export const budgetLineDisplayText = (column: `${string}.egcs_fc_${'costsubsecti
   ])
 }
 
-/**
- * Resolves retained physical identities but always validates a live current counterpart.
- * @param db Agreement write database.
- * @param agreementId Owning Agreement.
- * @param fiscalYearId Stored physical or stable fiscal-year identity.
- * @param lineId Stored physical reference or new stable selection.
- * @param referenceMode Whether an unchanged stored reference is being validated.
- * @returns The unchanged reference or valid current stable selection, if available.
- */
 export const readAgreementBudgetLineReference = async (
   db: Kysely<Database>,
   agreementId: string,

@@ -44,13 +44,6 @@ const resourceAction: ResourceCrudAction = {
   delete: updateContext
 }
 
-/**
- * Checks the current profile assignment before opening or executing a mutation.
- * @param action Requested mutation.
- * @param _row Original relationship, if editing.
- * @param current Whether the initiating operation still owns the action.
- * @returns Whether the mutation may proceed.
- */
 const beforeOpen = async (action: 'create' | 'update', _row: LinkRow | null, current: () => boolean) => {
   try {
     const profile = await $fetch<Pick<ApplicantRecipientProfileRow, 'can_create_child_records' | 'can_update_child_records'>, string>(
@@ -65,12 +58,6 @@ const beforeOpen = async (action: 'create' | 'update', _row: LinkRow | null, cur
   return false
 }
 const confirmDelete = useDeleteConfirm()
-/**
- * Confirms unlinking after checking the current assignment.
- * @param _id Link to unlink.
- * @param current Whether the initiating operation still owns the action.
- * @returns Whether the link may be removed.
- */
 const beforeDelete = async (_id: string, current: () => boolean) =>
   await beforeOpen('update', null, current)
   && await confirmDelete({ description: t('applicant_recipient.related_proponents.remove_confirm') })
@@ -89,11 +76,6 @@ const bilingualColumns: BilingualColumnConfig<LinkRow>[] = [
   { id: 'agency', accessorKey: { en: 'agency_name_en', fr: 'agency_name_fr' }, headerKey: 'notes.agency' }
 ]
 
-/**
- * Clears dependent selections when the draft changes agency.
- * @param state Current link draft.
- * @param agencyId Newly selected Agency.
- */
 const setAgency = (state: Partial<LinkRow>, agencyId: string | undefined) => {
   if (state.egcs_ar_agency === agencyId) return
   state.egcs_ar_agency = agencyId
@@ -102,11 +84,6 @@ const setAgency = (state: Partial<LinkRow>, agencyId: string | undefined) => {
   state.egcs_ar_reversed = false
 }
 
-/**
- * Applies a catalog role to the relationship draft.
- * @param state Current link draft.
- * @param value Selected role identifier.
- */
 const setRole = (state: Partial<LinkRow>, value: string | undefined) => {
   const [typeId, direction] = value?.split(':') ?? []
   state.egcs_ar_relationshiptype = typeId

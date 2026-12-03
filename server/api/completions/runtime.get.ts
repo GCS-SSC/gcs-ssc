@@ -21,18 +21,6 @@ type CompletionTarget = {
   entityId: string
 }
 
-/**
- * Adds point-in-time Workflow blockers to the domain-specific Completion projection.
- * @param event Active request and database context.
- * @param completionTarget Exact entity receiving Completion evidence.
- * @param runtimeEntity Resolved lifecycle context used for authorization and setup lookup.
- * @param runtime Domain-specific Completion projection.
- * @param runtime.item Existing immutable Completion evidence.
- * @param runtime.can_complete Whether domain rules otherwise permit Completion.
- * @param runtime.blocker Domain-specific reason Completion is unavailable.
- * @param runtime.blockerDetails Validation details attached to the domain blocker.
- * @returns The projection with an active-workflow or Closeout-configuration blocker.
- */
 const withCompletionBlocker = async (
   event: H3Event,
   completionTarget: CompletionTarget,

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Authorization helpers use explicit names and typed contracts. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -96,13 +95,6 @@ export const resolveApplicantRecipientVisibility = async (
   }
 }
 
-/**
- * Lists active agencies where the actor may use a Proponent contribution.
- * @param context - Authenticated actor and grants.
- * @param action - Required Proponent action.
- * @param db - Database containing active agencies and roles.
- * @returns Authorized active agency identities and bilingual names.
- */
 export const listApplicantRecipientContributionAgencies = async (
   context: AuthContext,
   action: AbilityAction,
@@ -196,10 +188,8 @@ export const executeFreshAuthorizedApplicantRecipientWrite = async <T>(
   if (relationship) {
     return await db.transaction().execute(async trx => {
       const context = await requireFreshAuthContext(event, trx)
-      // Relationship ownership is independent of both tracking lead agencies.
       await trx.selectFrom('Agency_Profile').where('id', '=', relationship.agencyId)
         .select('id').forShare().executeTakeFirst()
-      // Every link mutation takes the same pair locks before acquiring link and type locks.
       const profiles = await trx.selectFrom('Applicant_Recipient_Profile')
         .where('id', 'in', [applicantRecipientId, relationship.otherProponentId]).where('_deleted', '=', false)
         .select('id').orderBy('id').forUpdate().execute()
@@ -221,9 +211,6 @@ export const executeFreshAuthorizedApplicantRecipientWrite = async <T>(
     try {
       return await db.transaction().execute(async trx => {
         const context = await requireFreshAuthContext(event, trx)
-        // Agency deletion locks its parent row before it can revoke ownership.
-        // Hold that row before locking the Proponent to preserve the lock order
-        // used by lead-agency moves and reject a completed deletion.
         if (hint.egcs_ar_leadagency) {
           const agency = await trx.selectFrom('Agency_Profile')
             .where('id', '=', hint.egcs_ar_leadagency)

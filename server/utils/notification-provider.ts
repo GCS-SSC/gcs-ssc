@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Notification provider boundary uses explicit public SDK contracts. */
 import type { Kysely, Transaction } from 'kysely'
 import { getEncryptedExtensionSecret, type GcsNotificationProviderAdapter } from '@gcs-ssc/extensions/server'
 import type { GcsExtensionJsonConfig } from '@gcs-ssc/extensions'

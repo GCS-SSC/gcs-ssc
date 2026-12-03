@@ -18,11 +18,6 @@ const editorView = computed(() => route.query.view === 'test' || route.query.vie
 const { data, status, refresh: retry } = useResourceRequest({
   identity: () => JSON.stringify([extensionKey.value, agencyId.value, user.value?.id, permissionRevision.value]),
   failureData: 'clear',
-  /**
-   * Loads the authorized current workspace.
-   * @param signal - Owning request cancellation.
-   * @returns Current workspace evidence.
-   */
   load: async signal => {
     const [workspaces, agencyRegistry] = await Promise.all([
       fetch(getClientRequestUrl('/api/extensions/workspaces'), { signal }),

@@ -1,9 +1,7 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-// Clean-cutover baseline: funding opportunity. Edit this subject directly.
 
-/** Installs the current up definitions for this subject on a fresh database. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE SEQUENCE "Funding_Opportunity_Attachment_Type_id_seq" AS bigint START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 CACHE 1 NO CYCLE;
@@ -87,7 +85,7 @@ ALTER SEQUENCE "Funding_Opportunity_Review_Set_id_seq" OWNED BY "Funding_Opportu
 ALTER SEQUENCE "Funding_Opportunity_Stream_id_seq" OWNED BY "Funding_Opportunity_Stream"."id";
 
 ALTER SEQUENCE "Funding_Opportunity_Workflow_id_seq" OWNED BY "Funding_Opportunity_Workflow"."id";
--- Palette matching uses only this source's own identity fields.
+
 CREATE INDEX fo_profile_search_name_en_trgm ON "Funding_Opportunity_Profile" USING gin (lower(coalesce(egcs_fo_name_en, '')) gin_trgm_ops) WHERE (_deleted = false);
 CREATE INDEX fo_profile_search_name_en_prefix ON "Funding_Opportunity_Profile" USING btree (lower(coalesce(egcs_fo_name_en, '')) text_pattern_ops) WHERE (_deleted = false);
 CREATE INDEX fo_profile_search_name_fr_trgm ON "Funding_Opportunity_Profile" USING gin (lower(coalesce(egcs_fo_name_fr, '')) gin_trgm_ops) WHERE (_deleted = false);
@@ -95,7 +93,6 @@ CREATE INDEX fo_profile_search_name_fr_prefix ON "Funding_Opportunity_Profile" U
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installFunctions definitions for this subject on a fresh database. */
 export const installFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE FUNCTION trg_fn_link_opportunity_anchor_stream()
@@ -133,7 +130,6 @@ AS $function$
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installForeignKeys definitions for this subject on a fresh database. */
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 ALTER TABLE "Funding_Opportunity_Attachment_Type" ADD CONSTRAINT "fo_fk_attachment_type_fundingopportunity" FOREIGN KEY (egcs_fo_fundingopportunity) REFERENCES "Funding_Opportunity_Profile"(id) ON DELETE RESTRICT;
@@ -160,7 +156,6 @@ ALTER TABLE "Funding_Opportunity_Workflow" ADD CONSTRAINT "Funding_Opportunity_W
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installTriggers definitions for this subject on a fresh database. */
 export const installTriggers = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE TRIGGER trg_link_opportunity_anchor_stream AFTER INSERT OR UPDATE OF egcs_fo_transferpaymentstream ON "Funding_Opportunity_Profile" FOR EACH ROW EXECUTE FUNCTION trg_fn_link_opportunity_anchor_stream();

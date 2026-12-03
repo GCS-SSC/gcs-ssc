@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Storage facade helpers use explicit typed contracts. */
 import type { Insertable, Kysely } from 'kysely'
 import { enqueueStorageCleanup } from './storage-cleanup-outbox'
 import { nanoid } from 'nanoid'

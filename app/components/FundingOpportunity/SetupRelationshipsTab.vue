@@ -99,7 +99,6 @@ watch(() => props.streamIds.join(','), () => {
   associationSession.isOpen.value = false
   selectedSetup.value = null
 })
-/** Opens a fresh single-setup association form. */
 const openAssociation = () => {
   if (!props.canEdit || pendingId.value !== null || props.streamIds.length === 0) return
   draft.value = {}
@@ -107,23 +106,18 @@ const openAssociation = () => {
   associationSession.isOpen.value = true
   selectedSetup.value = null
 }
-/** Closes the form after any in-flight mutation has finished. */
 const closeAssociation = () => {
   if (pendingId.value !== null) return
   draft.value = null
   associationSession.isOpen.value = false
   selectedSetup.value = null
 }
-/** Keeps the selected setup's bilingual labels for immediate table feedback.
- * @param items - Resolved selected lookup records.
- */
 const onResolvedSetup = (items: AdminCommonLookupResponseItem[]) => {
   const item = items.find(candidate => candidate.id === draft.value?.id)
   selectedSetup.value = item && typeof item.label_en === 'string' && typeof item.label_fr === 'string'
     ? { id: item.id, label_en: item.label_en, label_fr: item.label_fr }
     : null
 }
-/** Associates the explicitly selected setup after form validation. */
 const associate = async () => {
   const id = draft.value?.id
   if (!id) return
@@ -133,11 +127,6 @@ const associate = async () => {
 const associationForm = useFormSession({ owner: associationSession, action: { kind: 'remote', context: () => props.actionContext }, submit: associate })
 const setupName = (row: SetupRow) => getBilingualValue(row, 'label', row.id)
 
-/**
- * Replaces only this relationship set using the Opportunity's authorized PATCH route.
- * @param row - The selected published or associated setup.
- * @param action - Whether to add or remove its link.
- */
 const saveLinks = async (row: SetupRow, action: 'associate' | 'disassociate') => {
   const operation = props.actionContext.capture()
   const committed = props.captureCommitted()

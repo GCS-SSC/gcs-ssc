@@ -1,7 +1,6 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-/** Installs shared background cycles and independently leased handler state. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`CREATE TABLE "background_queue_schedule" (
   "id" bigserial PRIMARY KEY,

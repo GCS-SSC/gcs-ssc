@@ -17,14 +17,6 @@ export type CorrectionLineBalance = {
   withinCommitment: boolean
 }
 
-/**
- * Computes actual line attribution from exact saved amounts and a signed draft.
- *
- * @param line - Captured actual payments, JV effects and earlier Corrections.
- * @param adjustment - Current input; malformed input stays visible without invented totals.
- * @param currency - Owning Correction denomination.
- * @returns Exact balances, or null while the input is invalid.
- */
 export const correctionLineBalance = (line: CorrectionFinancialBasis, adjustment: MoneyInput, currency: string): CorrectionLineBalance | null => {
   try {
     const signedAdjustment = parseMoney(adjustment)
@@ -43,13 +35,6 @@ export const correctionLineBalance = (line: CorrectionFinancialBasis, adjustment
   }
 }
 
-/**
- * Totals actual attribution rather than protective shared-coding floors.
- *
- * @param balances - Derived exact line balances.
- * @param currency - Owning Correction denomination.
- * @returns Exact totals, or null if any entered amount is invalid.
- */
 export const correctionBalanceTotals = (balances: Array<CorrectionLineBalance | null>, currency: string) => {
   if (balances.some(balance => balance === null)) return null
   const valid = balances.filter((balance): balance is CorrectionLineBalance => balance !== null)

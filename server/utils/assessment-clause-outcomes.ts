@@ -3,11 +3,6 @@ import { assessmentClauseOutcomeKey } from '~~/shared/types/schemas/agency-revie
 import { OutcomeSchema } from '~~/shared/types/schemas/assessment/assessment'
 import { readPublishedReviewSchema } from './review-schema-versioning'
 
-/**
- * Projects authored outcome choices from a pinned Assessment publication.
- * @param publication Published Review Schema definition.
- * @returns Stable outcome codes and localized strategy options.
- */
 export const readAssessmentClauseOutcomes = (publication: JsonValue) => {
   const definition = readPublishedReviewSchema(publication)
   const assessment = definition?.assessmentSchema

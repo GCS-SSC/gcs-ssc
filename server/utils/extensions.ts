@@ -8,7 +8,6 @@ import { assertPaymentMutationRecoveryAllowed } from './payment-recovery-control
 import { publishExtensionAuditOwnership } from '../database/extension-audit-ownership'
 import { reconcileAuditCapture } from './audit-runtime'
 import { listEnabledSystemExtensionKeys } from './system-extension-enablement'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Temporary coverage while extension runtime APIs receive complete documentation. */
 import { createHash } from 'node:crypto'
 import { createError, type H3Event } from 'h3'
 import {
@@ -70,7 +69,6 @@ import type { Scope } from '~~/shared/utils/scopes'
 import { getExtensionEntityAuthorizationSubject } from '~~/shared/utils/extensions'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
-/** Loads a stream with its transfer payment and agency identifiers for extension scoping. */
 export const resolveExtensionStreamContext = async (
   db: Kysely<Database>,
   streamId: string
@@ -130,7 +128,6 @@ type ExtensionLifecycleEntityAdapterModule = {
   default?: GcsExtensionLifecycleEntityAdapter
 }
 
-/** Fails startup when persisted storage state references a provider package that is no longer installed. */
 export const assertReferencedFileStorageProvidersRegistered = async (db: Kysely<Database>): Promise<void> => {
   const extensions = await getRegisteredExtensions()
   const installed = new Set(extensions.filter(item => item.fileStorageProvider).map(item => item.key))
@@ -218,7 +215,6 @@ const assertLifecycleEntityAdapter = async (
   }
 }
 
-/** Loads the exact installed adapter for a qualified lifecycle entity type. */
 export const loadExtensionLifecycleEntity = async (
   entityType: string
 ): Promise<LoadedExtensionLifecycleEntity | null> => {
@@ -245,7 +241,6 @@ const hasLifecycleEntityTypeRegistry = async (db: Kysely<Database>): Promise<boo
   return registryAvailability.rows[0]?.available === true
 }
 
-/** Rejects persisted extension types that no installed manifest still declares. */
 export const assertInstalledExtensionLifecycleEntityTypes = async (
   db: Kysely<Database>,
   extensions: GcsRegisteredExtension[]
@@ -309,11 +304,9 @@ const extensionMigrationTableSuffix = (extensionKey: string): string => {
   return `${sanitizedPrefix}_${hash}`
 }
 
-/** Reads the build-generated registry of validated extension metadata. */
 export const getRegisteredExtensions = async (): Promise<GcsRegisteredExtension[]> =>
   getGcsExtensions()
 
-/** Returns a registered extension or raises a stable not-found API error. */
 export const requireRegisteredExtension = async (
   extensionKey: string
 ): Promise<GcsRegisteredExtension> => {
@@ -331,7 +324,6 @@ export const requireRegisteredExtension = async (
   return extension
 }
 
-/** Removes server-only contributions before exposing an extension manifest to the client. */
 export const toClientExtensionManifest = (
   extension: GcsRegisteredExtension
 ): GcsClientExtensionManifest => ({
@@ -362,7 +354,6 @@ export const toClientExtensionManifest = (
 
 export type ClientExtensionManifest = ReturnType<typeof toClientExtensionManifest>
 
-/** Strips a matching extension API prefix or adds the namespace-relative leading slash. */
 export const normalizeExtensionRoute = (extensionKey: string, route: string): string => {
   if (route.startsWith(`/api/extensions/${extensionKey}`)) {
     const relativeRoute = route.slice(`/api/extensions/${extensionKey}`.length)
@@ -372,7 +363,6 @@ export const normalizeExtensionRoute = (extensionKey: string, route: string): st
   return route.startsWith('/') ? route : `/${route}`
 }
 
-/** Matches a normalized extension route and extracts its dynamic parameters. */
 export const matchExtensionRoute = (
   extensionKey: string,
   routePattern: string,
@@ -406,7 +396,6 @@ export const matchExtensionRoute = (
   return params
 }
 
-/** Finds the first extension handler matching an HTTP method and normalized route. */
 export const resolveExtensionServerHandler = async (
   extensionKey: string,
   method: string,
@@ -463,7 +452,6 @@ const extendEntityScope = (scope: Scope, type: string, id: string): Scope => {
   }
 }
 
-/** Loads applicant-recipient ownership identifiers used by extension authorization. */
 const resolveApplicantRecipientExtensionContext = async (
   db: Kysely<Database>,
   applicantRecipientId: string,
@@ -499,7 +487,6 @@ const resolveApplicantRecipientExtensionContext = async (
   }
 }
 
-/** Maps a supported entity type and identifier to its agency and optional stream scope. */
 export const resolveExtensionEntityContext = async (
   db: Kysely<Database>,
   target: GcsExtensionEntityTabTarget,
@@ -579,7 +566,6 @@ export const resolveExtensionEntityContext = async (
   return await resolveApplicantRecipientExtensionContext(db, entityId, agencyId)
 }
 
-/** Checks entity access through the appropriate agreement or recipient authorization path. */
 export const canAccessExtensionEntity = async (
   authContext: AuthContext,
   requirement: GcsExtensionRbacRequirement,
@@ -615,7 +601,6 @@ export const canAccessExtensionEntity = async (
   return authContext.userAbilities.authorize(subject, action, entityContext.scope)
 }
 
-/** Returns only extension configuration visible for the entity's agency and stream. */
 export const getExtensionConfigurationForEntity = async (
   db: Kysely<Database>,
   extensionKey: string,
@@ -645,7 +630,6 @@ export const getExtensionConfigurationForEntity = async (
   return streamConfiguration.config
 }
 
-/** Filters agreement-create extensions to those enabled for the selected stream. */
 export const getEnabledExtensionsForAgreementCreateOperation = async (
   db: Kysely<Database>,
   agreementContext: ExtensionCreateOperationAgreementContext
@@ -706,13 +690,11 @@ const resolveExtensionLocalizedMessage = (
   return typeof message === 'string' ? message : fallback
 }
 
-/** Selects a bilingual extension error message or preserves its literal fallback. */
 export const resolveExtensionUserErrorMessage = (
   event: H3Event,
   error: { message: string; localizedMessage?: unknown }
 ): string => resolveExtensionLocalizedMessage(event, error.localizedMessage, error.message)
 
-/** Selects localized messages for the top-level extension error detail list. */
 export const resolveExtensionUserErrorDetails = (
   event: H3Event,
   details: unknown
@@ -728,7 +710,6 @@ export const resolveExtensionUserErrorDetails = (
   }))
 }
 
-/** Localizes extension user errors while preserving unexpected failures. */
 export const handleExtensionCreateOperationError = async (
   event: H3Event,
   error: unknown
@@ -745,7 +726,6 @@ export const handleExtensionCreateOperationError = async (
   throw error
 }
 
-/** Runs extension-owned agency or stream disable guards and localizes expected user errors. */
 export const runExtensionDisableGuards = async (
   event: H3Event,
   db: Transaction<Database>,
@@ -762,7 +742,6 @@ export const runExtensionDisableGuards = async (
   }
 }
 
-/** Runs extension-owned enable guards inside the locked host configuration transaction. */
 export const runExtensionEnableGuards = async (
   event: H3Event,
   db: Transaction<Database>,
@@ -784,7 +763,6 @@ export const runExtensionEnableGuards = async (
   }
 }
 
-/** Runs extension-owned agreement stream reassignment guards in the host write transaction. */
 export const runExtensionAgreementStreamChangeGuards = async (
   event: H3Event,
   db: Transaction<Database>,
@@ -801,7 +779,6 @@ export const runExtensionAgreementStreamChangeGuards = async (
   }
 }
 
-/** Runs extension-owned payment mutation guards inside the host write transaction. */
 export const runExtensionAgreementPaymentMutationGuards = async (
   event: H3Event,
   db: Transaction<Database>,
@@ -828,7 +805,6 @@ export const runExtensionAgreementPaymentMutationGuards = async (
   }
 }
 
-/** Runs extension-owned agreement deletion guards inside the locked host deletion transaction. */
 export const runExtensionAgreementDeleteGuards = async (
   event: H3Event,
   db: Transaction<Database>,
@@ -845,7 +821,6 @@ export const runExtensionAgreementDeleteGuards = async (
   }
 }
 
-/** Runs extension-owned Agency status reference guards inside the locked status mutation transaction. */
 export const runExtensionStatusReferenceGuards = async (
   event: H3Event,
   db: Transaction<Database>,
@@ -862,7 +837,6 @@ export const runExtensionStatusReferenceGuards = async (
   }
 }
 
-/** Runs extension-owned configuration validation inside the host configuration transaction. */
 export const runExtensionConfigurationGuards = async (
   event: H3Event,
   db: Transaction<Database>,
@@ -944,7 +918,6 @@ export const runExtensionConfigurationGuards = async (
   }
 }
 
-/** Serializes host configuration writes with extension-owned lifecycle work. */
 export const lockExtensionLifecycleScope = async (
   db: Transaction<Database>,
   extensionKey: string,
@@ -957,11 +930,6 @@ export const lockExtensionLifecycleScope = async (
   streamId
 )
 
-/**
- * Acquires every registered extension lifecycle scope in deterministic extension and stream order.
- * Agreement mutations call this before taking their profile row lock so extension-generated work
- * and host writes share the global lifecycle-scope then agreement-row lock order.
- */
 export const lockRegisteredExtensionAgreementScopes = async (
   db: Transaction<Database>,
   agencyId: string,
@@ -980,7 +948,6 @@ export const lockRegisteredExtensionAgreementScopes = async (
   }
 }
 
-/** Locks registered extension configuration scopes across multiple agencies in canonical order. */
 export const lockRegisteredExtensionScopes = async (
   db: Transaction<Database>,
   scopes: Array<{ agencyId: string; streamIds: string[] }>
@@ -1003,7 +970,6 @@ export const lockRegisteredExtensionScopes = async (
   }
 }
 
-/** Locks registered extension scopes and runs enabled extension guards before a host scope is deleted. */
 export const guardRegisteredExtensionScopeDeletion = async (
   event: H3Event,
   db: Transaction<Database>,
@@ -1037,7 +1003,6 @@ export const guardRegisteredExtensionScopeDeletion = async (
   }
 }
 
-/** Runs extension agreement locks after registered scope locks and before the host profile row lock. */
 export const lockRegisteredExtensionAgreementLifecycle = async (
   event: H3Event,
   db: Transaction<Database>,
@@ -1050,7 +1015,6 @@ export const lockRegisteredExtensionAgreementLifecycle = async (
   })
 }
 
-/** Runs enabled agreement-create hooks and converts extension user errors to API responses. */
 export const runExtensionCreateOperationHooks = async (
   event: H3Event,
   trx: Kysely<Database>,
@@ -1115,7 +1079,6 @@ export const runExtensionCreateOperationHooks = async (
   return handledResult?.status === 'handled' ? handledResult.response : null
 }
 
-/** Loads and invokes an extension runtime resolver when one is configured. */
 export const resolveExtensionRuntimeSlot = async (
   event: unknown,
   extension: GcsRegisteredExtension,
@@ -1152,7 +1115,6 @@ export const resolveExtensionRuntimeSlot = async (
   }
 }
 
-/** Validates and registers immutable extension entity declarations before their migrations. */
 export const synchronizeExtensionLifecycleEntityTypes = async (
   db: Kysely<Database>,
   extension: GcsRegisteredExtension
@@ -1214,7 +1176,6 @@ export const synchronizeExtensionLifecycleEntityTypes = async (
   }
 }
 
-/** Applies pending extension migrations in lexical order and records each applied key. */
 export const runExtensionMigrations = async (
   db: Kysely<Database>,
   extension: GcsRegisteredExtension
@@ -1260,7 +1221,6 @@ export const runExtensionMigrations = async (
   return results ?? []
 }
 
-/** Applies migrations for system extensions and extensions enabled for at least one Agency. */
 export const runEnabledExtensionMigrations = async (
   db: Kysely<Database>,
   extensions: GcsRegisteredExtension[]
@@ -1292,7 +1252,6 @@ export const runEnabledExtensionMigrations = async (
   return results
 }
 
-/** Loads a stream's active extension configuration, or the default disabled state. */
 export const getExtensionStreamConfiguration = async (
   db: Kysely<Database>,
   extensionKey: string,
@@ -1312,7 +1271,6 @@ export const getExtensionStreamConfiguration = async (
   }
 }
 
-/** Loads enabled configuration for the owning live Agency, preserving an empty configuration when absent. */
 export const getExtensionAgencyConfiguration = async (
   db: Kysely<Database>,
   extensionKey: string,
@@ -1332,12 +1290,10 @@ export const getExtensionAgencyConfiguration = async (
   return { enabled: Boolean(row), config: (row?.config ?? {}) as GcsExtensionJsonConfig }
 }
 
-/** Checks whether an extension is enabled anywhere within an agency. */
 export const isExtensionEnabledForAgency = async (
   db: Kysely<Database>, extensionKey: string, agencyId: string
 ): Promise<boolean> => (await getExtensionAgencyConfiguration(db, extensionKey, agencyId)).enabled
 
-/** Checks whether an extension is enabled on a specific stream. */
 export const isExtensionEnabledForStream = async (
   db: Kysely<Database>,
   extensionKey: string,
@@ -1355,7 +1311,6 @@ export const isExtensionEnabledForStream = async (
   return Boolean(row)
 }
 
-/** Updates an active extension configuration value or inserts a new entry. */
 export const setExtensionKvEntry = async (
   db: Kysely<Database>,
   extensionKey: string,
@@ -1396,7 +1351,6 @@ export const setExtensionKvEntry = async (
     .executeTakeFirst()
 }
 
-/** Loads one active extension-owned configuration value by its composite owner key. */
 export const getExtensionKvEntry = async (
   db: Kysely<Database>,
   extensionKey: string,
@@ -1417,7 +1371,6 @@ export const getExtensionKvEntry = async (
   return row ? row.value : null
 }
 
-/** Soft-deletes an extension-owned configuration value by its composite owner key. */
 export const deleteExtensionKvEntry = async (
   db: Kysely<Database>,
   extensionKey: string,

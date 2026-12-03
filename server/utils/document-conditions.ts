@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { resolveDocumentPath } from './document-path'
 
 export type DocumentConditionReason = 'syntax' | 'type' | 'blocks' | 'limit'
@@ -120,7 +119,6 @@ export const evaluateDocumentCondition = (
   node: DocumentCondition, resolve: (path: string) => unknown, expression: string
 ): boolean => {
   if (node.kind !== 'comparison') {
-    // Validate both sides even when one determines the outcome: malformed data must not be hidden.
     const left = evaluateDocumentCondition(node.left, resolve, expression)
     const right = evaluateDocumentCondition(node.right, resolve, expression)
     return node.kind === 'and' ? left && right : left || right

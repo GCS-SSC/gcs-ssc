@@ -12,7 +12,6 @@ const columnKinds = computed(() => (['text', 'number', 'date'] as const)
 const totalsOptions = computed(() => (['none', 'rows', 'columns', 'both'] as const)
   .map(value => ({ value, label: t(`custom_fields.totals_${value}`) })))
 
-/** Adds a column or child with a stable identity scoped to this structure. */
 const addItem = () => {
   if (disabled) return
   const item = { id: nanoid(), labelEn: '', labelFr: '', required: false, kind: 'text' as const }
@@ -20,11 +19,6 @@ const addItem = () => {
   else structure.value.fields.push(item)
 }
 
-/**
- * Moves the column without changing the identities used by its cells.
- * @param index - The current column position.
- * @param direction - The adjacent position to move toward.
- */
 const moveColumn = (index: number, direction: -1 | 1) => {
   if (disabled || structure.value.kind !== 'table') return
   const columns = structure.value.columns

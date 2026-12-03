@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- editor-only recursive transforms are self-describing */
 import { nanoid } from 'nanoid'
 import type { ChecklistDefinition } from '~~/shared/types/schemas/checklist/checklist'
 

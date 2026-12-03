@@ -10,17 +10,9 @@ const outcomeOptions = computed(() => [
   { value: 'recommended', label: t('recommendation.outcomes.recommended') },
   { value: 'not_recommended', label: t('recommendation.outcomes.not_recommended') }
 ])
-/**
- * Preserves Recommendation metadata when the shared editor changes a question type.
- * @param value Updated question or decision selection.
- */
 const updateQuestion = (value: QuestionnaireQuestion | RecommendationQuestion) => {
   question.value = { ...value, isResult: 'isResult' in value ? value.isResult : false } as RecommendationQuestion
 }
-/**
- * Selects the sole deciding question and configures its canonical outcomes.
- * @param value Updated question or decision selection.
- */
 const setDecidingQuestion = (value: boolean) => {
   if (question.value.type !== 'radio') return
   question.value.isResult = value
@@ -30,24 +22,13 @@ const setDecidingQuestion = (value: boolean) => {
   })
   if (value) emit('decidingSelected', question.value.key)
 }
-/** Supplies the default Recommendation outcome for a newly authored deciding option. */
 const configureAddedOption = () => {
   if (question.value.type === 'radio' && question.value.isResult) {
     const option = question.value.options[question.value.options.length - 1]
     if (option) option.outcome = 'recommended'
   }
 }
-/**
- * Resolves Recommendation's canonical outcome for one shared radio option.
- * @param key Stable option key.
- * @returns Canonical Recommendation outcome, when configured.
- */
 const getOptionOutcome = (key: string) => question.value.type === 'radio' ? question.value.options.find(option => option.key === key)?.outcome : undefined
-/**
- * Updates Recommendation metadata without exposing it to shared questionnaire controls.
- * @param key Stable option key.
- * @param value Updated question or decision selection.
- */
 const setOptionOutcome = (key: string, value: string | undefined) => {
   if (question.value.type !== 'radio') return
   const option = question.value.options.find(candidate => candidate.key === key)

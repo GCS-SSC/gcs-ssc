@@ -7,11 +7,6 @@ import { useCatalogCacheRefresh } from './useCatalogCacheRefresh'
 const catalogResponseRequests = new WeakMap<object, URL>()
 
 const catalogMemory = defineUseFetchAddon({
-  /**
-   * Registers only the request belonging to this asynchronous data instance.
-   * @param options - Nuxt's merged fetch options for this instance.
-   * @returns The subscription setup for the resulting asynchronous data instance.
-   */
   setup: options => {
     let requestUrl: URL | null = null
     options.onRequest.push(({ request, options: requestOptions }) => {
@@ -25,7 +20,6 @@ const catalogMemory = defineUseFetchAddon({
     return result => {
       useCatalogCacheRefresh(() => {
         const body = result.data.value
-        // Nuxt can reuse shared data without executing this consumer's request hooks.
         requestUrl = (body !== null && typeof body === 'object' ? catalogResponseRequests.get(toRaw(body)) : undefined) ?? requestUrl
         return requestUrl
       }, change => {

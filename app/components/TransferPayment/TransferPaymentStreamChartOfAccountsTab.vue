@@ -61,11 +61,6 @@ onScopeDispose(() => {
 const getActionTarget = (item: TransferPaymentStreamChartOfAccountItem & { fiscal_year_display: string }) =>
   `${item.fiscal_year_display || String(item.egcs_ay_fiscalyear)} [${item.id}]`
 
-/**
- * Soft-deletes a chart of accounts entry after confirmation.
- *
- * @param id - Chart of accounts entry identifier.
- */
 const onDelete = async (id: string) => {
   const operation = deleteActionContext.capture()
   if (!operation) return

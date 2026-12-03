@@ -22,17 +22,6 @@ export const TRANSFER_PAYMENT_DETAIL_TAB_KEYS = {
   indicators: 'transfer_payment.performance_indicators'
 } as const
 
-/**
- * Builds transfer payment profile detail page state.
- *
- * @param id - Transfer payment profile id.
- * @returns Profile data, permissions, tabs, and breadcrumb state.
- *
- * @example
- * ```typescript
- * const state = await useTransferPaymentDetailState(profileId)
- * ```
- */
 export const useTransferPaymentDetailState = (id: string) => {
   const { t } = useI18n()
   const localePath = useLocalePath()

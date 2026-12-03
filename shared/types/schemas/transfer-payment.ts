@@ -25,11 +25,6 @@ import {
 import { SYSTEM_LIFECYCLE, type PublicationState } from '~~/shared/constants/system-lifecycle'
 
 const RequiredString = () => z.string({ error: 'validation.required' }).trim().min(1, { error: 'validation.required' })
-/**
- * Validates Stream and wizard-authored persisted text using PostgreSQL character counts.
- * @param maxCharacters Optional PostgreSQL character limit.
- * @returns Required trimmed text with Stream storage validation.
- */
 const StreamStorageText = (maxCharacters?: number) => RequiredString().superRefine((value, context) => {
   if (value.includes('\u0000')) {
     context.addIssue({ code: 'custom', message: 'validation.invalid_text_character' })
@@ -146,7 +141,6 @@ export const TransferPaymentStreamSchema = TransferPaymentStreamBaseSchema.refin
   { error: 'validation.stream_budget_breakdown_conflict', path: ['egcs_tp_budgetfundingmode'] }
 )
 
-// PATCH omission must preserve stored flags rather than apply create defaults.
 export const TransferPaymentStreamPatchSchema = TransferPaymentStreamBaseSchema.partial().extend({
   ...TransferPaymentStreamRiskManagementFields.partial().shape,
   egcs_tp_budgetfundingmode: TransferPaymentBudgetFundingModeSchema.optional(),
@@ -312,12 +306,6 @@ export const TransferPaymentWizardPerformanceIndicatorSchema = TransferPaymentPe
 
 export type TransferPaymentWizardPerformanceIndicator = z.infer<typeof TransferPaymentWizardPerformanceIndicatorSchema>
 
-/**
- * Adds the standard invalid-selection issue used by wizard relationship checks.
- *
- * @param ctx - Zod refinement context.
- * @param path - Issue path.
- */
 const addInvalidWizardSelectionIssue = (
   ctx: z.RefinementCtx,
   path: Array<string | number>
@@ -329,25 +317,11 @@ const addInvalidWizardSelectionIssue = (
   })
 }
 
-/**
- * Builds a normalized duplicate-detection key for bilingual values.
- *
- * @param valueEn - English value.
- * @param valueFr - French value.
- * @returns Normalized bilingual duplicate key.
- */
 const getBilingualDuplicateKey = (valueEn: string, valueFr: string) => JSON.stringify([
   normalizeBilingual(valueEn),
   normalizeBilingual(valueFr)
 ])
 
-/**
- * Validates wizard outcome temp ids and bilingual name uniqueness.
- *
- * @param outcomes - Wizard outcomes.
- * @param ctx - Zod refinement context.
- * @returns Valid outcome temp ids for child references.
- */
 const validateWizardOutcomes = (
   outcomes: TransferPaymentWizardOutcome[],
   ctx: z.RefinementCtx
@@ -373,12 +347,6 @@ const validateWizardOutcomes = (
   return outcomeIds
 }
 
-/**
- * Validates wizard objective bilingual uniqueness.
- *
- * @param objectives - Wizard objectives.
- * @param ctx - Zod refinement context.
- */
 const validateWizardObjectives = (
   objectives: TransferPaymentWizardObjective[],
   ctx: z.RefinementCtx
@@ -395,12 +363,6 @@ const validateWizardObjectives = (
   }
 }
 
-/**
- * Validates wizard budget fiscal year uniqueness.
- *
- * @param budgets - Wizard budgets.
- * @param ctx - Zod refinement context.
- */
 const validateWizardBudgets = (
   budgets: TransferPaymentWizardBudget[],
   ctx: z.RefinementCtx
@@ -417,13 +379,6 @@ const validateWizardBudgets = (
   }
 }
 
-/**
- * Validates wizard performance indicator references and per-outcome uniqueness.
- *
- * @param performanceIndicators - Wizard performance indicators.
- * @param outcomeIds - Valid outcome temp ids.
- * @param ctx - Zod refinement context.
- */
 const validateWizardPerformanceIndicators = (
   performanceIndicators: TransferPaymentWizardPerformanceIndicator[],
   outcomeIds: Set<string>,
@@ -507,7 +462,6 @@ export const TRANSFER_PAYMENT_DOCUMENT_TEMPLATE_ENTITY_TYPE_ENUM = [
 export const TRANSFER_PAYMENT_DOCUMENT_TEMPLATE_KIND_ENUM = ['docx', 'html'] as const satisfies readonly TransferPaymentDocumentTemplateKind[]
 export const TRANSFER_PAYMENT_DOCUMENT_TEMPLATE_OUTPUT_FORMAT_ENUM = ['docx', 'html', 'pdf'] as const satisfies readonly TransferPaymentDocumentTemplateOutputFormat[]
 
-// eslint-disable-next-line jsdoc/require-jsdoc -- local multipart coercion helper is self-descriptive
 const normalizeDocumentTemplateActive = (value: unknown): unknown => {
   if (value === true || value === 'true') {
     return true
@@ -540,12 +494,6 @@ export const AgencyDocumentTemplateBaseSchema = z.object({
   egcs_ay_active: z.preprocess(normalizeDocumentTemplateActive, z.boolean()).default(true)
 })
 
-/**
- * Validates compatible document template kind and output format values.
- *
- * @param data - Template values to validate.
- * @param ctx - Zod refinement context.
- */
 const validateDocumentTemplateKindOutput = (
   data: Pick<AgencyDocumentTemplate, 'egcs_ay_templatekind' | 'egcs_ay_outputformats'>,
   ctx: z.RefinementCtx
@@ -650,12 +598,6 @@ export const TransferPaymentStreamChartOfAccountDimensionSchema = z.object({
 
 export type TransferPaymentStreamChartOfAccountDimension = z.infer<typeof TransferPaymentStreamChartOfAccountDimensionSchema>
 
-/**
- * Adds path-specific issues for duplicate bilingual accounting labels.
- *
- * @param dimensions - Accounting dimensions being validated.
- * @param ctx - Active Zod refinement context.
- */
 const validateChartOfAccountDimensions = (
   dimensions: TransferPaymentStreamChartOfAccountDimension[] | undefined,
   ctx: z.RefinementCtx
@@ -1023,11 +965,6 @@ export type TransferPaymentStreamApprovalSetup = TransferPaymentStreamApprovalTe
 export type TransferPaymentStreamApprovalSetupPatch = TransferPaymentStreamApprovalTemplatePatch
 export type TransferPaymentStreamApprovalSetupItem = TransferPaymentStreamApprovalTemplateItem
 
-/**
- * Validates required authoring order against its signed-smallint storage range.
- * @param minimum Existing field-specific lower bound; Review authoring permits signed orders.
- * @returns Required integer schema retaining numeric-string form inputs.
- */
 const RequiredAuthoringOrder = (minimum = -32768) => z.preprocess(
   value => value === null || (typeof value === 'string' && value.trim() === '') ? undefined : value,
   z.coerce.number({ error: 'validation.required' })
@@ -1080,12 +1017,6 @@ export const TransferPaymentStreamReviewSetupMemberPatchSchema = TransferPayment
   egcs_cn_failonchecklistfailure: TransferPaymentStreamReviewSetupMemberSchema.shape.egcs_cn_failonchecklistfailure.removeDefault()
 }).partial().strict()
 
-/**
- * Adds a consistent invalid-selection issue to the provided schema path.
- *
- * @param ctx - Active Zod refinement context.
- * @param path - Schema path for the validation issue.
- */
 const addInvalidSelectionIssue = (ctx: z.RefinementCtx, path: (string | number)[]) => {
   ctx.addIssue({
     code: 'custom',
@@ -1094,14 +1025,6 @@ const addInvalidSelectionIssue = (ctx: z.RefinementCtx, path: (string | number)[
   })
 }
 
-/**
- * Reuses duplicate-detection logic across transfer-payment collections.
- *
- * @param items - Collection to validate.
- * @param getKey - Produces a duplicate-detection key for each item.
- * @param getPath - Maps the duplicate item index to the schema path.
- * @param ctx - Active Zod refinement context.
- */
 const validateUniqueByKey = <T>(
   items: T[],
   getKey: (item: T) => string,
@@ -1119,13 +1042,6 @@ const validateUniqueByKey = <T>(
   }
 }
 
-/**
- * Ensures review setup members have unique review schemas and unique execution order.
- *
- * @param members - Review setup members to validate.
- * @param ctx - Active Zod refinement context.
- * @param buildPath - Maps a member index and field name to the schema path.
- */
 const validateUniqueReviewSetupMembers = (
   members: TransferPaymentStreamReviewSetupMember[],
   ctx: z.RefinementCtx,

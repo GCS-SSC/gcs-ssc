@@ -20,22 +20,12 @@ const responseComments = computed<Record<string, string>>(() => Object.fromEntri
 ))
 const localized = (value: { en: string, fr: string }) => locale.value === 'fr' ? value.fr : value.en
 const getQuestionIssue = (questionKey: string, field?: 'comment') => issues.find(issue => issue.questionKey === questionKey && issue.field === field)
-/**
- * Maps stored bilingual guidance to the shared question-card help contract.
- * @param question Questionnaire question with optional guidance.
- * @returns Localized help items for the shared runtime card.
- */
 const getQuestionHelp = (question: QuestionnaireDefinition['sections'][number]['subSections'][number]['questions'][number]) =>
   (question.help ?? []).map(helpItem => ({
     label: localized(helpItem.title),
     content: localized(helpItem.description),
     value: helpItem.key
   }))
-/**
- * Adds or updates a response without replacing the reactive response array.
- * @param questionKey Stable question key.
- * @param value New answer value.
- */
 const updateResponse = (questionKey: string, value: string) => {
   const existing = responses.value.find(response => response.questionKey === questionKey)
   if (existing) {
@@ -44,11 +34,6 @@ const updateResponse = (questionKey: string, value: string) => {
   }
   responses.value.push({ questionKey, value })
 }
-/**
- * Updates a radio response comment while retaining its selected option.
- * @param questionKey Stable question key.
- * @param comment New comment text.
- */
 const updateComment = (questionKey: string, comment: string) => {
   const existing = responses.value.find(response => response.questionKey === questionKey)
   if (existing) {

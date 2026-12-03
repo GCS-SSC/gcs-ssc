@@ -52,11 +52,6 @@ watch(() => eligible, () => {
   isOpen.value = false
 }, { flush: 'sync' })
 
-/**
- * Fetches choices or the validated response for the selected source.
- * @param source - Selected previous Review ID, or empty to load the chooser.
- * @returns History or the validated copy payload.
- */
 const request = (source?: string) => ofetch<ReviewCopyResult>(`/api/reviews/${reviewId}/copy-previous`, {
   query: { kind, source },
   headers: { 'accept-language': locale.value },
@@ -67,7 +62,6 @@ const errorMessages = (error: unknown) => {
   return details.length ? details : [resolveApiErrorDescription(error, t('review_copy.failed'))]
 }
 
-/** Loads history for the current modal opening. */
 const load = async () => {
   const admission = action.capture()
   const session = captureSession()
@@ -93,17 +87,12 @@ watch(isOpen, open => {
   if (open) void load()
 }, { flush: 'sync' })
 
-/**
- * Selects a source and resets the overwrite confirmation.
- * @param id - Selected previous Review ID.
- */
 const select = (id: string) => {
   if (state.value.kind !== 'choices' || applying.value) return
   state.value = { ...state.value, selected: id, confirmedDraft: null }
   applyError.value = null
 }
 
-/** Applies a validated copy only while the same modal and draft still own it. */
 const apply = async () => {
   const selection = state.value
   if (selection.kind !== 'choices' || !selection.selected || applying.value) return

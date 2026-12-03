@@ -3,7 +3,6 @@ import ReviewCopyPrevious from '~/components/Review/CopyPrevious.vue'
 import type { ReviewCopyResult } from '~~/shared/types/review-copy'
 import { useFieldTooltipProvider } from '~/composables/useFieldTooltipProvider'
 import { usePageResourceError } from '~/composables/usePageResourceError'
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- concise local helpers remain clear without repetitive tags */
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { AssessmentQuestionRow, AssessmentSubSectionRow } from '~/composables/useAssessmentSchemaEditorState'
@@ -107,7 +106,6 @@ const guidedHelpActions = useGuidedHelpActions()
 const { context: helpContext } = useGuidedHelpReviewContext({
   view: 'assessment.detail', record: assessment,
   reviewId: () => String(route.params.reviewId), draft: assessmentResponse,
-  /** Loaded section facts; navigating does not imply saved business data. */
   facts: () => isReviewTab.value
     ? ['assessment.additional-review']
     : [
@@ -135,7 +133,6 @@ const getLocalizedLabel = (value: { en: string, fr: string }) => getBilingualVal
   label_en: value.en,
   label_fr: value.fr
 }, 'label')
-/** Filters visible subsection items based on runtime dependency evaluation. */
 const getSubSectionItems = (subSection: AssessmentSubSectionRow) =>
   subSection.questions.filter(question =>
     questionSubsectionNeedsAnswering(
@@ -152,7 +149,6 @@ const getQuestionValueInput = (sectionName: string, subSectionName: string, ques
 }
 const getQuestionComment = (sectionName: string, subSectionName: string, questionName: string) =>
   getAnswerRecord(sectionName, subSectionName, questionName)?.comment ?? ''
-/** Resolves the displayed calculated score for a runtime calculation row. */
 const getCalculatedScore = (sectionName: string, subSectionName: string, questionName: string) => formatScore(
   runtimeSummary.value?.calculatedAnswers
     .find(answer =>
@@ -162,7 +158,6 @@ const getCalculatedScore = (sectionName: string, subSectionName: string, questio
     )
     ?.value ?? 0
 )
-/** Determines whether the current custom selection requires a justification. */
 const isOutcomeJustificationRequired = (section: string, subsection: string, nameEn: string, nameFr: string) => {
   const outcome = getOutcomeRecord(section, subsection, nameEn, nameFr)
   if (!outcome) {
@@ -171,22 +166,18 @@ const isOutcomeJustificationRequired = (section: string, subsection: string, nam
 
   return outcome.selectedStrategy !== '' && outcome.selectedStrategy !== outcome.recommendedStrategy
 }
-/** Resolves the selection highlight color based on recommendation acceptance. */
 const getOutcomeSelectionColor = (section: string, subsection: string, nameEn: string, nameFr: string) =>
   isOutcomeJustificationRequired(section, subsection, nameEn, nameFr) ? 'warning' : 'primary'
-/** Finds the persisted answer row index for a rendered schema question. */
 const getAnswerIndex = (sectionName: string, subSectionName: string, questionName: string) =>
   assessmentResponse.value.answers.findIndex(answer =>
     answer.section === sectionName
     && answer.subsection === subSectionName
     && answer.question === questionName
   )
-/** Maps question comments to Nuxt UI field paths for array-based validation errors. */
 const getAnswerCommentFieldName = (sectionName: string, subSectionName: string, questionName: string) => {
   const answerIndex = getAnswerIndex(sectionName, subSectionName, questionName)
   return answerIndex >= 0 ? `answers.${answerIndex}.comment` : undefined
 }
-/** Finds the persisted outcome row index for a generated runtime outcome. */
 const getOutcomeIndex = (section: string, subsection: string, nameEn: string, nameFr: string) =>
   assessmentResponse.value.outcomes.findIndex(outcome =>
     outcome.section === section
@@ -194,7 +185,6 @@ const getOutcomeIndex = (section: string, subsection: string, nameEn: string, na
     && outcome.nameEn === nameEn
     && outcome.nameFr === nameFr
   )
-/** Maps outcome justifications to Nuxt UI field paths for array-based validation errors. */
 const getOutcomeJustificationFieldName = (section: string, subsection: string, nameEn: string, nameFr: string) => {
   const outcomeIndex = getOutcomeIndex(section, subsection, nameEn, nameFr)
   return outcomeIndex >= 0 ? `outcomes.${outcomeIndex}.justification` : undefined
@@ -214,7 +204,6 @@ const formatScore = (value: number) => value.toFixed(2).replace(/\.00$/, '').rep
 const handleReviewAlignmentToggle = (value: boolean | string | null | undefined) => {
   setReviewAlignment(value === true)
 }
-/** Normalizes select updates into the nullable numeric review alignment result field. */
 const handleReviewAlignResultUpdate = (value: string | null | undefined) => {
   if (value === undefined || value === null || value === '') {
     setReviewAlignResult(null)
@@ -239,7 +228,6 @@ watch([
 onScopeDispose(() => {
   validationGeneration++
 })
-/** Validates whichever form is currently visible before triggering persistence. */
 const validateActiveForm = async () => {
   const currentForm = isReviewTab.value
     ? reviewAlignmentForm.value
@@ -258,7 +246,6 @@ const validateActiveForm = async () => {
     return false
   }
 }
-/** Runs tab-scoped form validation and saves only when the active form is valid. */
 const handleSave = async () => {
   if (!canUpdateAssessment.value || isSaving.value) {
     return
@@ -272,9 +259,6 @@ const handleSave = async () => {
 
   await saveAssessment(complete)
 }
-/**
- *
- */
 const handleCompleted = async () => {
   const invalidate = helpContext.value.kind === 'task' ? guidedHelpActions.begin({ kind: 'invalidated', binding: helpContext.value.execution.binding }) : () => {}
   await refreshAssessment()
@@ -282,9 +266,6 @@ const handleCompleted = async () => {
   approvalsRefreshKey.value += 1
 }
 
-/**
- *
- */
 const handleApprovalChanged = async () => {
   const invalidate = helpContext.value.kind === 'task' ? guidedHelpActions.begin({ kind: 'invalidated', binding: helpContext.value.execution.binding }) : () => {}
   await refreshAssessment()

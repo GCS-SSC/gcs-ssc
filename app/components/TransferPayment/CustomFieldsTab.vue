@@ -86,28 +86,16 @@ const grouping = computed(() => hasSections.value ? ['sectionGroup', 'fieldGroup
 const groupingOptions = { getGroupedRowModel: getGroupedRowModel() }
 const expandedOptions = { autoResetExpanded: false }
 const columnVisibility = { sectionGroup: false, fieldGroup: false, categoryGroup: false }
-/**
- * Opens assignment creation in the selected Stream section.
- * @param sectionId - Existing section or null for no section.
- */
 const openAssignment = (sectionId: string | null) => {
   assignmentModal.openCreate()
   if (assignmentModal.selected.value) assignmentModal.selected.value.egcs_tp_section = sectionId
 }
-/**
- * Opens an accepted section after the previous write and readback finish.
- * @param id - Selected Stream section.
- */
 const editSection = (id: string) => {
   if (!canWritePath(sectionUrl(id))) return
   const section = data.value?.sections.find(item => item.id === id)
   if (section) sectionModal.openUpdate(section)
 }
 
-/**
- * Opens the Stream settings of an assigned Agency field.
- * @param id - Identity of the assignment in the accepted catalog.
- */
 const editAssignment = (id: string) => {
   if (!canWritePath(assignmentPath(id))) return
   const field = data.value?.items.find(item => item.assignmentId === id)
@@ -119,14 +107,6 @@ const editAssignment = (id: string) => {
     egcs_tp_active: field.egcs_tp_active, egcs_tp_displayorder: field.egcs_tp_displayorder
   })
 }
-/**
- * Saves a captured Stream section or assignment and refreshes the owning catalog.
- * @param path - Fixed endpoint for this write.
- * @param id - Persisted identity for a PATCH.
- * @param body - Validated draft properties.
- * @param modal - Session owner of the submitted draft.
- * @param pending - Pending projection for the submitted opening.
- */
 const save = async (
   path: string,
   id: string | undefined,
@@ -158,7 +138,6 @@ const save = async (
   }
 }
 
-/** @returns The accepted Stream section save, when admitted. */
 const saveSection = () => {
   const selected = sectionModal.selected.value
   if (!selected) return
@@ -167,7 +146,6 @@ const saveSection = () => {
   return save(sectionUrl(id), id, body, sectionModal, sectionPending)
 }
 
-/** @returns The assignment save, when the selected row and section still exist. */
 const saveAssignment = () => {
   const selected = assignmentModal.selected.value
   if (!selected) return
@@ -177,12 +155,6 @@ const saveAssignment = () => {
   return save(assignmentPath(assignmentId), assignmentId, assignmentId ? settings : { egcs_tp_agencyfield, ...settings }, assignmentModal, assignmentPending)
 }
 
-/**
- * Deletes the selected accepted Stream section or field assignment.
- * @param target - Fixed section or assignment identity captured by the control.
- * @param target.kind - Whether this removes a section or its field assignment.
- * @param target.id - Persisted section or assignment identifier.
- */
 const remove = async (target: { kind: 'section' | 'assignment'; id: string }) => {
   const operation = writeContext.capture()
   if (!operation) return

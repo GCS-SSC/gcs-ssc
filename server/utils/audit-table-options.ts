@@ -3,11 +3,6 @@ import type { Database } from '~~/shared/types/database'
 import { AUDIT_ACCESS_TABLE_NAMES, AUDIT_TABLE_NAMES } from '~~/shared/utils/audit-table-options'
 import { AUDIT_SECURITY_TARGET_TABLES } from '../database/audit-ownership-registry'
 
-/**
- * Lists installed extension tables without importing extension implementation catalogs.
- * @param db Business database containing capture policies.
- * @returns Complete choices for the change/security and access browsers.
- */
 export const listAuditTableOptions = async (db: Kysely<Database>): Promise<{ events: string[]; access: string[] }> => {
   const installed = await sql<{ table_name: string }>`
     SELECT p.table_schema || '.' || p.table_name AS table_name

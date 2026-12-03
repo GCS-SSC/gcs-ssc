@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useActionContext } from '~/composables/useActionContext'
-/* eslint-disable jsdoc/require-jsdoc -- Independent credit authoring and modal sessions have focused component coverage. */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { MoneyInput } from '~~/shared/utils/money'
@@ -62,8 +61,8 @@ const resolveSingleAgency = async () => {
       state.value.egcs_fc_agency = String(agency.id)
       singleAgency.value = true
     }
+  // eslint-disable-next-line no-empty
   } catch {
-    // Keep the shared lookup visible so its existing error and retry controls remain available.
   }
 }
 watch([open, identity], ([isOpen]) => {

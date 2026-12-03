@@ -7,7 +7,6 @@ import { useFieldTooltipProvider } from '~/composables/useFieldTooltipProvider'
 import type { LocalizedToastText } from '~/composables/useLocalizedToast'
 import { usePageResourceError } from '~/composables/usePageResourceError'
 import CommonCompletionSection from '~/components/Common/Completions/Section.vue'
-/* eslint-disable jsdoc/require-jsdoc -- concise page-local interaction handlers are self-documenting */
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { parseOptionalMoneyInput } from '~/utils/optional-money-input'

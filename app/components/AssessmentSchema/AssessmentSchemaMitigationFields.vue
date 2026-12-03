@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc, jsdoc/require-param-description, jsdoc/require-returns -->
 <script setup lang="ts">
 import type {
   AssessmentOutcomeOptionRow,

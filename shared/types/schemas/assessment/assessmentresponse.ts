@@ -1,5 +1,4 @@
 import { findAssessmentBand } from '../../../utils/assessment-scoring'
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- schema factory types document the validation contract */
 import { z } from 'zod'
 import type { AssessmentDefinition, ScoringMatrixItem } from './assessment'
 import { AssessmentDefinitionSchema, ScoringMatrixItemSchema } from './assessment'
@@ -77,9 +76,6 @@ const getCurrentOverallResultOption = (
   weightedScore: number
 ) => findAssessmentBand(scoringMatrix, weightedScore) ?? null
 
-/**
- * Builds validation for the optional review alignment documentation fields.
- */
 export const createAssessmentReviewAlignmentValidationSchema = (
   scoringMatrix: ScoringMatrixItem[],
   currentWeightedScore: number,
@@ -126,10 +122,6 @@ export const createAssessmentReviewAlignmentValidationSchema = (
   }
 })
 
-/**
- * Builds the full assessment response validator against the active schema, runtime rules,
- * and review alignment documentation requirements.
- */
 export const createAssessmentResponseValidationSchema = (
   schema: AssessmentDefinition,
   scoringMatrix: ScoringMatrixItem[],

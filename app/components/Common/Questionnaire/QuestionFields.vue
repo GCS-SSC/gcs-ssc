@@ -16,10 +16,6 @@ const commentPolicyOptions = computed(() => [
   { value: 'optional', label: t('recommendation_schema.comment_policies.optional') },
   { value: 'required', label: t('recommendation_schema.comment_policies.required') }
 ])
-/**
- * Changes the question type while preserving its shared identity and bilingual prompt.
- * @param value Selected question type.
- */
 const setType = (value: string) => {
   const base = {
     key: question.value.key,
@@ -34,7 +30,6 @@ const setType = (value: string) => {
         { key: `option-${nanoid(6)}`, label: { en: t('recommendation_schema.new_option_en'), fr: t('recommendation_schema.new_option_fr') } }
       ] }
 }
-/** Adds a stable radio option outside the template render path. */
 const addOption = () => {
   if (question.value.type !== 'radio') return
   question.value.options.push({
@@ -43,7 +38,6 @@ const addOption = () => {
   })
   emit('optionAdded')
 }
-/** Adds a bilingual guidance item with a stable editor key. */
 const addHelp = () => {
   if (!question.value.help) question.value.help = []
   question.value.help.push({
@@ -58,11 +52,6 @@ const addHelp = () => {
     }
   })
 }
-/**
- * Updates one localized subtitle and removes the optional value when both fields are empty.
- * @param language Subtitle language.
- * @param value Updated subtitle text.
- */
 const updateTextDescription = (language: 'en' | 'fr', value: string) => {
   if (question.value.type !== 'text') return
   const description = question.value.description

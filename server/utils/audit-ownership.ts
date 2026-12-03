@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Resolver contracts are explicit and shared by adapters. */
 import { AUDIT_ENTITY_TABLES, AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from '../database/audit-ownership-registry'
 
 export type AuditOwnershipRow = Readonly<Record<string, unknown>>
@@ -8,17 +7,12 @@ export type AuditOwnership =
   | { type: 'unresolved'; reason: string }
 
 export type AuditOwnershipSource = {
-  /** Explicit internal startup reconciliation, never inferred from a missing actor. */
   maintenance?: boolean
-  /** Database-backed entry points avoid one network round trip per ownership hop. */
   resolveRow?: (table: string, row: AuditOwnershipRow) => Promise<AuditOwnership>
   resolveIdentity?: (table: string, id: string) => Promise<AuditOwnership>
   registry?: Readonly<Record<string, AuditOwnershipRule>>
-  /** Read installed declarations in the executing transaction rather than a process cache. */
   getRegistry?: () => Promise<Readonly<Record<string, AuditOwnershipRule>>>
-  /** Must read from the executing transaction/connection, with no cross-statement row cache. */
   load: (table: string, matches: Readonly<Record<string, string>>) => Promise<readonly AuditOwnershipRow[]>
-  /** null means no actor; [] means an actor with no active agency-scoped roles. */
   actorAgencyIds: () => Promise<readonly string[] | null>
 }
 const identity = (value: unknown): string | undefined => {
@@ -28,7 +22,6 @@ const identity = (value: unknown): string | undefined => {
 }
 const unresolved = (reason: string): AuditOwnership => ({ type: 'unresolved', reason })
 
-/** One resolver instance per SQL statement: only duplicate lookups inside that statement are shared. */
 export const createAuditOwnershipResolver = (source: AuditOwnershipSource) => {
   const registry = source.registry ?? AUDIT_TABLE_OWNERSHIP
   const loads = new Map<string, Promise<readonly AuditOwnershipRow[]>>()
@@ -94,7 +87,6 @@ export const createAuditOwnershipResolver = (source: AuditOwnershipSource) => {
         if (!id || !type) return unresolved('entity_key_missing')
         const table = Object.hasOwn(AUDIT_ENTITY_TABLES, type) ? AUDIT_ENTITY_TABLES[type] : undefined
         if (table) return await resolveLoaded(table, { id }, path)
-        // Installed lifecycle types declare their typed owner in the host identity contract.
         return await resolveLoaded('public.Common_Extension_Entity_Owner', {
           egcs_cn_entityid: id, egcs_cn_entitytype: type
         }, path)
@@ -121,7 +113,6 @@ export const createAuditOwnershipResolver = (source: AuditOwnershipSource) => {
             else for (const agencyId of scope.agencyIds) agencies.add(agencyId)
           }
         }
-        // A shared row with any global owner cannot be exposed through another owner's agency.
         if (globalReason) return { type: 'global', reason: globalReason }
         return agencies.size > 0
           ? { type: 'agency', agencyIds: [...agencies].sort() }

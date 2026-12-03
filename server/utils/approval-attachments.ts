@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Approval attachment operations have explicit request contracts. */
 import { create as contentDisposition } from 'content-disposition'
 import { getRouterParam, setResponseHeader, type H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'

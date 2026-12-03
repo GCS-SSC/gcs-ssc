@@ -18,14 +18,6 @@ type ApplicantRecipientProfileLookup = {
 
 type ApplicantRecipientProfileLookupResult = ApplicantRecipientProfileLookup | Awaited<ReturnType<typeof notFound>>
 
-/**
- * Resolves an active applicant recipient profile by id.
- *
- * @param event - The active H3 event.
- * @param applicantRecipientId - Applicant recipient profile id.
- * @param db - Database instance.
- * @returns The active applicant recipient profile row.
- */
 export const assertApplicantRecipientProfileExists = async (
   event: H3Event,
   applicantRecipientId: string,
@@ -45,15 +37,6 @@ export const assertApplicantRecipientProfileExists = async (
   return profile
 }
 
-/**
- * Resolves a child record scoped to an applicant recipient and throws a localized not found error when missing.
- *
- * @param event - The active H3 event.
- * @param query - Child lookup query promise.
- * @param code - Stable API error code.
- * @param key - Localized translation key.
- * @returns The resolved child row.
- */
 export const assertApplicantRecipientChildExists = async <T>(
   event: H3Event,
   query: Promise<T | undefined>,

@@ -96,10 +96,6 @@ const columns = [
   { id: 'actions', headerKey: 'common.actions' }
 ]
 
-/**
- * Loads the current Agency's catalog while retaining the initiating operation's feedback owner.
- * @param ownsFeedback - Whether this reload may report an error to its initiating editor.
- */
 const reload = async (ownsFeedback: () => boolean = () => true) => {
   if (disposed) return
   const request = catalogRequest.begin('load')
@@ -121,10 +117,6 @@ const reload = async (ownsFeedback: () => boolean = () => true) => {
   }
 }
 
-/**
- * Opens an independent draft, preserving both languages when retargeting.
- * @param item - Existing tooltip, or null for a new entry.
- */
 const edit = (item: FieldTooltipItem | null) => {
   if (disposed || saving.value) return
   open.value = false
@@ -140,7 +132,6 @@ const edit = (item: FieldTooltipItem | null) => {
   open.value = true
 }
 
-/** Saves without overwriting a tooltip already attached to the destination field. */
 const save = async () => {
   const operation = formActionContext().capture()
   if (!operation?.canDispatch()) return
@@ -174,10 +165,6 @@ const save = async () => {
 }
 const formSession = useFormSession({ owner: modal, action: { kind: 'remote', context: formActionContext }, submit: save })
 
-/**
- * Confirms deletion against the original agency and rejects a changed context.
- * @param item - Saved tooltip to delete.
- */
 const remove = async (item: FieldTooltipItem) => {
   const context = contextGeneration
   const operation = deleteActionContext.capture()

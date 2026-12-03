@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import type Docxtemplater from 'docxtemplater'
 
 export const DOCX_MAX_RENDER_ITERATIONS = 10_000
@@ -24,7 +23,6 @@ export const createHtmlRenderBudget = () => {
     inspectTemplate: (template: string, depth: number): void => {
       parts += 1
       if (parts > DOCX_MAX_RENDER_PARTS || depth > DOCX_MAX_RENDER_DEPTH) throw new DocumentRenderBudgetError()
-      // Count source on each visit before repetition creates intermediate strings.
       chargeBytes(Buffer.byteLength(template))
     },
     inspectSection: (count: number): void => {
@@ -78,8 +76,6 @@ export const createDocumentRenderBudget = (largestXmlPartBytes: number) => {
         return
       }
       const text = value === null || value === undefined ? '' : String(value)
-      // Escaping expands a character at most sixfold. Each newline can copy run
-      // formatting, whose size cannot exceed its source XML part.
       chargeBytes(Buffer.byteLength(text) * 6)
       for (const character of text) {
         if (character === '\n') chargeBytes(largestXmlPartBytes + 128)

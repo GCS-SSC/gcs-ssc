@@ -40,7 +40,6 @@ const formSession = useFormSession<FormSubmitEvent<ReturnDraft>>({
 
 watch(() => editor.draft.description, () => form.value?.clear('description'))
 
-/** Dismisses the current draft after any admitted command has settled. */
 const dismiss = () => {
   if (!busy) editor.close()
 }

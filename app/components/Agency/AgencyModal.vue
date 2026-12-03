@@ -56,10 +56,6 @@ watch([() => open.value, () => state.value, () => state.value.id], () => {
 const formSession = useFormSession({ owner: modalSession, action: { kind: 'remote', context: () => actionContext }, submit: onSubmit })
 const confirm = useConfirmDialog()
 const confirmingConsistency = ref(false)
-/**
- * Confirm the agency-wide policy without changing a replaced opening or draft.
- * @param value Requested agency setting.
- */
 const changeConsistency = async (value: boolean) => {
   if (pending || confirmingConsistency.value || value === Boolean(state.value.egcs_ay_requireconsistentproponenttype)) return
   const operation = actionContext.capture()
@@ -83,7 +79,6 @@ const changeConsistency = async (value: boolean) => {
   }
 }
 
-/** Signal a real structured-field edit after Vue updates the business control. */
 const completeActiveHelp = async () => {
   const complete = beginGuidedHelpAction(guidedHelpActions, helpForm.value?.$el ?? null, 'agency.edit.active', 'field-change', helpContext.value)
   await nextTick()

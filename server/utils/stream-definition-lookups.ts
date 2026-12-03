@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Stream picker projections are covered by focused route tests. */
 import { getRouterParam, type H3Event } from 'h3'
 import { z } from 'zod'
 import { sql } from 'kysely'

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-returns, jsdoc/require-param-description -- scope helpers are used only by the guarded routes */
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { Scope } from '~~/shared/utils/scopes'
@@ -13,11 +12,6 @@ export interface FundingOpportunityScope {
   scope: Scope
 }
 
-/**
- * Resolves the immutable authorization chain of an active opportunity.
- * @param db
- * @param opportunityId
- */
 export const resolveFundingOpportunityScope = async (
   db: Kysely<Database>, opportunityId: string
 ): Promise<FundingOpportunityScope | null> => {
@@ -56,11 +50,6 @@ export const resolveFundingOpportunityScope = async (
   }
 }
 
-/**
- *
- * @param db
- * @param intakeId
- */
 export const resolveFundingCaseScope = async (db: Kysely<Database>, intakeId: string) => {
   if (!isPositivePostgresBigintText(intakeId)) return null
   const intake = await db.selectFrom('Funding_Case_Intake_Profile')

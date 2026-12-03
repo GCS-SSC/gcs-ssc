@@ -8,7 +8,6 @@ import type { CapturedActionContext } from '~/composables/useActionContext'
 import { moneyMatchesSearch } from '~/utils/money-search'
 import { createBrowserUuid } from '~/utils/browser-uuid'
 import { useCrudModalPending } from '~/composables/useCrudModal'
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { TableColumnInput } from '~/composables/useTableColumns'

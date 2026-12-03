@@ -48,8 +48,6 @@ export default defineEventHandler(async event => {
         return existing
       }
 
-      // Serialize the last-reference decision across independently owned
-      // Proponent and Agreement links before retiring this link.
       await trx
         .selectFrom('Common_Address')
         .where('id', '=', existing.egcs_ar_address)

@@ -1,14 +1,6 @@
 import type { H3Event } from 'h3'
 import { getCookie, getHeader } from 'h3'
 
-/**
- * Resolves locale strings using the canonical cookie and weighted header rules.
- *
- * @param cookieLocale - Persisted locale preference.
- * @param acceptedLanguage - HTTP Accept-Language value.
- * @param defaultLocale - Configured fallback locale.
- * @returns The supported English or French locale.
- */
 export const resolveLocalePreference = (
   cookieLocale: string | undefined,
   acceptedLanguage: string | undefined,
@@ -34,13 +26,6 @@ export const resolveLocalePreference = (
   return preferred ?? (defaultLocale.startsWith('fr') ? 'fr' : 'en')
 }
 
-/**
- * Resolves the supported locale for an HTTP request.
- *
- * @param event - Current HTTP request.
- * @param defaultLocale - Configured fallback locale.
- * @returns The supported English or French locale.
- */
 export const resolveRequestLocale = (event: H3Event, defaultLocale = 'en'): 'en' | 'fr' => {
   const explicitLocale = 'locale' in event ? event.locale : undefined
   if (explicitLocale === 'en' || explicitLocale === 'fr') return explicitLocale

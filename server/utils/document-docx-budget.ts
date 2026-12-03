@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import PizZip from 'pizzip'
 import { inflateRawSync } from 'node:zlib'
 import { z } from 'zod'
@@ -104,7 +103,6 @@ export const loadBoundedDocx = (bytes: Buffer): PizZip => {
   const hyperlinks = new Map<string, string[]>()
   for (const [path, file] of entries) {
     if (file.dir) continue
-    // PizZip inflates without a limit; validate its lazy entry and replace it with bounded bytes.
     const entry = compressedEntrySchema.parse('_data' in file ? file._data : undefined)
     if (entry.uncompressedSize > Math.max(1, entry.compressedSize) * DOCX_MAX_COMPRESSION_RATIO) {
       throw new Error('DOCX compression ratio budget exceeded')

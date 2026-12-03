@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc, jsdoc/require-param-description, jsdoc/require-returns -- component-local callbacks are self-descriptive -->
 <script setup lang="ts">
 import { nanoid } from 'nanoid'
 import {

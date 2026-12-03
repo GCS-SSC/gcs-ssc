@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { sql, type Kysely, type Selectable, type Transaction } from 'kysely'
 import type { H3Event } from 'h3'
 import type { Database } from '~~/shared/types/database'
@@ -186,7 +185,6 @@ export const recalculateAgreementBudget = async (
       && (error.violation.kind === 'stacking' || (error.violation.kind === 'support' && error.violation.lineId === rowId))
     if (state === 'active' || !fundingLimitPreventsActivation) throw error
 
-    // Keep the candidate and saved sources available without affecting the active budget.
     const total = totals.get(rowId)!
     const program = amounts.get(rowId)!
     await db.updateTable('Funding_Case_Agreement_Budget_Line_Item')

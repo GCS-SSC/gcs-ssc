@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Assignment mutation helpers are covered by focused unit and PostgreSQL tests. */
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -44,7 +43,6 @@ const routeNotFound = async (
   return await notFound(event, code, key)
 }
 
-/** Reads an active user whose authorization graph is already transaction-locked. */
 export const fetchActiveUserRoleAssignmentUser = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -64,7 +62,6 @@ export const fetchActiveUserRoleAssignmentUser = async (
   return null
 }
 
-/** Reads an active role whose authorization graph is already transaction-locked. */
 export const fetchActiveUserRoleAssignmentRole = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -84,7 +81,6 @@ export const fetchActiveUserRoleAssignmentRole = async (
   return role
 }
 
-/** Resolves the lock scope and authorization scope for an assignment role. */
 export const resolveUserRoleAssignmentRoleContext = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -115,7 +111,6 @@ export const resolveUserRoleAssignmentRoleContext = async (
   } satisfies UserRoleAssignmentRoleContext
 }
 
-/** Compares the persisted scope inputs that determine assignment authorization. */
 export const hasSameUserRoleAssignmentRoleContext = (
   left: UserRoleAssignmentRoleContext,
   right: UserRoleAssignmentRoleContext

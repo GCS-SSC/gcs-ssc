@@ -13,12 +13,6 @@ interface FetchAgencyScopedListOptions<Item> {
   limit: number
 }
 
-/**
- * Executes an agency-scoped page and its filtered and unfiltered counts concurrently.
- *
- * @param options - Page and count queries with pagination metadata.
- * @returns The standard paginated list response.
- */
 export const fetchAgencyScopedList = async <Item>(options: FetchAgencyScopedListOptions<Item>) => {
   const { items, filteredCount, scopedCount, page, limit } = options
   const [resolvedItems, countResult, statsResult] = await Promise.all([

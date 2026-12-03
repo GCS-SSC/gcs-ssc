@@ -8,12 +8,6 @@ import { executeFreshAuthorizedTransferPaymentStreamWrite } from '~~/server/util
 import { assertStreamBudgetFundingModeChange } from '~~/server/utils/transfer-payment-stream-budget-management'
 import { normalizeTextKey } from '~~/server/utils/transfer-payment-uniqueness'
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 // eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentStreamResource
 export default defineEventHandler(async event => {
   const db = event.context.$db
@@ -35,7 +29,6 @@ export default defineEventHandler(async event => {
         if (Object.keys(validated).length === 0) {
           return await badRequest(event, 'NO_UPDATABLE_FIELDS', 'apiErrors.request.no_updatable_fields')
         }
-        // The shared transaction already holds the Program and target Stream locks.
         const current = await trx.selectFrom('Transfer_Payment_Stream')
           .select([
             'egcs_tp_parentstream', 'egcs_tp_name_en', 'egcs_tp_name_fr', 'egcs_tp_active',
@@ -59,8 +52,6 @@ export default defineEventHandler(async event => {
           await assertStreamBudgetFundingModeChange(event, trx, context, authContext, fundingMode)
         }
 
-        // A deleted parent remains supported history. Only a replacement must
-        // satisfy current live membership and cycle checks.
         if (validated.egcs_tp_parentstream && validated.egcs_tp_parentstream !== current.egcs_tp_parentstream) {
           if (String(validated.egcs_tp_parentstream) === String(streamId)) {
             return await badRequest(event, 'TRANSFER_PAYMENT_PARENT_STREAM_INVALID', 'apiErrors.transfer_payment.parent_stream_invalid')
@@ -118,8 +109,6 @@ export default defineEventHandler(async event => {
         const changesActiveName = !current.egcs_tp_active
           || nameEn !== normalizeTextKey(current.egcs_tp_name_en)
           || nameFr !== normalizeTextKey(current.egcs_tp_name_fr)
-        // Match creation's bilingual rule without rejecting unrelated edits to
-        // historical case variants allowed by the existing database index.
         if (isActive && changesActiveName) {
           const duplicate = await trx.selectFrom('Transfer_Payment_Stream')
             .select('id')

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agency Recommendation Schema route implementations. */
 import type { H3Event } from 'h3'
 import { getRouterParam } from 'h3'
 import { PaginationSchema, CommonRecommendationSchemaPatchSchema } from '~~/shared/types/schemas'

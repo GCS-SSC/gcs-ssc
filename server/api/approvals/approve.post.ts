@@ -32,10 +32,6 @@ export default defineEventHandler(async event => {
   await authorizeReviewRuntimeAction(event, 'action_review_approval', actionContext.runtimeEntity)
 
   try {
-    /**
-     * Repairs a previously persisted approval whose workflow advancement did not commit.
-     * @returns The repaired workflow projection.
-     */
     const repairAdvancement = async () => await advanceWorkflowAfterApprovalForRequest(
       event,
       body.approvalId,
@@ -52,9 +48,6 @@ export default defineEventHandler(async event => {
       }
       return decision
     } catch (error: unknown) {
-      // Advancement is idempotent. Running it even when a repeated decision is
-      // rejected repairs a decision that committed before an earlier advancement
-      // attempt failed.
       await repairAdvancement()
       throw error
     }

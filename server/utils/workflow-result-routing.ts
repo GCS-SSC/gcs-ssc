@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Captures pinned predecessor results immediately before step admission. */
 import { sql, type Selectable, type Transaction } from 'kysely'
 import { z } from 'zod'
 import type { Database } from '~~/shared/types/database'
@@ -79,13 +78,6 @@ type NextStep = {
   appended: WorkflowResultDecisions
 }
 
-/**
- * Traverses the start-filtered plan while the caller supplies predecessor evidence.
- * @param configuration - Published step order with captured start conditions applied.
- * @param completedSequence - Sequence of the last reached step, or zero before start.
- * @param saved - Decisions already recorded for the attempt.
- * @returns The selected member and newly evaluated decisions.
- */
 export function* resolveNextWorkflowStep(
   configuration: PublishedWorkflowConfiguration, completedSequence: number, saved: WorkflowResultDecisions = {}
 ): Generator<ResultRequest, NextStep, ResultRead> {

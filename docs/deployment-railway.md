@@ -31,11 +31,7 @@ Generate a public Railway domain, then configure these service variables:
 - `demo`: packages and applies the demo seed
 - `production`: excludes demo data and credentials
 
-For `demo`, the Docker build packages the demo migration and the runtime
-applies the final `9999_seed`, including the NCIA agency, thirteen agreements,
-approval workflows, documented demo users, and successful terminal Payments 168/172. Changing
-`ENVIRONMENT_TYPE` requires a rebuild and redeploy because the seed is
-intentionally absent from production images.
+Demo images package the final `9999_seed` migration. Production images exclude it. Changing `ENVIRONMENT_TYPE` requires a rebuild and redeploy. The [seed migration](../server/database/migrations/9999_seed.ts) defines the demo fixtures.
 
 For local PGlite development, leave both `DATABASE_URL` and
 `GCS_ACCESS_DATABASE_URL` unset. Business data uses `/app/.data/pglite`; access
@@ -75,7 +71,3 @@ Railway mounts volumes as root. If the deployment reports permission errors for
 `/app/.data`, set the Railway service variable `RAILWAY_RUN_UID=0`. Do not add
 replicas while using PGlite: a single database directory must not be shared by
 multiple application processes.
-
-Production migrations create the schema but intentionally exclude local demo
-seed data and demo credentials unless `ENVIRONMENT_TYPE=demo` was set at
-both image build and runtime.

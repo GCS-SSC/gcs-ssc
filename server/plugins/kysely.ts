@@ -20,10 +20,7 @@ export default defineNitroPlugin(async nitroApp => {
 
     const closingLease = await acquisition.catch(() => undefined)
     if (!closingLease) return
-    // Shutdown joins both acquisition and startup before releasing this generation.
-    await getMigrationPromise(closingLease.generationId)?.catch(() => {
-      // Startup already reports its failure; shutdown must still release the lease.
-    })
+    await getMigrationPromise(closingLease.generationId)?.catch(() => {})
     await closingLease.release()
   })
 
@@ -35,7 +32,6 @@ export default defineNitroPlugin(async nitroApp => {
     if (lifecycle.state.kind !== 'active') return
     const accessRequest: AccessLogRequest = { complete: false }
     event.context.accessLogRequest = accessRequest
-    // A disconnected client may never reach Nitro's afterResponse hook.
     event.node.res.once('close', () => {
       accessRequest.complete = true
     })

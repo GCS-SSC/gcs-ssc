@@ -11,11 +11,7 @@ import {
 import { throwIfApplicantRecipientUniqueConstraintError } from '~~/server/utils/applicant-recipient-unique-constraint-errors'
 import { createPrimaryEntityAssignment, resolveAssignmentCommonUserId } from '~~/server/utils/entity-assignment'
 import { resolveApplicantRecipientVisibility } from '~~/server/utils/applicant-recipient-auth'
-/**
- * Resolves any eligible Proponent creator without tying creation to the tracking agency.
- * @param db - Database used to load active agency roles.
- * @returns Authorization resolver for a global or agency scoped creator.
- */
+
 const authorizeAnyProponentCreate = (db: Kysely<Database>) => async ({ context }: { context: AuthContext }) => {
   const visibility = await resolveApplicantRecipientVisibility(context, 'create', db)
   return visibility.hasGlobalAccess || visibility.agencyIds.length > 0

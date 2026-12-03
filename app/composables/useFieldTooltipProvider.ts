@@ -4,16 +4,10 @@ import { fieldTooltipKey, fieldTooltipRefreshKey } from '~/utils/field-tooltip-c
 import { getClientRequestUrl } from '~/utils/client-request-url'
 import type { FieldTooltipResource, FieldTooltipRuntime } from '~/utils/field-tooltip-context'
 
-/**
- * Loads optional help once for an explicitly authorized business context.
- * @param resource - Authorized business resource owning this screen.
- * @returns The current resource’s optional field help.
- */
 export const useFieldTooltipProvider = (resource: MaybeRefOrGetter<FieldTooltipResource | null | undefined>) => {
   const items = shallowRef<FieldTooltipRuntime['items']>([])
   let revision = 0
   let controller: AbortController | null = null
-  /** Reloads optional help after configuration changes while rejecting stale owners. */
   const refresh = async () => {
     const current = ++revision
     controller?.abort()
@@ -27,8 +21,8 @@ export const useFieldTooltipProvider = (resource: MaybeRefOrGetter<FieldTooltipR
       if (!response.ok) return
       const result: FieldTooltipRuntime = await response.json()
       if (revision === current) items.value = result.items
+    // eslint-disable-next-line no-empty
     } catch {
-      // Optional help must not interrupt the business screen when unavailable.
     }
   }
   watch(() => {

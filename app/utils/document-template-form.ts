@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import type { AgencyDocumentTemplateItem } from '~~/shared/types/schemas'
 
 export type DocumentTemplateFormState = Partial<AgencyDocumentTemplateItem> & {

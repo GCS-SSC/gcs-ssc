@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Small authorization helpers have explicit names and types. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -35,8 +34,6 @@ export const authorizeFreshGroup = async (
   id: string,
   action: 'update' | 'delete'
 ) => {
-  // Principal and role locks precede the Agency and Group rows. The parent
-  // share lock keeps Agency retirement from racing a Group mutation.
   const authContext = await requireFreshAuthContext(event, trx)
   const observed = await requireGroup(event, trx, id)
   const agencyId = String(observed.egcs_cn_agency)
@@ -51,7 +48,6 @@ export const authorizeFreshGroup = async (
   return group
 }
 
-/** Checks the active group and member together; it never creates a business-data grant. */
 export const isActiveGroupMember = async (db: Db, groupId: string, commonUserId: string) => Boolean(await db
   .selectFrom('Common_Group_Member')
   .innerJoin('Common_Group', 'Common_Group.id', 'Common_Group_Member.egcs_cn_group')
@@ -66,7 +62,6 @@ export const isActiveGroupMember = async (db: Db, groupId: string, commonUserId:
   .where('user._deleted', '=', false)
   .executeTakeFirst())
 
-/** Serializes a work claim with group retirement and membership removal. */
 export const lockActiveGroupMember = async (trx: Transaction<Database>, groupId: string, commonUserId: string) => Boolean(await trx
   .selectFrom('Common_Group_Member')
   .innerJoin('Common_Group', 'Common_Group.id', 'Common_Group_Member.egcs_cn_group')
@@ -82,7 +77,6 @@ export const lockActiveGroupMember = async (trx: Transaction<Database>, groupId:
   .forUpdate(['Common_Group_Member', 'Common_Group'])
   .executeTakeFirst())
 
-/** Holds the group and an active member through an assignment write. */
 export const lockAssignableGroup = async (trx: Transaction<Database>, groupId: string, agencyId: string) => {
   if (!isPositivePostgresBigintText(groupId)) return false
   const group = await trx.selectFrom('Common_Group').select('id')
@@ -100,7 +94,6 @@ export const lockAssignableGroup = async (trx: Transaction<Database>, groupId: s
     .forUpdate('Common_Group_Member').executeTakeFirst())
 }
 
-/** Users with an active role explicitly owned by this agency can join its groups. */
 export const listAgencyGroupUsers = async (db: Db, agencyId: string): Promise<Array<{ id: string; name: string }>> => {
   const users = await db.selectFrom('Common_User')
     .innerJoin('user', 'user.id', 'Common_User.egcs_cn_authuserid')

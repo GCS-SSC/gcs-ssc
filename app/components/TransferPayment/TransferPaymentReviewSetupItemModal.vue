@@ -6,7 +6,6 @@ import type { ActionContext } from '~/composables/useActionContext'
 import type { CaptureCommittedSettlement } from '~/composables/useCommittedSettlement'
 import { useCrudModalPending } from '~/composables/useCrudModal'
 import { withFormRequirements } from '~~/shared/utils/form-requirements'
-/* eslint-disable jsdoc/require-jsdoc -- request closure is local to the coordinated submit */
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
 import type { FormSubmitEvent } from '#ui/types'
@@ -66,12 +65,6 @@ const getEditablePayload = (payload: ReviewSetupMemberState) => ({
   egcs_cn_failonchecklistfailure: payload.egcs_cn_failonchecklistfailure,
   egcs_cn_failurethreshold: payload.egcs_cn_failurethreshold
 })
-/**
- * Applies the correct validator for create versus update flows.
- *
- * @param payload - Review-setup member form payload from the modal.
- * @returns Validation issues from the active schema validator.
- */
 const validate = withFormRequirements(async (
   payload:
     | z.infer<typeof TransferPaymentStreamReviewSetupMemberCreateSchema>
@@ -94,11 +87,6 @@ const selectedGroup = computed({
   set: (value: string) => { if (state.value) state.value.egcs_cn_defaultgroup = value || null }
 })
 
-/**
- * Persists editable review-setup member fields for the selected stream-scoped review set.
- *
- * @param event - Validated review-setup member patch payload from the modal form.
- */
 const onSubmit = async (
   event: FormSubmitEvent<
     z.infer<typeof TransferPaymentStreamReviewSetupMemberCreateSchema> |

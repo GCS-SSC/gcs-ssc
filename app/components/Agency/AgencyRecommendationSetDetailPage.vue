@@ -5,7 +5,6 @@ import { useFormSession } from '~/composables/useFormSession'
 import { provideBilingualFieldScope } from '~/utils/bilingual-field-context'
 import { withFormRequirements } from '~~/shared/utils/form-requirements'
 import { TransferPaymentStreamRecommendationSetupCreateSchema, TransferPaymentStreamRecommendationSetupPatchSchema } from '~~/shared/types/schemas'
-/* eslint-disable jsdoc/require-jsdoc -- page-local handlers */
 import type { FetchError } from 'ofetch'
 import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 import type { Ref } from 'vue'

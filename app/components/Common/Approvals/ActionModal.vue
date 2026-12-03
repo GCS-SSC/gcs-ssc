@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-param-description, jsdoc/require-returns -- legacy local callbacks remain concise during state isolation */
 import { computed, ref, useId, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { ActionModalState, ApprovalLookupBehalfType, ApprovalStepItem } from './types'
@@ -72,7 +71,6 @@ watch(() => attachmentCollection?.types, types => {
 })
 const attachmentInputsDisabled = computed(() => isSubmittingAction || isWritingAttachments)
 
-/** @param event - File input change event. */
 const selectAttachmentFile = (event: Event) => {
   const input = event.target
   if (!(input instanceof HTMLInputElement)) return
@@ -87,11 +85,6 @@ const denialCommentError = computed(() => denialAttempted.value && !state.value?
   ? t('validation.comment_required')
   : undefined)
 
-/**
- *
- * @param key
- * @param value
- */
 const updateState = <Key extends keyof ActionModalState>(key: Key, value: ActionModalState[Key]) => {
   if (!state.value || isSubmittingAction) {
     return
@@ -116,7 +109,6 @@ const decisionDateModel = computed({
   set: value => updateState('egcs_cn_approvaldate', value)
 })
 
-/** Validates the denial comment before delegating submission to the approval section. */
 const submitDenial = () => {
   denialAttempted.value = true
   if (!state.value?.egcs_cn_comment.trim()) {
@@ -125,11 +117,6 @@ const submitDenial = () => {
   emit('submit', 'deny')
 }
 
-/**
- *
- * @param id
- * @param value
- */
 const updateCertification = (id: string, value: boolean) => {
   if (!state.value) {
     return
@@ -145,12 +132,6 @@ const updateCertification = (id: string, value: boolean) => {
   )))
 }
 
-/**
- *
- * @param value
- * @param value.en
- * @param value.fr
- */
 const getLocalizedText = (value: { en?: string, fr?: string }) => {
   return locale.value === 'fr'
     ? value.fr ?? value.en ?? ''

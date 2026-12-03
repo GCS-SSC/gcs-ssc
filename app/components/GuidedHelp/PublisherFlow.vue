@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Modal editing mirrors the app's review-question editor. */
 import GuidedHelpPublisherBranches from './PublisherBranches.vue'
 import { useFormSession } from '~/composables/useFormSession'
 import { useModalSession } from '~/composables/useModalSession'
@@ -114,7 +113,6 @@ const formSession = useFormSession({ owner: formOwner, action: { kind: 'local-dr
 const pick = (target: { stepId: string, view: string, target: string }) => {
   const edited = draft.value?.steps.find(step => step.id === target.stepId)
   if (!edited || disabled) return
-  // Selecting on screen is a local working-copy handoff, never a server publication.
   document.value = JSON.parse(JSON.stringify(draft.value!))
   reset()
   emit('pick', target)

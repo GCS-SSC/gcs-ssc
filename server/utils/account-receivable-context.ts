@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Explicit AR ownership and protected multi-Agreement transaction contracts. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database, Currency_Codes } from '~~/shared/types/database'
@@ -54,7 +53,6 @@ export const resolveAccountReceivableCreditMemoRuntimeContext = async (db: Kysel
       .where('_deleted', '=', false).execute().then(rows => [...new Set(rows.map(debt => String(debt.egcs_fc_fundingagreement)))]) }
 }
 
-/** Called before any Agreement lock; the pool serializes recovery and debt policy changes. */
 export const lockAccountReceivableRecoveryPool = async (trx: Transaction<Database>, identity: AccountReceivablePoolIdentity) => {
   await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`gcs-ar:${identity.agencyId}:${identity.applicantRecipientId}`},0))`.execute(trx)
   await trx.insertInto('Funding_Case_Account_Receivable_Pool').values({ egcs_fc_agency: identity.agencyId,
@@ -65,7 +63,6 @@ export const lockAccountReceivableRecoveryPool = async (trx: Transaction<Databas
     .where('egcs_fc_currency', '=', identity.currency).forUpdate().executeTakeFirstOrThrow()
 }
 
-/** Preview locks the same debtor identity without creating a pool. */
 export const lockExistingAccountReceivableRecoveryPool = async (trx: Transaction<Database>, identity: AccountReceivablePoolIdentity) => {
   await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`gcs-ar:${identity.agencyId}:${identity.applicantRecipientId}`},0))`.execute(trx)
   return await trx.selectFrom('Funding_Case_Account_Receivable_Pool').selectAll()
@@ -73,7 +70,6 @@ export const lockExistingAccountReceivableRecoveryPool = async (trx: Transaction
     .where('egcs_fc_currency', '=', identity.currency).forUpdate().executeTakeFirst()
 }
 
-/** Engine lock plan covers every originating debtor Agreement, in canonical numeric ID order. */
 export const lockAccountReceivablePaymentPoolAgreements = async (
   trx: Transaction<Database>, identity: AccountReceivablePoolIdentity & { agreementId: string }
 ) => {
@@ -104,7 +100,6 @@ export const executeFreshAccountReceivableWrite = async <T>(
       .where('_deleted', '=', false).forShare().executeTakeFirst()
     if (!agency || (await lockTransferPaymentStreams(trx, streams)).size !== streams.length) return await forbidden(event)
     const pool = await lockAccountReceivableRecoveryPool(trx, identity)
-    // Lock all debt Agreements too: a later offset can never invert origin and paying locks.
     const poolDebts = await trx.selectFrom('Funding_Case_Agreement_Account_Receivable').select('egcs_fc_fundingagreement')
       .where('egcs_fc_pool', '=', String(pool.id)).where('_deleted', '=', false).execute()
     const lockIds = [...new Set([...identity.agreementIds, ...poolDebts.map(row => String(row.egcs_fc_fundingagreement))])]
@@ -131,7 +126,6 @@ export const executeFreshAccountReceivableWrite = async <T>(
   })
 }
 
-/** Claim keys remain unique; fiscal advance consumption belongs to its explicit debtor. */
 export const accountReceivableSourceUsage = (agreementId: string, sourceKey: string, excludedId?: string, options: { applicantRecipientId?: string } = {}) => sql<string>`(
   SELECT COALESCE(SUM(CASE WHEN usage.outcome = 'posted' THEN usage.amount ELSE greatest(usage.amount,0) END),0)::text
   FROM (SELECT debt.id, debt.egcs_fc_outcome AS outcome, SUM(line.egcs_fc_amount) AS amount

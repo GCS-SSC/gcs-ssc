@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Credit Memo choices resolve their financial scope through one AR. */
 import type { H3Event } from 'h3'
 import { sql } from 'kysely'
 import { z } from 'zod'

@@ -34,7 +34,6 @@ export default defineEventHandler(async event => {
       trx,
       body.revision
     )
-    // Preserve the public Save response: its historical contract is the stored row.
     return await trx.selectFrom('Common_Recommendation').selectAll()
       .where('id', '=', recommendationId).executeTakeFirstOrThrow()
   }, query.purpose)

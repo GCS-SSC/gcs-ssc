@@ -13,22 +13,6 @@ import { readEffectiveAccountReceivableRecoveries, readEffectiveCorrectionAdjust
 
 type DbClient = Kysely<Database> | Transaction<Database>
 
-/**
- * Returns the paid floor for an exact commitment line after successful JV adjustments.
- *
- * Direct Payment coverage stays attached to its exact line. Signed adjustments
- * match the Agency Chart of Account foreign key, within the owning Agreement.
- * Incoming adjustments share the capacity of matching commitment rows rather
- * than being arbitrarily assigned to a row or counted once for every duplicate.
- *
- * @param db - Active database client or transaction.
- * @param commitmentLineId - Exact commitment line identity.
- * @param options - Optional query exclusions.
- * @param options.excludePaymentLineId - Payment line omitted during a patch calculation.
- * @param options.excludePaymentId - Payment omitted while recalculating its allocation.
- * @param options.currency - Selected Payment currency, which must match the owning Commitment.
- * @returns Counted paid amount and whether any active payment line is attached.
- */
 export const getCommitmentLinePaymentCoverage = async (
   db: DbClient,
   commitmentLineId: string,
@@ -92,15 +76,6 @@ export const getCommitmentLinePaymentCoverage = async (
 type CoverageOptions = { excludePaymentLineId?: string; excludePaymentId?: string; includeCommitmentLineId?: string; includeCommitmentLineIds?: string[]; commitmentTypeId?: string; currency: Currency_Codes }
 type ApprovalEvidence = Awaited<ReturnType<typeof resolveLatestTargetApprovalEvidence>>
 
-/**
- * Reads signed, successful corrections and the capacity shared by one Agency coding key.
- * @param db - Active database or transaction.
- * @param agreementId - Owning Agreement identity.
- * @param agencyChartId - Matching Agency chart foreign key.
- * @param options - Excluded Payment or Payment line for an edit calculation.
- * @param approvalByPayment - Shared cache of the canonical Payment approval evidence.
- * @returns Shared capacity across historical payments and signed adjustments.
- */
 const readCommitmentCodingCapacity = async (
   db: DbClient,
   agreementId: string,
@@ -198,18 +173,6 @@ const readCommitmentCodingCapacity = async (
   }
 }
 
-/**
- * Reads exact-row paid floors and the minimum allocation required by each shared coding pool.
- * Batch reallocations must preserve the shared floor once, including duplicate coding rows.
- * @param db - Active database transaction.
- * @param input - Agreement, currency, and rows whose capacity will be replaced together.
- * @param input.agreementId - Owning Agreement identity.
- * @param input.currency - Commitment currency.
- * @param input.lineIds - Exact current and prior Commitment line identities.
- * @param input.excludePaymentId - Payment omitted while recalculating its coding.
- * @param input.commitmentTypeId - Preserves paid coding across previous versions of this type.
- * @returns Exact-row coverage and aggregate coding floors.
- */
 export const getCommitmentAllocationPaidCoverage = async (
   db: DbClient,
   input: { agreementId: string; currency: Currency_Codes; lineIds: string[]; excludePaymentId?: string; commitmentTypeId?: string }
@@ -258,7 +221,6 @@ export const getCommitmentAllocationPaidCoverage = async (
   return { lines, codingFloors }
 }
 
-/** Selection for the host-owned payment-capacity projection. Fiscal year is the stable Agreement budget-year ID. */
 export interface AgreementCommitmentPaymentCapacityInput {
   fiscalYearId: string
   commitmentTypeId: string
@@ -266,16 +228,6 @@ export interface AgreementCommitmentPaymentCapacityInput {
   currency?: string
 }
 
-/**
- * Returns aggregate payable capacity for active commitments in an Agreement fiscal year and type.
- * Direct allocations retain exact-line coverage; successful JV adjustments share the Agency-code pool.
- * Multiple selected rows with the same coding consume that shared pool only once.
- * The caller supplies its active transaction; this projection neither writes nor establishes posting.
- * @param db - Active database or transaction.
- * @param agreementId - Owning Agreement identity.
- * @param input - Stable fiscal year, commitment type and optional Payment exclusion.
- * @returns Exact, nonnegative aggregate capacity as canonical Money.
- */
 export const getAgreementCommitmentPaymentCapacity = async (
   db: DbClient,
   agreementId: string,
@@ -344,16 +296,6 @@ export const getAgreementCommitmentPaymentCapacity = async (
   return sumMoney(available, selectedCurrency)
 }
 
-/**
- * Validates generated allocations together, preventing duplicate rows from spending a coding pool twice.
- * @param db - Caller-owned active transaction.
- * @param agreementId - Bound Agreement.
- * @param allocations - Proposed exact-line monetary amounts.
- * @param options - Same-Agreement Payment excluded when recalculating its lines.
- * @param options.excludePaymentId - Payment omitted while recalculating its allocation.
- * @param options.currency - Selected Payment currency applied to every allocation.
- * @returns Whether every exact row and shared Agency coding pool covers the proposed allocation.
- */
 export const validateAgreementPaymentAllocations = async (
   db: DbClient,
   agreementId: string,

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Internal lifecycle callbacks follow the typed store contract. */
 import { Kysely, PostgresDialect, sql, type DatabaseConnection, type Dialect } from 'kysely'
 import { KyselyPGlite } from 'kysely-pglite'
 import pg from 'pg'
@@ -22,12 +21,6 @@ export interface AccessLogStore {
   destroy: () => Promise<void>
 }
 
-/**
- * Uses small, independent pools so access history cannot occupy business connections.
- * @param connectionString Independent PostgreSQL URL.
- * @param max Maximum concurrent connections for this workload.
- * @returns Bounded pool configuration.
- */
 export const buildAccessLogPoolConfig = (connectionString: string, max: number): pg.PoolConfig => ({
   connectionString,
   max,
@@ -39,11 +32,6 @@ export const buildAccessLogPoolConfig = (connectionString: string, max: number):
   application_name: 'gcs-ssc-access-history'
 })
 
-/**
- * Holds the single PGlite client across complete leases, including browser transactions.
- * @param dialect Independent PGlite dialect.
- * @returns Unaudited dialect with exclusive transaction leases.
- */
 const serializedPGliteDialect = (dialect: Dialect): Dialect => ({
   createAdapter: () => dialect.createAdapter(),
   createIntrospector: db => dialect.createIntrospector(db),
@@ -86,12 +74,6 @@ const serializedPGliteDialect = (dialect: Dialect): Dialect => ({
   }
 })
 
-/**
- * Creates an unaudited destination; connecting and installing its schema remain lazy and retryable.
- * @param config Independent PostgreSQL or PGlite destination.
- * @param report Structured diagnostics without SQL, credentials or evidence.
- * @returns Access-history persistence, browsing and lifecycle operations.
- */
 export const createAccessLogStore = (
   config: AccessLogStoreConfig,
   report: (event: Record<string, unknown>) => void
@@ -112,8 +94,6 @@ export const createAccessLogStore = (
   const createPostgresDatabase = (max: number): Kysely<Database> => {
     const pool = new pg.Pool(buildAccessLogPoolConfig(config.databaseUrl, max))
     pool.on('error', reportIdleFailure)
-    // Server statement_timeout cannot answer when the server or network is frozen.
-    // Kill the transport at the lease deadline and await the query's actual rejection.
     const leases = new WeakMap<pg.PoolClient, { timer: ReturnType<typeof setTimeout>; handleError: () => void }>()
     pool.on('acquire', client => {
       const handleError = () => {}
@@ -151,7 +131,6 @@ export const createAccessLogStore = (
     persist: async events => {
       if (!events.length) return
       await initialize()
-      // jsonb_populate_recordset supplies nulls for omitted keys rather than column defaults.
       const records = events.map(event => ({
         ...event,
         scope_type: event.scope_type ?? 'global',

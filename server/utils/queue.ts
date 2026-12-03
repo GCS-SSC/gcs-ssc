@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Internal scheduling helpers have explicit typed contracts. */
 import { randomUUID } from 'node:crypto'
 import { withoutAccessLogCapture } from './audit-context'
 import { sql, type Kysely, type Selectable } from 'kysely'
@@ -11,7 +10,6 @@ export const QUEUE_LEASE_MS = 120_000
 const currentCycleSql = (cadenceMs: number) =>
   sql<Date>`to_timestamp(floor(extract(epoch from statement_timestamp()) * 1000 / ${cadenceMs}) * ${cadenceMs} / 1000)`
 
-/** Publishes shared aligned cycles; new subscriptions join the next future beat. */
 export const prepareQueueSchedules = async (
   db: Kysely<Database>, handlers: ClusterQueueHandler[], levels: ReadonlyArray<typeof QUEUE_LEVELS[number]> = QUEUE_LEVELS
 ): Promise<void> => {
@@ -24,7 +22,6 @@ export const prepareQueueSchedules = async (
         next_run_at: sql<Date>`${cycle} + ${definition.cadenceMs} * interval '1 millisecond'`
       }).onConflict(conflict => conflict.column('queue_level').doNothing()).execute()
     }
-    // Plugin activation order can differ across replicas; acquire handler locks consistently.
     for (const handler of [...handlers].sort((first, second) => first.id.localeCompare(second.id))) {
       const definition = getQueueLevel(handler.queueLevel)
       if (!definition) throw new Error(`Invalid queue level for ${handler.id}: ${handler.queueLevel}`)
@@ -54,7 +51,6 @@ export const prepareQueueSchedules = async (
   }))
 }
 
-/** Claims one current shared cycle without allowing concurrent ordinary execution. */
 export const claimQueueHandler = async (db: Kysely<Database>, handler: ClusterQueueHandler, owner: string) => {
   const result = await withoutAccessLogCapture(() => sql<Selectable<Database['background_queue_handler']>>`
     UPDATE background_queue_handler AS handler SET
@@ -74,7 +70,6 @@ export const claimQueueHandler = async (db: Kysely<Database>, handler: ClusterQu
   return result.rows[0]
 }
 
-/** Renews an individual lease while work runs, then consumes through the current cycle. */
 export const runQueueHandler = async (
   db: Kysely<Database>, handler: ClusterQueueHandler, context: HostQueueContext, mayDispatch: () => boolean = () => true
 ): Promise<boolean> => {
@@ -83,7 +78,6 @@ export const runQueueHandler = async (
   const owner = randomUUID()
   const job = await claimQueueHandler(db, handler, owner)
   if (!job) return false
-  // Registration and shutdown can change while the database claim is pending.
   if (!mayDispatch()) {
     await withoutAccessLogCapture(() => db.updateTable('background_queue_handler').set({
       lease_owner: null, lease_expires_at: null, lease_cycle_at: null,

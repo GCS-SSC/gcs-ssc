@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Additional-reviewer route behavior is covered by focused runtime tests. */
 import { badRequest, forbidden, notFound } from '~~/server/utils/api-errors'
 import { requireAuthContext } from '~~/server/utils/authorize'
 import {

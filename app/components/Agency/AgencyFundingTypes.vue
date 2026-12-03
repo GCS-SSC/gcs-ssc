@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc, @stylistic/comma-dangle -- local table helpers; generic Vue arrows need parser disambiguation */
+/* eslint-disable @stylistic/comma-dangle -- Generic Vue arrows need parser-disambiguating commas. */
 import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { TableColumnInput } from '~/composables/useTableColumns'

@@ -43,7 +43,6 @@ export default defineEventHandler(async event => {
       }
     }
 
-    // Retire coding while its live parent still contributes to the paid-floor pool.
     await trx
       .updateTable('Funding_Case_Agreement_Commitment_Line')
       .set({ _deleted: true })

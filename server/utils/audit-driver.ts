@@ -5,7 +5,6 @@ import { isGlobalAuditQuery, type AuditCapturePolicy } from './audit-inputs'
 import { finalizeAuditInputs, prepareAuditInputCandidate, type AuditStatementMetadata } from './audit-statement-metadata'
 import { createAccessLogQueue, type AccessEvidence, type AccessLogRequest } from './access-log-queue'
 import { auditProjection, returnedAuditIdentities } from './audit-projection'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Driver methods implement Kysely's documented connection contract. */
 import { auditScope } from './audit-context'
 import { randomUUID } from 'node:crypto'
 import { AliasNode, CompiledQuery, TableNode, type DatabaseConnection, type Dialect, type Driver, type QueryResult } from 'kysely'
@@ -45,7 +44,6 @@ export interface AuditControl {
   flush?: () => Promise<void>
 }
 
-/** SQL literals are never retained: raw SQL can contain credentials without parameters. */
 export const redactAuditSql = (statement: string): string => {
   let result = ''
   let offset = 0
@@ -80,8 +78,6 @@ export const redactAuditSql = (statement: string): string => {
       offset++
       while (offset < statement.length) {
         if (statement[offset] === '\\' && !escaped) {
-          // Ordinary strings depend on standard_conforming_strings. Never guess the
-          // connection setting and accidentally retain a following literal.
           return result + '\'[REDACTED SQL TAIL]\''
         }
         if (statement[offset] === '\\' && escaped) offset += 2
@@ -101,7 +97,6 @@ export const redactAuditSql = (statement: string): string => {
   return result.replace(/(?<![$\w])\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi, '[NUMBER]')
 }
 
-/** Conservatively classify raw SQL and function calls as potentially mutating. */
 export const isKnownAuditRead = (query: CompiledQuery): boolean => query.query.kind === 'SelectQueryNode'
   && !/\b(insert|update|delete|merge|for\s+(update|share)|[a-z_][a-z_0-9]*\s*\()/i.test(query.sql)
 
@@ -110,7 +105,6 @@ const errorCode = (error: unknown): string | null => {
   return null
 }
 
-/** Retain a single physical target for diagnostics without resolving its current owner. */
 const statementTable = (query: CompiledQuery): string | null => {
   const root = query.query
   if (root.kind === 'SelectQueryNode' && (root.with || root.setOperations || root.joins?.length)) return null
@@ -127,7 +121,6 @@ const statementTable = (query: CompiledQuery): string | null => {
   return TableNode.is(table) ? `${table.table.schema?.name ?? 'public'}.${table.table.identifier.name}` : null
 }
 
-/** Wraps either dialect while keeping a complete PGlite lease exclusive. */
 export const createAuditDialect = (dialect: Dialect, serialize: boolean, control: AuditControl): Dialect => ({
   createAdapter: () => dialect.createAdapter(),
   createIntrospector: db => dialect.createIntrospector(db),
@@ -244,7 +237,6 @@ export const createAuditDialect = (dialect: Dialect, serialize: boolean, control
                 throw new Error('Use Kysely transaction and savepoint APIs for audited connections')
               }
               if (identity.protected && !identity.actorUserId && !isKnownAuditRead(query)) throw new Error('Missing authenticated audit identity')
-              // Even SELECT can invoke a mutating function; transaction-local context is always installed.
               if (standalone) {
                 await driver.beginTransaction(raw, {})
                 transactionPhase = 'active'
@@ -252,8 +244,6 @@ export const createAuditDialect = (dialect: Dialect, serialize: boolean, control
               const readStatement = control.ownershipEnabled && event
                 ? instrumentAuditRead(query, identity.actorUserId, queryId)
                 : undefined
-              // Only the business statement can prove ownership. A preflight lookup
-              // has an earlier snapshot and is superseded on success and failure.
               const scopeName = control.ownershipEnabled ? 'unresolved' : execution.type === 'transfer' ? 'global' : execution.type
               const audience = !control.ownershipEnabled && execution.type === 'agency' ? [execution.agencyId] : []
               if (event && control.ownershipEnabled) {
@@ -380,7 +370,6 @@ export const createAuditDialect = (dialect: Dialect, serialize: boolean, control
               }
               if (standalone && transactionPhase !== 'unstarted') {
                 await driver.rollbackTransaction(raw)
-                // A rejected COMMIT may already have committed; cleanup cannot prove otherwise.
                 if (event && transactionPhase === 'active') event.transaction_outcome = 'rolled_back'
               }
               throw error
@@ -394,7 +383,6 @@ export const createAuditDialect = (dialect: Dialect, serialize: boolean, control
             }
           },
           streamQuery: async function* <R>(query: CompiledQuery) {
-            // Materialize via the same audited path: no cursor may outlive its exclusive lease.
             yield await connection.executeQuery<R>(query)
           }
         }

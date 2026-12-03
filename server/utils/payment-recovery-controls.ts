@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Payment authority delegates approved AR policy through narrow host controls. */
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
 import type { Currency_Codes, Database, PaymentAROverride } from '~~/shared/types/database'

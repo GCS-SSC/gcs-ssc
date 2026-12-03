@@ -1,6 +1,5 @@
 import { assertCurrencyMoneyValues } from './agreement-currency'
 import { compareMoney, isPersistableMoney, sumMoney, zeroMoney } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc -- Lines inherit the memo's exact assignment and protected write boundary. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'

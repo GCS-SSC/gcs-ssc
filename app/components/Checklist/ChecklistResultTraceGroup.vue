@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local trace presentation helpers are self-describing */
 import { computed } from 'vue'
 import type { ChecklistDefinition, ChecklistResultGroup } from '~~/shared/types/schemas/checklist/checklist'
 import type { ChecklistResultGroupTrace } from '~~/shared/utils/checklist-evaluation'

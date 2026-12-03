@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Stream Clause route actions share the same scope and projections. */
 import { getRouterParam, type H3Event } from 'h3'
 import { sql } from 'kysely'
 import { z } from 'zod'

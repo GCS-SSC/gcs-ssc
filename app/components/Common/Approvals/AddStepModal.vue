@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Modal-local event handlers are clear from their use. */
 import { computed, ref, watch } from 'vue'
 import { useBilingualValue } from '~/composables/useBilingualValue'
 import type { ActionContext } from '~/composables/useActionContext'

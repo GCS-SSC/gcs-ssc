@@ -25,12 +25,6 @@ export interface EntityTypeLifecycleDefinition {
   assignmentMode: EntityAssignmentMode | null
 }
 
-/**
- * Resolves the canonical code declaration or an installed extension declaration.
- * @param db - Database or transaction used for installed-type lookup.
- * @param entityType - Stable core or extension-qualified type identity.
- * @returns The installed lifecycle definition, or null when unavailable.
- */
 export const resolveEntityTypeLifecycleDefinition = async (
   db: DbClient,
   entityType: Entity_Type
@@ -78,24 +72,11 @@ export const resolveEntityTypeLifecycleDefinition = async (
     : null
 }
 
-/**
- * Returns whether an installed type explicitly supports direct Review configuration.
- * @param db Registry database.
- * @param entityType Qualified or core entity type.
- * @returns Whether direct Review configuration is supported.
- */
 export const supportsDirectReviewConfiguration = async (
   db: DbClient,
   entityType: Entity_Type
 ): Promise<boolean> => Boolean((await resolveEntityTypeLifecycleDefinition(db, entityType))?.supportsDirectReviews)
 
-/**
- * Returns whether an installed lifecycle type accepts the requested Workflow purpose.
- * @param db Registry database.
- * @param entityType Qualified or core entity type.
- * @param purpose Requested Workflow purpose.
- * @returns Whether the type and purpose are compatible.
- */
 export const supportsWorkflowConfiguration = async (
   db: DbClient,
   entityType: Entity_Type,

@@ -47,11 +47,6 @@ const columns: TableColumnInput<TransferPaymentStreamCommitmentTypeItem>[] = [
 const bilingualColumns: BilingualColumnConfig<TransferPaymentStreamCommitmentTypeItem>[] = [
   { id: 'name', accessorKey: { en: 'egcs_ay_name_en', fr: 'egcs_ay_name_fr' } }
 ]
-/**
- * Soft-deletes an unused stream commitment type after confirmation.
- *
- * @param id - Commitment type identifier.
- */
 const onDelete = async (id: string) => {
   const operation = deleteActionContext.capture()
   if (!operation) return

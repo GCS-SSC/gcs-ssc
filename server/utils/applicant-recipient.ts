@@ -1,6 +1,5 @@
 import { useNitroApp } from 'nitropack/runtime'
 import { captureParsedAuditRequestBody } from './audit-request'
-/* eslint-disable jsdoc/require-jsdoc -- Applicant-recipient CRUD helpers are covered by route and integration tests. */
 import { readGcsExtensionRequestBody, type GcsExtensionAgreementAccess } from '@gcs-ssc/extensions/server'
 import { runTransactionExtensionOperation } from './extension-admission'
 import { canonicalizeAuthorizationLockIds } from '@gcs-ssc/authorization/server'
@@ -88,23 +87,11 @@ const setDefinedApplicantRecipientField = (
   }
 }
 
-/**
- * Verifies applicant recipient foreign key references when they are present in the payload.
- *
- * @param db - Active write transaction.
- * @param payload - Create or patch payload.
- * @param options - Availability exceptions for preserving an existing reference.
- * @param options.allowInactiveLeadAgencyId - Existing inactive Agency ID that may remain selected.
- * @returns Presence flags for subtype and lead agency.
- */
 export const validateApplicantRecipientReferences = async (
   db: Kysely<Database>,
   payload: ApplicantRecipientCreateInput | ApplicantRecipientPatchInput,
   options: { allowInactiveLeadAgencyId?: string } = {}
 ) => {
-  // Both callers run in a write transaction. Lock parent before subtype so
-  // catalogue retirement cannot pass its reference check before this write,
-  // and a profile INSERT never inverts the Agency foreign-key lock order.
   const leadAgency = hasOwn(payload, 'egcs_ar_leadagency') && payload.egcs_ar_leadagency
     ? await db
         .selectFrom('Agency_Profile')
@@ -126,12 +113,6 @@ export const validateApplicantRecipientReferences = async (
   }
 }
 
-/**
- * Maps validated applicant recipient payload values into nullable DB write values.
- *
- * @param payload - Create or patch payload.
- * @returns DB-safe column values.
- */
 export const mapApplicantRecipientWriteValues = (
   payload: ApplicantRecipientPayload
 ): ApplicantRecipientWriteValues => {
@@ -143,14 +124,6 @@ export const mapApplicantRecipientWriteValues = (
   return values
 }
 
-/**
- * Checks whether another active Proponent or Agreement link references a common address.
- *
- * @param db - Database connection used to inspect active address links.
- * @param commonAddressId - Common address identifier to inspect.
- * @param excludedApplicantRecipientAddressId - Proponent address link omitted from the check, if any.
- * @returns Whether another active address link references the common address.
- */
 export const hasOtherActiveCommonAddressReferences = async (
   db: Kysely<Database>,
   commonAddressId: string,
@@ -183,17 +156,6 @@ export const hasOtherActiveCommonAddressReferences = async (
   return Boolean(agreementAddress)
 }
 
-/**
- * Checks whether another active Proponent link references a common contact.
- *
- * Callers must lock the active Common_Contact row before invoking this check so a concurrent
- * foreign-key reference cannot race the ownership decision.
- *
- * @param db - Database connection used to inspect active contact links.
- * @param commonContactId - Common contact identifier to inspect.
- * @param excludedApplicantRecipientContactId - Proponent contact link omitted from the check, if any.
- * @returns Whether another active link references the common contact.
- */
 export const hasOtherActiveCommonContactReferences = async (
   db: Kysely<Database>,
   commonContactId: string,
@@ -427,8 +389,6 @@ const lockApplicantRecipientLeadAgencies = async (
     .where('id', 'in', agencyIds)
     .select(['id', 'egcs_ay_active', '_deleted'])
     .orderBy('id', 'asc')
-    // Keep parent state stable without conflicting with Agreement readers
-    // that hold Agency SHARE before waiting for this Proponent's row.
     .forShare()
     .execute()
   const destination = agencies.find(agency => String(agency.id) === destinationAgencyId)

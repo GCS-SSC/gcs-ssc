@@ -5,19 +5,11 @@ import type { RecommendationDefinition, RecommendationQuestion } from '~~/shared
 
 const definition = defineModel<RecommendationDefinition>({ required: true })
 const { t } = useI18n()
-/**
- * Creates a Recommendation question with its decision metadata.
- * @returns Newly authored Recommendation radio question.
- */
 const questionFactory = (): RecommendationQuestion => ({
   key: createLanguageIndependentCode('question'), type: 'radio', required: true, isResult: false, commentPolicy: 'none',
   question: { en: t('recommendation_schema.new_question_en'), fr: t('recommendation_schema.new_question_fr') },
   options: [0, 1].map(() => ({ key: `option-${nanoid(6)}`, label: { en: t('recommendation_schema.new_option_en'), fr: t('recommendation_schema.new_option_fr') } }))
 })
-/**
- * Keeps Recommendation's single deciding-question rule outside the shared questionnaire.
- * @param questionKey Stable key of the selected deciding question.
- */
 const selectDecidingQuestion = (questionKey: string) => {
   for (const section of definition.value.sections) for (const subSection of section.subSections) for (const question of subSection.questions) {
     if (question.key === questionKey || question.type !== 'radio') continue

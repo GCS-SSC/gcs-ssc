@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
@@ -269,15 +268,6 @@ export const listApprovalLookupBehalfTypes = async (
   return await listReviewApprovalBehalfTypes(db, runtimeEntity.schemaAgencyId)
 }
 
-/**
- * Returns one stable, filtered page of active behalf types for a runtime's current Agency.
- * @param db Database connection or transaction.
- * @param runtimeEntity Current runtime ownership projection.
- * @param page One-based page number.
- * @param limit Maximum rows in the page.
- * @param search Optional literal bilingual search text.
- * @returns Matching page and filtered total.
- */
 export const listApprovalLookupBehalfTypesPage = async (
   db: Kysely<Database>,
   runtimeEntity: ReviewRuntimeEntityContext,

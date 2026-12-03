@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 type ListRouteCountResult = {
   total?: string | number | bigint | null
   active?: string | number | bigint | null

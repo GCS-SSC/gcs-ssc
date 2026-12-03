@@ -7,12 +7,6 @@ import type {
 type ClaimFieldAnswer = AgreementCustomFieldPatch[string]
 type CapturedFieldAnswer = ClaimCustomFieldSnapshot[number]['value']
 
-/**
- * Projects captured rows in their saved order and resolves choice IDs to pinned labels.
- * @param field - Captured field definition.
- * @param answer - Answer to freeze.
- * @returns Display evidence without catalog references.
- */
 const snapshotAnswer = (field: AssignedAgencyCustomFieldDefinition, answer: ClaimFieldAnswer | undefined): CapturedFieldAnswer => {
   if (Array.isArray(answer)) {
     return answer.flatMap(id => field.options.filter(option => option.id === id)
@@ -42,12 +36,6 @@ const snapshotAnswer = (field: AssignedAgencyCustomFieldDefinition, answer: Clai
   }
 }
 
-/**
- * Freezes visible field, cell and option labels with the values shown in History.
- * @param definitions - Pinned field definitions.
- * @param values - Values for this version.
- * @returns Ordered evidence for the Claim snapshot.
- */
 export const claimCustomFieldSnapshot = (
   definitions: AssignedAgencyCustomFieldDefinition[],
   values: AgreementCustomFieldPatch

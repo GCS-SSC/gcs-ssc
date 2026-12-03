@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Local UI event handlers are described by their names and focused tests. */
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useModalSession } from '~/composables/useModalSession'
 import { useActionContext } from '~/composables/useActionContext'

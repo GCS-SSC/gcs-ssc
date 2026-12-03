@@ -6,7 +6,6 @@ import { useModalSession } from '~/composables/useModalSession'
 import { useFormSession } from '~/composables/useFormSession'
 import { useCrudModalPending } from '~/composables/useCrudModal'
 import { withFormRequirements } from '~~/shared/utils/form-requirements'
-/* eslint-disable jsdoc/require-jsdoc */
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
 import type { FormSubmitEvent } from '#ui/types'

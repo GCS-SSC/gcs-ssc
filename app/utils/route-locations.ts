@@ -1,6 +1,5 @@
 import type { RouteNamedMapI18n } from 'vue-router/auto-routes'
 
-/* eslint-disable jsdoc/require-jsdoc */
 export const authorizedRouteLocation = <T>(authorized: boolean | undefined, location: T): T | undefined => {
   if (authorized) return location
   return undefined

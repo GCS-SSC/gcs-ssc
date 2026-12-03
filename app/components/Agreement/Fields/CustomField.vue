@@ -39,42 +39,25 @@ const inputError = computed(() => {
   return undefined
 })
 
-/**
- * Reads native number validity before interpreting an empty value as a clear.
- * @param event - Native input event from UInput.
- */
 const updateNumber = (event: Event) => {
   const input = event.target
   if (!(input instanceof HTMLInputElement)) return
-  // The browser hides incomplete number text from .value. Keep a nonempty
-  // string in the draft so the existing number validation rejects the edit.
   if (input.validity.badInput) model.value = 'NaN'
   else model.value = input.value === '' ? null : input.valueAsNumber
 }
 
-/**
- * Preserves incomplete browser date entries as invalid drafts.
- * @param event - Native input event from UInput.
- */
 const updateDate = (event: Event) => {
   const input = event.target
   if (!(input instanceof HTMLInputElement)) return
   model.value = input.validity.badInput ? incompleteDate : input.value || null
 }
 
-/** Clears a value or an incomplete entry still held by the browser. */
 const clear = () => {
   if (numberInput.value?.inputRef) numberInput.value.inputRef.value = ''
   if (dateInput.value?.inputRef) dateInput.value.inputRef.value = ''
   model.value = null
 }
 
-/**
- * @param value - Field or option with bilingual names.
- * @param value.egcs_ay_name_en - English name.
- * @param value.egcs_ay_name_fr - French name.
- * @returns Name in the reader's language.
- */
 const label = (value: { egcs_ay_name_en: string; egcs_ay_name_fr: string }) =>
   locale.value === 'fr' ? value.egcs_ay_name_fr : value.egcs_ay_name_en
 const fieldLabel = computed(() => label(field))

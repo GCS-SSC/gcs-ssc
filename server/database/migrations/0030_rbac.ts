@@ -1,9 +1,7 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-// Clean-cutover baseline: rbac. Edit this subject directly.
 
-/** Installs the current up definitions for this subject on a fresh database. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE SEQUENCE "role_id_seq" AS bigint START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 CACHE 1 NO CYCLE;
@@ -75,7 +73,6 @@ ALTER SEQUENCE "user_role_assignment_id_seq" OWNED BY "user_role_assignment"."id
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installFunctions definitions for this subject on a fresh database. */
 export const installFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE FUNCTION enforce_role_permission_scope()
@@ -112,7 +109,6 @@ AS $function$
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installForeignKeys definitions for this subject on a fresh database. */
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 ALTER TABLE "role" ADD CONSTRAINT "role_agency_fk" FOREIGN KEY (agency_id) REFERENCES "Agency_Profile"(id) ON DELETE RESTRICT;
@@ -129,7 +125,6 @@ ALTER TABLE "user_role_assignment" ADD CONSTRAINT "user_role_assignment_user_id_
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installTriggers definitions for this subject on a fresh database. */
 export const installTriggers = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE CONSTRAINT TRIGGER trg_role_permission_scope_role AFTER UPDATE OF agency_id, _deleted ON role DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION enforce_role_permission_scope();

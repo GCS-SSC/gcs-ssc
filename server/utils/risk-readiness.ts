@@ -1,5 +1,4 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
-/* eslint-disable jsdoc/require-jsdoc -- Shared exact-target risk readiness and immutable submission capture. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'

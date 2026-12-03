@@ -22,7 +22,6 @@ const {
 
 const { t } = useI18n()
 const { getBilingualValue } = useBilingualValue()
-// The native combobox reserves empty string for clearing, not an option value.
 const noParentValue = 'none'
 const parentOptions = computed(() => {
   const options = [{ label: t('common.none'), value: noParentValue }]
@@ -41,11 +40,6 @@ onBeforeUnmount(() => {
   mounted = false
 })
 
-/**
- * Confirm the prospective scope before changing local form state.
- *
- * @param value - Requested setting after the user toggles the switch.
- */
 const changeConsistency = async (value: boolean) => {
   if (confirmingConsistency.value || value === Boolean(model.value.egcs_tp_requireconsistentproponenttype)) return
   const state = model.value

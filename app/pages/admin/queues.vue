@@ -23,7 +23,6 @@ const state: Ref<string> = ref('all')
 const level: Ref<string> = ref('all')
 const expanded: Ref<string[]> = ref([])
 const pagination = ref({ pageIndex: 0, pageSize: 10 })
-/** Clears local filters without changing the server snapshot. */
 const clearFilters = () => {
   search.value = ''
   owner.value = 'all'
@@ -55,7 +54,6 @@ watch([error, status], ([requestError, requestStatus]) => {
     clearFilters()
   }
 }, { immediate: true, flush: 'sync' })
-// Nuxt can publish new data before clearing an earlier request error.
 watch([latestSnapshot, error, status], ([value, requestError, requestStatus]) => {
   if (value && !requestError && requestStatus === 'success' && canRead.value) snapshot.value = value
 }, { immediate: true, flush: 'sync' })
@@ -88,11 +86,6 @@ const stateItems = computed(() => [
   { label: t('queues.ineligible'), value: 'ineligible' },
   { label: t('queues.retained'), value: 'retained' }
 ])
-/**
- * Uses the current subscription, falling back to retained scheduling evidence.
- * @param handler - Current registration and retained schedule.
- * @returns Queue level, when either source is available.
- */
 const handlerLevel = (handler: QueueHandlerStatus): number | undefined => handler.registration?.queueLevel ?? handler.schedule?.queueLevel
 const filteredHandlers = computed(() => {
   const query = search.value.trim().toLocaleLowerCase(locale.value)
@@ -119,29 +112,14 @@ watch([search, owner, state, level, () => pagination.value.pageSize], () => {
 watch(() => filteredHandlers.value.length, total => {
   pagination.value.pageIndex = Math.min(pagination.value.pageIndex, Math.max(0, Math.ceil(total / pagination.value.pageSize) - 1))
 })
-/**
- * Formats schedule evidence in the active interface locale.
- * @param value - Persisted timestamp, if available.
- * @returns Localized timestamp or an empty-value marker.
- */
 const formatDate = (value: string | null | undefined): string => value
   ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date(value))
   : t('queues.not_available')
-/**
- * Formats the host-defined level cadence without losing sub-second precision.
- * @param cadenceMs - Shared level cadence.
- * @returns Localized compact cadence.
- */
 const formatCadence = (cadenceMs: number): string => {
   const unit = cadenceMs % 3600000 === 0 ? 'hours' : cadenceMs % 60000 === 0 ? 'minutes' : 'seconds'
   const divisor = unit === 'hours' ? 3600000 : unit === 'minutes' ? 60000 : 1000
   return t(`queues.${unit}`, { count: new Intl.NumberFormat(locale.value).format(cadenceMs / divisor) })
 }
-/**
- * Reads the effective handler schedule, including its retry delay.
- * @param handler - Handler whose current or retained level is displayed.
- * @returns Next permitted run, falling back to the shared level when unprepared.
- */
 const nextRunAt = (handler: QueueHandlerStatus): string | undefined => {
   const executionScope = handler.registration?.executionScope ?? handler.schedule?.executionScope
   const queueLevel = handlerLevel(handler)
@@ -149,11 +127,6 @@ const nextRunAt = (handler: QueueHandlerStatus): string | undefined => {
   if (executionScope === 'process') return undefined
   return levels.value.find(item => item.level === queueLevel)?.schedule?.nextRunAt
 }
-/**
- * Classifies the persisted lease at snapshot time, independently of run failures.
- * @param handler - Handler and its persisted schedule.
- * @returns Localized lease-state message key.
- */
 const leaseState = (handler: QueueHandlerStatus): string => {
   const lease = handler.schedule
   if (!lease?.leaseOwner || !lease.leaseExpiresAt || !snapshot.value) return 'queues.no_lease'
@@ -161,21 +134,12 @@ const leaseState = (handler: QueueHandlerStatus): string => {
     ? 'queues.lease_active'
     : 'queues.lease_expired'
 }
-/**
- * Toggles the selected handler's scheduling evidence.
- * @param id - Stable handler identity.
- */
 const toggleDetails = (id: string) => {
   expanded.value = expanded.value.includes(id) ? expanded.value.filter(value => value !== id) : [...expanded.value, id]
 }
-/**
- * Retrieves fresh evidence only while the current actor may read global system data.
- * @returns Refresh completion when a request is permitted.
- */
 const refreshSnapshot = () => {
   if (canRead.value && status.value !== 'pending') return refresh()
 }
-// Clear privileged evidence and cancel old requests before loading a new authorization context.
 watch(permissionRevision, () => {
   snapshot.value = null
   clear()

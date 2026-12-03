@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Internal exchange operations use the typed host contract below. */
 import { isDeepStrictEqual } from 'node:util'
 import { createError } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
@@ -15,7 +14,6 @@ import { getFundingOpportunityStatus, isFundingOpportunityIntakeEligible } from 
 const object = z.record(z.string(), z.json())
 const sourceText = (max: number) => z.string().trim().min(1).max(max)
 
-/** Host-owned input for the public SDK application import operation. IDs remain exact decimal strings. */
 export const ExternalFundingCaseIntakeInputSchema = z.object({
   intakeId: PositivePostgresBigintIdSchema.optional(),
   opportunityId: PositivePostgresBigintIdSchema,
@@ -39,7 +37,6 @@ const denied = (): never => {
     data: { code: 'FUNDING_CASE_EXCHANGE_FORBIDDEN' } })
 }
 
-/** Creates a group-queued Intake with the staff actor's current domain permissions. */
 export const createExternalFundingCaseIntake = async (
   trx: Transaction<Database>, auth: AuthContext, rawInput: ExternalFundingCaseIntakeInput,
   routeScope: { agencyId?: string; streamId?: string }
@@ -47,14 +44,12 @@ export const createExternalFundingCaseIntake = async (
   trx, { kind: 'actor', auth }, rawInput, routeScope
 )
 
-/** Creates a group-only Intake for an enabled, explicitly authorized Agency service. */
 export const createScheduledFundingCaseIntake = async (
   trx: Transaction<Database>, agencyId: string, rawInput: ExternalFundingCaseIntakeInput
 ): Promise<ExternalFundingCaseIntakeResult> => await createFundingCaseIntakeEvidence(
   trx, { kind: 'agency_service', agencyId }, rawInput, { agencyId }
 )
 
-/** Shares immutable evidence and lifecycle enforcement between staff and Agency service imports. */
 const createFundingCaseIntakeEvidence = async (
   trx: Transaction<Database>,
   authority: { kind: 'actor'; auth: AuthContext } | { kind: 'agency_service'; agencyId: string },
@@ -79,8 +74,6 @@ const createFundingCaseIntakeEvidence = async (
     .where('id', '=', opportunityId).where('_deleted', '=', false)
     .forUpdate().executeTakeFirst()
   if (!opportunity) return { status: 'opportunity_unavailable' }
-  // Opportunity PATCH holds this row lock while changing selected Streams. Recheck
-  // after acquiring it so a route Stream removed by a concurrent PATCH cannot import.
   const lockedScope = await resolveFundingOpportunityScope(trx, opportunityId)
   if (!lockedScope || (routeScope.agencyId && routeScope.agencyId !== lockedScope.agencyId)
     || (routeScope.streamId && !lockedScope.streamIds.includes(routeScope.streamId))) {
@@ -88,8 +81,6 @@ const createFundingCaseIntakeEvidence = async (
   }
   if (authority.kind === 'actor' && !authority.auth.userAbilities.authorize('funding_case', 'create', lockedScope.scope)) denied()
 
-  // Once the portal has the host ID, it is authoritative for retries. Never create
-  // a new Intake in response to a stale or incorrectly paired receipt.
   if (intakeId) {
     const byId = await trx.selectFrom('Funding_Case_Intake_Profile')
       .select(['id', 'egcs_fi_applicationid', 'egcs_fi_fundingopportunity', 'egcs_fi_applicantrecipient',
@@ -106,8 +97,6 @@ const createFundingCaseIntakeEvidence = async (
     return { status: 'already_imported', intakeId }
   }
 
-  // A submission identity is global, even when two connector requests resolve it
-  // to different Opportunities. Serialize the first insert and its retry check.
   await sql`SELECT pg_advisory_xact_lock(hashtextextended(${JSON.stringify([input.sourceSystem, input.sourceSubmissionId])}::text, 0))`.execute(trx)
   const existing = await trx.selectFrom('Funding_Case_Intake_Profile')
     .select(['id', 'egcs_fi_applicationid', 'egcs_fi_fundingopportunity', 'egcs_fi_applicantrecipient',
@@ -172,7 +161,6 @@ const createFundingCaseIntakeEvidence = async (
   return { status: 'created', intakeId: String(intake.id), draftStatusId }
 }
 
-/** Reads form-agnostic host metadata for an extension-owned portal publication. */
 export const projectFundingOpportunityForPortal = async (
   db: Kysely<Database>, auth: AuthContext, opportunityId: string,
   routeScope: { agencyId?: string; streamId?: string },

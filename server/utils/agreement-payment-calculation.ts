@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Internal financial readers share the documented calculation entry point. */
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { GcsExtensionAgreementFinancials, GcsExtensionPaymentCalculationInput, GcsExtensionPaymentCalculationResult } from '@gcs-ssc/extensions/server'
 import type { Currency_Codes, Database } from '~~/shared/types/database'
@@ -14,7 +13,6 @@ const stableBudgetFiscalYearId = sql<string>`COALESCE(
   "Funding_Case_Agreement_Budget_Fiscal_Year"."id"
 )`
 
-/** Loads the agreement's holdback percentage and agency holdback-basis type. */
 export const getAgreementHoldbackSettings = async (
   db: Db,
   agreementId: string,
@@ -63,7 +61,6 @@ export const getAgreementHoldbackSettings = async (
   }
 }
 
-/** Resolves a selected budget fiscal year and month into a comparable period position. */
 export const getSelectedPaymentPeriod = async (
   db: Db,
   agreementId: string,
@@ -93,7 +90,6 @@ export const getSelectedPaymentPeriod = async (
   }
 }
 
-/** Loads reconciled claim amounts and their fiscal-period positions for an agreement. */
 const getClaimRows = async (db: Db, agreementId: string, currency: Currency_Codes): Promise<Array<PaymentPeriodAmount & PaymentReconciledPeriod & { isFinal: boolean }>> => {
   const rows = await db
     .selectFrom('Funding_Case_Agreement_Claim_Reconcile_Line_Item')
@@ -170,7 +166,6 @@ const getClaimRows = async (db: Db, agreementId: string, currency: Currency_Code
   }))
 }
 
-/** Loads linked posted credits and retained source periods, including approved principal adjustments. */
 export const getCreditMemoSources = async (
   db: Db, agreementId: string, currency: Currency_Codes, selectedYearOrder: number
 ): Promise<PaymentCreditMemoSource[]> => {
@@ -223,7 +218,6 @@ export const getCreditMemoSources = async (
   return result.rows.map(row => ({ ...row, principal: parseDatabaseMoney(row.principal, currency), creditAmount: parseDatabaseMoney(row.creditAmount, currency) }))
 }
 
-/** Loads active forecast line amounts and their fiscal-period positions for an agreement. */
 const getForecastRows = async (db: Db, agreementId: string, currency: Currency_Codes): Promise<PaymentPeriodAmount[]> => {
   const rows = await db
     .selectFrom('Funding_Case_Agreement_Forecast_Line_Item')
@@ -263,7 +257,6 @@ const getForecastRows = async (db: Db, agreementId: string, currency: Currency_C
   }))
 }
 
-/** Loads current budget funding and the complete fiscal-year horizon for host policies. */
 const getBudgetSources = async (
   db: Db,
   agreementId: string,
@@ -296,7 +289,6 @@ const getBudgetSources = async (
     .where('Agency_Fiscal_Year._deleted', '=', false)
     .execute() as Array<{ amount?: unknown, fiscal_year_order?: unknown }>
 
-  // The Agreement horizon includes an empty final fiscal year; funding-line presence does not shorten it.
   const fiscalYears = await db
     .selectFrom('Funding_Case_Agreement_Budget_Fiscal_Year')
     .innerJoin('Funding_Case_Agreement_Budget_Version', 'Funding_Case_Agreement_Budget_Version.id', 'Funding_Case_Agreement_Budget_Fiscal_Year.egcs_fc_budgetversion')
@@ -319,7 +311,6 @@ const getBudgetSources = async (
   }
 }
 
-/** Supplies exact financial inputs; the extension owns Payment entitlement and holdback arithmetic. */
 export const getAgreementPaymentCalculation = async (
   db: Db,
   agreementId: string,

@@ -6,7 +6,6 @@ import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { authorize, requireAuthContext } from '~~/server/utils/authorize'
 
 export default defineEventHandler(async event => {
-  // Check the owning role before child existence; exact Monitor assignment follows.
   await authorize(event, 'agreement', 'delete', async () => ({
     scope: (await resolveAgreementScopeContext(getRouterParam(event, 'id') ?? '', event.context.$db))?.scope
       ?? { type: 'global' as const }

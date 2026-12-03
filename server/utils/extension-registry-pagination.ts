@@ -2,12 +2,6 @@ import { getQuery, type H3Event } from 'h3'
 import { PaginationSchema } from '~~/shared/types/schemas/common'
 import { parseI18n } from './api-validate'
 
-/**
- * Filters and pages an authorized registry while allowing unpaged configuration lookups.
- * @param event - Request with optional pagination and search parameters.
- * @param rows - Authorized extension rows in registry order.
- * @returns Rows and count for the requested view.
- */
 export const paginateExtensionRegistry = async <T extends {
   extension: { name: { en: string; fr: string }; description?: { en: string; fr: string } }
 }>(event: H3Event, rows: T[]) => {

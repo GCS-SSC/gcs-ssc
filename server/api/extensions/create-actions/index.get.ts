@@ -17,7 +17,6 @@ const CreateActionsQuerySchema = z.object({
 
 export default defineEventHandler(async event => {
   const db = event.context.$db
-  // Establish the principal before query validation or existence-sensitive lookup.
   await requireAuthContext(event)
   const rawQuery = getQuery(event)
   if (rawQuery.agreementId !== undefined

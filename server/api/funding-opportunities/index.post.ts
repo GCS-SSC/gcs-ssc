@@ -28,7 +28,6 @@ export default defineEventHandler(async event => {
       return await badRequest(event, 'FUNDING_OPPORTUNITY_STREAM_CHANGED', 'apiErrors.request.invalid')
     }
     await authorizeWithFreshAuthContext(event, auth, 'transfer_payment', 'create', programScope)
-    // Lock the selected lifecycle before consuming the earlier availability result.
     await lockRegisteredExtensionAgreementScopes(trx, currentStream.agencyId, streamIds)
     const agency = await trx.selectFrom('Agency_Profile').select('id')
       .where('id', '=', currentStream.agencyId).where('_deleted', '=', false)

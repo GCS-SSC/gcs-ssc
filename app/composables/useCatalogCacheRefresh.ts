@@ -15,13 +15,6 @@ type VersionCheckState =
 
 type CatalogRequestSource = MaybeRefOrGetter<string | URL | Array<string | URL> | null>
 
-/**
- * Keeps catalog-backed memory current while leaving form values with their owner.
- * @param source - Current catalog request URLs, including response filters.
- * @param refresh - Refreshes only the memory owned by this catalog consumer.
- * @param onError - Displays the consumer's existing recovery message.
- * @returns An explicit version check for controls using an existing local list.
- */
 export const useCatalogCacheRefresh = (
   source: CatalogRequestSource,
   refresh: (change: CatalogCacheChange) => unknown,
@@ -45,7 +38,6 @@ export const useCatalogCacheRefresh = (
     return value === null ? [] : Array.isArray(value) ? value : [value]
   }
   const sourceKey = computed(() => JSON.stringify([...new Set(urls().map(url => getCatalogRequestUrl(String(url)).href))].sort()))
-  /** Abandons local feedback when the source or authenticated session changes. */
   const resetConsumer = () => {
     sourceEpoch += 1
     refreshGeneration += 1
@@ -54,11 +46,6 @@ export const useCatalogCacheRefresh = (
     versionCheckState.value = { kind: 'idle', latest: versionCheckState.value.latest + 1 }
   }
   watch(sourceKey, resetConsumer, { flush: 'sync' })
-  /**
-   * Tracks catalog refill failures separately from successful version checks.
-   * @param change - Accepted catalog or security change.
-   * @returns Whether the current memory was refreshed successfully.
-   */
   const refreshMemory = (change: CatalogCacheChange) => {
     if (isDisposed()) return Promise.resolve(false)
     const epoch = sourceEpoch
@@ -71,7 +58,6 @@ export const useCatalogCacheRefresh = (
     refreshState.value = { kind: 'pending', work, failed: refreshFailed() }
     const ownsRefresh = () => !isDisposed() && epoch === sourceEpoch
       && refreshState.value.kind === 'pending' && refreshState.value.work === work
-    // Invalidate synchronously so requests already in flight cannot settle into the old memory.
     let result: unknown
     try {
       result = refresh(change)
@@ -102,10 +88,6 @@ export const useCatalogCacheRefresh = (
     unsubscribe()
   })
 
-  /**
-   * Checks versions when an existing local control is used without a new request.
-   * @returns Whether the version check succeeded.
-   */
   const check = async (): Promise<boolean> => {
     if (isDisposed()) return false
     const client = getCatalogCacheClient()
@@ -120,10 +102,6 @@ export const useCatalogCacheRefresh = (
       count: current.kind === 'pending' ? current.count + 1 : 1,
       failed: versionCheckFailed()
     }
-    /**
-     * Updates the latest result without completing overlapping checks.
-     * @param hasFailed - Whether the owning check failed.
-     */
     const settleCheck = (hasFailed: boolean) => {
       if (ownsSource() && versionCheckState.value.kind === 'pending'
         && generation === versionCheckState.value.latest) {

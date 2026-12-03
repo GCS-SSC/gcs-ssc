@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Queue operations have explicit typed inputs; lifecycle contract is documented on the factory. */
 export interface AccessEvidence {
   id: string
   created_at: string
@@ -49,13 +48,6 @@ export interface AccessLogQueueOptions {
   maxBatchesPerFlush?: number
 }
 
-/**
- * Bounded process-local evidence; entries remain owned until persistence is confirmed.
- * @param persist Persists a batch atomically, with UUID deduplication for uncertain commits.
- * @param report Emits structured operational metrics without evidence payloads.
- * @param options Limits persistence attempts per timer flush, including poison isolation.
- * @returns Admission, periodic flush, and shutdown operations for one database generation.
- */
 export const createAccessLogQueue = (
   persist: (events: AccessEvidence[]) => Promise<void>,
   report: (event: Record<string, unknown>) => void,
@@ -67,8 +59,6 @@ export const createAccessLogQueue = (
   }
   const pending = new Set<BufferedAccess>()
   let bytes = 0
-  // Keep split batches across ticks so a poison batch cannot repeatedly consume the budget
-  // before any of its smaller neighbors have a chance to be persisted.
   const batches: BufferedAccess[][] = []
   let lifecycle: QueueLifecycle = { kind: 'accepting' }
   let drainState: DrainState = { kind: 'idle' }
@@ -87,7 +77,6 @@ export const createAccessLogQueue = (
     let persistenceDurationMs = 0
     let failed = false
     const scheduled = new Set(batches.flat())
-    // Eligibility is monotonic: response completion and lease release never revert.
     const ready = [...pending].filter(item => !scheduled.has(item) && item.ready())
     for (let offset = 0; offset < ready.length; offset += BATCH_SIZE) {
       batches.push(ready.slice(offset, offset + BATCH_SIZE))
@@ -139,7 +128,6 @@ export const createAccessLogQueue = (
   }
   return {
     add: (event: AccessEvidence, ready: () => boolean): boolean => {
-      // Leave room for the eventual transaction outcome string as it settles.
       const size = Buffer.byteLength(JSON.stringify(event), 'utf8') + 128
       if (lifecycle.kind !== 'accepting' || pending.size >= MAX_EVENTS || bytes + size > MAX_BYTES) {
         report({ event: 'audit.access_dropped', id: event.id,
@@ -153,14 +141,13 @@ export const createAccessLogQueue = (
     flush: () => flush(),
     shutdown: async () => {
       if (lifecycle.kind === 'stopped') return
-      // Stop starting new batches after five seconds; an in-flight DB operation must settle
-      // before its driver is destroyed (PostgreSQL acquisition/statement timeouts still apply).
       const deadline = Date.now() + 5000
       lifecycle = { kind: 'stopping', deadline }
       await (drainState.kind === 'flushing' ? drainState.completion.catch(() => {}) : undefined)
       try {
         await flush(true, deadline)
-      } catch { /* The final attempt is best effort; remaining evidence is reported below. */ } finally {
+      // eslint-disable-next-line no-empty
+      } catch {} finally {
         if (pending.size) report({ event: 'audit.access_dropped', reason: 'shutdown', ...stats() })
         batches.length = 0
         pending.clear()

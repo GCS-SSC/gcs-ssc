@@ -1,7 +1,6 @@
 import { recordSubmissionEditComments } from '~~/server/utils/agreement-submission-edit-comments'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { assertAgreementCurrency, assertCurrencyMoneyValues } from '~~/server/utils/agreement-currency'
-/* eslint-disable jsdoc/require-jsdoc -- Route-local validation helpers are self-descriptive and not public API. */
 import { sql, type Kysely } from 'kysely'
 import { compareMoney } from '~~/shared/utils/money'
 import type { Database } from '~~/shared/types/database'
@@ -218,7 +217,6 @@ const patchForecastLineItemForRoute = async (
 }
 
 export default defineEventHandler(async event => {
-  // Check the owning role before child existence; exact assignment is checked below.
   await authorize(event, 'agreement', 'update', async () => ({
     scope: (await resolveAgreementScopeContext(getRouterParam(event, 'id') ?? '', event.context.$db))?.scope
       ?? { type: 'global' as const }

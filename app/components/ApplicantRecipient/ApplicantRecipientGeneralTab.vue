@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local display helpers are self-documenting and not public APIs */
 import { computed } from 'vue'
 import type { ApplicantRecipientProfileRow } from '~~/shared/types/applicant-recipient-ui'
 

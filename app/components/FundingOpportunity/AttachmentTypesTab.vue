@@ -112,7 +112,6 @@ onBeforeUnmount(() => {
   contextGeneration += 1
 })
 
-/** Opens the association form with a portal-visible default. */
 const openAdd = () => {
   if (!canEdit || pending.value) return
   draft.value = { id: undefined, egcs_fo_isinternal: false }
@@ -120,7 +119,6 @@ const openAdd = () => {
   associationSession.isOpen.value = true
   selectedType.value = null
 }
-/** Closes the association form unless its save is in flight. */
 const closeAdd = () => {
   if (pending.value) return
   draft.value = null
@@ -128,9 +126,6 @@ const closeAdd = () => {
   selectedType.value = null
 }
 
-/** Keeps the selected type's bilingual names for immediate table feedback after saving.
- * @param items - Resolved lookup rows.
- */
 const onResolvedType = (items: AdminCommonLookupResponseItem[]) => {
   const item = items.find(candidate => candidate.id === draft.value?.id)
   selectedType.value = item
@@ -140,9 +135,6 @@ const onResolvedType = (items: AdminCommonLookupResponseItem[]) => {
     : null
 }
 
-/** Saves a complete replacement, preserving every other attachment-type association.
- * @param nextRows - Complete next set of linked types.
- */
 const save = async (nextRows: OpportunityAttachmentType[]): Promise<void> => {
   const operation = actionContext.capture()
   const committed = captureCommitted()
@@ -183,7 +175,6 @@ const save = async (nextRows: OpportunityAttachmentType[]): Promise<void> => {
   }
 }
 
-/** Adds the chosen Agency attachment type to this Opportunity. */
 const add = async (): Promise<void> => {
   const selected = draft.value
   if (!selected?.id || linkedIds.value.includes(selected.id)) return
@@ -196,17 +187,10 @@ const add = async (): Promise<void> => {
 }
 const associationForm = useFormSession({ owner: associationSession, action: { kind: 'remote', context: () => actionContext }, submit: add })
 
-/** Changes whether a linked type is available to the external portal.
- * @param id - Linked attachment type ID.
- * @param isInternal - Whether only internal Intakes may use it.
- */
 const setInternal = async (id: string, isInternal: boolean): Promise<void> => {
   await save(rows.value.map(row => row.id === id ? { ...row, egcs_fo_isinternal: isInternal } : row))
 }
 
-/** Removes an attachment type from the Opportunity's intake requirements.
- * @param id - Linked attachment type ID.
- */
 const remove = async (id: string): Promise<void> => {
   await save(rows.value.filter(row => row.id !== id))
 }

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Existing exported monitor helpers are intentionally documented by their descriptive names. */
 import { getRouterParam, type H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { badRequest, throwApiError } from '~~/server/utils/api-errors'
@@ -24,13 +23,6 @@ export type AgreementMonitorRuntimeContext = {
   agencyId: string
 }
 
-/**
- * Enforce the Agency type policy inside the authorized Monitor write transaction.
- * @param event - Request context.
- * @param db - Authorized transaction.
- * @param monitorId - Exact owning Monitor.
- * @param requiresReceivable - Whether this follow-up requires AR establishment.
- */
 export const assertMonitorReceivableEligible = async (event: H3Event, db: AgreementMonitorDb, monitorId: string, requiresReceivable: boolean | undefined) => {
   if (!requiresReceivable) return
   const policy = await db.selectFrom('Funding_Case_Agreement_Monitor as monitor')
@@ -233,18 +225,8 @@ export const syncAgreementMonitorEditingStatus = async (
   _db: AgreementMonitorDb,
   _monitorId: string
 ) => {
-  // Ordinary monitor edits preserve the Agency-configured business status.
 }
 
-/**
- * Checks that an optional work-chain target is active and belongs to this monitor.
- * @param event - Request context.
- * @param db - Authorized transaction.
- * @param monitorId - Owning monitor.
- * @param kind - Linked resource type.
- * @param linkedId - Optional linked row.
- * @returns Nothing when the link is valid or absent.
- */
 export const assertMonitorLinkedRecord = async (
   event: H3Event,
   db: AgreementMonitorDb,

@@ -98,7 +98,6 @@ watch(search, () => {
   pagination.value.pageIndex = 0
 })
 
-/** Adds an Agency subtype to the Stream after validation. */
 const save = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -133,10 +132,6 @@ const save = async () => {
   }
 }
 
-/**
- * Removes a Stream subtype association without deleting historical funding evidence.
- * @param row - Active association selected from the Stream table.
- */
 const remove = async (row: LinkedSubtype) => {
   const operation = deleteActionContext.capture()
   if (!operation) return

@@ -4,7 +4,6 @@ import { useCommittedSettlement } from '~/composables/useCommittedSettlement'
 import { useFormSession } from '~/composables/useFormSession'
 import { useFieldTooltipProvider } from '~/composables/useFieldTooltipProvider'
 import { usePageResourceError } from '~/composables/usePageResourceError'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param-description, jsdoc/require-returns -- page-local callbacks use self-descriptive signatures */
 import type { FetchError } from 'ofetch'
 import { withFormRequirements } from '~~/shared/utils/form-requirements'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'
@@ -159,10 +158,6 @@ const itemModal = useCrudModal<FundingCaseAgreementMonitorItemsRow, FundingCaseA
     resourceTargets.item.value = null
     return ({ egcs_fc_fundingagreementmonitor: monitorId, egcs_fc_monitored: false })
   },
-  /**
-   *
-   * @param item
-   */
   updateState: item => {
     resourceTargets.item.value = String(item.id)
     return ({
@@ -194,10 +189,6 @@ const followupModal = useCrudModal<FundingCaseAgreementMonitorFollowupRow, Fundi
     resourceTargets.followup.value = null
     return ({ egcs_fc_fundingagreementmonitor: monitorId })
   },
-  /**
-   *
-   * @param item
-   */
   updateState: item => {
     resourceTargets.followup.value = String(item.id)
     return ({
@@ -494,9 +485,6 @@ const followupFormSession = useFormSession({ owner: followupModal, action: { kin
 const updateFormSession = useFormSession({ owner: updateModal, action: { kind: 'remote', context: () => resourceTargets.update.value !== null ? resourceUpdateContexts.update : createResourceContext }, submit: saveUpdate, onDenied: () => guardMonitorAction(resourceTargets.update.value !== null ? 'update' : 'create') })
 const practiceFormSession = useFormSession({ owner: practiceModal, action: { kind: 'remote', context: () => resourceTargets.practice.value !== null ? resourceUpdateContexts.practice : createResourceContext }, submit: savePractice, onDenied: () => guardMonitorAction(resourceTargets.practice.value !== null ? 'update' : 'create') })
 
-/**
- *
- */
 const saveMonitorMetadata = async () => {
   if (!isCurrentPage() || !isMetadataModalOpen.value || !monitorMetadata.value || isSavingMonitorMetadata.value || !guardMonitorAction('update')) {
     return
@@ -525,11 +513,6 @@ const saveMonitorMetadata = async () => {
   }
 }
 
-/**
- *
- * @param path
- * @param id
- */
 const resolveResource = (path: AgreementMonitorResourcePath, id: string) => {
   switch (path) {
     case 'monitor-planning': return planningRows.value.find(row => String(row.id) === id)
@@ -578,11 +561,6 @@ const isResourceDeleting = (path: AgreementMonitorResourcePath, id: string | num
   pendingResourceDeletes.has(`${path}:${id}`)
 )
 
-/**
- *
- * @param start
- * @param end
- */
 const formatMonitorDateRange = (start?: string | null, end?: string | null) => {
   const startLabel = start ? formatDate(start) : t('common.none')
   const endLabel = end ? formatDate(end) : t('common.none')
@@ -608,10 +586,6 @@ const openViewUpdates = (followup: FundingCaseAgreementMonitorFollowupRow) => {
   isUpdatesViewModalOpen.value = true
 }
 
-/**
- *
- * @param followup
- */
 const openCreateUpdate = (followup: FundingCaseAgreementMonitorFollowupRow) => {
   if (!guardMonitorAction('create')) return
   updateModal.openCreate()

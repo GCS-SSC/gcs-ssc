@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Route helpers express the Proponent relationship boundary. */
 import { getRouterParam, type H3Event } from 'h3'
 import { z } from 'zod'
 import type { Kysely, Transaction } from 'kysely'
@@ -198,7 +197,6 @@ export const mutateProponentRelationship = async (event: H3Event, action: 'updat
   if (!initialLink || !initialAuth.userAbilities.authorize('applicant_recipient', 'update', {
     type: 'agency', agencyId: initialLink.egcs_ar_agency
   })) return await relationshipNotFound(event)
-  // The agency and unordered pair are immutable. Reload under lock to read the latest orientation.
   const otherProponentId = initialLink.egcs_ar_proponent === id ? initialLink.egcs_ar_relatedproponent : initialLink.egcs_ar_proponent
   try {
     return await executeFreshAuthorizedApplicantRecipientWrite(event, db, id, 'update', async (trx, auth) => {

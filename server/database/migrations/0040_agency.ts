@@ -2,9 +2,7 @@ import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 import { installCatalogCacheFunctions, installCatalogCacheTriggers } from '../catalog-cache-revisions'
 
-// Clean-cutover baseline: agency. Edit this subject directly.
 
-/** Installs the current up definitions for this subject on a fresh database. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE TABLE "Agency_Catalog_Revision" (
@@ -524,7 +522,7 @@ ALTER SEQUENCE "Agency_Holdback_Basis_id_seq" OWNED BY "Agency_Holdback_Basis"."
 ALTER SEQUENCE "Agency_Monitor_Type_id_seq" OWNED BY "Agency_Monitor_Type"."id";
 
 ALTER SEQUENCE "Agency_Profile_id_seq" OWNED BY "Agency_Profile"."id";
--- Palette matching uses only this source's own identity fields.
+
 CREATE INDEX ay_profile_search_name_en_trgm ON "Agency_Profile" USING gin (lower(coalesce(egcs_ay_name_en, '')) gin_trgm_ops) WHERE (_deleted = false AND egcs_ay_active = true);
 CREATE INDEX ay_profile_search_name_en_prefix ON "Agency_Profile" USING btree (lower(coalesce(egcs_ay_name_en, '')) text_pattern_ops) WHERE (_deleted = false AND egcs_ay_active = true);
 CREATE INDEX ay_profile_search_name_fr_trgm ON "Agency_Profile" USING gin (lower(coalesce(egcs_ay_name_fr, '')) gin_trgm_ops) WHERE (_deleted = false AND egcs_ay_active = true);
@@ -584,7 +582,6 @@ CREATE UNIQUE INDEX ay_uq_review_clause_rule ON "Agency_Review_Clause_Rule"
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installFunctions definitions for this subject on a fresh database. */
 export const installFunctions = async (db: Kysely<Database>): Promise<void> => {
   await installCatalogCacheFunctions(db)
   await sql`DO $baseline$ BEGIN
@@ -592,8 +589,8 @@ CREATE FUNCTION guard_proponent_relationship_type() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    -- Both roles share one Agency namespace. A row version change makes older
-    -- repeatable-read writers retry instead of checking codes in a stale snapshot.
+
+
     UPDATE "Agency_Profile" SET id = id WHERE id = NEW.egcs_ay_organizationagency;
     IF EXISTS (
       SELECT 1 FROM "Agency_Proponent_Relationship_Type"
@@ -900,7 +897,6 @@ AS $function$
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installForeignKeys definitions for this subject on a fresh database. */
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 ALTER TABLE "Agency_Clause" ADD CONSTRAINT ay_fk_clauseagency FOREIGN KEY (egcs_ay_organizationagency) REFERENCES "Agency_Profile"(id) ON DELETE RESTRICT;
@@ -967,7 +963,6 @@ ALTER TABLE "Agency_Guided_Help" ADD CONSTRAINT ay_ref_guidedhelpsource FOREIGN 
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installTriggers definitions for this subject on a fresh database. */
 export const installTriggers = async (db: Kysely<Database>): Promise<void> => {
   await installCatalogCacheTriggers(db)
   await sql`DO $baseline$ BEGIN

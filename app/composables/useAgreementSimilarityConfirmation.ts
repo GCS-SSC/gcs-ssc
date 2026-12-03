@@ -26,12 +26,6 @@ const warningKinds = new Set<FundingHistoryWarningKind>([
   'agreement_number'
 ])
 
-/**
- * Keeps only the warning fields rendered by the shared confirmation dialog.
- *
- * @param value - Untrusted warning payload.
- * @returns A redacted warning or null when the payload is invalid.
- */
 const sanitizeWarning = (value: unknown): FundingHistorySimilarityWarning | null => {
   if (!value || typeof value !== 'object') return null
   const candidate = value as Record<string, unknown>
@@ -59,12 +53,6 @@ const sanitizeWarnings = (values: unknown): FundingHistorySimilarityWarning[] =>
   ? values.map(sanitizeWarning).filter((warning): warning is FundingHistorySimilarityWarning => warning !== null)
   : []
 
-/**
- * Finds the stable API error payload through fetch and ofetch error envelopes.
- *
- * @param error - Unknown request failure.
- * @returns The stable API payload when present.
- */
 const findApiErrorData = (error: unknown): SimilarityApiErrorData | null => {
   const queue: unknown[] = [error]
   const visited = new Set<object>()
@@ -79,12 +67,6 @@ const findApiErrorData = (error: unknown): SimilarityApiErrorData | null => {
   return null
 }
 
-/**
- * Extracts redacted similarity warnings from the server's stale-warning response.
- *
- * @param error - Unknown Agreement mutation failure.
- * @returns Redacted warnings for a similarity conflict, otherwise null.
- */
 export const getAgreementSimilarityWarningsFromError = (
   error: unknown
 ): FundingHistorySimilarityWarning[] | null => {
@@ -106,22 +88,12 @@ export const getAgreementSimilarityWarningsFromError = (
   return detailWarnings.length > 0 ? detailWarnings : null
 }
 
-/**
- * Coordinates Agreement similarity preview, opaque confirmation fingerprints, and stale retries.
- *
- * @returns Reactive warning state and confirmation lifecycle actions.
- */
 export const useAgreementSimilarityConfirmation = () => {
   const warnings: Ref<FundingHistorySimilarityWarning[]> = ref([])
   const isWarningOpen: Ref<boolean> = ref(false)
   const confirmations: Ref<string[]> = ref([])
   let identity = ''
 
-  /**
-   * Invalidates fingerprints when the proposed Agreement identity changes.
-   *
-   * @param input - Current Agreement similarity identity.
-   */
   const syncIdentity = (input: AgreementSimilarityInput) => {
     const nextIdentity = JSON.stringify([
       String(input.streamId),
@@ -134,12 +106,6 @@ export const useAgreementSimilarityConfirmation = () => {
     }
   }
 
-  /**
-   * Requests a redacted preview and opens the shared dialog for unconfirmed warnings.
-   *
-   * @param input - Current Agreement similarity identity.
-   * @returns Whether the mutation may proceed without another confirmation.
-   */
   const requestPreview = async (input: AgreementSimilarityInput): Promise<boolean> => {
     syncIdentity(input)
     const response = await fetch(getClientRequestUrl('/api/agreements/similarity'), {
@@ -166,12 +132,6 @@ export const useAgreementSimilarityConfirmation = () => {
     return false
   }
 
-  /**
-   * Opens the shared dialog when the transaction reports a new or stale warning.
-   *
-   * @param error - Unknown Agreement mutation failure.
-   * @returns Whether the failure was handled as a similarity warning.
-   */
   const handleMutationError = (error: unknown): boolean => {
     const staleWarnings = getAgreementSimilarityWarningsFromError(error)
     if (!staleWarnings) return false
@@ -180,7 +140,6 @@ export const useAgreementSimilarityConfirmation = () => {
     return true
   }
 
-  /** Records the currently visible opaque warning fingerprints. */
   const confirmWarnings = () => {
     confirmations.value = [...new Set([
       ...confirmations.value,
@@ -189,16 +148,10 @@ export const useAgreementSimilarityConfirmation = () => {
     warnings.value = []
   }
 
-  /** Clears visible warnings without recording confirmation or mutating an Agreement. */
   const cancelWarnings = () => {
     warnings.value = []
   }
 
-  /**
-   * Returns a detached list of the current opaque confirmation fingerprints.
-   *
-   * @returns Current confirmation fingerprints.
-   */
   const getConfirmations = (): string[] => [...confirmations.value]
 
   return {

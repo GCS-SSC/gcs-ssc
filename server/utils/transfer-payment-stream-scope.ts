@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Stream scope helpers expose typed contracts covered by authorization tests. */
 import type { Kysely } from 'kysely'
 import type { H3Event } from 'h3'
 import type { Database } from '~~/shared/types/database'

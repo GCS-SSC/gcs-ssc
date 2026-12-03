@@ -6,18 +6,6 @@ import type { PublishedWorkflowConfiguration } from './workflow-setup-versioning
 export const isClosedFinancialWorkflowTarget = (context: Pick<ReviewRuntimeEntityContext, 'entityType'>) =>
   context.entityType === 'fundingcaseagreementclaim' || context.entityType === 'fundingclaimreconcile'
 
-/**
- * Allows closed financial authoring to finish through approvals without reopening.
- * @param db Current read snapshot or protected write transaction.
- * @param context Resolved target identity and authoring flag.
- * @param setup Exact published workflow selected for this target.
- * @param setup.egcs_cn_agency Workflow owner Agency.
- * @param setup.publicationDefinition Pinned immutable workflow definition.
- * @param target Current business-status protection, locked for mutations.
- * @param target.statusId Current status identity.
- * @param target.terminal Whether the current status is terminal.
- * @returns Whether the selected workflow may pass the authoring-closure gate.
- */
 export const canAdmitWorkflowForTarget = async (
   db: Kysely<Database>,
   context: Pick<ReviewRuntimeEntityContext, 'entityType' | 'isOpen'>,

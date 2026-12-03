@@ -1,7 +1,6 @@
 const SYSTEM_GROUP = { id: 'system', name: { en: 'System variables', fr: 'Variables système' } } as const
 const APPROVAL_GROUP = { id: 'approval', name: { en: 'Approval variables', fr: 'Variables d’approbation' } } as const
 
-/** System values available to every host notifier. Localized values require a mapping language; date and time also require a timezone. */
 export const SYSTEM_NOTIFICATION_FIELDS = [
   { id: 'today_date', type: 'date', group: SYSTEM_GROUP, name: { en: 'Today’s date', fr: 'Date du jour' } },
   { id: 'current_time', type: 'time', group: SYSTEM_GROUP, name: { en: 'Current time', fr: 'Heure actuelle' } },
@@ -19,7 +18,6 @@ const APPROVAL_NOTIFICATION_FIELDS = [
   { id: 'approval_url', type: 'text', group: APPROVAL_GROUP, name: { en: 'Approval link', fr: 'Lien vers l’approbation' } }
 ] as const
 
-/** Host-owned events and values available to notification extension template mappings. */
 export const NOTIFICATION_NOTIFIERS = [{
   id: 'approval.action_required',
   name: { en: 'Approval required', fr: 'Approbation requise' },

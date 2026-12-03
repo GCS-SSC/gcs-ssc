@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Bounded Stream picker projections have focused route coverage. */
 import { getRouterParam, type H3Event } from 'h3'
 import { z } from 'zod'
 import { PaginationSchema, PositivePostgresBigintIdSchema } from '~~/shared/types/schemas'

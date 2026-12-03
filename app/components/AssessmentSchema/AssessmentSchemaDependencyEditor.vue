@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc, jsdoc/require-param-description, jsdoc/require-returns -->
 <script setup lang="ts">
 import type { AssessmentAnswerPathTreeNode } from '~/utils/assessment-schema'
 import { useAssessmentSchemaHelperDefinitions } from '~/composables/useAssessmentSchemaHelpers'
@@ -96,9 +95,6 @@ watch(
   { deep: true }
 )
 
-/**
- *
- */
 const addDependencyRule = () => {
   const rule = createDependencyRuleUi()
   rule.clauses.forEach(clause => {
@@ -111,10 +107,6 @@ const removeDependencyRule = (ruleId: string) => {
   dependencyRules.value = dependencyRules.value.filter(rule => rule.id !== ruleId)
 }
 
-/**
- *
- * @param ruleId
- */
 const addDependencyClause = (ruleId: string) => {
   let ruleIndex = -1
   for (let index = 0; index < dependencyRules.value.length; index++) {
@@ -134,11 +126,6 @@ const addDependencyClause = (ruleId: string) => {
   rule.clauses.push(clause)
 }
 
-/**
- *
- * @param ruleId
- * @param clauseId
- */
 const removeDependencyClause = (ruleId: string, clauseId: string) => {
   const rule = dependencyRules.value.find(current => current.id === ruleId)
   if (!rule) {

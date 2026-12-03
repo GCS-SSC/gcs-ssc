@@ -46,10 +46,6 @@ export default defineEventHandler(async event => {
       baseQuery = baseQuery.where('Agency_Address_Type.id', 'in', selectedIds)
     }
     if (selectedIds.length > 0 && permission_action === 'update' && address_id) {
-      // Historical labels belong only to the exact selected reference of this
-      // Agreement address. Supplying address_id never broadens ordinary browse.
-      // The surrounding repeatable-read transaction keeps this ownership lookup
-      // and the label/count queries on the same authorized snapshot.
       const historicalAddress = await db.selectFrom('Funding_Case_Agreement_Address')
         .innerJoin('Common_Address', 'Common_Address.id', 'Funding_Case_Agreement_Address.egcs_fc_address')
         .select('Funding_Case_Agreement_Address.egcs_fc_addresstype')

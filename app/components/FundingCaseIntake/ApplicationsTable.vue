@@ -47,9 +47,6 @@ const actionContext = useActionContext({
 watch([() => props.opportunityId, () => props.canCreate, () => props.createAvailable], () => {
   modalOpen.value = false
 }, { flush: 'sync' })
-/**
- *
- */
 const openCreate = () => {
   if (modalSession.isDisposed() || !props.canCreate || pending.value) return
   if (props.createAvailable === false) {
@@ -62,9 +59,6 @@ const openCreate = () => {
   }
   modalOpen.value = true
 }
-/**
- *
- */
 const submit = async () => {
   const operation = actionContext.capture()
   if (!operation?.canDispatch()) return

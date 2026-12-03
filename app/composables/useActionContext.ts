@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- captured closures expose the ownership contract below. */
 import { computed, getCurrentScope, onScopeDispose, ref, toValue, watch } from 'vue'
 import type { ComputedRef, MaybeRefOrGetter, WatchSource } from 'vue'
 
@@ -14,17 +13,6 @@ export type ActionContext = {
   capture: () => CapturedActionContext | null
 }
 
-/**
- * Owns actor, declared identity and role lifetime separately from resource admission.
- * Eligibility changes retire validation and chained dispatch without rejecting an
- * already committed result whose actor, identity and role still own settlement.
- *
- * @param options - Explicit identity, role authority and optional resource eligibility.
- * @param options.identity - Scalar resource identities owned by this action.
- * @param options.authority - Role authority, excluding lifecycle and pending state.
- * @param options.eligible - Optional resource prerequisites for a new dispatch.
- * @returns Monotonic Form version and captured dispatch/settlement ownership.
- */
 export const useActionContext = (options: {
   identity: readonly WatchSource<IdentityPart>[]
   authority: MaybeRefOrGetter<boolean>

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- returned closures are documented by the coordinator contract */
 import { computed, getCurrentScope, onScopeDispose, ref, shallowRef } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import type { ActionContext, CapturedActionContext } from '~/composables/useActionContext'
@@ -50,20 +49,6 @@ type EditorMutationCoordinator = {
 
 const serializeDraft = (value: unknown) => JSON.stringify(value) ?? 'undefined'
 
-/**
- * Serializes every write owned by one editor and isolates refreshes by editor session.
- *
- * The caller owns the draft shape and server requests. A completed mutation may replace
- * the draft only while its session is current and the user has not changed the draft
- * since dispatch. A same-session stale completion may still merge non-editable metadata.
- * Confirmed whole-draft writes accept their committed baseline before refresh; child
- * and metadata writes leave that baseline unchanged.
- * Required action context separates canContinue admission from committed settlement.
- * Ending the owning Vue scope invalidates its writes and refreshes.
- *
- * @param options - Current editable-draft serializer.
- * @returns Mutation ownership, dirty-state, and guarded refresh helpers.
- */
 export const useEditorMutationCoordinator = (
   options: EditorMutationCoordinatorOptions
 ): EditorMutationCoordinator => {

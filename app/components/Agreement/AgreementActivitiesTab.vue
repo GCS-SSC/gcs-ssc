@@ -59,12 +59,6 @@ const beforeOpen = (action: 'create' | 'update', _original: unknown, current: ()
 }
 const beforeSave = (_state: unknown, original: unknown, current: () => boolean) =>
   beforeOpen(original ? 'update' : 'create', original, current)
-/**
- * Rechecks the same Activity owner before and after destructive confirmation.
- * @param _id - Resource ID retained by the owning CRUD request.
- * @param current - Whether the captured CRUD operation still owns its context.
- * @returns Whether the confirmed deletion may proceed.
- */
 const beforeDelete = async (_id: string, current: () => boolean) => {
   const generation = actionGeneration
   const proceed = () => generation === actionGeneration && current() && permitted('delete')
@@ -115,20 +109,11 @@ const activityName = (row: FundingCaseAgreementActivityRow) =>
   getBilingualValue({ name_en: row.egcs_fc_name_en, name_fr: row.egcs_fc_name_fr }, 'name', '')
 const evidenceLabel = (value: { en: string; fr: string }) => locale.value === 'fr' ? value.fr : value.en
 
-/**
- * Opens the read-only Activity dialog from its table row.
- * @param row - Activity whose values or captured evidence are displayed.
- * @param event - Activation of the row's custom-field details button.
- */
 const viewActivity = (row: FundingCaseAgreementActivityRow, event: MouseEvent) => {
   viewTrigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
   viewedActivity.value = row
 }
 
-/**
- * Restores focus to the visible row that opened the programmatic dialog.
- * @param event - The dialog's default focus restoration event.
- */
 const restoreViewFocus = (event: Event) => {
   if (viewedActivity.value || !viewTrigger?.isConnected) return
   event.preventDefault()
@@ -136,12 +121,6 @@ const restoreViewFocus = (event: Event) => {
   viewTrigger = null
 }
 
-/**
- * Sends only edited custom-field keys, including explicit clears.
- * @param state - Current editor draft.
- * @param original - Activity as opened.
- * @returns Activity update with a custom-field patch when answers changed.
- */
 const buildUpdatePayload = (state: Partial<AgreementActivityCrudRow>, original: AgreementActivityCrudRow) => {
   const { egcs_fc_customfields: values, ...payload } = state
   const before = original.egcs_fc_customfields ?? {}

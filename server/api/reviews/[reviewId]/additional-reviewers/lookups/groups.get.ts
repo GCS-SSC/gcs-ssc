@@ -42,8 +42,6 @@ export default defineEventHandler(async event => {
         .where('Common_User._deleted', '=', false)
         .where('user._deleted', '=', false)))
 
-    // The shared select resolves an off-page single value with search=<selected id>&limit=1.
-    // Include an exact eligible ID and order it first so numeric names cannot hide it.
     const selectedId = search && isPositivePostgresBigintText(search) ? search : null
     if (search) {
       const pattern = `%${escapeLikePattern(search)}%`

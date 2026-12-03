@@ -20,11 +20,6 @@ export default defineEventHandler(async event => {
     return await badRequest(event, 'MISSING_ID', 'apiErrors.request.missing_id')
   }
 
-  /** Reads the list and its authorization projection from one database snapshot.
-   * @param db - Active repeatable-read transaction.
-   * @param freshContext - Authentication and abilities loaded in that transaction.
-   * @returns Paginated visible Agreements with mutation affordances.
-   */
   const read = async (db: Transaction<Database>, freshContext: AuthContext) => {
     await authorizeWithFreshAuthContext(event, freshContext, 'applicant_recipient', 'read', async ({ context }) =>
       await resolveApplicantRecipientAuthorization(context, applicantRecipientId, 'read', db)

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param -- Page-local request and form handlers are clear from their names. */
 import { tableFilter } from '~/composables/useTablePreferences'
 import type { Ref } from 'vue'
 import { nextTick, onBeforeUnmount } from 'vue'
@@ -162,9 +161,6 @@ const editPending = useCrudModalPending(editSession.captureSession)
 const saving = editPending.isPending
 const form = reactive({ egcs_cn_agency: '', egcs_cn_name_en: '', egcs_cn_name_fr: '', egcs_cn_email: '' })
 const validate = createValidator(GroupCreateSchema)
-/**
- *
- */
 const openCreate = () => {
   if (disposed || !canCreate.value) return
   groupOpeningGeneration += 1
@@ -173,9 +169,6 @@ const openCreate = () => {
   Object.assign(form, { egcs_cn_agency: '', egcs_cn_name_en: '', egcs_cn_name_fr: '', egcs_cn_email: '' })
   modalOpen.value = true
 }
-/**
- *
- */
 const openEdit = (group: Group) => {
   if (disposed || !can('group', 'update', { type: 'agency', agencyId: group.egcs_cn_agency })) return
   groupOpeningGeneration += 1
@@ -184,9 +177,6 @@ const openEdit = (group: Group) => {
   Object.assign(form, { egcs_cn_agency: group.egcs_cn_agency, egcs_cn_name_en: group.egcs_cn_name_en, egcs_cn_name_fr: group.egcs_cn_name_fr, egcs_cn_email: group.egcs_cn_email })
   modalOpen.value = true
 }
-/**
- *
- */
 const save = async () => {
   const session = editSession.captureSession()
   const requestedGroup = editing.value
@@ -224,9 +214,6 @@ const editContext = useActionContext({
   }
 })
 const groupForm = useFormSession({ owner: editSession, action: { kind: 'remote', context: editContext }, submit: save })
-/**
- *
- */
 const remove = async (group: Group) => {
   const operation = deleteContext.capture()
   const groupId = group.id
@@ -253,9 +240,6 @@ const remove = async (group: Group) => {
     await refreshGroups()
   } catch (error) { if (!disposed && operation.isCurrent()) showError(error) }
 }
-/**
- *
- */
 const addMember = async () => {
   const session = memberSession.captureSession()
   const requestedGroup = selectedGroup.value
@@ -290,9 +274,6 @@ const memberContext = useActionContext({
   }
 })
 const memberFormBinding = useFormSession({ owner: memberSession, action: { kind: 'remote', context: memberContext }, submit: addMember })
-/**
- *
- */
 const removeMember = async (group: Group, member: Member) => {
   const rowId = `member:${group.id}:${member.egcs_cn_user}`
   if (disposed || removingMemberIds.value.includes(rowId) || !can('group', 'update', { type: 'agency', agencyId: group.egcs_cn_agency })) return

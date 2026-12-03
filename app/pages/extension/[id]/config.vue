@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, onScopeDispose, watch, type Ref } from 'vue'
 import { getGcsExtensionComponent } from '#gcs-extensions/registry'
 import { AppFetchResponseError, throwFetchResponseError } from '~/utils/fetch-error'

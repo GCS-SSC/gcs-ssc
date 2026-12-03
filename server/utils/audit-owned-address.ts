@@ -1,9 +1,7 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Explicit creation contract preserves the caller's verified entity. */
 import { sql, type Insertable, type Transaction } from 'kysely'
 import type { CommonAddressTable, Database } from '../../shared/types/database'
 import { withAuditCreationOwner } from './audit-context'
 
-/** Reserves the ordinary sequence ID so the owner handoff is restricted to exactly one new row. */
 export const insertOwnedAddress = async (
   db: Transaction<Database>,
   values: Insertable<CommonAddressTable>,

@@ -1,5 +1,4 @@
 import { withFormRequirements } from '~~/shared/utils/form-requirements'
-/* eslint-disable jsdoc/require-jsdoc -- wizard callbacks use self-descriptive local signatures */
 import { nanoid } from 'nanoid'
 import type { FormError } from '#ui/types'
 import { getCurrentScope, onScopeDispose, toValue } from 'vue'
@@ -95,8 +94,6 @@ export const resolveTransferPaymentStreamWizardStep = (
 }
 
 export const createTransferPaymentStreamWizardInitialState = (): TransferPaymentStreamWizardForm => ({
-  // These fields are string-bound in form controls and schema validation, so they intentionally
-  // start as empty strings rather than null to keep validation and v-model behavior stable.
   stream: {
     egcs_tp_parentstream: null,
     egcs_tp_name_en: '',

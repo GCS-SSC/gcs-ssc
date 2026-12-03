@@ -7,7 +7,6 @@ import { hasWorkflowMemberApproval, usesWorkflowResultConditions } from './workf
 import { readAgencyCustomFieldDefinitions } from './agency-custom-field-definitions'
 import { isWorkflowResultCondition, type WorkflowMemberCondition } from '~~/shared/types/schemas/agreement-custom-fields'
 import { readWorkflowResultSources, type WorkflowResultSource } from './workflow-result-sources'
-/* eslint-disable jsdoc/require-jsdoc -- typed workflow publication primitives */
 import type { Kysely, Selectable, Transaction } from 'kysely'
 import type { PublicationKind } from '~~/shared/constants/system-lifecycle'
 import type {

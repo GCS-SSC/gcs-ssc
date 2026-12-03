@@ -3,13 +3,6 @@ import type { Database, Entity_Type } from '~~/shared/types/database'
 
 type DbClient = Kysely<Database> | Transaction<Database>
 
-/**
- * Resolves whether immutable Completion evidence has reached its positive business terminus.
- * @param db - Database or transaction used to read the pinned completion lineage.
- * @param entityType - Exact completed entity type.
- * @param entityId - Exact completed entity identifier.
- * @returns Whether Completion needs no workflow or its latest linked attempt ended positively.
- */
 export const hasPositiveCompletionTerminus = async (
   db: DbClient,
   entityType: Entity_Type,

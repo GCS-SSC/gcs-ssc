@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Query projections use explicit field names. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely } from 'kysely'
 import type { AttachmentSource } from '~~/shared/types/attachment-source'

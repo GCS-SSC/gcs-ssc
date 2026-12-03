@@ -10,11 +10,6 @@ type DeleteRequestToastOptions<Row> = Pick<DeleteConfirmationOptions<Row>, 'shou
   successDescription?: string
 }
 
-/**
- * Creates a delete helper that confirms, refreshes, and reports the result through shared toasts.
- *
- * @returns Delete request toast helper.
- */
 export const useDeleteRequestToast = () => {
   let lifetime: 'active' | 'disposed' = 'active'
   if (getCurrentScope()) {
@@ -26,13 +21,6 @@ export const useDeleteRequestToast = () => {
   const { showError } = useApiErrorToast()
   const { confirmDeleteRequest } = useConfirmDeleteRequest()
 
-  /**
-   * Confirms a DELETE request, refreshes the caller data, and shows the standard success toast.
-   *
-   * @param url - API URL to delete.
-   * @param options - Refresh callback and optional confirmation or success-message overrides.
-   * @returns True when the delete was confirmed and completed; false for cancellation or handled errors.
-   */
   const confirmDeleteWithToast = async <Row>(url: string, options: DeleteRequestToastOptions<Row>): Promise<boolean> => {
     const shouldProceed = () => lifetime === 'active' && (!options.shouldProceed || options.shouldProceed())
     const isCurrent = () => lifetime === 'active'

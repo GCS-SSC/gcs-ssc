@@ -1,10 +1,6 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-/**
- * Installs exact paid-floor and Completion allocation guards in the Agreement baseline.
- * @param db Database being initialized.
- */
 export const installCommitmentCodingFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
     CREATE FUNCTION fc_payment_counts_for_coding(payment_id bigint) RETURNS boolean LANGUAGE sql STABLE AS $function$

@@ -94,7 +94,6 @@ export default defineEventHandler(async event => {
       if (submission) approvalSubmission = submission
     }
   }
-  // Exact Recommendation approvals retain their separate relationship read contract.
   if (!hasExactApprovalAccess) await authorizeReviewRuntimeAction(event, 'read_assessment', runtimeContext)
   const approvalRuntime = row.runtimeState === 'awaiting_action'
     || row.runtimeState === 'approved'

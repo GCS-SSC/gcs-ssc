@@ -34,17 +34,14 @@ const loginPath = localePath(appRouteLocations.login())
 const homePath = localePath(appRouteLocations.home())
 const returnTarget = resolveAuthReturnTarget(route.fullPath, homePath, ['/login', '/connexion', loginPath])
 
-/** Clears the fatal error and returns to the localized dashboard. */
 const returnHome = async () => {
   await clearError({ redirect: homePath })
 }
 
-/** Opens sign-in while preserving the safe application-relative destination. */
 const signInAgain = async () => {
   await clearError({ redirect: `${loginPath}?${new URLSearchParams({ returnTo: returnTarget, reauthenticate: '1' })}` })
 }
 
-/** Reloads the failed route so canonical reads and session checks run afresh. */
 const retryPage = () => {
   if (isRecovering.value) return
   isRecovering.value = true

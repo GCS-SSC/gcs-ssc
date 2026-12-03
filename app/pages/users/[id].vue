@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param -- page-local handlers are clear from their names and types */
 import { onScopeDispose, watch } from 'vue'
 import { useActionContext } from '~/composables/useActionContext'
 import type { Ref } from 'vue'
@@ -141,7 +140,6 @@ const canAssignRole = (role: RoleOptionItem): boolean => {
   return access ? canAssignUserRole(role, access) : false
 }
 
-/** Adds an authorized role assignment and refreshes the user detail. */
 const addAssignment = async (role: RoleOptionItem) => {
   const assignment = selectedAssignment.value
   if (!isPageActive() || !assignment || !canAssignRole(role) || isMutationPending.value) return
@@ -180,7 +178,6 @@ const addAssignment = async (role: RoleOptionItem) => {
   }
 }
 
-/** Deletes an authorized role assignment while preventing duplicate requests. */
 const deleteAssignment = async (assignmentId: string) => {
   const assignment = user.value?.assignments.find(item => item.id === assignmentId)
   if (!isPageActive() || !assignment?.can_delete || isMutationPending.value) return

@@ -4,14 +4,6 @@ import type { Database } from '~~/shared/types/database'
 import { badRequest } from './api-errors'
 import { isAssignableGroup } from './group-eligibility'
 
-/**
- * Rejects a group that is deleted, empty, or outside the template agency.
- * @param event - Request used for a localized validation error.
- * @param db - Current read or write transaction.
- * @param agencyId - Agency that owns the template.
- * @param groupIds - Group ids from template steps.
- * @returns Nothing when all groups are eligible.
- */
 export const assertApprovalTemplateGroups = async (
   event: H3Event,
   db: Kysely<Database> | Transaction<Database>,

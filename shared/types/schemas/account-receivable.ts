@@ -41,11 +41,6 @@ export const AccountReceivableCreateSchema = AccountReceivableCreateBaseSchema.s
   if (ids && ids.length !== new Set(ids).size) ctx.addIssue({ code: 'custom', path: ['egcs_fc_sources'], message: 'validation.invalid_selection' })
 })
 
-/**
- * Applies selected Agency type requirements to the authoring form; the server resolves the type independently.
- * @param type Selected Agency definition, or null before selection.
- * @returns Create schema with the selected Monitor and Claim selection requirements.
- */
 export const createAccountReceivableCreateSchemaForType = (type: {
   egcs_ay_monitorrequired: boolean
   egcs_ay_claimrelated: boolean

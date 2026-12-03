@@ -66,9 +66,6 @@ const openCreateProfile = async () => {
   await navigateTo(localePath(appRouteLocations.proponentCreate()))
 }
 
-/** Rechecks exact profile assignment before entering its edit view.
- * @param profile Profile selected from the current collection.
- */
 const openUpdateProfile = async (profile: ApplicantRecipientProfileRow) => {
   if (disposed || editingId.value || profile.can_update_role !== true) return
   const ownerId = String(profile.id)
@@ -89,11 +86,6 @@ const openUpdateProfile = async (profile: ApplicantRecipientProfileRow) => {
   }
 }
 
-/**
- * Soft deletes the selected applicant recipient profile.
- *
- * @param profile - Profile to delete.
- */
 const deleteProfile = async (profile: ApplicantRecipientProfileRow) => {
   if (disposed || deletingId.value || profile.can_delete_role !== true) return
   const ownerId = String(profile.id)
@@ -150,22 +142,10 @@ const proponentHeroStats = computed(() => [
 ])
 const canCreateProfile: ComputedRef<boolean> = computed(() => canAny('applicant_recipient', 'create', ['global', 'agency']))
 
-/**
- * Evaluates whether the current user can edit the provided profile.
- *
- * @param profile - Applicant recipient row rendered in the table.
- * @returns True when the API has marked the row as editable.
- */
 const canUpdateProfile = (profile: ApplicantRecipientProfileRow) => {
   return profile.can_update_role === true
 }
 
-/**
- * Evaluates whether the current user can delete the provided profile.
- *
- * @param profile - Applicant recipient row rendered in the table.
- * @returns True when delete actions should be enabled for the row.
- */
 const canDeleteProfile = (profile: ApplicantRecipientProfileRow) => {
   return profile.can_delete_role === true
 }

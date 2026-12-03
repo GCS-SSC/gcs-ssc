@@ -1,7 +1,6 @@
 import { getAccountReceivableCompletion, getAccountReceivableCreditMemoCompletion, executeAccountReceivableCompletion, executeAccountReceivableCreditMemoCompletion } from './account-receivable-completion'
 import { getJournalVoucherCompletionRuntime, executeJournalVoucherCompletion } from './journal-voucher-completion'
 import { getCorrectionCompletionRuntime, executeCorrectionCompletion } from './correction-completion'
-/* eslint-disable jsdoc/require-jsdoc */
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
 import { badRequest, notFound } from '~~/server/utils/api-errors'

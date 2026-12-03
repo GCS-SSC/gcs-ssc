@@ -33,20 +33,6 @@ type UseTransferPaymentReviewSetupModalOptions = CrudModalSessionLifecycle & {
   emitSaved: () => void
 }
 
-/**
- * Manages create/update state and submission for the transfer payment review setup modal.
- *
- * @param root0 - Modal configuration and parent-owned state bindings.
- * @param root0.open - Two-way bound modal visibility state.
- * @param root0.state - Current review setup form state.
- * @param root0.agencyId - Owning Agency identifier.
- * @param root0.actionContext - Reactive remote-action authority supplied by the resource owner.
- * @param root0.captureCommitted - Captures parent collection readback before request admission.
- * @param root0.emitSaved - Callback invoked after a successful save.
- * @param root0.captureSession - Captures the parent CRUD modal session before saving.
- * @param root0.closeSession - Closes the parent CRUD modal only for the captured session.
- * @returns Modal state, validation helpers, and submit handler.
- */
 export const useTransferPaymentReviewSetupModal = ({
   open,
   state,
@@ -71,12 +57,6 @@ export const useTransferPaymentReviewSetupModal = ({
   const isUpdate = computed(() => Boolean(state.value?.id))
   const validateCreate = createValidator(TransferPaymentStreamReviewSetupCreateSchema)
   const validatePatch = createValidator(TransferPaymentStreamReviewSetupPatchSchema)
-  /**
-   * Chooses the correct schema validator for create versus update requests.
-   *
-   * @param payload - Form payload emitted by the review setup modal.
-   * @returns Validation issues from the active Zod validator.
-   */
   const validate = withFormRequirements(async (
     payload:
       | z.infer<typeof TransferPaymentStreamReviewSetupCreateSchema>
@@ -92,19 +72,11 @@ export const useTransferPaymentReviewSetupModal = ({
     isUpdate.value ? t('transfer_payment.review_setup_update') : t('transfer_payment.review_setup_create')
   ))
   const submitLabel = computed(() => (isUpdate.value ? t('common.update') : t('common.save')))
-  /**
-   * Builds the localized entity-type options used by the review setup form.
-   */
   const transferPaymentEntityTypeItems = computed(() => TRANSFER_PAYMENT_REVIEW_SETUP_ENTITY_TYPE_ENUM.map(value => ({
     label: t(`enums.entity_type.${value}`),
     value
   })))
 
-  /**
-   * Persists the review setup and closes the modal on success.
-   *
-   * @param event - UI form submission event carrying the validated payload.
-   */
   const onSubmit = async (
     event: FormSubmitEvent<
       z.infer<typeof TransferPaymentStreamReviewSetupCreateSchema> |

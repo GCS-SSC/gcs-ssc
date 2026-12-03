@@ -28,11 +28,6 @@ interface SelectedTransferPayment {
   retryable?: boolean
 }
 
-/**
- * Normalizes a nullable agency identifier for lookup queries.
- * @param value - Candidate agency identifier.
- * @returns The normalized identifier, or null when absent.
- */
 const normalizeAgencyId = (value: string | number | null | undefined) => {
   if (value === undefined || value === null || value === '') {
     return null
@@ -41,12 +36,6 @@ const normalizeAgencyId = (value: string | number | null | undefined) => {
   return String(value)
 }
 
-/**
- * Resolves an HTTP status code from common client-fetch error shapes.
- *
- * @param error - Candidate API error.
- * @returns The HTTP status code when present.
- */
 const getHttpStatusCode = (error: unknown): number | null => {
   if (!error || typeof error !== 'object') {
     return null
@@ -67,14 +56,6 @@ const getHttpStatusCode = (error: unknown): number | null => {
   return Number.isInteger(numericStatus) ? numericStatus : null
 }
 
-/**
- * Keeps role scope state and selected program display rows synchronized.
- * @param root0 - Role modal state options.
- * @param root0.state - Mutable role form state.
- * @param root0.open - Optional modal visibility lifecycle.
- * @param root0.pageSize - Lookup result page size.
- * @returns Role lookup state and actions.
- */
 export const useRoleModalState = ({
   state,
   open,
@@ -147,11 +128,6 @@ export const useRoleModalState = ({
     return query
   })
 
-  /**
-   * Builds the authorized detail endpoint for a selected program.
-   * @param transferPaymentId - Selected transfer-payment identifier.
-   * @returns The scoped lookup URL.
-   */
   const getSelectedTransferPaymentFetchUrl = (transferPaymentId: string): string => {
     const agencyId = normalizeAgencyId(state.value.agency_id)
     const id = roleId.value
@@ -188,11 +164,6 @@ export const useRoleModalState = ({
     })
   )
 
-  /**
-   * Replaces the display-resolution state for one selected program.
-   * @param id - Selected transfer-payment identifier.
-   * @param resolution - Current display resolution.
-   */
   const setTransferPaymentResolution = (
     id: string,
     resolution: TransferPaymentResolution
@@ -203,23 +174,12 @@ export const useRoleModalState = ({
     }
   }
 
-  /**
-   * Invalidates every selected-program request after a role or agency lifecycle change.
-   */
   const invalidateAllTransferPaymentHydration = () => {
     transferPaymentLifecycleGeneration += 1
     transferPaymentRequestsById.forEach(request => request.controller.abort())
     transferPaymentRequestsById.clear()
   }
 
-  /**
-   * Checks whether one selected-program response still owns its row state.
-   *
-   * @param id - Transfer-payment identifier.
-   * @param lifecycleGeneration - Lifecycle captured when the request started.
-   * @param requestGeneration - Per-id generation captured when the request started.
-   * @returns Whether the request can still update the selected row.
-   */
   const isCurrentTransferPaymentRequest = (
     id: string,
     lifecycleGeneration: number,
@@ -229,13 +189,6 @@ export const useRoleModalState = ({
       && transferPaymentRequestsById.get(id)?.generation === requestGeneration
   }
 
-  /**
-   * Resolves selected program rows and rejects details outside the current agency scope.
-   * @param agencyId - Agency that every resolved program must belong to.
-   * @param ids - Selected transfer-payment identifiers to resolve.
-   * @param lifecycleGeneration - Modal lifecycle captured when hydration starts.
-   * @param force - Whether to retry rows with an existing terminal resolution.
-   */
   const hydrateSelectedTransferPayments = async (
     agencyId: string,
     ids: string[],
@@ -302,11 +255,6 @@ export const useRoleModalState = ({
     }))
   }
 
-  /**
-   * Retries one selected program after an operational hydration failure.
-   *
-   * @param transferPaymentId - Selected transfer-payment id to retry.
-   */
   const retrySelectedTransferPayment = async (transferPaymentId: string) => {
     const id = String(transferPaymentId)
     const agencyId = normalizeAgencyId(state.value.agency_id)
@@ -327,7 +275,6 @@ export const useRoleModalState = ({
     )
   }
 
-  /** Adds the pending transfer-payment selection to the role state. */
   const addSelectedTransferPayment = () => {
     const transferPaymentId = selectedTransferPaymentToAdd.value
     if (!transferPaymentId) {

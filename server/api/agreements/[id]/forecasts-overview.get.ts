@@ -20,12 +20,6 @@ export const ForecastOverviewQuerySchema = z.object({
   forecastId: PositivePostgresBigintIdSchema.optional()
 }).strict()
 
-/**
- * Reads a forecast overview within an already-established fresh snapshot.
- * @param event - Current request event.
- * @param forecastId - Optional forecast used to scope the overview.
- * @returns The authorized forecast overview payload or route error.
- */
 const readRoute = async (event: H3Event, forecastId?: string) => {
   let assignmentTarget
   if (forecastId) {
@@ -148,8 +142,6 @@ const readRoute = async (event: H3Event, forecastId?: string) => {
         'Funding_Case_Agreement_Forecast.id',
         'Funding_Case_Agreement_Forecast_Line_Item.egcs_fc_agreementforecast'
       )
-      // A monthly amount remains evidence even when its budget choice is retired.
-      // Resolve its stored physical source within the same Agreement/stable year.
       .leftJoinLateral(eb => eb.selectFrom('Funding_Case_Agreement_Budget_Line_Item as Stored_Line')
         .innerJoin('Funding_Case_Agreement_Budget_Fiscal_Year as Stored_Year',
           'Stored_Year.id', 'Stored_Line.egcs_fc_fundingagreementbudgetfiscalyear')
@@ -166,7 +158,6 @@ const readRoute = async (event: H3Event, forecastId?: string) => {
           sql<string>`COALESCE("Stored_Year".egcs_fc_originalbudgetfiscalyear, "Stored_Year".id)`.as('stable_year_id'),
           'Stored_Year.egcs_fc_fiscalyear as agency_fiscal_year_id'
         ]).as('Source_Budget'), join => join.onTrue())
-      // Current version + stable identity indexes guarantee at most one match.
       .leftJoinLateral(eb => eb.selectFrom('Funding_Case_Agreement_Budget_Line_Item as Current_Line')
         .innerJoin('Funding_Case_Agreement_Budget_Fiscal_Year as Current_Year',
           'Current_Year.id', 'Current_Line.egcs_fc_fundingagreementbudgetfiscalyear')

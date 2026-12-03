@@ -1,19 +1,5 @@
 import type { ConfirmDialogOptions } from '~~/shared/types/ui'
 
-/**
- * Creates a preconfigured destructive-action confirmation dialog helper.
- *
- * @remarks
- * Default labels are localized and `confirmColor` defaults to `error`.
- *
- * @returns A function that opens the confirmation dialog.
- *
- * @example
- * ```typescript
- * const confirmDelete = useDeleteConfirm()
- * const confirmed = await confirmDelete()
- * ```
- */
 export const useDeleteConfirm = () => {
   const confirm = useConfirmDialog()
   const { t } = useI18n()

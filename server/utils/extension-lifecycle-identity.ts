@@ -9,13 +9,6 @@ type CanonicalLifecycleIdentity = {
   scope: GcsLifecycleEntityScopeResolution
 }
 
-/**
- * Resolves the active typed owner binding without trusting an extension adapter.
- * @param trx Database connection or active transaction.
- * @param entityType Qualified source type.
- * @param entityId Registered source identity.
- * @returns Active canonical owner and scope, or null when unavailable.
- */
 export const resolveCanonicalLifecycleIdentity = async (
   trx: Kysely<Database>,
   entityType: Entity_Type,

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param -- Agreement-owned financial lock primitives are shared by protected writes and workflow execution. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database, Entity_Type } from '~~/shared/types/database'
@@ -14,7 +13,6 @@ export class CorrectionFinancialLockError extends Error {
   }
 }
 
-/** The caller holds the Agreement lock before reading its open Correction. */
 export const assertAgreementCorrectionFinancialUnlocked = async (
   db: DbClient,
   agreementId: string,

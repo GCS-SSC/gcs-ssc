@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc -->
 <script setup lang="ts">
 import { nanoid } from 'nanoid'
 import type {

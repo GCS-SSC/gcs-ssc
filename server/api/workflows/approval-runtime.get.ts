@@ -8,7 +8,6 @@ import { getWorkflowRuntime } from '~~/server/utils/workflow-runtime'
 import { resolveCompletionRuntimeEntityFromEntity } from '~~/server/utils/completion-runtime'
 import { WorkflowRuntimeQuerySchema } from '~~/shared/types/schemas/workflow'
 
-/** Exact approval workspace: exposes its retained packet and routing slip, without other workflow work. */
 export default defineEventHandler(async event => {
   const auth = await requireAuthContext(event)
   const query = await getValidatedQueryI18n(event, WorkflowRuntimeQuerySchema)

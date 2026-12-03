@@ -2,7 +2,6 @@
 import { provideBilingualFieldScope } from '~/utils/bilingual-field-context'
 import { withFormRequirements } from '~~/shared/utils/form-requirements'
 import { TransferPaymentStreamReviewSetupCreateSchema } from '~~/shared/types/schemas'
-/* eslint-disable jsdoc/require-jsdoc -- page-local navigation and persistence handlers */
 import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { FetchError } from 'ofetch'

@@ -95,7 +95,6 @@ const openLink = () => {
   if (lifecycle.value.kind === 'active' && canUpdateChild && agencyId) modal.openCreate()
 }
 const closeLink = modal.close
-/** Saves a selected Agency Review Set link on this Stream. */
 const saveLink = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -125,10 +124,6 @@ const saveLink = async () => {
     pending.end(session)
   }
 }
-/**
- * Removes a Stream Review Set link.
- * @param link - The selected link.
- */
 const removeLink = async (link: ReviewSetLink) => {
   const operation = deleteActionContext.capture()
   if (!operation) return

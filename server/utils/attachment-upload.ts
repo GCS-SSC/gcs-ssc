@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Multipart helpers use explicit typed names. */
 import type { H3Event, MultiPartData } from 'h3'
 import { AttachmentUploadMetadataSchema, type AttachmentUploadMetadata } from '~~/shared/types/schemas'
 import { badRequest } from './api-errors'

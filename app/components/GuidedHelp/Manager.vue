@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Catalog actions are explicit HTTP-boundary adapters. */
 import GuidedHelpPublisherFlow from './PublisherFlow.vue'
 import { useActionContext } from '~/composables/useActionContext'
 import type { ActionContext, CapturedActionContext } from '~/composables/useActionContext'
@@ -236,7 +235,6 @@ const mutate = async (kind: PendingAction, action: (operation: CapturedActionCon
     failure = { error }
     if (current()) showError(error)
   } finally {
-    // Canonical navigation disposes this owner; finish chained publication first.
     if (kind === 'publish' && current() && selected.value && !guideDirty.value
       && ('guideId' in route.params ? route.params.guideId : undefined) === 'new') {
       await router.replace(localePath({ ...appRouteLocations.guidedHelpDetail(selected.value.id), query: { context: context.value, section: selectedTab.value } }))
@@ -326,7 +324,6 @@ const guideAction = (action: 'publish' | 'retire' | 'delete') => mutate(action, 
     })) return
   } else await helpRequest(`/api/guided-help/${targetId}/${action}`, 'POST')
   if (!current()) return
-  // The incoming canonical page owns readback after a new guide's publication.
   if (action === 'publish' && ('guideId' in route.params ? route.params.guideId : undefined) === 'new') return
   await reload()
   if (!current()) return
@@ -343,7 +340,6 @@ const openCatalog = async (catalog: HelpCatalog) => {
     document.value = null
     selectedCatalog.value = detail
     settings.value = catalogDraft(detail)
-    // Offered sources and owned sources expose only the versions the actor may inspect.
     const source = [...guides.value, ...shared.value].find(guide => guide.id === detail.egcs_ay_guide)
     versions.value = detail.sourceVersions ?? source?.versions ?? []
   } catch (error) {

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agreement activity helpers expose typed contracts covered by route tests. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction, Updateable } from 'kysely'
 import { badRequest } from '~~/server/utils/api-errors'

@@ -1,5 +1,4 @@
 import { resolveEntityTypeLifecycleDefinition } from './entity-type-registry'
-/* eslint-disable jsdoc/require-jsdoc -- Relational workflow predicate authoring and immutable metadata. */
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { isWorkflowResultCondition, WorkflowMemberConditionsSchema, type CustomFieldCondition, type WorkflowMemberCondition } from '~~/shared/types/schemas/agreement-custom-fields'

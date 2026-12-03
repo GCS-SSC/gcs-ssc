@@ -1,5 +1,4 @@
 import { assertClaimCustomFieldsComplete, getFinancialCustomFieldCompletionDetails } from './agreement-claim-custom-fields'
-/* eslint-disable jsdoc/require-jsdoc -- Existing helpers use descriptive names and narrow types. */
 import type { H3Event } from 'h3'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import { resolveCurrentCommonUser } from '~~/server/utils/additional-reviewer-runtime'

@@ -7,8 +7,6 @@ import { badRequest, notFound, throwApiError } from './api-errors'
 import { validateRecommendationSchemasForAgency } from './transfer-payment-polymorphic'
 import { lockRecommendationSetupForMutation, readRecommendationSetupPublicationMetadata } from './recommendation-setup-versioning'
 
-/* eslint-disable jsdoc/require-jsdoc -- Transaction helpers have typed internal contracts. */
-
 type PatchBody = z.infer<typeof TransferPaymentStreamRecommendationSetupPatchSchema>
 
 export const validateRecommendationApprovalForAgency = async (

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Internal scope synchronization callbacks are covered by focused composable tests. */
 import { computed, ref, watch } from 'vue'
 import type { Ref, ComputedRef } from 'vue'
 import type { RoleInput } from '~~/shared/types/schemas/rbac'
@@ -12,12 +11,6 @@ export interface RoleScopeSelection {
   updateAgencySelection: (value: string | undefined) => void
 }
 
-/**
- * Derives role scope selection state for create/update role forms.
- *
- * @param state - Mutable role form state.
- * @returns Global capability, options, and agency selection binding.
- */
 export const useRoleScopeSelection = (state: Ref<Partial<RoleInput>>): RoleScopeSelection => {
   const { t } = useI18n()
   const { can } = useCan()

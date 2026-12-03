@@ -5,17 +5,6 @@ import type { PaymentEvidence } from '~~/shared/types/payment-evidence'
 import { createExtensionAgreementFinancials } from './extension-agreement-financials'
 import { getAgreementCommitmentLineBalances } from './agreement-commitment-line-balances'
 
-/**
- * Captures host inputs before an authorized Payment insert or editable recalculation.
- * @param db - The host locked write transaction.
- * @param agreementId - Authorized owning Agreement.
- * @param commitmentId - Selected active Commitment.
- * @param input - Validated Payment selections.
- * @param fiscalYearDisplay - Calculation-time fiscal year label resolved by the host.
- * @param options - Excludes the edited Payment from its own financial basis.
- * @param options.excludePaymentId - Current Payment identity during an edit.
- * @returns Retained exact financial inputs and bilingual coding facts.
- */
 export const captureAgreementPaymentEvidence = async (
   db: Kysely<Database> | Transaction<Database>,
   agreementId: string,

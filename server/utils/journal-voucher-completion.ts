@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Completion follows the shared Payment adapter. */
 import type { H3Event } from 'h3'
 import type { CompletionExecuteInput } from '~~/shared/types/schemas/completion'
 import type { CompletionHookPayload } from '~~/shared/types/completion'

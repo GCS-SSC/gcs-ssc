@@ -35,10 +35,6 @@ const loading = computed(() => loginState.value.kind === 'submitting' || loginSt
 const loginError = computed(() => loginState.value.kind === 'error' ? loginState.value.message || t('login.error_description') : '')
 const isDemoBuild = import.meta.env.VITE_GCS_DEMO === 'true'
 
-/**
- * Preserves startup guidance while redacting authentication and transport details.
- * @param error - Authentication response or transport failure.
- */
 const showLoginError = (error: unknown) => {
   if (loginState.value.kind === 'disposed') return
   loginState.value = { kind: 'error', message: resolveLoginError(error, '') }
@@ -54,10 +50,6 @@ if (import.meta.dev || isDemoBuild) {
   password.value = 'password123'
 }
 
-/**
- * Handles the login process via email and password.
- * Updates the loading state and provides user feedback on success or failure.
- */
 const onLogin = async () => {
   if (loading.value || loginState.value.kind === 'disposed') return
   loginState.value = { kind: 'submitting' }

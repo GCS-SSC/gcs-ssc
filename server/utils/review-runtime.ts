@@ -1,6 +1,5 @@
 import { isConfiguredNegativeReview } from '~~/shared/utils/workflow-configured-outcome'
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
-/* eslint-disable jsdoc/require-jsdoc -- typed review runtime helpers */
 import type { Kysely, Selectable, Transaction } from 'kysely'
 import { RUNTIME_TERMINAL_STATES } from '~~/shared/constants/system-lifecycle'
 import type { CommonScopeEntityType, Database, Entity_Type, JsonValue } from '~~/shared/types/database'
@@ -181,12 +180,6 @@ export const listEligibleRuntimeReviewSetSetupAgencyIds = async (
   return eligible
 }
 
-/** Resolves the agency pinned by the first published schema member of a direct setup.
- * @param db Database client.
- * @param reviewSetSetupId Published setup ID.
- * @param entityType Runtime entity type.
- * @returns Pinned agency ID, if available.
- */
 export const getPublishedRuntimeReviewSetSetupAgencyId = async (
   db: DbClient,
   reviewSetSetupId: string,
@@ -200,11 +193,6 @@ export const getPublishedRuntimeReviewSetSetupAgencyId = async (
   return first?.schemaDefinition.agencyId ?? null
 }
 
-/** Resolves the agency pinned in the first member of a workflow's review plan.
- * @param db Database client.
- * @param publication Pinned review plan.
- * @returns Pinned agency ID, if available.
- */
 export const getPinnedRuntimeReviewSetAgencyId = async (
   db: DbClient,
   publication: PublishedReviewSetupConfiguration
@@ -436,8 +424,6 @@ export const createRuntimeReviewSetInTransaction = async (input: CreateRuntimeRe
       ?? (input.ownerByMemberId?.has(member.memberId) ? undefined : member.defaultGroupId)
     if (defaultGroupId && !await isAssignableGroup(input.db, defaultGroupId, input.ownerAgencyId)) return null
   }
-  // Workflow materialization validates its runtime and pinned publication below.
-  // Direct starts cannot use workflow-only sets, even through a crafted API request.
   if (!input.runtimeId && snapshot.publication.directReview === false) return null
   const existing = await input.db.selectFrom('Common_Review_Set')
     .innerJoin('Common_Runtime_Item', 'Common_Runtime_Item.id', 'Common_Review_Set.egcs_cn_runtimeitem')
@@ -929,8 +915,6 @@ export const cloneDeniedRuntimeReview = async (
   }
   const initiatedBy = actorId ?? (requested.primaryUserId === null ? null : String(requested.primaryUserId))
   if (!initiatedBy) return 'REVIEW_NOT_DENIED' as const
-  // The source runtime row is locked above. Re-check for a successor while holding
-  // that lock so duplicate and concurrent clone requests are idempotent.
   const existingSuccessor = await db.selectFrom('Common_Runtime as Successor_Runtime')
     .innerJoin('Common_Runtime_Item as Successor_Item', join => join
       .onRef('Successor_Item.egcs_cn_runtime', '=', 'Successor_Runtime.id')

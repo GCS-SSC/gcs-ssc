@@ -22,8 +22,6 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'REVIEW_SET_NOT_FOUND', 'apiErrors.review.review_set_not_found')
   }
 
-  // Cancel resolves through the review set so the route can stay activity-specific instead of
-  // nesting under a single entity folder.
   const runtimeEntity = await resolveReviewRuntimeEntityFromReviewSet(db, reviewSetId)
   if (!runtimeEntity) {
     return await notFound(event, 'REVIEW_SET_NOT_FOUND', 'apiErrors.review.review_set_not_found')

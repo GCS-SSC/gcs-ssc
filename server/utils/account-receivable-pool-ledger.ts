@@ -1,5 +1,4 @@
 import { compareMoney, negateMoney, subtractMoney, zeroMoney, type Money } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Agency currency totals summarize repayments linked to individual receivables. */
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { parseDatabaseMoney } from './database-money'
@@ -7,7 +6,6 @@ import { readAccountReceivableCashBalance } from './account-receivable-cash-bala
 
 const positive = (amount: Money) => compareMoney(amount, zeroMoney(amount.currency)) > 0 ? amount : zeroMoney(amount.currency)
 
-/** Caller must authorize the complete Agency-owned pool before reading its totals. */
 export const readAccountReceivablePoolBalance = async (db: Kysely<Database>, poolId: string, options: { excludedCreditMemoId?: string } = {}) => {
   const currency = (await db.selectFrom('Funding_Case_Account_Receivable_Pool').select('egcs_fc_currency').where('id', '=', poolId).executeTakeFirstOrThrow()).egcs_fc_currency
   const totals = (await sql<{ debit: string; credit: string; reserved: string }>`SELECT
@@ -43,7 +41,6 @@ export const readAccountReceivablePoolOffsetPolicy = async (db: Kysely<Database>
   return 'offset' as const
 }
 
-/** Narrow engine basis includes aggregate values only, never an AR-to-credit matching. */
 export const captureAccountReceivablePoolBasis = async (db: Kysely<Database>, poolId: string) => {
   const balance = await readAccountReceivablePoolBalance(db, poolId)
   return { egcs_fc_pool: poolId, ...balance, egcs_fc_recoverymethod: await readAccountReceivablePoolOffsetPolicy(db, poolId) }

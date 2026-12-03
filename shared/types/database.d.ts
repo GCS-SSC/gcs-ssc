@@ -15,7 +15,6 @@ import type { StatusId } from './status'
 import type { PaymentEvidence } from './payment-evidence'
 import type { AgreementCustomFieldValues, AssignedAgencyCustomFieldDefinition, CustomFieldStructure, ScalarCustomFieldValue } from './schemas/agreement-custom-fields'
 
-/** NUMERIC reads remain exact text; nonmonetary writes may use validated numbers. */
 export type DecimalColumn = ColumnType<string, string | number, string | number>
 export type NullableDecimalColumn = ColumnType<string | null, string | number | null, string | number | null>
 export type GeneratedDecimalColumn = ColumnType<string, string | number | undefined, string | number>
@@ -318,7 +317,6 @@ export interface HostManagedExtensionsDatabase {
   'extensions.secret_entry': ExtensionsSecretEntryTable
 }
 
-/** Extension tables referenced by demo seeding; ownership is declared by the extension SDK. */
 export interface ExtensionsDatabase extends HostManagedExtensionsDatabase {
   'extensions.gcs_gcforms_integration_credentials': ExtensionsGcsGcFormsCredentialTable
 }
@@ -531,7 +529,6 @@ export interface Database extends ExtensionsDatabase, AuditDatabase {
   background_queue_schedule: BackgroundQueueScheduleTable
   background_queue_handler: BackgroundQueueHandlerTable
   storage_cleanup_outbox: StorageCleanupOutboxTable
-  // Better Auth & RBAC
   user: UserTable
   session: SessionTable
   account: AccountTable
@@ -1728,7 +1725,6 @@ export interface FundingCaseAgreementCorrectionTable {
   egcs_fc_createdby: string
   egcs_fc_createdat: Generated<Date>
   egcs_fc_status: StatusId
-  /** Database-derived status integrity keys; never accepted from authored input. */
   egcs_fc_statusagency: ColumnType<string, never, never>
   egcs_fc_statusterminal: ColumnType<boolean | null, never, never>
   egcs_fc_statusdeleted: ColumnType<boolean | null, never, never>
@@ -2988,7 +2984,6 @@ export interface FundingCaseAccountReceivableRecoveryTable {
   _deleted: Generated<boolean>
 }
 
-/** Guided Help source authoring; published documents live in Common_Publication_Version. */
 export interface CommonGuidedHelpTable {
   id: string
   egcs_cn_publicationkind: Generated<'guided_help'>
@@ -3000,7 +2995,6 @@ export interface CommonGuidedHelpTable {
   _deleted: Generated<boolean>
 }
 
-/** Agency-owned working distribution settings, independently versioned on publication. */
 export interface AgencyGuidedHelpTable {
   id: string
   egcs_ay_publicationkind: Generated<'guided_help_catalog'>
@@ -3014,7 +3008,6 @@ export interface AgencyGuidedHelpTable {
   _deleted: Generated<boolean>
 }
 
-/** Agency-authored plain text help; snapshots survive missing targets. */
 export interface AgencyFieldTooltipTable {
   id: Generated<string>
   egcs_ay_agency: string

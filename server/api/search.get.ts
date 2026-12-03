@@ -12,7 +12,6 @@ export default defineEventHandler(async event => {
   const { search = '' } = await getValidatedQueryI18n(event, SearchQuerySchema)
   return await executeFreshReadSnapshot(event, async db => {
     const auth = await requireAuthContext(event)
-    // Both projections use this single fresh snapshot. Empty input never visits record sources.
     const records = search ? await searchRecords(db, auth, search) : { items: [], hasMore: false }
     const myWork = await searchAssignedWork(db, event, auth, search)
     return {

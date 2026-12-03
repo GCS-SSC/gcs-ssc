@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- exported Zod declarations are self-describing */
 import { z } from 'zod'
 import { HelpSchema } from '../help'
 import { LanguageIndependentCodeSchema } from '../language-independent-code'

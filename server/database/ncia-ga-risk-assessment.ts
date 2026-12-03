@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- the demo upgrade and typed configuration describe their contracts */
 import { sql, type Kysely, type Transaction } from 'kysely'
 import sample from '../../demo-assets/samples/ga-risk-assessment.json'
 import type { Database } from '../../shared/types/database'
@@ -78,7 +77,6 @@ const upgrade = async (db: Transaction<Database>): Promise<void> => {
     .where('id', '=', '387').where('egcs_cn_agency', '=', agency.id).where('_deleted', '=', false).executeTakeFirst()
   if (!stream || !originalWorkflow || !actor || !originalSchema) return
 
-  // The snapshot seed validates constraints immediately; publication transitions settle as a pair.
   await sql`SET CONSTRAINTS trg_require_publication_transition DEFERRED`.execute(db)
   const schema = await db.insertInto('Common_Review_Schema').values({
     egcs_cn_agency: agency.id, egcs_cn_entitytype: 'fundingcaseagreement', egcs_cn_reviewtype: 'assessment',

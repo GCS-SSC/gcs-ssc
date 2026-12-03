@@ -54,20 +54,6 @@ type AgencyResourceAction = 'read' | 'update' | 'delete'
 
 const isDatabaseId = isPositivePostgresBigintText
 
-/**
- * Resolves an agency-owned resource inside authorization and masks inaccessible
- * active records with the same contract as missing records.
- *
- * The preliminary ownership query is intentionally performed by the authorize
- * resolver. This lets an authenticated caller's current abilities be evaluated
- * before any resource-specific structural response can escape the route.
- *
- * @param event - Current protected route event.
- * @param action - Agency action required for the resource.
- * @param resolve - Active ownership resolver.
- * @param missing - Route-specific not-found response contract.
- * @returns Authorized active ownership context.
- */
 const authorizeResolvedAgencyResource = async <T extends { agencyId: string }>(
   event: H3Event,
   action: AgencyResourceAction,
@@ -89,16 +75,6 @@ const authorizeResolvedAgencyResource = async <T extends { agencyId: string }>(
   return authorization.data!
 }
 
-/**
- * Authorizes and resolves an active direct agency child without an existence oracle.
- *
- * @param event - Current protected route event.
- * @param tableName - Direct agency child table.
- * @param id - Requested child identifier.
- * @param action - Agency action required for the child.
- * @param missing - Route-specific not-found response contract.
- * @returns Authorized active agency ownership.
- */
 export const authorizeActiveAgencySubentity = async (
   event: H3Event,
   tableName: AgencySubentityTable,
@@ -118,15 +94,6 @@ export const authorizeActiveAgencySubentity = async (
   )
 }
 
-/**
- * Authorizes and resolves an active agency cost category without an existence oracle.
- *
- * @param event - Current protected route event.
- * @param id - Requested cost-category identifier.
- * @param action - Agency action required for the category.
- * @param missing - Route-specific not-found response contract.
- * @returns Authorized active agency ownership.
- */
 export const authorizeActiveAgencyCostCategory = async (
   event: H3Event,
   id: string,
@@ -145,15 +112,6 @@ export const authorizeActiveAgencyCostCategory = async (
   )
 }
 
-/**
- * Authorizes and resolves an active agency line item without an existence oracle.
- *
- * @param event - Current protected route event.
- * @param id - Requested line-item identifier.
- * @param action - Agency action required for the line item.
- * @param missing - Route-specific not-found response contract.
- * @returns Authorized active line-item ownership chain.
- */
 export const authorizeActiveAgencyLineItem = async (
   event: H3Event,
   id: string,
@@ -169,25 +127,10 @@ export const authorizeActiveAgencyLineItem = async (
   )
 }
 
-/**
- * Ensures the request has a valid agency authentication context.
- *
- * @param event - The H3 event.
- * @returns The agency authentication context.
- */
 export const requireAgencyAuth = async (event: H3Event): Promise<AgencyAuthContext> => {
   return await requireAuthContext(event)
 }
 
-/**
- * Asserts that the current user is authorized to perform an action on a subject.
- *
- * @param event - The H3 event.
- * @param subject - The subject to check authorization for.
- * @param action - The action to check authorization for.
- * @param scope - The scope of the action.
- * @returns The agency authentication context if authorized.
- */
 export const assertAuthorize = async (
   event: H3Event,
   subject: 'agency' | 'user' | 'role' | 'transfer_payment',
@@ -197,67 +140,26 @@ export const assertAuthorize = async (
   return await authorize(event, subject, action, scope)
 }
 
-/**
- * Asserts that the current user can read a specific agency.
- *
- * @param event - The H3 event.
- * @param agencyId - The ID of the agency to read.
- * @returns The agency authentication context if authorized.
- */
 export const assertCanReadAgency = async (event: H3Event, agencyId: string): Promise<AgencyAuthContext> => {
   return assertAuthorize(event, 'agency', 'read', { type: 'agency', agencyId })
 }
 
-/**
- * Asserts that the current user can update a specific agency.
- *
- * @param event - The H3 event.
- * @param agencyId - The ID of the agency to update.
- * @returns The agency authentication context if authorized.
- */
 export const assertCanUpdateAgency = async (event: H3Event, agencyId: string): Promise<AgencyAuthContext> => {
   return assertAuthorize(event, 'agency', 'update', { type: 'agency', agencyId })
 }
 
-/**
- * Asserts that the current user can create an agency.
- *
- * @param event - The H3 event.
- * @returns The agency authentication context if authorized.
- */
 export const assertCanCreateAgency = async (event: H3Event): Promise<AgencyAuthContext> => {
   return assertAuthorize(event, 'agency', 'create', { type: 'global' })
 }
 
-/**
- * Asserts that the current user can view a specific agency (alias for read).
- *
- * @param event - The H3 event.
- * @param agencyId - The ID of the agency to view.
- * @returns The agency authentication context if authorized.
- */
 export const assertCanViewAgency = async (event: H3Event, agencyId: string): Promise<AgencyAuthContext> => {
   return assertCanReadAgency(event, agencyId)
 }
 
-/**
- * Asserts that the current user can manage a specific agency (alias for update).
- *
- * @param event - The H3 event.
- * @param agencyId - The ID of the agency to manage.
- * @returns The agency authentication context if authorized.
- */
 export const assertCanManageAgency = async (event: H3Event, agencyId: string): Promise<AgencyAuthContext> => {
   return assertCanUpdateAgency(event, agencyId)
 }
 
-/**
- * Asserts that an agency profile is active (not deleted) and exists.
- *
- * @param event - The H3 event.
- * @param agencyId - The ID of the agency to check.
- * @throws NotFoundError if the agency does not exist or is deleted.
- */
 export const assertActiveAgencyProfile = async (event: H3Event, agencyId: string): Promise<void> => {
   if (!isDatabaseId(agencyId)) {
     await notFound(event, 'AGENCY_NOT_FOUND', 'apiErrors.agency.not_found')
@@ -276,18 +178,6 @@ export const assertActiveAgencyProfile = async (event: H3Event, agencyId: string
   }
 }
 
-/**
- * Runs an agency-scoped read against locked parent state and fresh authorization.
- *
- * Fresh authorization rows are locked before the agency row to preserve the
- * global mutation lock order. `FOR SHARE` blocks the agency soft-delete update
- * while allowing concurrent readers.
- *
- * @param event - The H3 event.
- * @param agencyId - Agency that owns the records being read.
- * @param read - Read operation executed with the transaction database.
- * @returns The read operation result.
- */
 export const withActiveAgencyReadTransaction = async <T>(
   event: H3Event,
   agencyId: string,
@@ -322,15 +212,6 @@ export const withActiveAgencyReadTransaction = async <T>(
   })
 }
 
-/**
- * Runs an agency-scoped mutation while holding the active parent row lock.
- *
- * @param event - The H3 event.
- * @param agencyId - Agency that owns the record being mutated.
- * @param mutate - Mutation executed after the parent and fresh authorization are locked.
- * @param action - Fresh Agency authorization action required inside the transaction.
- * @returns The mutation result.
- */
 export const withActiveAgencyMutationTransaction = async <T>(
   event: H3Event,
   agencyId: string,
@@ -370,19 +251,6 @@ export const withActiveAgencyMutationTransaction = async <T>(
   }
 }
 
-/**
- * Runs a cost-category-scoped read against its locked active ownership chain.
- *
- * Fresh authorization rows are locked before the agency and category rows.
- * Parent-first share locks prevent an agency/category soft delete or category
- * reparent from racing the nested line-item query.
- *
- * @param event - The H3 event.
- * @param agencyId - Initially resolved owning agency identifier.
- * @param costCategoryId - Cost category whose line items are being read.
- * @param read - Read operation executed with the transaction database.
- * @returns The read operation result.
- */
 export const withActiveAgencyCostCategoryReadTransaction = async <T>(
   event: H3Event,
   agencyId: string,
@@ -426,15 +294,6 @@ export const withActiveAgencyCostCategoryReadTransaction = async <T>(
   })
 }
 
-/**
- * Runs a cost-category mutation against its locked active ownership chain.
- *
- * @param event - The H3 event.
- * @param agencyId - Initially resolved owning agency identifier.
- * @param costCategoryId - Cost category that owns the record being created.
- * @param mutate - Mutation executed after parent locks and fresh authorization.
- * @returns The mutation result.
- */
 export const withActiveAgencyCostCategoryMutationTransaction = async <T>(
   event: H3Event,
   agencyId: string,
@@ -477,21 +336,6 @@ export const withActiveAgencyCostCategoryMutationTransaction = async <T>(
   })
 }
 
-/**
- * Retrieves the IDs of agencies viewable by the current user.
- *
- * @remarks
- * Users with global agency read grants can access all agencies. In that case,
- * `agencyIds` is returned empty and callers should treat that as unscoped access.
- *
- * @param event - The H3 event.
- * @returns Authorization summary containing global access and scoped agency IDs.
- *
- * @example
- * ```typescript
- * const { hasGlobalAccess, agencyIds } = await getViewableAgencyIds(event)
- * ```
- */
 export const getViewableAgencyIds = async (
   event: H3Event
 ): Promise<{ hasGlobalAccess: boolean; agencyIds: string[] }> => {
@@ -503,15 +347,6 @@ export const getViewableAgencyIds = async (
   return { hasGlobalAccess: false, agencyIds: result.agencyIds ?? [] }
 }
 
-/**
- * Resolves an agency ID by querying a specific column in a table.
- *
- * @param tableName - The name of the database table to query.
- * @param id - The unique identifier of the row.
- * @param agencyColumn - The name of the column containing the agency ID.
- * @param db - The Kysely database instance.
- * @returns A promise that resolves to the agency ID string, or null if not found.
- */
 const resolveAgencyIdFromColumn = async (
   tableName: keyof Database,
   id: string,
@@ -530,12 +365,6 @@ const resolveAgencyIdFromColumn = async (
   return value ? String(value) : null
 }
 
-/**
- * Resolves an agency ID from a database query promise.
- *
- * @param query - A promise representing the database query for the agency ID.
- * @returns A promise that resolves to the agency ID string, or null if not found.
- */
 const resolveAgencyIdFromJoin = async (
   query: Promise<{ agency_id?: unknown } | undefined>
 ): Promise<string | null> => {
@@ -544,13 +373,6 @@ const resolveAgencyIdFromJoin = async (
   return String(row.agency_id)
 }
 
-/**
- * Resolves the agency ID from a cost category ID.
- *
- * @param costCategoryId - The ID of the cost category.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromCostCategoryId = async (
   costCategoryId: string,
   db: Kysely<Database>
@@ -567,13 +389,6 @@ export const resolveAgencyIdFromCostCategoryId = async (
   )
 }
 
-/**
- * Resolves the agency ID from a line item ID.
- *
- * @param lineItemId - The ID of the line item.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromLineItemId = async (
   lineItemId: string,
   db: Kysely<Database>
@@ -583,13 +398,6 @@ export const resolveAgencyIdFromLineItemId = async (
   return context.agencyId
 }
 
-/**
- * Resolves an active line item's active category and agency ownership chain.
- *
- * @param lineItemId - The ID of the line item.
- * @param db - The database instance.
- * @returns The resolved ownership context or null.
- */
 export const resolveAgencyLineItemContext = async (
   lineItemId: string,
   db: Kysely<Database>
@@ -619,14 +427,6 @@ export const resolveAgencyLineItemContext = async (
   }
 }
 
-/**
- * Resolves the agency ID from a subentity ID.
- *
- * @param tableName - The name of the subentity table.
- * @param id - The ID of the subentity.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromSubentityId = async (
   tableName: AgencySubentityTable,
   id: string,
@@ -645,20 +445,6 @@ export const resolveAgencyIdFromSubentityId = async (
   return agency ? agencyId : null
 }
 
-/**
- * Locks an active agency and one of its active direct children before soft deletion.
- *
- * Rechecking the child's agency foreign key while taking the row lock prevents
- * a stale authorization scope from deleting a child that was concurrently moved.
- *
- * @param event - The H3 event.
- * @param trx - Active deletion transaction.
- * @param tableName - Direct agency child table to update.
- * @param id - Child identifier.
- * @param agencyId - Freshly authorized owning agency identifier.
- * @param beforeDelete - Optional integrity guard executed after parent/child locks and fresh authorization.
- * @returns Whether one active child was soft-deleted.
- */
 export const softDeleteActiveAgencySubentity = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -709,15 +495,6 @@ export const softDeleteActiveAgencySubentity = async (
   return Boolean(deleted)
 }
 
-/**
- * Soft-deletes an active cost category through a locked ownership chain.
- *
- * @param event - The H3 event.
- * @param trx - Active deletion transaction.
- * @param id - Cost category identifier.
- * @param agencyId - Initially authorized owning agency identifier.
- * @returns Whether one active category was soft-deleted.
- */
 export const softDeleteActiveAgencyCostCategory = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -766,15 +543,6 @@ export const softDeleteActiveAgencyCostCategory = async (
   return Boolean(deleted)
 }
 
-/**
- * Soft-deletes an active cost-category line item through its locked ownership chain.
- *
- * @param event - The H3 event.
- * @param trx - Active deletion transaction.
- * @param id - Line-item identifier.
- * @param context - Initially resolved active ownership context.
- * @returns Whether one active line item was soft-deleted.
- */
 export const softDeleteActiveAgencyLineItem = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -830,13 +598,6 @@ export const softDeleteActiveAgencyLineItem = async (
   return Boolean(deleted)
 }
 
-/**
- * Resolves the agency ID from a transfer payment profile ID.
- *
- * @param profileId - The ID of the transfer payment profile.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromTransferPaymentProfileId = async (
   profileId: string,
   db: Kysely<Database>
@@ -844,13 +605,6 @@ export const resolveAgencyIdFromTransferPaymentProfileId = async (
   return resolveAgencyIdFromColumn('Transfer_Payment_Profile', profileId, 'egcs_tp_agency', db)
 }
 
-/**
- * Resolves the agency ID from a transfer payment stream ID.
- *
- * @param streamId - The ID of the transfer payment stream.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromTransferPaymentStreamId = async (
   streamId: string,
   db: Kysely<Database>
@@ -871,13 +625,6 @@ export const resolveAgencyIdFromTransferPaymentStreamId = async (
   )
 }
 
-/**
- * Resolves the agency ID from a transfer payment outcome ID.
- *
- * @param outcomeId - The ID of the transfer payment outcome.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromTransferPaymentOutcomeId = async (
   outcomeId: string,
   db: Kysely<Database>
@@ -898,13 +645,6 @@ export const resolveAgencyIdFromTransferPaymentOutcomeId = async (
   )
 }
 
-/**
- * Resolves the agency ID from a transfer payment budget ID.
- *
- * @param budgetId - The ID of the transfer payment budget.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromTransferPaymentBudgetId = async (
   budgetId: string,
   db: Kysely<Database>
@@ -925,13 +665,6 @@ export const resolveAgencyIdFromTransferPaymentBudgetId = async (
   )
 }
 
-/**
- * Resolves the agency ID from a transfer payment stream budget ID.
- *
- * @param streamBudgetId - The ID of the transfer payment stream budget.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromTransferPaymentStreamBudgetId = async (
   streamBudgetId: string,
   db: Kysely<Database>
@@ -958,13 +691,6 @@ export const resolveAgencyIdFromTransferPaymentStreamBudgetId = async (
   )
 }
 
-/**
- * Resolves the agency ID from a transfer payment eligible recipient ID.
- *
- * @param eligibleRecipientId - The ID of the eligible recipient.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromTransferPaymentEligibleRecipientId = async (
   eligibleRecipientId: string,
   db: Kysely<Database>
@@ -991,13 +717,6 @@ export const resolveAgencyIdFromTransferPaymentEligibleRecipientId = async (
   )
 }
 
-/**
- * Resolves the agency ID from a transfer payment cost category line item ID.
- *
- * @param lineItemId - The ID of the cost category line item.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromTransferPaymentCostCategoryLineItemId = async (
   lineItemId: string,
   db: Kysely<Database>
@@ -1024,13 +743,6 @@ export const resolveAgencyIdFromTransferPaymentCostCategoryLineItemId = async (
   )
 }
 
-/**
- * Resolves the agency ID from a transfer payment performance indicator ID.
- *
- * @param indicatorId - The ID of the performance indicator.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromTransferPaymentPerformanceIndicatorId = async (
   indicatorId: string,
   db: Kysely<Database>
@@ -1057,13 +769,6 @@ export const resolveAgencyIdFromTransferPaymentPerformanceIndicatorId = async (
   )
 }
 
-/**
- * Resolves the agency ID from a transfer payment monitor type ID.
- *
- * @param monitorTypeId - The ID of the monitor type.
- * @param db - The database instance.
- * @returns The resolved agency ID or null.
- */
 export const resolveAgencyIdFromTransferPaymentMonitorTypeId = async (
   monitorTypeId: string,
   db: Kysely<Database>

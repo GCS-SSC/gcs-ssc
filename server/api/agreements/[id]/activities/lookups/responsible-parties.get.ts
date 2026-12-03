@@ -17,12 +17,6 @@ const QuerySchema = PaginationSchema.extend({
   ]).optional()
 })
 
-/**
- * Normalizes optional selected lookup ids for hydration queries.
- *
- * @param value - One selected id or the repeated-query id list.
- * @returns Selected ids as an array.
- */
 const normalizeQueryIds = (value?: string | string[]) => {
   if (!value) {
     return []

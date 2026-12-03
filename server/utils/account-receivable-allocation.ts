@@ -1,5 +1,4 @@
 import { compareMoney, minMoney, subtractMoney, zeroMoney } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc -- Extension accounting choices retain the host's source and paid-capacity evidence. */
 import { sql, type Transaction } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'
 import type { AgreementCodingAllocation } from './agreement-coding-allocator'

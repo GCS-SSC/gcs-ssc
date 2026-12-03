@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc */
 import { watch } from 'vue'
 import { useModalSession } from '~/composables/useModalSession'
 import { useFormSession } from '~/composables/useFormSession'

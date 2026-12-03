@@ -3,7 +3,6 @@ import { useActionContext } from '~/composables/useActionContext'
 import { useFormSession } from '~/composables/useFormSession'
 import { useModalSession } from '~/composables/useModalSession'
 import { throwFetchResponseError } from '~/utils/fetch-error'
-/* eslint-disable jsdoc/require-jsdoc -- component-local callbacks are self-descriptive */
 import { getClientRequestUrl } from '~/utils/client-request-url'
 import { computed, onBeforeUnmount, watch } from 'vue'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'

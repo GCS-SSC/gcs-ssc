@@ -8,22 +8,10 @@ type SourceEntryState =
   | { kind: 'disabled' | 'closed' | 'open' | 'disposed' }
   | { kind: 'starting'; request: symbol; modal: 'closed' | 'open' }
 
-/**
- * Loads an independently authorized AR starting context for one Claim or advance.
- * @param agreementId Owning Agreement identity.
- * @param kind Eligible source family.
- * @param sourceId Claim or advance Payment identity.
- * @param enabled Authoritative Agreement context capability to create an AR from this source.
- * @returns Authorized source initialization, refresh, modal state and detail navigation.
- */
 export const useAccountReceivableSourceEntry = (agreementId: string, kind: 'claim' | 'advance', sourceId: string, enabled: MaybeRefOrGetter<boolean>) => {
   const state = shallowRef<SourceEntryState>({ kind: 'disabled' })
   const open = computed({
     get: () => state.value.kind === 'open' || (state.value.kind === 'starting' && state.value.modal === 'open'),
-    /**
-     * Applies modal binding updates without reviving inactive contexts.
-     * @param value Whether the modal is open.
-     */
     set: (value: boolean) => {
       if (state.value.kind === 'disabled' || state.value.kind === 'disposed') return
       if (state.value.kind === 'starting') state.value = { ...state.value, modal: value ? 'open' : 'closed' }
@@ -54,7 +42,6 @@ export const useAccountReceivableSourceEntry = (agreementId: string, kind: 'clai
     state.value = { kind: 'disposed' }
     lastSuccessfulEntry.value = null
   })
-  /** Refreshes eligibility before opening the source-bound create modal. */
   const start = async () => {
     if (state.value.kind !== 'closed' && state.value.kind !== 'open') return
     if (!canCreate.value) return

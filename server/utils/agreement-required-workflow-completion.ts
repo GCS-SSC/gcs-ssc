@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Required-workflow Completion adapters share one host-owned transaction path. */
 import type { H3Event } from 'h3'
 import { resolveCurrentCommonUser } from './additional-reviewer-runtime'
 import { resolveAgreementScopeContext } from './agreement'

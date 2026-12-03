@@ -33,7 +33,6 @@ watch(() => actionContext.version.value, modal.close, { flush: 'sync' })
 const form = useFormSession({
   owner: modal,
   action: { kind: 'remote', context: () => actionContext },
-  /** Submits the validated selection for the current modal opening. */
   submit: async () => {
     const operation = actionContext.capture()
     const session = modal.captureSession()

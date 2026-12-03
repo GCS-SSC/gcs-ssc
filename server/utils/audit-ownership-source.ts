@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Raw connection reads are deliberately outside recursive audit capture. */
 import { CompiledQuery, type DatabaseConnection } from 'kysely'
 import { AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from '../database/audit-ownership-registry'
 import type { AuditCreationOwner } from './audit-context'
@@ -20,7 +19,6 @@ export const AUDIT_EFFECTIVE_REGISTRY_SQL = `
       WHERE NOT rules ? leaf AND rules ? (n.nspname || '.' || c.relname) ORDER BY leaf, depth
   ) SELECT rules || coalesce((SELECT jsonb_object_agg(leaf,rule) FROM inherited),'{}'::jsonb) AS registry FROM registry`
 
-/** One source per statement, using its raw connection and a shared actor-role snapshot. */
 export const auditOwnershipSource = (connection: DatabaseConnection, actorUserId: string | null, registry: Readonly<Record<string, AuditOwnershipRule>> = AUDIT_TABLE_OWNERSHIP, creationOwner?: AuditCreationOwner): AuditOwnershipSource => {
   let effectiveRegistry = registry
   let registrySnapshot: Promise<Readonly<Record<string, AuditOwnershipRule>>> | undefined
@@ -33,7 +31,6 @@ export const auditOwnershipSource = (connection: DatabaseConnection, actorUserId
   let actorSnapshot: Promise<readonly string[] | null> | undefined
   const readActorAgencies = async (): Promise<readonly string[] | null> => {
     if (!actorUserId) return null
-    // Agency-scoped means no active program narrowing. A global role is not an agency grant.
     const result = await connection.executeQuery<{ agency_id: string }>(CompiledQuery.raw(`
       SELECT DISTINCT r.agency_id::text AS agency_id
       FROM public.user_role_assignment a

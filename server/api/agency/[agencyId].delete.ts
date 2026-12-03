@@ -18,19 +18,12 @@ type AgencyGrantGraph = {
   userIds: string[]
 }
 
-/** Internal retry signal when the agency grant graph changes before its parent lock is acquired. */
 class AgencyGrantGraphChanged extends Error {}
 
 const sortIds = (ids: string[]) => [...new Set(ids)].sort((left, right) =>
   left.localeCompare(right, 'en', { numeric: true })
 )
 
-/**
- * Soft-deletes agency-owned roles and all active role link rows.
- *
- * @param trx - Active agency-deletion transaction.
- * @param roleIds - Ordered identifiers of roles owned by the agency.
- */
 const softDeleteAgencyRoles = async (trx: Transaction<Database>, roleIds: string[]): Promise<void> => {
   if (roleIds.length === 0) {
     return
@@ -62,13 +55,6 @@ const softDeleteAgencyRoles = async (trx: Transaction<Database>, roleIds: string
     .execute()
 }
 
-/**
- * Resolves the roles and users whose active grants are owned by an agency.
- *
- * @param trx - Active agency-deletion transaction.
- * @param agencyId - Agency whose grant graph will be mutated.
- * @returns Ordered role and user identifier sets.
- */
 const resolveAgencyGrantGraph = async (
   trx: Kysely<Database>,
   agencyId: string
@@ -100,12 +86,6 @@ const agencyGrantGraphsMatch = (left: AgencyGrantGraph, right: AgencyGrantGraph)
   && left.cleanupRoleIds.join('\u0000') === right.cleanupRoleIds.join('\u0000')
   && left.userIds.join('\u0000') === right.userIds.join('\u0000')
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const id = getRouterParam(event, 'agencyId')
@@ -123,7 +103,6 @@ export default defineEventHandler(async event => {
     const expectedGrantGraph = await resolveAgencyGrantGraph(db, id)
     try {
       updatedRows = await db.transaction().execute(async trx => {
-        // Acquire the complete affected authorization graph before extension and parent rows.
         const authContext = await requireFreshAuthContext(event, trx, {
           lockRoleIds: expectedGrantGraph.cleanupRoleIds,
           lockUserIds: expectedGrantGraph.userIds

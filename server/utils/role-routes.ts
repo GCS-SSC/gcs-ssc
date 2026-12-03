@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Role mutation helpers are covered by focused unit and PostgreSQL tests. */
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -23,7 +22,6 @@ interface ResolvedRoleScopeInput {
   roleScopeType: RoleScopeType
 }
 
-/** Returns active transfer payment scope IDs in lock-compatible order. */
 export const getActiveRoleTransferPaymentIds = async (
   db: Kysely<Database>,
   roleId: string
@@ -55,7 +53,6 @@ const routeNotFound = async (
   return await notFound(event, code, key)
 }
 
-/** Deduplicates role permissions by subject. */
 export const normalizeRolePermissions = (permissions: RoleInput['permissions'] | undefined) => {
   if (!Array.isArray(permissions)) {
     return []
@@ -72,7 +69,6 @@ export const normalizeRolePermissions = (permissions: RoleInput['permissions'] |
   })
 }
 
-/** Converts, filters, and deduplicates transfer payment scope identifiers. */
 export const normalizeRoleTransferPaymentIds = (transferPaymentIds: RoleInput['transfer_payment_ids'] | undefined) => {
   if (!Array.isArray(transferPaymentIds)) {
     return []
@@ -81,7 +77,6 @@ export const normalizeRoleTransferPaymentIds = (transferPaymentIds: RoleInput['t
   return [...new Set(transferPaymentIds.map(value => String(value)))]
 }
 
-/** Derives the effective role scope type and normalized transfer payment ids. */
 export const resolveRoleScopeInput = (
   agencyId: string | null | undefined,
   transferPaymentIds: string[]
@@ -95,7 +90,6 @@ export const resolveRoleScopeInput = (
   }
 }
 
-/** Rejects permissions that are incompatible with the role's scope type. */
 export const rejectInvalidRoleScopePermissions = async (
   event: H3Event,
   permissions: RolePermission[],
@@ -112,13 +106,6 @@ export const rejectInvalidRoleScopePermissions = async (
   return null
 }
 
-/**
- * Applies one idempotent role-permission replacement inside the caller's locked transaction.
- * @param db Transaction database holding the role lock.
- * @param roleId Role receiving the ability delta.
- * @param subject Canonical permission subject.
- * @param permission Replacement permission, or null to remove it.
- */
 export const setRolePermission = async (
   db: Kysely<Database>,
   roleId: string,
@@ -140,7 +127,6 @@ export const setRolePermission = async (
   }).execute()
 }
 
-/** Ensures scoped transfer payments belong to the role's agency and match its scope type. */
 export const validateRoleTransferPaymentScope = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -192,7 +178,6 @@ export const validateRoleTransferPaymentScope = async (
   return null
 }
 
-/** Locks the parent rows used by a role mutation in deterministic order. */
 export const lockRoleParentRows = async (
   db: Kysely<Database>,
   { agencyId, transferPaymentIds }: RoleParentLock
@@ -220,7 +205,6 @@ export const lockRoleParentRows = async (
   }
 }
 
-/** Soft-deletes roles and all active role-owned link rows. */
 export const softDeleteRoles = async (
   db: Kysely<Database>,
   roleIds: string[]

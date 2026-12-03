@@ -85,20 +85,11 @@ const isCurrentContext = (generation: number) => !disposed && generation === con
 const persistedStream: Ref<TransferPaymentStreamRow | null> = ref(null)
 const persistedProgramId: Ref<string | null> = ref(null)
 const streamModal = useCrudModal<TransferPaymentStreamRow, Partial<TransferPaymentStreamItem>>({
-  /**
-   * Starts a new draft without a saved parent reference.
-   * @returns Default flags for a new Stream.
-   */
   createState: () => {
     persistedStream.value = null
     persistedProgramId.value = null
     return { egcs_tp_allowsfurtherdistribution: false, egcs_tp_active: false }
   },
-  /**
-   * Captures the saved parent independently of the editable draft.
-   * @param stream - Saved row whose parent label belongs to this edit session.
-   * @returns A separate editable Stream draft.
-   */
   updateState: stream => {
     persistedStream.value = { ...stream }
     persistedProgramId.value = programId
@@ -117,7 +108,6 @@ const selectedStream: Ref<Partial<TransferPaymentStreamItem> | null> = streamMod
 const openCreateStream = () => {
   if (!disposed && canUpdateChild) streamModal.openCreate()
 }
-/** @param stream - Current table row to edit. */
 const openUpdateStream = (stream: TransferPaymentStreamRow) => {
   if (disposed || !canUpdateChild) return
   const current = streams.value.find(row => String(row.id) === String(stream.id))
@@ -126,11 +116,6 @@ const openUpdateStream = (stream: TransferPaymentStreamRow) => {
 const streamPending = useCrudModalPending(streamModal.captureSession)
 const isSavingStream = streamPending.isPending
 
-/**
- * Saves the currently selected stream record.
- * Performs a PATCH if the record has an ID (update), or a POST if it doesn't (new).
- * Corrects the parent stream reference, closes the modal, refreshes data, and provides success feedback.
- */
 const saveStream = async () => {
   if (disposed || !selectedStream.value || !canUpdateChild) return
   const operation = profileContext.capture()
@@ -181,13 +166,6 @@ const saveStream = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific stream record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes the stream dataset and provides feedback on successful removal.
- *
- * @param {TransferPaymentStreamRow} stream - The stream record to be deleted.
- */
 const deleteStream = async (stream: TransferPaymentStreamRow) => {
   if (disposed || !canDeleteChild) return
   const operation = deleteContext.capture()

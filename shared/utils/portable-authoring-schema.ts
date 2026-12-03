@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- portable schema declarations describe the interchange format. */
 import { z } from 'zod'
 import { AgencyProfileSchema } from '../types/schemas/agency'
 import { AgencyReviewSchemaCreateSchema, CommonRecommendationSchemaCreateSchema } from '../types/schemas/admin-common'
@@ -46,7 +45,6 @@ const AssessmentPayload = ReviewAuthoringCreateSchema.omit({
   egcs_cn_assessmentschema: AssessmentDefinitionSchema
 })
 
-// Resolve missing assignee references before enforcing the create invariant.
 const ApprovalPayload = ApprovalTemplateCreateSchema.safeExtend({ steps: z.array(ApprovalTemplateStepBaseSchema) })
 const envelope = <Kind extends PortableAuthoringKind, Payload extends z.ZodType>(kind: Kind, payload: Payload) => z.strictObject({
   version: z.literal(1),

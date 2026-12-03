@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param -- Page-local request and modal callbacks are covered by focused request tests. */
 import { onScopeDispose } from 'vue'
 import { useActionContext } from '~/composables/useActionContext'
 import type { ComputedRef, Ref } from 'vue'
@@ -152,7 +151,6 @@ const openCreateModal = () => {
   isModalOpen.value = true
 }
 
-/** Opens an authorized role as isolated modal state. */
 const openUpdateModal = (role: RoleRow) => {
   const listedRole = findListedRole(role.id)
   if (
@@ -176,7 +174,6 @@ const openUpdateModal = (role: RoleRow) => {
   isModalOpen.value = true
 }
 
-/** Persists canonical role fields after rechecking the selected scope. */
 const saveRole = async () => {
   const item = selectedRole.value
   if (!isPageActive() || !item || isMutationPending.value) return
@@ -213,7 +210,6 @@ const saveRole = async () => {
   }
 }
 
-/** Deletes an authorized role and reconciles local list state. */
 const deleteRole = async (role: RoleRow) => {
   const listedRole = findListedRole(role.id)
   if (

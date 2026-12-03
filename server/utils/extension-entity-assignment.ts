@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- host-side extension roster bridge is exercised through assignment routes */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { AuthorizationResourceOwner } from '@gcs-ssc/authorization'

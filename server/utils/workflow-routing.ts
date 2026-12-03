@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Coordinates capture, pure evaluation and locked route validation before runtime creation. */
 import { createHash } from 'node:crypto'
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -29,7 +28,6 @@ export const captureWorkflowRouting = async (
   } catch (error) {
     throw new WorkflowRouteValidationError(error instanceof Error ? error.message : 'Invalid workflow route', { cause: error })
   }
-  // Preserve the version-2 serialization order and hash contract of retained evidence.
   const evidence = { version: 2 as const, agreementId: snapshot.agreementId, values: snapshot.values, decisions, fields: snapshot.fields,
     ...(snapshot.profile ? { profile: snapshot.profile, relationships: snapshot.relationships } : {}) }
   return { ...evidence, hash: createHash('sha256').update(JSON.stringify(evidence)).digest('hex') }

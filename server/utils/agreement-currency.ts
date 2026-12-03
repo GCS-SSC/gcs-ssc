@@ -4,12 +4,6 @@ import type { Currency_Codes, Database } from '~~/shared/types/database'
 import { badRequest, notFound } from './api-errors'
 import { parseMoney, type Money } from '~~/shared/utils/money'
 
-/**
- * Reads the immutable denomination of the owning live Agreement.
- * @param db - Caller-owned authorized snapshot or locked transaction.
- * @param agreementId - Owning Agreement identifier.
- * @returns The native denomination, or null when the Agreement is unavailable.
- */
 export const resolveAgreementCurrency = async (
   db: Kysely<Database> | Transaction<Database>, agreementId: string
 ): Promise<Currency_Codes | null> => {
@@ -18,14 +12,6 @@ export const resolveAgreementCurrency = async (
   return agreement?.egcs_fc_currency ?? null
 }
 
-/**
- * Validates a financial selection against its owning Agreement denomination.
- * @param event - Fresh authorized request.
- * @param db - Caller-owned authorized snapshot or locked transaction.
- * @param agreementId - Owning Agreement identifier.
- * @param requestedCurrency - Requested native denomination.
- * @returns The owning denomination after validation.
- */
 export const assertAgreementCurrency = async (
   event: H3Event, db: Kysely<Database> | Transaction<Database>, agreementId: string, requestedCurrency?: string
 ): Promise<Currency_Codes> => {
@@ -35,12 +21,6 @@ export const assertAgreementCurrency = async (
   return currency
 }
 
-/**
- * Rejects money denominated outside the freshly resolved financial owner.
- * @param event - Authorized request used for localized validation.
- * @param currency - Immutable denomination read inside the owning transaction.
- * @param values - Validated request amounts, including inherited child fields.
- */
 export const assertCurrencyMoneyValues = async (
   event: H3Event, currency: string, values: Iterable<Money>
 ): Promise<void> => {

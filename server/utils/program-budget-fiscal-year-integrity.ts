@@ -1,14 +1,6 @@
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 
-/**
- * Checks business-year references while the caller holds the Program Budget row lock.
- *
- * @param trx - The authorized Program write transaction.
- * @param budgetId - The locked Program Budget identity.
- * @param fiscalYearId - Its persisted fiscal year before reassignment.
- * @returns Whether a live chart link or Agreement budget depends on that year.
- */
 export const isProgramBudgetFiscalYearInUse = async (
   trx: Transaction<Database>,
   budgetId: string,
@@ -33,8 +25,6 @@ export const isProgramBudgetFiscalYearInUse = async (
     .executeTakeFirst()
   if (chartLink) return true
 
-  // Current years and open amendment snapshots can receive new lines. Closed
-  // historical snapshots alone are not a live funding dependency.
   const reference = await trx.selectFrom('Funding_Case_Agreement_Budget_Fiscal_Year')
     .innerJoin('Funding_Case_Agreement_Profile', 'Funding_Case_Agreement_Profile.id', 'Funding_Case_Agreement_Budget_Fiscal_Year.egcs_fc_fundingagreement')
     .innerJoin('Funding_Case_Agreement_Budget_Version', 'Funding_Case_Agreement_Budget_Version.id', 'Funding_Case_Agreement_Budget_Fiscal_Year.egcs_fc_budgetversion')

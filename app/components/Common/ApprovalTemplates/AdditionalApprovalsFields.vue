@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- concise editor mutations are local to this configuration form */
 import type { AdditionalApprovalCertification } from '~~/shared/types/schemas'
 import { createAdditionalApprovalCertificationEditor } from '~/utils/approval-template-editor-additional-certifications'
 

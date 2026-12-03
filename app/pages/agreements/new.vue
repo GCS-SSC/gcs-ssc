@@ -35,11 +35,6 @@ const {
   getConfirmations: getSimilarityConfirmations
 } = useAgreementSimilarityConfirmation()
 
-/**
- * Reads the optional proponent id supplied by proponent-scoped agreement creation.
- *
- * @returns Applicant recipient ids to seed into the create form.
- */
 const getInitialApplicantRecipientIds = () => {
   const value = route.query.applicant_recipient_id
 
@@ -55,11 +50,6 @@ const getInitialApplicantRecipientIds = () => {
   return []
 }
 
-/**
- * Creates the initial agreement form state.
- *
- * @returns Default agreement create form values.
- */
 const createForm = (): FundingCaseAgreementProfileForm => ({
   egcs_fc_currency: 'cad',
   egcs_fc_furtherdistribution: false,
@@ -84,7 +74,6 @@ const numberMode: Ref<'manual' | 'generated' | null> = ref(null)
 const financialNumberPolicy: Ref<AgreementFinancialNumberPolicy | undefined> = ref()
 const numberModeFailed: Ref<boolean> = ref(false)
 let numberModeGeneration = 0
-/** Refreshes presentation only; the create transaction resolves the authoritative mode again. */
 const loadNumberMode = async () => {
   const generation = ++numberModeGeneration
   numberMode.value = null
@@ -118,9 +107,6 @@ const breadcrumbItems = computed(() => [
   { label: t('agreement.create_title') }
 ])
 
-/**
- * Creates a new agreement profile and redirects to the detail page.
- */
 const submit = async () => {
   if (!form.value || isSaving.value || !numberMode.value) {
     return
@@ -180,16 +166,12 @@ const submit = async () => {
   })
 }
 
-/** Confirms the visible fingerprints and retries the complete preview-and-create path. */
 const confirmSimilarityAndSubmit = async () => {
   if (isSaving.value) return
   confirmSimilarityWarnings()
   await submit()
 }
 
-/**
- * Returns to the agreement list page without saving.
- */
 const cancel = async () => {
   const applicantRecipientId = getInitialApplicantRecipientIds()[0]
   if (applicantRecipientId) {

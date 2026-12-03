@@ -68,8 +68,6 @@ export default defineEventHandler(async event => {
         })
       }
 
-      // Compare under the existing physical-row lock using PostgreSQL column
-      // types, preserving exact bigint text and avoiding false shared-row edits.
       const hasAddressChanges = Boolean(await trx.selectFrom('Common_Address')
         .select('id')
         .where('id', '=', existing.egcs_ar_address)

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- local callbacks implement the documented confirmation lifetime. */
 import { getCurrentScope, onScopeDispose, shallowRef, watch } from 'vue'
 import type { CapturedActionContext } from '~/composables/useActionContext'
 import { throwFetchResponseError } from '~/utils/fetch-error'
@@ -19,21 +18,6 @@ export type DeleteConfirmationOptions<Row> = Partial<ConfirmDialogOptions> & Del
   confirm?: () => Promise<boolean | undefined>
 }
 
-/**
- * Creates a helper that confirms and executes DELETE requests.
- *
- * @remarks
- * Dispatch requires the captured operation and a per-request latched eligibility guard.
- * Captured context owns settlement after its own row is deleted.
- *
- * @returns Delete request helper.
- *
- * @example
- * ```typescript
- * const { confirmDeleteRequest } = useConfirmDeleteRequest()
- * await confirmDeleteRequest('/api/resource/1', { operation, target })
- * ```
- */
 export const useConfirmDeleteRequest = () => {
   const confirmDelete = useDeleteConfirm()
   let lifetime: 'active' | 'disposed' = 'active'
@@ -52,13 +36,6 @@ export const useConfirmDeleteRequest = () => {
     })
   }
 
-  /**
-   * Confirms and executes a DELETE request to a specific URL.
-   *
-   * @param url - The URL to send the DELETE request to.
-   * @param options - Optional configuration for the confirmation dialog.
-   * @returns Promise resolving to true if the deletion was confirmed and completed, false otherwise.
-   */
   const confirmDeleteRequest = async <Row>(url: string, options: DeleteConfirmationOptions<Row>): Promise<boolean> => {
     const { shouldProceed, confirm, operation, target, ...dialogOptions } = options
     if (lifetime !== 'active' || !operation?.canDispatch()) return false
@@ -98,7 +75,6 @@ export const useConfirmDeleteRequest = () => {
     const canDispatch = () => lifetime === 'active'
       && operation.canDispatch()
       && hasAdmission()
-    // An admitted DELETE may remove its own row; only the captured context owns settlement.
     const isCurrent = () => lifetime === 'active'
       && operation.isCurrent()
     let dispatched = false

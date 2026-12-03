@@ -14,7 +14,6 @@ const directCurrency = (column: string) => `SELECT $1->>'${column}'`
 const inheritedCurrency = (table: string, foreignKey: string, column = 'egcs_fc_currency') =>
   `SELECT ${column}::text FROM "${table}" WHERE id = ($1->>'${foreignKey}')::bigint`
 
-/** Complete persisted-money inventory; the same declarations install guards and validate restored seeds. */
 export const monetaryTables: readonly MonetaryTable[] = [
   { subject: 'transfer-payment', table: 'Transfer_Payment_Fiscal_Year_Budget', columns: ['egcs_tp_totalbudget'], currency: directCurrency('egcs_tp_currency') },
   { subject: 'transfer-payment', table: 'Transfer_Payment_Stream_Budget', columns: ['egcs_tp_totalbudget'], currency: inheritedCurrency('Transfer_Payment_Fiscal_Year_Budget', 'egcs_tp_transferpaymentbudget', 'egcs_tp_currency') },
@@ -45,10 +44,6 @@ export const monetaryTables: readonly MonetaryTable[] = [
   { subject: 'agreement', table: 'Funding_Case_Agreement_Payment_Line', columns: ['egcs_fc_amount'], currency: inheritedCurrency('Funding_Case_Agreement_Payment', 'egcs_fc_fundingagreementpayment') }
 ]
 
-/**
- * Installs integer minor-unit and supported-denomination checks before business subjects.
- * @param db - Fresh database being migrated.
- */
 export const installCurrencyMoneyFunctions = async <DB>(db: Kysely<DB>): Promise<void> => {
   const factors = supportedCurrencyCodes.map(code => `WHEN '${code}' THEN ${getCurrencyMinorUnitFactor(code)}`).join('\n')
   await sql.raw(`DO $money_baseline$ BEGIN
@@ -96,11 +91,6 @@ END $function$;
 END $money_baseline$`).execute(db)
 }
 
-/**
- * Adds guards after existing BEFORE triggers have resolved immutable currency lineage.
- * @param db - Fresh database being migrated.
- * @param subject - Owning baseline whose tables have just been installed.
- */
 export const installMonetaryTableGuards = async <DB>(db: Kysely<DB>, subject: MoneySubject): Promise<void> => {
   for (const [name, definition] of Object.entries({
     tp_chk_program_budget_totalbudget_minor: { subject: 'transfer-payment', table: 'Transfer_Payment_Fiscal_Year_Budget', column: 'egcs_tp_totalbudget' },
@@ -156,10 +146,6 @@ export const installMonetaryTableGuards = async <DB>(db: Kysely<DB>, subject: Mo
   }
 }
 
-/**
- * Checks every retained row after snapshot restoration, which deliberately disables user triggers.
- * @param db - Database containing the fully restored snapshot.
- */
 export const validatePersistedMonetaryRows = async <DB>(db: Kysely<DB>): Promise<void> => {
   for (const definition of monetaryTables) {
     await sql`SELECT validate_currency_money_row(to_jsonb(money_row), ${definition.currency}, ${definition.columns}::text[])

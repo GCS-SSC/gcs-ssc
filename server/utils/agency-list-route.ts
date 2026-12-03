@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agency list helpers expose typed contracts covered by route tests. */
 import { sql } from 'kysely'
 import type { ExpressionBuilder, Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'

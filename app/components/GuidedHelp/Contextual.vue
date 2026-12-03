@@ -1,6 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Host owns discovery and launch
-package owns the tour. */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import GuidedHelpJourney from '@gcs-ssc/guided-help/components/GuidedHelpJourney.vue'
@@ -342,7 +340,6 @@ const select = (stepId: string, path?: string[]) => {
   if (!previewDocument.value && user.value?.id) {
     const current = snapshot.value
     const selected = session?.select(user.value.id, stepId, path) ?? null
-    // Progress changes do not replace pinned content or restart Driver's focus handling.
     snapshot.value = selected && current && selected.versionId === current.versionId
       && selected.publicationId === current.publicationId && selected.agencyId === current.agencyId
       ? { ...selected, document: current.document }

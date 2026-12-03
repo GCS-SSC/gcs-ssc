@@ -2,7 +2,6 @@ import { defineEventHandler } from 'h3'
 import { authorize, resolveAnyAgency } from '~~/server/utils/authorize'
 import { getRegisteredExtensions } from '~~/server/utils/extensions'
 
-/** Lists enabled Agency workspaces only where the actor has Agency read access. */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const auth = await authorize(event, 'agency', 'read', resolveAnyAgency(db))

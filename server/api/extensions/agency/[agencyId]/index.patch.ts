@@ -1,7 +1,6 @@
 import { loadFileStorageProvider } from '~~/server/utils/file-storage-extensions'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { useNitroApp } from 'nitropack/runtime'
-/* eslint-disable jsdoc/require-jsdoc -- Temporary coverage while this route receives complete API documentation. */
 import type { Scope } from '~~/shared/utils/scopes'
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -206,7 +205,6 @@ export default defineEventHandler(async event => {
     try {
       await activateEnabledExtensionNitroPlugins(db, useNitroApp(), extensions)
     } catch (error) {
-      // The Agency change is committed; the minute task retries hook activation.
       console.error('Failed to activate enabled extension hooks', error)
     }
   }

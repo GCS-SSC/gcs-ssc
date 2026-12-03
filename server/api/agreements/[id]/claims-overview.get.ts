@@ -22,12 +22,6 @@ export const ClaimOverviewQuerySchema = z.object({
   claimId: PositivePostgresBigintIdSchema.optional()
 }).strict()
 
-/**
- * Reads the authorized Claim overview within one established snapshot.
- * @param event - Current request event.
- * @param claimId - Optional Claim selection.
- * @returns The complete overview projection or route error.
- */
 const readRoute = async (event: H3Event, claimId?: string) => {
   let assignmentTarget
   if (claimId) {
@@ -41,8 +35,6 @@ const readRoute = async (event: H3Event, claimId?: string) => {
   const { agreementId, db } = prepared
   const currency = await assertAgreementCurrency(event, db, agreementId)
 
-  // Saved references may identify a retained physical copy. Normalize only the
-  // read identity; keep persisted foreign keys unchanged for subsequent writes.
   const claimFiscalYearId = sql<string>`COALESCE(
     ${sql.ref('Claim_Source_Year.egcs_fc_originalbudgetfiscalyear')}, ${sql.ref('Claim_Source_Year.id')}
   )`

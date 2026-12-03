@@ -16,12 +16,6 @@ type UrlTabStateOptions = {
 
 const UNSAFE_MESSAGE_PATH_SEGMENTS = new Set(['__proto__', 'constructor', 'prototype'])
 
-/**
- * Normalizes a route query parameter into a single string value.
- *
- * @param value - Raw route query parameter value.
- * @returns The first string value or an empty string.
- */
 const resolveQueryParamValue = (value: unknown): string => {
   if (Array.isArray(value)) {
     const first = value[0]
@@ -31,12 +25,6 @@ const resolveQueryParamValue = (value: unknown): string => {
   return typeof value === 'string' ? value : ''
 }
 
-/**
- * Converts a translated tab label into a URL-safe slug.
- *
- * @param value - Localized tab label.
- * @returns URL-safe tab value.
- */
 const toTabValue = (value: string): string => {
   return value
     .normalize('NFD')
@@ -46,13 +34,6 @@ const toTabValue = (value: string): string => {
     .replace(/^-+|-+$/g, '')
 }
 
-/**
- * Reads a nested translation value from a locale message object.
- *
- * @param messages - Locale messages object.
- * @param key - Dot-delimited translation key.
- * @returns The translated message or the key when unavailable.
- */
 const getMessageForKey = (messages: Record<string, unknown>, key: string): string => {
   const segments = key.split('.')
   let current: unknown = messages
@@ -72,17 +53,6 @@ const getMessageForKey = (messages: Record<string, unknown>, key: string): strin
   return typeof current === 'string' && current.length > 0 ? current : key
 }
 
-/**
- * Resolves the selected tab key from route query aliases and configured defaults.
- *
- * @param input - Route query, alias map and defaults.
- * @param input.queryValue - Candidate route query value.
- * @param input.explicitDefaultKey - Configured default tab key.
- * @param input.tabKeyToValue - Map of tab keys to URL values.
- * @param input.tabAliasToKey - Map of URL aliases to tab keys.
- * @param input.fallbackKey - First available tab key.
- * @returns The selected tab key.
- */
 export const resolveUrlTabKey = ({
   queryValue,
   explicitDefaultKey,
@@ -106,18 +76,6 @@ export const resolveUrlTabKey = ({
     : fallbackKey
 }
 
-/**
- * Synchronizes translated section state with the route query string.
- *
- * @param options - Tab definitions and query synchronization settings.
- * @param options.tabs - Available tabs that may be selected.
- * @param options.defaultTab - Fallback tab when the route query is invalid.
- * @param options.defaultKey - Fallback tab key when the route query is invalid.
- * @param options.enabled - Whether this tab state instance should own query synchronization.
- * @param options.queryKey - Query parameter key used for the tab value.
- * @param options.historyMode - Router navigation mode used when updating the query.
- * @returns The resolved tabs, selected tab value, selected tab key, and resolved default tab.
- */
 export const useUrlTabState = ({
   tabs,
   defaultTab,
@@ -198,12 +156,6 @@ export const useUrlTabState = ({
     return localeSegment === locale.value
   })
 
-  /**
-   * Coerces an arbitrary tab value to one of the allowed tab values.
-   *
-   * @param value - Candidate tab value.
-   * @returns A valid tab value or the resolved default.
-   */
   const normalizeTabValue = (value: string): string => {
     if (tabValues.value.includes(value)) {
       return value
@@ -212,12 +164,6 @@ export const useUrlTabState = ({
     return resolvedDefaultTab.value
   }
 
-  /**
-   * Resolves a valid tab key from the current route query or active selection.
-   *
-   * @param queryValue - Raw route query value for the tab.
-   * @returns A valid tab key.
-   */
   const resolveTabKey = (queryValue: unknown): string => {
     return resolveUrlTabKey({
       queryValue,
@@ -231,11 +177,6 @@ export const useUrlTabState = ({
   let deferredSelection: { path: string, query: string, value: string } | null = null
   let pendingNavigation: { signature: string } | null = null
 
-  /**
-   * Writes the normalized tab value back to the URL query.
-   *
-   * @param nextTab - Normalized tab value to persist.
-   */
   const updateRouteTab = async (nextTab: string) => {
     if (!enabledRef.value) {
       return
@@ -287,7 +228,6 @@ export const useUrlTabState = ({
         return
       }
 
-      // A locale navigation can cancel the pending section write before committing its new path.
       const preservePendingSelection = previousValues !== undefined
         && (pendingNavigation !== null || !routeLocaleMatches.value || locale.value !== previousValues[5] || routePath !== previousValues[0])
         && (routePath === previousValues[0] || (routeIdentity.value !== null && routeIdentity.value === previousValues[6]))

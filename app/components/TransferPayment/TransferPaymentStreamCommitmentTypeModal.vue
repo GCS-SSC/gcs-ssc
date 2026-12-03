@@ -38,11 +38,6 @@ watch([
   modalSession.isOpen.value = open.value
 }, { immediate: true, flush: 'sync' })
 const pending = useCrudModalPending(() => captureSession())
-/**
- * Persists the validated commitment type for the active modal session.
- *
- * @param event - Validated form submission.
- */
 const onSubmit = async (event: FormSubmitEvent<z.infer<typeof TransferPaymentStreamCommitmentTypeSchema>>) => {
   const operation = actionContext.capture()
   const refreshCommittedCollection = refreshCollection

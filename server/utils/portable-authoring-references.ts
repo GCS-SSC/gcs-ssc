@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- uses the canonical approval and assessment reference shapes. */
 import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'

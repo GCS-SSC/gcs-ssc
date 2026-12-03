@@ -1,5 +1,4 @@
 import { assertAgreementCurrency, assertCurrencyMoneyValues } from '~~/server/utils/agreement-currency'
-/* eslint-disable jsdoc/require-jsdoc -- Existing exported commitment helpers are intentionally documented by their descriptive names. */
 import { getRouterParam, type H3Event } from 'h3'
 import { sql } from 'kysely'
 import type { Kysely, Transaction } from 'kysely'
@@ -222,7 +221,6 @@ export const syncAgreementCommitmentEditingStatus = async (
   _db: DbClient,
   _commitmentId: string
 ) => {
-  // Ordinary commitment edits preserve the Agency-configured business status.
 }
 
 export const getAgreementCommitmentCodingTotals = async (db: DbClient, commitmentId: string) => {

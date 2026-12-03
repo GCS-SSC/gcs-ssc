@@ -7,14 +7,6 @@ import { getExtensionStreamConfiguration, isExtensionEnabledForAgency, handleExt
 import { badRequest } from './api-errors'
 import type { Database } from '~~/shared/types/database'
 
-/**
- * Resolves exactly one enabled provider using authoritative agency and stream ownership.
- * @param event - Authenticated request.
- * @param db - Active host database transaction.
- * @param agencyId - Resolved owning agency.
- * @param streamId - Resolved owning stream.
- * @returns The validated or generated result.
- */
 export const resolveAgreementNumberProvider = async (event: H3Event, db: Kysely<Database>, agencyId: string, streamId: string) => {
   const providers = []
   for (const extension of await getGcsExtensions()) {
@@ -31,14 +23,6 @@ export const resolveAgreementNumberProvider = async (event: H3Event, db: Kysely<
   return providers[0] ?? null
 }
 
-/**
- * Calls the server-only provider on the active creation transaction.
- * @param event - Authenticated request.
- * @param db - Active host database transaction.
- * @param provider - Enabled server provider contribution.
- * @param context - Host-supplied transaction and configuration context.
- * @returns The validated or generated result.
- */
 export const generateAgreementNumber = async (
   event: H3Event,
   db: Transaction<Database>,

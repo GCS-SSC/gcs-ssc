@@ -8,14 +8,6 @@ type PageResourceErrorOptions = {
   identity?: MaybeRefOrGetter<unknown>
 }
 
-/**
- * Opens the global error page when a canonical resource cannot initially load.
- * Collection, lookup, mutation and recoverable background errors stay local.
- * Supplied identity scopes accepted content across refreshes that clear request data.
- * Canonical requests must settle together before access or missing-resource promotion.
- *
- * @param options - Canonical request errors, unsettled state and accepted content.
- */
 export const usePageResourceError = (options: PageResourceErrorOptions): void => {
   let acceptedContent = false
   let acceptedIdentity = toValue(options.identity)

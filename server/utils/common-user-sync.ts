@@ -9,13 +9,6 @@ type CommonUserSyncInput = {
   image?: string | null
 }
 
-/**
- * Keeps the approval/runtime Common_User identity aligned with an authentication user.
- *
- * @param db Database connection or active transaction.
- * @param input Authentication identity values to synchronize.
- * @returns The synchronized Common_User identifier.
- */
 export const syncCommonUser = async (
   db: Kysely<Database> | Transaction<Database>,
   input: CommonUserSyncInput

@@ -46,12 +46,6 @@ const displayedRows = computed(() => {
   return [...rows.value, ...previous.rows.filter(row => !retained.has(row.id))]
 })
 const currentRowIds = computed(() => new Set(rows.value.map(row => row.id)))
-/**
- * Checks the cell against the matching entry in the received answer.
- * @param row - Displayed row.
- * @param key - Pinned cell key.
- * @returns Whether the displayed cell was added, changed, or removed.
- */
 const cellChanged = (row: Row, key: string) => previous !== undefined
   && !sameCustomFieldAnswer(previousRows.value.get(row.id)?.cells[key], currentRowIds.value.has(row.id) ? row.cells[key] : undefined)
 
@@ -72,27 +66,16 @@ const entryLabel = (index: number) => t('custom_fields.entry_number', { number: 
 const rowLabel = (index: number) => t('custom_fields.row_number', { number: n(index + 1) })
 const cellName = (index: number, id: string) => `${formName.value}.rows.${index}.cells.${id}`
 
-/** Adds an empty row to the owning Claim draft. */
 const addRow = () => {
   if (disabled || readonly || rows.value.length >= structure.maxRows) return
   model.value = { rows: [...rows.value, { id: nanoid(), cells: {} }] }
 }
 
-/**
- * Removes a row by its draft identity.
- * @param id - Stable row identifier.
- */
 const removeRow = (id: string) => {
   const remaining = rows.value.filter(row => row.id !== id)
   model.value = remaining.length ? { rows: remaining } : null
 }
 
-/**
- * Replaces the changed row and preserves the original Claim answer.
- * @param rowId - Stable row identifier.
- * @param id - Column or child field identifier.
- * @param value - New draft value or a clear.
- */
 const updateCell = (rowId: string, id: string, value: Cell | null | undefined) => {
   model.value = {
     rows: rows.value.map(row => {
@@ -105,11 +88,6 @@ const updateCell = (rowId: string, id: string, value: Cell | null | undefined) =
   }
 }
 
-/**
- * Adapts a pinned repeat child to the controls used for top-level answers.
- * @param child - Captured child definition.
- * @returns Equivalent assigned field for rendering.
- */
 const toAssignedDefinition = (child: RepeatField): AssignedAgencyCustomFieldDefinition => ({
   id: child.id,
   assignmentId: field.assignmentId,
@@ -146,24 +124,12 @@ const incompleteDate = 'invalid-date'
 const cellInputValue = (kind: string, value: Cell | undefined) =>
   kind === 'date' && value === incompleteDate ? '' : kind === 'number' ? decimalLabel(String(value ?? '')) : String(value ?? '')
 
-/**
- * Preserves incomplete browser dates and converts localized decimals to their stored form.
- * @param event - Native input event.
- * @param rowId - Stable row identifier.
- * @param column - Edited table column.
- */
 const updateTableInput = (event: Event, rowId: string, column: NonNullable<typeof table.value>['columns'][number]) => {
   const input = event.target
   if (!(input instanceof HTMLInputElement)) return
   if (column.kind === 'date' && input.validity.badInput) updateCell(rowId, column.id, incompleteDate)
   else updateCell(rowId, column.id, column.kind === 'number' ? input.value.replace(decimalSeparator.value, '.') : input.value)
 }
-/**
- * Formats a stored table cell for Claim readback.
- * @param kind - Column value type.
- * @param value - Captured row value.
- * @returns Localized display value.
- */
 const cellLabel = (kind: string, value: Cell | undefined) => {
   if (typeof value !== 'string' || !value) return '—'
   if (kind === 'number') return decimalLabel(value)

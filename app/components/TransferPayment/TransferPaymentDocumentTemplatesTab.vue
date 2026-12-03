@@ -66,7 +66,6 @@ onScopeDispose(() => {
 const openCreate = () => {
   if (context.value.kind === 'active' && canUpdateChild) modal.openCreate()
 }
-/** Links the selected Agency template to this Stream. */
 const save = async () => {
   const templateId = selected.value?.egcs_tp_agencydocumenttemplate
   const operation = writeContext.capture()
@@ -97,10 +96,6 @@ const save = async () => {
     if (operation.isCurrent() && isCurrentContext(owner) && (modal.isCurrentSession(session) || (closedSession && modal.isLatestSession(session)))) showError(error)
   }
 }
-/**
- * Removes this Stream's template link without deleting the Agency definition.
- * @param item - Stream template link selected for removal.
- */
 const remove = async (item: TransferPaymentStreamDocumentTemplateItem) => {
   const owner = context.value
   const operation = deleteContext.capture()

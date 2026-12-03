@@ -24,11 +24,6 @@ const debtManagementLevelItems = computed(() => levelItems.value.filter(item =>
 ))
 const getPermission = (subject: RoleAbilitySubject): RolePermissionInput | null =>
   rolePermissions.find(permission => permission.subject === subject) ?? null
-/**
- * Updates one subject's cumulative access level while preserving its independent roster grant.
- * @param subject Authorization subject to update.
- * @param value Selected level or `none`.
- */
 const updateLevel = (subject: RoleAbilitySubject, value: string): void => {
   const existing = getPermission(subject)
   const accessLevel = value === 'none' ? null : value as RoleAccessLevel
@@ -39,11 +34,6 @@ const updateLevel = (subject: RoleAbilitySubject, value: string): void => {
         subject, access_level: accessLevel, can_manage_assignments: canManage
       })
 }
-/**
- * Updates the independent roster-management grant while preserving the access level.
- * @param subject Authorization subject to update.
- * @param enabled Whether roster management is granted.
- */
 const updateAssignmentManagement = (subject: RoleAbilitySubject, enabled: boolean): void => {
   const accessLevel = getPermission(subject)?.access_level ?? null
   emit('change', subject, accessLevel === null && !enabled

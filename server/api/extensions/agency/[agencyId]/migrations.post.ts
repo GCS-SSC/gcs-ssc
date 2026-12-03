@@ -1,5 +1,4 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-/* eslint-disable jsdoc/require-jsdoc */
 import type { MigrationResult } from 'kysely'
 import type { Scope } from '~~/shared/utils/scopes'
 import { ExtensionMigrationRunSchema } from '~~/shared/types/schemas/extensions'
@@ -22,7 +21,6 @@ const serializeMigrationResult = (result: MigrationResult) => ({
   status: result.status
 })
 
-/** Marks extension migration execution failures for stable API translation after rollback. */
 class ExtensionMigrationFailed extends Error {}
 
 export default defineEventHandler(async event => {
@@ -35,8 +33,6 @@ export default defineEventHandler(async event => {
   const scope: Scope = { type: 'agency', agencyId }
   await authorize(event, 'agency', 'update', scope)
 
-  // Keep authentication/authorization first so malformed IDs do not disclose which
-  // agencies exist, then reject non-canonical and out-of-range PostgreSQL bigint IDs.
   if (!isPositivePostgresBigintText(agencyId)) {
     return await badRequest(event, 'INVALID_ID', 'apiErrors.request.invalid_id')
   }

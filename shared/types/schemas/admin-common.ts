@@ -105,14 +105,8 @@ export const AdminCommonListQuerySchema = z.object({
   entityType: OptionalEnumFilterSchema(ENTITY_TYPE_ENUM)
 })
 
-// CommonReadOnlySchema is intentionally empty for read-only resources that accept no input,
-// unlike editable schemas such as CommonGwcoaCreateSchema and CommonGwcoaPatchSchema.
 export const CommonReadOnlySchema = z.object({})
 
-/** Builds a required catalog name with PostgreSQL varchar character-count semantics.
- * @param requiredKey Localized validation key for an empty name.
- * @returns Name schema limited to 255 Unicode code points.
- */
 const CatalogNameSchema = (requiredKey: string) => RequiredString(requiredKey).superRefine((value, context) => {
   if (Array.from(value).length > 255) {
     context.addIssue({ code: 'too_big', origin: 'string', maximum: 255, inclusive: true, message: 'validation.max_length' })
@@ -122,17 +116,9 @@ const CatalogNameSchema = (requiredKey: string) => RequiredString(requiredKey).s
   }
 })
 
-/** Rejects empty Attachment Type labels without normalizing authored contents.
- * @param requiredKey Localized validation key for a blank name.
- * @returns Bounded catalog name preserving nonblank whitespace.
- */
 const AttachmentTypeNameSchema = (requiredKey: string) => CatalogNameSchema(requiredKey)
   .refine(value => value.trim().length > 0, { error: requiredKey })
 
-/** Builds a required description that PostgreSQL text can store without normalization.
- * @param requiredKey Localized validation key for an empty description.
- * @returns Description schema preserving ordinary whitespace and line breaks.
- */
 const AttachmentTypeDescriptionSchema = (requiredKey: string) => RequiredString(requiredKey)
   .refine(value => !value.includes('\u0000'), { error: 'validation.invalid_text_character' })
 
@@ -146,11 +132,6 @@ export const CommonGwcoaCreateSchema = z.object({
 })
 export const CommonGwcoaPatchSchema = CommonGwcoaCreateSchema.partial().extend({ _deleted: z.boolean().optional() })
 
-/** Validates Contact text against storage without changing existing whitespace semantics.
- * @param schema Base string validation for the field.
- * @param bounded Whether the column has a 255-character storage limit.
- * @returns String schema enforcing the field's storage constraints.
- */
 const ContactTextSchema = (schema: z.ZodString, bounded = true) => schema.superRefine((value, context) => {
   if (bounded && Array.from(value).length > 255) {
     context.addIssue({ code: 'too_big', origin: 'string', maximum: 255, inclusive: true, message: 'validation.max_length' })
@@ -158,10 +139,6 @@ const ContactTextSchema = (schema: z.ZodString, bounded = true) => schema.superR
   if (value.includes('\u0000')) context.addIssue({ code: 'custom', message: 'validation.invalid_text_character' })
 })
 
-/** Normalizes integral decimal phone values exactly before applying bigint storage bounds.
- * @param value Submitted phone or extension value.
- * @returns Exact normalized text, nullable omission, or the original invalid value.
- */
 const normalizeContactPhone = (value: unknown): unknown => {
   if (value === null || value === undefined) return value
   if (typeof value === 'number') return Number.isSafeInteger(value) ? String(value) : value
@@ -186,7 +163,6 @@ const normalizeContactPhone = (value: unknown): unknown => {
   return `${match[1] === '-' ? '-' : ''}${digits}`
 }
 
-/** Preserves signed bigint phone values, safe numeric compatibility and explicit clearing. */
 const ContactPhoneSchema = z.preprocess(normalizeContactPhone,
   z.string({ error: 'validation.invalid_number' })
     .refine(isCanonicalPostgresBigintText, { error: 'validation.invalid_number' })
@@ -205,10 +181,6 @@ export const CommonContactCreateSchema = z.object({
 })
 export const CommonContactPatchSchema = CommonContactCreateSchema.partial().extend({ _deleted: z.boolean().optional() })
 
-/** Preserves all signed PostgreSQL bigint values without passing text through Number.
- * @param requiredKey Localized required-field error.
- * @returns Canonical text with safe numeric compatibility input.
- */
 const AddressBigintSchema = (requiredKey: string) => z.union([
   z.string(),
   z.bigint().transform(value => String(value)),
@@ -219,10 +191,6 @@ const AddressBigintSchema = (requiredKey: string) => z.union([
   .refine(value => value.length > 0, { error: requiredKey })
   .refine(isCanonicalPostgresBigintText, { error: 'validation.invalid_number' }).meta({ formRequired: true })
 
-/** Applies the existing varchar storage boundary without changing whitespace semantics.
- * @param schema Required or optional-content string schema.
- * @returns A string that PostgreSQL can persist in the address column.
- */
 const AddressTextSchema = (schema: z.ZodString) => schema.superRefine((value, context) => {
   if (Array.from(value).length > 255) {
     context.addIssue({ code: 'too_big', origin: 'string', maximum: 255, inclusive: true, message: 'validation.max_length' })
@@ -257,7 +225,6 @@ export const CommonAddressBaseSchema = z.object({
   egcs_cn_street3: AddressTextSchema(z.string()).optional()
 })
 
-// eslint-disable-next-line jsdoc/require-jsdoc -- local refinement helper has explicit typed parameters
 const validateAddressSubdivision = (
   country: string | undefined,
   subdivision: string | undefined,
@@ -280,8 +247,6 @@ export const CommonAddressCreateSchema = CommonAddressBaseSchema.superRefine((da
   validateAddressSubdivision(data.egcs_cn_addresscountry, data.egcs_cn_addresssubdivision, ctx)
 })
 
-// Agreement partial updates validate these effective fields after loading the
-// current address, without parsing or coercing unrelated persisted columns.
 export const CommonAddressSubdivisionSchema = CommonAddressBaseSchema.pick({
   egcs_cn_addresscountry: true,
   egcs_cn_addresssubdivision: true
@@ -482,12 +447,6 @@ const CommonReviewPartialSchema = CommonReviewBaseSchema.partial()
 
 type CommonReviewAlignmentInput = z.infer<typeof CommonReviewPartialSchema>
 
-/**
- * Enforces dependent review alignment fields when runtime alignment notes are enabled.
- *
- * @param data - Candidate common review payload.
- * @param ctx - Zod refinement context receiving validation issues.
- */
 const validateCommonReviewAlignment = (
   data: CommonReviewAlignmentInput,
   ctx: z.RefinementCtx
@@ -587,11 +546,6 @@ const CommonWorkflowSetupBaseSchema = z.object({
   egcs_cn_allowretry: z.boolean({ error: 'validation.required' })
 }).strict()
 
-/**
- * Applies cross-field Workflow purpose constraints.
- * @param data Workflow setup values to validate.
- * @param ctx Zod refinement context used to report field issues.
- */
 const validateWorkflowSetup = (
   data: Partial<z.infer<typeof CommonWorkflowSetupBaseSchema>>,
   ctx: z.RefinementCtx

@@ -1,23 +1,12 @@
 import type { CompiledQuery, DatabaseConnection, QueryExecutor, QueryResult, Transaction } from 'kysely'
 
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param-description, jsdoc/require-returns -- compact infrastructure primitive covered by focused timeout tests. */
 export class ExtensionAdmissionTimeoutError extends Error {
-  /**
-   *
-   * @param operation
-   */
   constructor(public readonly operation: string) {
     super(`Extension operation timed out: ${operation}`)
     this.name = 'ExtensionAdmissionTimeoutError'
   }
 }
 
-/**
- *
- * @param operation
- * @param execute
- * @param timeoutMs
- */
 export const runBoundedExtensionOperation = async <T>(
   operation: string,
   execute: (signal: AbortSignal) => Promise<T>,
@@ -49,14 +38,6 @@ export class ExtensionOperationClosedError extends Error {
   }
 }
 
-/**
- * Transaction hook deadlines revoke new queries and drain already admitted database work.
- *
- * @param operation
- * @param db
- * @param execute
- * @param timeoutMs
- */
 const runTransactionExtensionOperation = async <DB, T>(
   operation: string,
   db: Transaction<DB>,
@@ -86,7 +67,6 @@ const runTransactionExtensionOperation = async <DB, T>(
       provideConnection: async consumer => {
         assertOpen()
         return await provideConnection(async connection => {
-          // Acquisition can wait behind an earlier query after its caller was admitted.
           assertOpen()
           const leasedConnection: DatabaseConnection = {
             executeQuery: query => {
@@ -114,7 +94,6 @@ const runTransactionExtensionOperation = async <DB, T>(
         })
       }
     })
-    // This is an isolated executor clone; every supported derived client keeps the lease.
     executor.executeQuery = leased.executeQuery.bind(leased)
     executor.provideConnection = leased.provideConnection.bind(leased)
     executor.stream = <R>(query: CompiledQuery<R>, chunkSize: number) => {

@@ -12,7 +12,6 @@ import { useActionContext, type CapturedActionContext } from '~/composables/useA
 import { useStatusCatalog } from '~/composables/useStatusCatalog'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'
 import { useLinkedAgreementSubmissionReview } from '~/composables/useLinkedAgreementSubmissionReview'
-/* eslint-disable jsdoc/require-jsdoc -- page-local callbacks use self-descriptive signatures */
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { ExpandedState, Updater } from '@tanstack/vue-table'

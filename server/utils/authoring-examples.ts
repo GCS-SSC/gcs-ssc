@@ -68,11 +68,6 @@ const examples = {
   }
 }
 
-/**
- * Returns a response example based on the same schema used to import a draft.
- * @param kind - Selected catalog type.
- * @returns An example of the accepted response format.
- */
 export const authoringResponseExample = (kind: PortableAuthoringKind) => ({
   payload: PortableAuthoringSchema.parse({ version: 1, kind, payload: examples[kind] }).payload,
   notices: [],

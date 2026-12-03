@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- The browser cache boundary is covered by focused behavioral tests. */
 import { z } from 'zod'
 import {
   CATALOG_CACHE_QUERY_KEYS,
@@ -101,7 +100,8 @@ export const createCatalogCacheClient = (options: CatalogCacheClientOptions = {}
       const prefix = `${STORAGE_PREFIX}${encodeURIComponent(accountId)}:`
       const keys = Array.from({ length: storage?.length ?? 0 }, (_, index) => storage?.key(index))
       for (const key of keys) if (key?.startsWith(prefix)) storage?.removeItem(key)
-    } catch { /* Storage restrictions must not prevent abandoning the in-memory security context. */ }
+    // eslint-disable-next-line no-empty
+    } catch { }
   }
   const setIdentity = (next: CatalogCacheIdentity | null): void => {
     if (identity?.accountId === next?.accountId && identity?.sessionId === next?.sessionId) return
@@ -139,7 +139,6 @@ export const createCatalogCacheClient = (options: CatalogCacheClientOptions = {}
         setIdentity(null)
         throw obsoleteRequest()
       }
-      // A different tab may have completed a newer check while this response was in flight.
       const saved = readVersions()
       if (readStorage() !== storageAtStart && saved && saved.checkedAt >= startedAt) {
         acceptVersions(saved)
@@ -147,7 +146,8 @@ export const createCatalogCacheClient = (options: CatalogCacheClientOptions = {}
         const next = { agencies: envelope.agencies, checkedAt: now() }
         try {
           storage?.setItem(storageKey(), JSON.stringify(next))
-        } catch { /* Recheck after browser restarts when storage is unavailable. */ }
+        // eslint-disable-next-line no-empty
+        } catch { }
         acceptVersions(next)
       }
       forceNextCheck = false
@@ -228,14 +228,12 @@ export const createCatalogCacheClient = (options: CatalogCacheClientOptions = {}
         if (parsed.success) responseOwners = [...new Set(parsed.data)].sort()
       } catch (error) {
         if (error instanceof DOMException) throw error
-        // Missing ownership metadata leaves this request uncached.
       }
     }
     const currentOwners = owners.get(url.href)
     if (requestedOwners === undefined && currentOwners !== undefined && responseOwners !== null
       && JSON.stringify(responseOwners) !== JSON.stringify(currentOwners)) throw obsoleteRequest()
     const currentStamp = getRequestStamp(url)
-    // Initial discovery can join a sibling only with the same owners and captured revisions.
     if (stamp !== currentStamp && (requestedOwners !== undefined || responseOwners === null
       || ownershipStamp(url, rule.group, responseOwners, versionsAtStart) !== currentStamp)) throw obsoleteRequest()
     if (responseOwners !== null) {

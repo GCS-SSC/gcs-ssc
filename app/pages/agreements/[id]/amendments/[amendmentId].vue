@@ -5,7 +5,6 @@ import { useCatalogCacheRefresh } from '~/composables/useCatalogCacheRefresh'
 import { getCatalogRequestUrl } from '~/utils/catalog-request-url'
 import { useId, computed, onUnmounted, ref, watch } from 'vue'
 import CommonCompletionPanel from '~/components/Common/Completions/Panel.vue'
-/* eslint-disable jsdoc/require-jsdoc -- concise detail-page actions are covered by focused tests. */
 import type { AdminCommonLookupResponseItem } from '~~/shared/types/admin-common-ui'
 import type { FetchError } from 'ofetch'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'

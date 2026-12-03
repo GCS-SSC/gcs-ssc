@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Form-local callbacks have descriptive names and narrow types. */
 import { ref, watch } from 'vue'
 import { zeroMoney, type MoneyInput } from '~~/shared/utils/money'
 import { nanoid } from 'nanoid'

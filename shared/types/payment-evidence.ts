@@ -3,7 +3,6 @@ import type { Currency_Codes, Payment_Type } from './database'
 import type { Money } from '../utils/money'
 import type { FundingCaseAgreementCommitmentLineBalances } from './funding-case-agreement-ui'
 
-/** Host financial basis retained on calculation and refreshed only while the Payment is editable. */
 export interface PaymentEvidence {
   version: 2
   capturedAt: string

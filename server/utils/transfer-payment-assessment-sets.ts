@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Shared assessment-schema scope helpers. */
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

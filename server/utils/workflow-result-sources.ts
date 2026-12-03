@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Published workflow result catalog and source lookup. */
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { WorkflowSimulationInput } from '~~/shared/types/schemas/workflow-simulation'

@@ -27,15 +27,6 @@ type AdminCommonUserListQuery = {
   deleted?: boolean
 }
 
-/**
- * Applies the shared list search filter to a user query builder.
- *
- * @param query - Base Kysely query.
- * @param query.where - Query-builder `where` callback entrypoint.
- * @param search - User-provided search term.
- * @param columnPrefix - Optional alias prefix for qualified column references.
- * @returns The filtered query.
- */
 const applyUserSearchFilter = <
   TQuery extends {
     where: (
@@ -60,12 +51,6 @@ const applyUserSearchFilter = <
   ]))
 }
 
-/**
- * Resolves the deleted filter from explicit and status-based list parameters.
- *
- * @param query - Validated admin common list query.
- * @returns Deleted filter value, or undefined when all rows should be included.
- */
 const resolveUserDeletedFilter = (query: AdminCommonUserListQuery): boolean | undefined => {
   if (query.deleted !== undefined) {
     return query.deleted
@@ -82,16 +67,6 @@ const resolveUserDeletedFilter = (query: AdminCommonUserListQuery): boolean | un
   return undefined
 }
 
-/**
- * Builds the common-user list route response.
- *
- * @param items - Page of user rows.
- * @param countResult - Filtered count query result.
- * @param statsResult - Unfiltered stats query result.
- * @param page - Current page number.
- * @param limit - Page size.
- * @returns Normalized list route response.
- */
 const buildCommonUserListResponse = (
   items: unknown[],
   countResult: CountResult | undefined,
@@ -210,8 +185,6 @@ export default defineEventHandler(async event => {
         .select([
           'Common_User.id as id',
           'Common_User.egcs_cn_name as egcs_cn_name',
-          // Common_User currently stores a single non-localized name field; keep exposing
-          // the standard bilingual shape until separate EN/FR columns exist.
           'Common_User.egcs_cn_name as egcs_cn_name_en',
           'Common_User.egcs_cn_name as egcs_cn_name_fr',
           'Common_User.egcs_cn_email as egcs_cn_email',

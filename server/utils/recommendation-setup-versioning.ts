@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- typed publication primitives */
 import type { Kysely, Selectable, Transaction } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'
 import { readPublishedApprovalTemplate, type PublishedApprovalTemplate } from './approval-template-versioning'

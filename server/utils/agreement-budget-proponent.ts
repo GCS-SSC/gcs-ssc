@@ -4,16 +4,6 @@ import { ZodError } from 'zod'
 import type { Database } from '~~/shared/types/database'
 import { validationError } from './api-errors'
 
-/**
- * Resolves a budget line's existing Agreement Proponent under its aggregate write lock.
- * @param event - Authorized request.
- * @param trx - Owning Agreement write transaction.
- * @param input - Proposed and retained Proponent identity.
- * @param input.agreementId - Owning Agreement.
- * @param input.proponentId - Explicitly proposed profile ID.
- * @param input.savedProponentId - Retained profile ID for omitted PATCH input.
- * @returns Validated linked profile ID, defaulting a sole relationship on create.
- */
 export const resolveAgreementBudgetProponent = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -35,12 +25,6 @@ export const resolveAgreementBudgetProponent = async (
   }]))
 }
 
-/**
- * Returns complete local choices for the Agreement's existing Proponent relationships.
- * @param db - Authorized snapshot or transaction.
- * @param agreementId - Owning Agreement.
- * @returns Profile IDs and bilingual labels for every active relationship.
- */
 export const loadAgreementBudgetProponents = async (db: Kysely<Database> | Transaction<Database>, agreementId: string) => await db
   .selectFrom('Funding_Case_Agreement_Applicant_Recipient as relationship')
   .innerJoin('Applicant_Recipient_Profile as proponent', 'proponent.id', 'relationship.egcs_fc_applicantrecipient')
@@ -51,12 +35,6 @@ export const loadAgreementBudgetProponents = async (db: Kysely<Database> | Trans
   .where('relationship._deleted', '=', false)
   .orderBy('proponent.id').execute()
 
-/**
- * Loads retained bilingual labels for a persisted budget response.
- * @param db - Owning snapshot or transaction.
- * @param proponentId - Linked profile ID.
- * @returns Saved profile's bilingual labels.
- */
 export const loadAgreementBudgetProponentName = async (db: Kysely<Database> | Transaction<Database>, proponentId: string) => await db
   .selectFrom('Applicant_Recipient_Profile')
   .select([

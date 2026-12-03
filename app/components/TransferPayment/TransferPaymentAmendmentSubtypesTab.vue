@@ -85,24 +85,17 @@ onScopeDispose(() => {
   context.value = { kind: 'disposed' }
   close()
 })
-/** Opens a new local draft under the current role and resource. */
 const openCreate = () => {
   if (context.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = null
   createDraft()
 }
-/** @param row - Accepted record whose immutable ID owns the edit. */
 const openUpdate = (row: AmendmentSubtypeRow) => {
   if (context.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = String(row.id)
   updateDraft(row)
 }
 
-/**
- * Saves the currently selected amendment subtype.
- * Performs a PATCH if updating an existing record, or a POST if creating a new one.
- * Closes the modal, refreshes the table data, and provides success feedback.
- */
 const save = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -137,12 +130,6 @@ const save = async () => {
   }
 }
 
-/**
- * Removes a specific amendment subtype record after confirming the action with the user.
- * Refreshes the dataset and provides success feedback on successful deletion.
- *
- * @param {AmendmentSubtypeRow} row - The record to be deleted.
- */
 const remove = async (row: AmendmentSubtypeRow) => {
   const targetId = String(row.id)
   if (context.value.kind === 'disposed' || !canDeleteChild) return

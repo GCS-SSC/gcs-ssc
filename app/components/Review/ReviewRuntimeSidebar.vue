@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local status presentation helpers are self-describing */
 import { computed } from 'vue'
 import type { ReviewRuntimeNavigationItem, ReviewRuntimeStatus } from '~/types/review-runtime'
 

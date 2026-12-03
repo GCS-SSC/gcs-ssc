@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Lookup query helpers are covered by focused route and query tests. */
 import { sql } from 'kysely'
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -32,7 +31,6 @@ const buildRoleLookupListResponse = <Item>(
   }
 }
 
-/** Lists only agency identifiers and bilingual labels authorized for role scope selection. */
 export const listRoleLookupAgencies = async (
   db: Kysely<Database>,
   agencyIds: string[] | null,
@@ -80,7 +78,6 @@ export const listRoleLookupAgencies = async (
   return buildRoleLookupListResponse(items, countResult, page, limit)
 }
 
-/** Lists only transfer-payment identifiers, ownership, and bilingual labels for role scope selection. */
 export const listRoleLookupTransferPayments = async (
   db: Kysely<Database>,
   agencyId: string,

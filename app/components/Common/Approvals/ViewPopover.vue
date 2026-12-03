@@ -31,14 +31,6 @@ const { data: attachments, status: attachmentStatus, refresh: retryAttachments }
   load: signal => loadApprovalAttachments(step.id, signal)
 })
 
-/**
- * Resolves bilingual approval text using the active locale with fallback.
- *
- * @param value - Bilingual approval text object.
- * @param value.en - English text.
- * @param value.fr - French text.
- * @returns Localized text string.
- */
 const getLocalizedText = (value: { en?: string, fr?: string }) => {
   return locale.value === 'fr'
     ? value.fr ?? value.en ?? ''
@@ -70,12 +62,6 @@ const decisionDateDisplay = computed(() => step.egcs_cn_approvaldate ? formatDat
 const approverNameDisplay = computed(() => step.egcs_cn_approvername || step.assigned_user_name || t('common.none'))
 const positionTitleDisplay = computed(() => step.egcs_cn_approvalpositiontitle || step.assigned_user_position_title || step.default_user_position_title || t('common.none'))
 const commentDisplay = computed(() => step.egcs_cn_comment || t('assessment.approvals.no_comment'))
-/**
- * Maps stored certification decisions to badge presentation.
- *
- * @param value - Stored certification decision.
- * @returns Badge variant and localized label.
- */
 const certificationStatus = (value: boolean | null) => {
   if (value === true) {
     return {

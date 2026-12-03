@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Typed HTTP client boundary. */
 import type { GuideDraft, GuideDocument, ContractDiagnostic } from '@gcs-ssc/guided-help/contracts'
 import type { PublicationState } from '~~/shared/constants/system-lifecycle'
 import { getClientRequestUrl } from './client-request-url'

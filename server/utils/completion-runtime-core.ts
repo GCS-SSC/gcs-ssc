@@ -13,17 +13,6 @@ export type CompletionRecord = {
   egcs_cn_disposition: CompletionDisposition
 }
 
-/**
- * Resolves immutable completion evidence without depending on the current user projection.
- *
- * This is intentionally narrower than {@link resolveCompletionRecord}: workflow lineage must
- * retain the completion link even if the completing user's display record is later unavailable.
- *
- * @param db - Database connection.
- * @param entityType - Runtime entity type stored on `Common_Completion`.
- * @param entityId - Runtime entity id stored on `Common_Completion`.
- * @returns The completion identifier or null when no active evidence exists.
- */
 export const resolveCompletionEvidenceId = async (
   db: Kysely<Database>,
   entityType: Entity_Type,
@@ -40,16 +29,6 @@ export const resolveCompletionEvidenceId = async (
   return completion ? String(completion.id) : null
 }
 
-/**
- * Loads the completion audit row for a runtime entity independently of the actor's current
- * lifecycle state. The immutable actor id remains authoritative; the display name is only a
- * best-effort projection.
- *
- * @param db - Database connection.
- * @param entityType - Runtime entity type stored on `Common_Completion`.
- * @param entityId - Runtime entity id stored on `Common_Completion`.
- * @returns The completion audit record or null when the entity is not yet complete.
- */
 export const resolveCompletionRecord = async (
   db: Kysely<Database>,
   entityType: Entity_Type,
@@ -85,18 +64,6 @@ export const resolveCompletionRecord = async (
   }
 }
 
-/**
- * Inserts the authoritative completion audit row for a runtime entity.
- *
- * @param trx - Open transaction used for completion persistence.
- * @param values - Runtime completion values.
- * @param values.entityType - Runtime entity type stored on the completion row.
- * @param values.entityId - Runtime entity identifier stored on the completion row.
- * @param values.comments - Persisted completion comment.
- * @param values.userId - Current common user performing the completion.
- * @param values.disposition - Immutable point-in-time Workflow selection result.
- * @returns The created completion id and authoritative completed timestamp.
- */
 export const createCompletionRecord = async (
   trx: Transaction<Database>,
   values: {
@@ -115,7 +82,6 @@ export const createCompletionRecord = async (
       egcs_cn_comments: values.comments,
       egcs_cn_user: values.userId,
       egcs_cn_disposition: values.disposition,
-      // The DB trigger owns the final authoritative completion timestamp.
       egcs_cn_completedat: new Date(),
       _deleted: false
     })
@@ -131,11 +97,6 @@ export const createCompletionRecord = async (
   }
 }
 
-/**
- * Emits the post-commit completion hook for plugin observers.
- *
- * @param payload - Post-commit completion payload for Nitro hook consumers.
- */
 export const emitCompletionHook = async (payload: CompletionHookPayload): Promise<void> => {
   try {
     await useNitroApp().hooks.callHook('common:completion:completed', payload)

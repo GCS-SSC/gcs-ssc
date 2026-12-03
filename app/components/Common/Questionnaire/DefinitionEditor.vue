@@ -11,9 +11,6 @@ const { t, locale } = useI18n()
 const activeLocale = computed<'en' | 'fr'>(() => locale.value === 'fr' ? 'fr' : 'en')
 const getNavigationLabel = (label: { en?: string; fr?: string }, fallback: string) => getAssessmentLocaleLabel(label, activeLocale.value, fallback)
 
-/**
- * Adds a bilingual section with a stable language-independent key.
- */
 const addSection = () => {
   definition.value.sections.push({
     key: `section-${nanoid(6)}`,
@@ -21,10 +18,6 @@ const addSection = () => {
     subSections: []
   })
 }
-/**
- * Adds a bilingual subsection to the selected section.
- * @param sectionIndex Selected section index.
- */
 const addSubSection = (sectionIndex: number) => {
   definition.value.sections[sectionIndex]?.subSections.push({
     key: `subsection-${nanoid(6)}`,
@@ -32,11 +25,6 @@ const addSubSection = (sectionIndex: number) => {
     questions: []
   })
 }
-/**
- * Adds a radio question, matching the default assessment-style response pattern.
- * @param sectionIndex Selected section index.
- * @param subSectionIndex Selected subsection index.
- */
 const addQuestion = (sectionIndex: number, subSectionIndex: number) => {
   const question: QuestionnaireQuestion = questionFactory
     ? questionFactory()

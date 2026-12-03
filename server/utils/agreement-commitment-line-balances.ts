@@ -8,17 +8,6 @@ import { budgetFiscalYearStableId } from './agreement-budget-lineage'
 import { getCommitmentLinePaymentCoverage } from './agreement-commitment-line-balance'
 import { databaseMoneyText, parseDatabaseMoney } from './database-money'
 
-/**
- * Reads authored coding and the same net paid floors enforced when writing Payments.
- * @param db - Authorized read snapshot.
- * @param agreementId - Owning Agreement.
- * @param commitmentId - Selected Commitment, including inactive detail records.
- * @param options - Optional Payment preview selection.
- * @param options.fiscalYearId - Stable Agreement budget fiscal year.
- * @param options.currency - Native selected currency.
- * @param options.excludePaymentId - Current editable Payment excluded from its own balance.
- * @returns Exact money coding rows and posted linked credits.
- */
 export const getAgreementCommitmentLineBalances = async (
   db: Kysely<Database>,
   agreementId: string,

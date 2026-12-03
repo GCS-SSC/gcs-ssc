@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Internal structured statement transformation. */
 import { PostgresQueryCompiler, sql, type CompiledQuery, type OperationNode, type RawBuilder, type SelectQueryNode } from 'kysely'
 import { auditReadSubqueries } from './audit-read-subqueries'
 import { auditJoinPredicateRows, auditPredicateRows } from './audit-query-ownership'
@@ -11,7 +10,6 @@ const name = (value: unknown): string | undefined => typeof node(value)?.name ==
 const pureFunctions = new Set(['count', 'sum', 'avg', 'min', 'max', 'coalesce', 'nullif', 'lower', 'array_position'])
 const expressionWords = new Set([...pureFunctions, 'cast', 'as', 'text', 'numeric', 'decimal', 'bigint', 'integer',
   'distinct', 'null', 'true', 'false', 'case', 'when', 'then', 'else', 'end', 'is', 'not', 'and', 'or'])
-/** Recognize only built-in arithmetic/aggregate templates; identifiers remain structured children. */
 const pureRawTemplate = (current: Node): boolean => {
   if (!Array.isArray(current.sqlFragments) || !Array.isArray(current.parameters)) return false
   const template = current.sqlFragments.join(' 0 ')
@@ -21,7 +19,6 @@ const pureRawTemplate = (current: Node): boolean => {
   return words.every(word => expressionWords.has(word.toLowerCase()))
 }
 
-/** Reject shapes whose projection cannot yet carry row ownership without changing semantics. */
 const unsupported = (value: unknown, mode: 'read' | 'write' = 'read', subqueries: ReadonlySet<Node> = new Set()): boolean => {
   if (Array.isArray(value)) return value.some(item => unsupported(item, mode, subqueries))
   const current = node(value)
@@ -30,13 +27,11 @@ const unsupported = (value: unknown, mode: 'read' | 'write' = 'read', subqueries
   if (current.kind === 'RawNode' && Array.isArray(current.sqlFragments)
     && current.sqlFragments.length === 2 && current.sqlFragments.every(fragment => /^\s*$/.test(String(fragment)))
     && Array.isArray(current.parameters) && current.parameters.length === 1) {
-    // sql.ref and transparent expression wrappers retain a structured child.
     return unsupported(current.parameters[0], mode, subqueries)
   }
   if (mode === 'write' && current.kind === 'RawNode') {
     const fragments = current.sqlFragments
     const parameters = current.parameters
-    // The host JSON writer's fixed cast cannot read another ownership source.
     if (Array.isArray(fragments) && fragments.length === 2 && /^\s*$/.test(String(fragments[0]))
       && /^\s*::(?:pg_catalog\.)?jsonb\s*$/i.test(String(fragments[1]))
       && Array.isArray(parameters) && parameters.length === 1 && node(parameters[0])?.kind === 'ValueNode') return false
@@ -62,7 +57,6 @@ const unsupported = (value: unknown, mode: 'read' | 'write' = 'read', subqueries
   return Object.values(current).some(item => unsupported(item, mode, subqueries))
 }
 
-/** Accept only Kysely lock strengths and their structured wait modifiers. */
 const lockingModifiers = (value: unknown): boolean => {
   if (!Array.isArray(value) || !value.length) return false
   const locks = new Set(['ForUpdate', 'ForNoKeyUpdate', 'ForShare', 'ForKeyShare'])
@@ -71,7 +65,6 @@ const lockingModifiers = (value: unknown): boolean => {
       && [...locks, 'SkipLocked', 'NoWait'].includes(String(node(item)?.modifier)))
 }
 
-/** PostgreSQL cannot lock grouped rows; reject aggregates even inside raw templates. */
 const containsAggregate = (value: unknown): boolean => {
   if (Array.isArray(value)) return value.some(containsAggregate)
   const current = node(value)
@@ -83,7 +76,6 @@ const containsAggregate = (value: unknown): boolean => {
   return Object.values(current).some(containsAggregate)
 }
 
-/** Preserve the business projection and compute ownership in its statement snapshot. */
 export const instrumentAuditRead = (query: CompiledQuery, actor: string | null, queryId: string): { query: CompiledQuery; field: string } | undefined => {
   const root = node(query.query)!
   const nested = auditReadSubqueries(root)
@@ -140,8 +132,6 @@ export const instrumentAuditRead = (query: CompiledQuery, actor: string | null, 
           : sql`'{}'::jsonb`
         const projectedOwner = sql`audit.resolve_read_predicate_ownership(${`${schema}.${tableName}`},
           ${projectedRow},${actor})`
-        // A missing optional row still has an attempted audience. An unproved
-        // branch can use a matched row, but must stay unresolved when no row exists.
         owners.push(sql`CASE WHEN ${projectedOwner}->>'type' IN ('agency','global') THEN ${projectedOwner}
           WHEN ${actualRow} IS NOT NULL THEN ${actualOwner} ELSE ${projectedOwner} END`)
       }
@@ -149,13 +139,9 @@ export const instrumentAuditRead = (query: CompiledQuery, actor: string | null, 
     const rows = auditPredicateRows(sourcePredicates, aliases, { requireQualified: sources.length > 1 })
     if (!rows) predicateLimitExceeded = true
     for (const row of rows ?? []) {
-      // Only rules fully determined by one mandatory owner key (or by the actor)
-      // may prove an audience without loading candidate business rows.
       attempted.push({ scope: sql`audit.resolve_read_predicate_ownership(
         ${`${schema}.${tableName}`}, ${JSON.stringify(row)}::jsonb, ${actor})`, required: true })
     }
-    // An outer ON condition does not restrict preserved rows. Its explicit
-    // literals still contribute attempts, without replacing their real audience.
     for (const optionalJoin of joins.filter(candidate => node(candidate)?.joinType === 'LeftJoin' && candidate !== joins[index - froms.length])) {
       const extraRows = auditPredicateRows(node(node(optionalJoin)?.on)?.on, aliases, { requireQualified: true })
       if (!extraRows) predicateLimitExceeded = true
@@ -172,8 +158,6 @@ export const instrumentAuditRead = (query: CompiledQuery, actor: string | null, 
     attempted.length = 0
   }
   const envelope = sql`(SELECT jsonb_agg(value) FROM (VALUES ${sql.join(owners.map(owner => sql`(${owner})`))}) AS ${sql.id(`${field}_scopes`)}(value))`
-  // Resolve the complete candidate audience before pagination or HAVING discards rows.
-  // The original projection stays intact, including native bigint/numeric/date values.
   const candidates = {
     kind: 'SelectQueryNode', from: root.from, joins: root.joins, where: root.where,
     selections: [{ kind: 'SelectionNode', selection: envelope.as('audience').toOperationNode() }],
@@ -188,9 +172,6 @@ export const instrumentAuditRead = (query: CompiledQuery, actor: string | null, 
   const audienceName = sql.id(`${field}_audience`)
   const statementField = sql.id(`${field}_statement`)
   const lockedField = `${field}_locked_scope`
-  // LockRows can return an updated tuple after waiting at READ COMMITTED. Keep
-  // this expression inside its targetlist so EvalPlanQual recomputes ownership
-  // from that tuple, rather than resolving the pre-wait predicate snapshot only.
   const businessRoot = lockedOwner
     ? { ...root, selections: [
         ...(Array.isArray(root.selections) ? root.selections : []),
@@ -201,8 +182,6 @@ export const instrumentAuditRead = (query: CompiledQuery, actor: string | null, 
   const nestedEvidence: RawBuilder<unknown>[] = []
   for (const [index, nestedRoot] of nested.entries()) {
     const nestedId = `${queryId}_sub${index}`
-    // This copy contributes evidence only. Candidate/attempt resolution ignores
-    // pagination, so suppress its unused business rows without changing the IN query.
     const evidenceRoot = { ...nestedRoot, limit: { kind: 'LimitNode', limit: { kind: 'ValueNode', value: 0 } } }
     const nestedQuery = new PostgresQueryCompiler().compileQuery(evidenceRoot as unknown as SelectQueryNode, { queryId: nestedId })
     const wrapped = instrumentAuditRead(nestedQuery, actor, nestedId)
@@ -257,7 +236,6 @@ export const instrumentAuditRead = (query: CompiledQuery, actor: string | null, 
   return { query: compiled, field }
 }
 
-/** Remove internal evidence and the empty-result sentinel without coercing business values. */
 export const extractAuditRead = <R>(rows: R[], field: string): { rows: R[]; scopes: AuditOwnership[]; metadata: AuditStatementMetadata | null } => {
   const scopes: AuditOwnership[] = []
   const clean: R[] = []
@@ -266,9 +244,6 @@ export const extractAuditRead = <R>(rows: R[], field: string): { rows: R[]; scop
     const values = { ...row } as Record<string, unknown>
     if (index === 0) {
       const evidence = values[field]
-      // Attempted alternatives and candidate rows have independent 1,000-item
-      // bounds. Four non-locking subqueries add at most 8,000 entries; locking
-      // reads carry at most 1,000 actual tuples. SQL emits overflow before combining.
       if (Array.isArray(evidence) && evidence.length <= 11000) scopes.push(...evidence.flat() as AuditOwnership[])
       else scopes.push({ type: 'unresolved', reason: Array.isArray(evidence)
         ? 'statement_ownership_limit'
@@ -287,7 +262,6 @@ export const extractAuditRead = <R>(rows: R[], field: string): { rows: R[]; scop
   return { rows: clean, scopes, metadata }
 }
 
-/** Change rows alone cannot establish the audience of additional source queries. */
 export const isSimpleAuditWrite = (query: CompiledQuery): boolean => {
   const root = node(query.query)!
   const froms = node(root.from)?.froms

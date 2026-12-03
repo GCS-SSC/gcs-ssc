@@ -15,7 +15,6 @@ const pagination = ref({ pageIndex: 0, pageSize: 20 })
 let generation = 0
 let controller: AbortController | null = null
 let timeWindow: { from: string; to: string } | null = null
-/** Reject stale responses after filters, permissions or page selection change. */
 const load = async () => {
   const current = ++generation
   controller?.abort()

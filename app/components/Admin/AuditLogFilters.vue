@@ -13,7 +13,6 @@ const { kind } = defineProps<{ kind: 'events' | 'access' }>()
 const filters = defineModel<AuditLogFilters>({ required: true })
 const { t } = useI18n()
 const activeFilterCount = computed(() => Object.values(filters.value).filter(value => value !== '').length)
-/** Clears every list filter, including the two primary toolbar fields. */
 const resetFilters = () => {
   filters.value = { actor: '', table: '', recordId: '', operation: '', requestId: '', from: '', to: '' }
 }

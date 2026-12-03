@@ -12,11 +12,6 @@ export const StreamSubmissionPolicyPatchSchema = StreamSubmissionPolicySchema.pa
 
 export type StreamSubmissionPolicy = z.infer<typeof StreamSubmissionPolicySchema>
 
-/**
- * Resolves omitted settings to the stream policy default.
- * @param policy - Stored stream overrides.
- * @returns Effective mode for every supported target.
- */
 export const effectiveStreamSubmissionPolicy = (
   policy: Partial<StreamSubmissionPolicy>
 ): StreamSubmissionPolicy => ({

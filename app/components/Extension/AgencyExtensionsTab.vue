@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local event handlers are self-documenting */
 import { onScopeDispose, watch } from 'vue'
 import type { TableColumnInput } from '~/composables/useTableColumns'
 import { useExtensionConfigurationState } from '~/composables/useExtensionConfigurationState'

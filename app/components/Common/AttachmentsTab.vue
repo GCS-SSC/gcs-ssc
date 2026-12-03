@@ -4,7 +4,6 @@ import { useActionContext } from '~/composables/useActionContext'
 import { useFormSession } from '~/composables/useFormSession'
 import { useModalSession } from '~/composables/useModalSession'
 import { useCrudModalPending } from '~/composables/useCrudModal'
-/* eslint-disable jsdoc/require-jsdoc -- component-local handlers are self-describing */
 import { computed, effectScope, onBeforeUnmount, ref, shallowReactive, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { TableColumnInput } from '~/composables/useTableColumns'
@@ -152,7 +151,6 @@ watch([items, status, requestUrl], () => {
     const requestedUrl = requestUrl.value
     const updateRole = ref(item.can_update_role === true)
     const deleteRole = ref(item.can_delete_role === true)
-    // Retain only observed role evidence when this DELETE removes its own row.
     rowActionScope.run(() => {
       watch(() => {
         const accepted = items.value.find(row => row.id === item.id)
@@ -319,8 +317,8 @@ const rebasePartiallySavedEdit = async (
 ) => {
   try {
     await refresh()
+  // eslint-disable-next-line no-empty
   } catch {
-    // The list publishes its own retryable error; retain a deterministic local view of the saved host fields.
   }
   if (!current()) return null
   const refreshedAttachment = items.value.find(item => item.id === attachment.id)
@@ -501,8 +499,8 @@ const remove = async (item: AttachmentItem) => {
 const retryAttachmentList = async () => {
   try {
     await refresh()
+  // eslint-disable-next-line no-empty
   } catch {
-    // useResourceTable publishes the current request error for the inline alert.
   }
 }
 </script>

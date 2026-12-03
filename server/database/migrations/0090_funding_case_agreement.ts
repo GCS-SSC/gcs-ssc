@@ -7,9 +7,7 @@ import { installCommitmentCodingFunctions } from '../schema/commitment-coding'
 import { installAgreementRequests } from '../schema/agreement-requests'
 import type { Database } from '../../../shared/types/database'
 
-// Clean-cutover baseline: funding case agreement. Edit this subject directly.
 
-/** Installs the current up definitions for this subject on a fresh database. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE TABLE "Funding_Case_Agreement_Clause" (
@@ -1341,7 +1339,7 @@ ALTER SEQUENCE "Funding_Case_Agreement_Payment_Line_id_seq" OWNED BY "Funding_Ca
 ALTER SEQUENCE "Funding_Case_Agreement_Responsible_Party_Activity_id_seq" OWNED BY "Funding_Case_Agreement_Responsible_Party_Activity"."id";
 
 ALTER SEQUENCE "Funding_Case_Agreement_Revision_id_seq" OWNED BY "Funding_Case_Agreement_Revision"."id";
--- Palette matching uses only this source's own identity fields.
+
 CREATE INDEX fc_profile_search_title_en_trgm ON "Funding_Case_Agreement_Profile" USING gin (lower(coalesce(egcs_fc_title_en, '')) gin_trgm_ops) WHERE (_deleted = false);
 CREATE INDEX fc_profile_search_title_en_prefix ON "Funding_Case_Agreement_Profile" USING btree (lower(coalesce(egcs_fc_title_en, '')) text_pattern_ops) WHERE (_deleted = false);
 CREATE INDEX fc_profile_search_title_fr_trgm ON "Funding_Case_Agreement_Profile" USING gin (lower(coalesce(egcs_fc_title_fr, '')) gin_trgm_ops) WHERE (_deleted = false);
@@ -1418,7 +1416,6 @@ END $baseline$`.execute(db)
   await sql.raw(`DO $baseline$ BEGIN ${ACCOUNT_RECEIVABLE_CLAIM_REDUCTION_SQL} END $baseline$;`).execute(db)
 }
 
-/** Installs the current installFunctions definitions for this subject on a fresh database. */
 export const installFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE FUNCTION protect_agreement_relationship_owner()
@@ -1605,7 +1602,7 @@ AS $function$
     BEGIN
       SELECT egcs_fc_currency INTO agreement_currency FROM "Funding_Case_Agreement_Profile"
         WHERE id = NEW.egcs_fc_fundingagreement;
-      -- Missing owners are rejected by the owning FK, without hiding its error.
+
       IF FOUND AND NEW.egcs_fc_currency IS DISTINCT FROM agreement_currency THEN
         RAISE EXCEPTION 'Financial currency must match its Agreement'
           USING ERRCODE = '23514', CONSTRAINT = 'fc_chk_agreement_financial_currency';
@@ -1663,7 +1660,7 @@ AS $function$
       END IF;
       SELECT egcs_fc_transferpaymentstream INTO stream_id FROM "Funding_Case_Agreement_Profile" WHERE id = NEW.egcs_fc_fundingagreement;
       PERFORM id FROM "Transfer_Payment_Stream" WHERE id = stream_id FOR UPDATE;
-      -- A foreign-key KEY SHARE lock alone does not serialize soft retirement.
+
       PERFORM id FROM "Agency_Applicant_Recipient_Subtype"
         WHERE id = NEW.egcs_fc_applicantrecipientsubtype FOR SHARE;
       PERFORM validate_stream_proponent_types(stream_id);
@@ -2616,10 +2613,10 @@ AS $function$
               RAISE EXCEPTION 'AR adjustment cannot reduce approved principal below zero' USING ERRCODE = '23514';
             END IF;
           END LOOP;
-          -- Different Claim source lines can retain the same paid coding basis.
-          -- Reserve net increases once across every established or submitted AR.
-          -- Reductions and transfers preserve existing principal even when a
-          -- linked Credit Memo has lowered the live paid basis since capture.
+
+
+
+
           FOR coding IN SELECT egcs_fc_commitmentline,egcs_fc_chartofaccount,egcs_fc_agencyfiscalyear,
               egcs_fc_periodstart,egcs_fc_periodend,min(egcs_fc_sharedpaidbasis) paid_basis
             FROM "Funding_Case_Agreement_Account_Receivable_Coding"
@@ -2948,7 +2945,7 @@ AS $function$
         IF NEW.egcs_fc_statusagency IS DISTINCT FROM OLD.egcs_fc_statusagency THEN
           RAISE EXCEPTION 'Correction status owner is protected' USING ERRCODE = '23514';
         END IF;
-        -- Stored generated columns are unavailable in NEW during BEFORE triggers.
+
         IF OLD.egcs_fc_outcome <> 'open' AND
           (to_jsonb(NEW) - ARRAY['egcs_fc_statusterminal','egcs_fc_statusdeleted'])
           IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['egcs_fc_statusterminal','egcs_fc_statusdeleted']) THEN
@@ -3224,7 +3221,6 @@ END $baseline$`.execute(db)
   await installCommitmentCodingFunctions(db)
 }
 
-/** Installs the current installForeignKeys definitions for this subject on a fresh database. */
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 ALTER TABLE "Funding_Case_Agreement_Clause" ADD CONSTRAINT fc_fk_agreement_clause_agreement
@@ -3694,7 +3690,6 @@ ALTER TABLE "Funding_Case_Agreement_Submission_Event" ADD CONSTRAINT "fc_fk_subm
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installTriggers definitions for this subject on a fresh database. */
 export const installTriggers = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE TRIGGER protect_agreement_relationship_owner BEFORE UPDATE ON "Agency_Agreement_Relationship_Type" FOR EACH ROW EXECUTE FUNCTION protect_agreement_relationship_owner();

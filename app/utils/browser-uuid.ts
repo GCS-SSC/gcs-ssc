@@ -1,8 +1,3 @@
-/**
- * Generates a UUIDv4 on both secure and insecure browser origins.
- *
- * @returns The UUIDv4 string.
- */
 export const createBrowserUuid = (): string => {
   const bytes = crypto.getRandomValues(new Uint8Array(16))
   const view = new DataView(bytes.buffer)

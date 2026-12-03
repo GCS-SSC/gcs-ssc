@@ -23,22 +23,6 @@ interface ErrorSummaryStep<TStep extends string> {
   count: number
 }
 
-/**
- * Manages step navigation and error summaries for multi-step forms.
- *
- * @param options - Wizard configuration for steps and error-to-step routing.
- * @returns Reactive step state, navigation handlers, and error summaries.
- *
- * @example
- * ```typescript
- * const flow = useWizardFlow({
- *   steps,
- *   initialStep: 'general',
- *   errors,
- *   resolveStepForField: () => 'general'
- * })
- * ```
- */
 export const useWizardFlow = <TStep extends string>(options: UseWizardFlowOptions<TStep>) => {
   const currentStep = ref(options.initialStep) as Ref<TStep>
 
@@ -48,10 +32,6 @@ export const useWizardFlow = <TStep extends string>(options: UseWizardFlowOption
   const isFirstStep = computed(() => stepIndex.value <= 0)
   const isLastStep = computed(() => stepIndex.value === steps.value.length - 1)
 
-  /**
-   * Advances the wizard to the next sequential step.
-   * Does nothing if the current step is already the last step.
-   */
   const nextStep = () => {
     if (isLastStep.value) return
     const next = steps.value[stepIndex.value + 1]
@@ -59,10 +39,6 @@ export const useWizardFlow = <TStep extends string>(options: UseWizardFlowOption
     currentStep.value = next.value
   }
 
-  /**
-   * Navigates the wizard back to the previous sequential step.
-   * Does nothing if the current step is the first step.
-   */
   const prevStep = () => {
     if (isFirstStep.value) return
     const prev = steps.value[stepIndex.value - 1]
@@ -70,21 +46,12 @@ export const useWizardFlow = <TStep extends string>(options: UseWizardFlowOption
     currentStep.value = prev.value
   }
 
-  /**
-   * Navigates the wizard directly to a specific step.
-   * Validates that the requested step exists before updating the state.
-   *
-   * @param {TStep} step - The identifier of the step to navigate to.
-   */
   const goToStep = (step: TStep) => {
     const exists = steps.value.some(item => item.value === step)
     if (!exists) return
     currentStep.value = step
   }
 
-  /**
-   * Resets the wizard to its initial starting step as defined in the options.
-   */
   const reset = () => {
     currentStep.value = options.initialStep
   }

@@ -22,7 +22,6 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'REVIEW_NOT_FOUND', 'apiErrors.review.review_not_found')
   }
 
-  // Clone resolves from the review row so the caller only needs the runtime review id.
   const runtimeEntity = await resolveReviewRuntimeEntityFromReview(db, reviewId)
   if (!runtimeEntity) {
     return await notFound(event, 'REVIEW_NOT_FOUND', 'apiErrors.review.review_not_found')

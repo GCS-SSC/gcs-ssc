@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- explicit typed signatures keep the calculation helpers self-describing */
 import { assessmentValuesEqual, compareAssessmentValues } from './assessment-helper-values'
 import type {
   AssessmentCalculationExpression,

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Note schema helpers are local to this contract. */
 import { z } from 'zod'
 import { PositivePostgresBigintIdSchema } from './common'
 

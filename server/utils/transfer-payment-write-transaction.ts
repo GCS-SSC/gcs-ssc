@@ -1,5 +1,4 @@
 import { withAuditExecution } from './audit-context'
-/* eslint-disable jsdoc/require-jsdoc -- Transaction boundary is covered by focused authorization tests. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { notFound, throwApiError } from '~~/server/utils/api-errors'
@@ -92,8 +91,6 @@ export const executeFreshAuthorizedTransferPaymentWrite = async <T>(
         if (currentAgencyId !== lockAgencyId) {
           throw new TransferPaymentWriteScopeChanged(currentAgencyId)
         }
-        // Resolve stale owner hints before rejecting a missing Agency. The
-        // matching active parent remains share-locked through the callback.
         if (!agency) {
           return await notFound(
             event,
@@ -263,18 +260,6 @@ export const executeFreshAuthorizedTransferPaymentStreamWrite = async <T>(
   })
 }
 
-/**
- * Reads Stream configuration under the same scope locks and fresh authority as writes.
- * This keeps a Program Agency transfer from changing the owner between authorization
- * and projection of linked Agency catalog rows.
- * @param event - Active request.
- * @param db - Database connection.
- * @param profileId - Owning Program.
- * @param initialAgencyId - Owner observed during preliminary authorization.
- * @param streamId - Stream being read.
- * @param callback - Projection performed inside the fresh authorized transaction.
- * @returns Projected Stream configuration.
- */
 export const executeFreshAuthorizedTransferPaymentStreamRead = async <T>(
   event: H3Event,
   db: Kysely<Database>,

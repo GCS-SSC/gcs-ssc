@@ -35,8 +35,6 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
-  // Assessment save stays generic at the route layer, but update permission is still evaluated
-  // against the owning entity so future review target entities can plug in without another URL shape.
   const runtimeEntity = await resolveReviewRuntimeEntityFromReview(db, reviewId)
   if (!runtimeEntity) {
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')

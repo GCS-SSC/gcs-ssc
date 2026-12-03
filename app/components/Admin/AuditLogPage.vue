@@ -36,7 +36,6 @@ const detail: Ref<AuditDetail | null> = ref(null)
 const detailStatus: Ref<'idle' | 'pending' | 'success' | 'error'> = ref('idle')
 let detailGeneration = 0
 let detailAbort: AbortController | null = null
-/** Cancels requests and clears evidence when its view or authorization changes. */
 const clearDetail = () => {
   detailGeneration++
   detailAbort?.abort()
@@ -44,7 +43,6 @@ const clearDetail = () => {
   detail.value = null
   detailStatus.value = 'idle'
 }
-/** Accepts evidence only for the current selection and request generation. */
 const loadDetail = async () => {
   clearDetail()
   const selection = selected.value
@@ -70,11 +68,6 @@ watch([() => kind, filters, permissionRevision], () => {
   clearDetail()
 }, { flush: 'sync', deep: true })
 onBeforeUnmount(clearDetail)
-/** Loads the selected immutable evidence.
- * @param row - Selected event identity.
- * @param row.id - Event key.
- * @param row.kind - Event category.
- */
 const openDetail = async (row: { id: string; kind: string }) => {
   selected.value = row
   await loadDetail()

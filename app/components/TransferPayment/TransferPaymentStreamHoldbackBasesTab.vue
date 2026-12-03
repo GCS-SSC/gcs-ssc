@@ -86,7 +86,6 @@ onBeforeUnmount(() => {
   modal.close()
 })
 
-/** Persists the selected stream holdback basis and refreshes the table. */
 const save = async () => {
   if (disposed || !selected.value || !canCreateChild || selected.value.id) return
   const operation = writeContext.capture()
@@ -121,11 +120,6 @@ const save = async () => {
   }
 }
 
-/**
- * Soft deletes a stream holdback basis after confirmation.
- *
- * @param row - Row targeted for removal.
- */
 const remove = async (row: HoldbackBasisRow) => {
   if (disposed || !canDeleteChild || isDeleting.value) return
   const operation = deleteContext.capture()
@@ -159,7 +153,6 @@ const { data: agencyHoldbackResponse, error: agencyHoldbackError, refresh: refre
   query: { page: 1, limit: 100 }
 })
 
-/** Retries the selected Stream reference catalogue without clearing the current draft. */
 const retryAgencyHoldbacks = async () => {
   if (disposed || isRetryingAgencyHoldbacks.value) return
   const generation = contextGeneration

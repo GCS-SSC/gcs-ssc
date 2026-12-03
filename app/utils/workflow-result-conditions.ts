@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Shared presentation of workflow result conditions. */
 import type { WorkflowResultCondition } from '~~/shared/types/schemas/agreement-custom-fields'
 import type { ChecklistResult } from '~~/shared/types/schemas/checklist/checklist'
 

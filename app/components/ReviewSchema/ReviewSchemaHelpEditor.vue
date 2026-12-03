@@ -1,12 +1,10 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- concise local editor mutations are self-describing */
 import { nanoid } from 'nanoid'
 import type { ReviewSchemaHelpEditorItem } from '~/types/review-schema-editor'
 
 const helpItems = defineModel<ReviewSchemaHelpEditorItem[]>({ default: () => [] })
 const { t, locale } = useI18n()
 
-/** Adds an empty bilingual help entry to the shared review-schema editor. */
 const addHelp = () => {
   helpItems.value.push({
     _key: nanoid(),
@@ -14,7 +12,6 @@ const addHelp = () => {
     description: { en: '', fr: '' }
   })
 }
-/** Removes a help entry by its displayed position. */
 const removeHelp = (helpIndex: number) => helpItems.value.splice(helpIndex, 1)
 </script>
 

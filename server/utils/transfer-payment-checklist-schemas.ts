@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- route helper contracts are covered by route tests */
 import type { Kysely, Transaction } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'
 import { ChecklistDefinitionSchema, type ChecklistDefinition } from '~~/shared/types/schemas/checklist/checklist'

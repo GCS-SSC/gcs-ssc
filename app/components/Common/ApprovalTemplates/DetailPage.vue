@@ -2,7 +2,6 @@
 import { provideBilingualFieldScope } from '~/utils/bilingual-field-context'
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { ApprovalTemplateItem } from '~~/shared/types/schemas'

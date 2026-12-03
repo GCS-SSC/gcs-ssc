@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Typed Data Collection publication adapter. */
 import type { Kysely, Selectable, Transaction } from 'kysely'
 import { z } from 'zod'
 import type { Database, JsonValue } from '~~/shared/types/database'
@@ -22,8 +21,6 @@ export class DataCollectionPublicationMissingError extends Error {
   }
 }
 
-// Match the evidence emitted by buildApprovalTemplateConfiguration. Data Collection
-// validates embedded approval evidence without changing Recommendation's reader.
 const PublishedApprovalEvidenceSchema = z.strictObject({
   templateId: PositivePostgresBigintIdSchema,
   nameEn: z.string(),

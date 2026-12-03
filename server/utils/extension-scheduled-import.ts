@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Transaction-local authorization callbacks implement the SDK interface. */
 import type { Transaction } from 'kysely'
 import type { GcsExtensionWriteAuthorization } from '@gcs-ssc/extensions/server'
 import type { Database } from '~~/shared/types/database'
@@ -11,12 +10,6 @@ import { createAgreementClaimAggregate } from './agreement-claim'
 import { createAgreementForecastAggregate } from './agreement-forecast-import'
 import { createScheduledFundingCaseIntake, ExternalFundingCaseIntakeInputSchema } from './funding-case-exchange'
 
-/**
- * Rechecks the current Agreement's primary assignee inside the import transaction.
- * @param trx - Import transaction.
- * @param agreementId - Agreement receiving the draft.
- * @returns Active primary Common User identifier.
- */
 const primaryAssignee = async (trx: Transaction<Database>, agreementId: string): Promise<string> => {
   const assignee = await trx.selectFrom('Common_Entity_Assignment as assignment')
     .innerJoin('Common_User as commonUser', 'commonUser.id', 'assignment.egcs_cn_user')
@@ -33,12 +26,6 @@ const primaryAssignee = async (trx: Transaction<Database>, agreementId: string):
   return String(assignee.id)
 }
 
-/**
- * Service writes create Agency-scoped Drafts on eligible Agreements or Opportunities.
- * @param extensionKey - Enabled extension requesting the import.
- * @param agencyId - Configured Agency.
- * @returns Transaction-scoped host write authorization.
- */
 export const createScheduledExtensionWriteAuthorization = (
   extensionKey: string, agencyId: string
 ): GcsExtensionWriteAuthorization => {
@@ -88,7 +75,6 @@ export const createScheduledExtensionWriteAuthorization = (
       if (!trx?.isTransaction) throw new Error('Scheduled portal import requires an active transaction.')
       lockedDb = trx
       try {
-        // Acquire the Agency lock before any extension lifecycle or Agreement locks.
         await requireCurrent(trx)
       } catch (error) {
         lockedDb = null

@@ -11,29 +11,12 @@ export interface ZodIssueDetail {
 
 export type SupportedValidationLocale = 'en' | 'fr'
 
-/**
- * Resolves bilingual domain labels carried by validation issues for one request locale.
- *
- * The selected locale falls back to English, then French, then an existing generic
- * placeholder. The original bilingual values remain available to callers as immutable
- * issue evidence.
- *
- * @param params - Translation parameters extracted from a Zod issue.
- * @param locale - Supported request or client locale.
- * @returns Parameters with localized generic placeholders populated.
- */
 export const localizeBilingualIssueParams = (
   params: Record<string, unknown>,
   locale: SupportedValidationLocale
 ): Record<string, unknown> => {
   const localized = { ...params }
 
-  /**
-   * Resolves one supported bilingual placeholder with the canonical fallback order.
-   *
-   * @param base - Generic placeholder name to resolve.
-   * @returns The localized value, existing placeholder, or `undefined`.
-   */
   const resolve = (base: string): unknown => {
     const preferred = localized[`${base}_${locale}`]
     if (typeof preferred === 'string' && preferred) return preferred
@@ -51,12 +34,6 @@ export const localizeBilingualIssueParams = (
   return localized
 }
 
-/**
- * Builds translation parameters from a Zod issue, including minimum and maximum constraints.
- *
- * @param issue - The Zod issue object to extract parameters from.
- * @returns A record of translation parameters.
- */
 const buildIssueParams = (issue: z.ZodIssue): Record<string, unknown> => {
   const min = 'minimum' in issue ? issue.minimum : undefined
   const max = 'maximum' in issue ? issue.maximum : undefined
@@ -73,13 +50,6 @@ const buildIssueParams = (issue: z.ZodIssue): Record<string, unknown> => {
   }
 }
 
-/**
- * Resolves a host validation message and safe metadata for later locale changes.
- * @param message - Schema message or translation key.
- * @param issue - Structured validation issue.
- * @param translate - Current locale translator.
- * @returns Localized prose and its host-owned catalog presentation.
- */
 export const resolveZodIssuePresentation = (
   message: string,
   issue: z.ZodIssue,
@@ -112,26 +82,12 @@ export const resolveZodIssuePresentation = (
   return { message: translate(key, params), translation }
 }
 
-/**
- * Translates schema keys and default validation failures through the host catalog.
- * @param message - Schema message or translation key.
- * @param issue - Structured validation issue.
- * @param translate - Current locale translator.
- * @returns Localized validation prose.
- */
 export const translateZodIssueMessage = (
   message: string,
   issue: z.ZodIssue,
   translate: ZodTranslateFn
 ): string => resolveZodIssuePresentation(message, issue, translate).message
 
-/**
- * Formats a list of Zod issues into a standardized structure with translated messages.
- *
- * @param issues - The list of Zod issues.
- * @param translate - The translation function.
- * @returns An array of formatted issue details.
- */
 export const formatZodIssues = (issues: z.ZodIssue[], translate: ZodTranslateFn): ZodIssueDetail[] => {
   return issues.map(issue => ({
     path: issue.path.join('.'),

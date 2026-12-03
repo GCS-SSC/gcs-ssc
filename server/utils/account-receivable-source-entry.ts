@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Starting contexts use the ordinary retained-source extraction and AR authorization boundaries. */
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { AccountReceivableCreate } from '~~/shared/types/schemas/account-receivable'

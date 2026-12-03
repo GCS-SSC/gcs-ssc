@@ -14,7 +14,6 @@ import type { FetchError } from 'ofetch'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'
 import { useLinkedAgreementSubmissionReview } from '~/composables/useLinkedAgreementSubmissionReview'
 import { useNativeSubmissionReads } from '~/composables/useNativeSubmissionReads'
-/* eslint-disable jsdoc/require-jsdoc -- page-local callbacks use self-descriptive signatures */
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { TableColumnInput } from '~/composables/useTableColumns'

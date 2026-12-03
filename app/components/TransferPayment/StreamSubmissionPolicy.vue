@@ -43,10 +43,6 @@ const financialChoices = computed(() => AGREEMENT_SUBMISSION_MODES.map(value => 
 })))
 const hasChanges = computed(() => AGREEMENT_SUBMISSION_TARGETS.some(target => draft.value?.[target] !== baseline.value?.[target]))
 
-/**
- * Saves the changed target modes without overwriting other target settings.
- * @param event - Validated form submission from the active panel.
- */
 const save = async (event: FormSubmitEvent<StreamSubmissionPolicy>) => {
   const { data } = event
   const operation = actionContext.capture()

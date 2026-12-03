@@ -2,12 +2,6 @@ import { defineEventHandler, getRouterParam } from 'h3'
 import { authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
 import { authorizeTransferPaymentProfileResource, createTransferPaymentScopedAuthorizeHandler } from '~~/server/utils/transfer-payment-route-authorization'
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const id = getRouterParam(event, 'id')

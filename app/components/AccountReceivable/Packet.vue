@@ -18,21 +18,11 @@ const supportedPacket = computed(() => packet.value.schemaVersion === (creditMem
 const header = computed(() => record(creditMemo ? packet.value.accountReceivableCreditMemo : packet.value.accountReceivable))
 const text = (value: JsonValue | undefined) => typeof value === 'string' || typeof value === 'number' ? String(value) : t('common.none')
 const currency = computed(() => text(header.value.egcs_fc_currency))
-/**
- * Validates captured minor units against the retained receivable denomination.
- * @param value - Exact amount captured in the packet.
- * @returns Validated currency-bearing money.
- */
 const capturedMoney = (value: JsonValue | undefined): Money => {
   const parsed = parseMoney(value)
   if (parsed.currency !== currency.value.toUpperCase()) throw new TypeError('Captured receivable money does not match its retained currency.')
   return parsed
 }
-/**
- * Formats valid retained money without inventing values for damaged evidence.
- * @param value - Exact amount captured in the packet.
- * @returns Localized monetary text or the unavailable label.
- */
 const amount = (value: JsonValue | undefined) => {
   try {
     return formatAccountReceivableAmount(capturedMoney(value), locale.value) ?? t('common.not_available')

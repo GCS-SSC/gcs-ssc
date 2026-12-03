@@ -1,10 +1,8 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Catalog metadata uses the caller's existing read grants. */
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { StaticPermissionGrant } from '~~/shared/types/auth'
 import { CATALOG_GROUPS, type CatalogGroup, type CatalogVersionsEnvelope } from '~~/shared/utils/catalog-cache'
 
-/** Resolves version metadata visible through an existing read permission. */
 const groupsForGrant = (grant: StaticPermissionGrant): readonly CatalogGroup[] => {
   if (grant.action !== 'read') return []
   switch (grant.subject) {
@@ -24,7 +22,6 @@ const groupsForGrant = (grant: StaticPermissionGrant): readonly CatalogGroup[] =
   }
 }
 
-/** Filters revisions by existing business/catalog read scopes and exact approval assignments. */
 export const readCatalogVersions = async (
   db: Kysely<Database>,
   userId: string,
@@ -50,7 +47,6 @@ export const readCatalogVersions = async (
   const liveAgencyIds = new Set(agencies.map(row => String(row.id)))
   const programAgencies = new Map(programs.map(row => [String(row.id), String(row.egcs_tp_agency)]))
   const permitted = new Map<string, Set<CatalogGroup>>()
-  /** Adds only existing Agencies to the permitted version projection. */
   const allow = (agencyId: string, groups: readonly CatalogGroup[]) => {
     if (!liveAgencyIds.has(agencyId) || groups.length === 0) return
     const agencyGroups = permitted.get(agencyId) ?? new Set<CatalogGroup>()

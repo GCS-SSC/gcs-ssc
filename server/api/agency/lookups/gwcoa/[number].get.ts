@@ -35,8 +35,6 @@ export default defineEventHandler(async event => {
     .where('egcs_cn_number', '=', number)
   if (query.permission_action === 'update' && query.agency_id !== undefined) {
     const agencyId = query.agency_id
-    // Retired labels are available only for the authorized Agency retaining
-    // that exact reference. One query keeps the reference and label coherent.
     selection = selection.where(eb => eb.or([
       eb('Common_GWCOA._deleted', '=', false),
       eb.exists(eb.selectFrom('Agency_Profile').select('Agency_Profile.id')

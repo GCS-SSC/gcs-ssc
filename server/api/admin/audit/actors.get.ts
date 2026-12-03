@@ -16,7 +16,6 @@ const ActorLookupQuerySchema = AdminCommonListQuerySchema.extend({
 export default defineEventHandler(async event => await executeFreshReadSnapshot(event, async db => {
   await authorize(event, 'audit', 'read', resolveAuditReadAccess)
   const { page, limit, search, selectedIds } = await getValidatedQueryI18n(event, ActorLookupQuerySchema)
-  // Audit readers may resolve all actors, including deleted users retained in historical evidence.
   let query = db.selectFrom('user')
   if (selectedIds) query = query.where('user.id', 'in', selectedIds)
   if (search) {

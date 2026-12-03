@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Read-only projection of published task definitions and working workflow owners. */
 import type { Kysely, Selectable } from 'kysely'
 import type { WorkflowBpmnTask } from '@gcs-ssc/extensions'
 import type { PublicationKind } from '~~/shared/constants/system-lifecycle'
@@ -208,7 +207,6 @@ const resolveTaskOwners = async (db: Db, agencyId: string, locale: Locale, tasks
 export const readWorkflowBpmnTasks = async (
   db: Db, agencyId: string, workflowSetupId: string, locale: Locale
 ): Promise<Record<string, WorkflowBpmnTask[]>> => {
-  // The dispatcher authorizes read access before calling. Keep catalog access contained to that Agency.
   const members = await db.selectFrom('Common_Workflow_Setup_Member')
     .innerJoin('Common_Workflow_Setup', 'Common_Workflow_Setup.id', 'Common_Workflow_Setup_Member.egcs_cn_workflowsetup')
     .selectAll('Common_Workflow_Setup_Member')
@@ -227,7 +225,6 @@ export const readWorkflowBpmnTasks = async (
     }
   }))
   const owners = await resolveTaskOwners(db, agencyId, locale, byMember.flatMap(member => member.tasks))
-  // Use response-local lane identities so directory IDs never cross the public viewer contract.
   const lanes = new Map([...owners].map(([key, owner], index) => [key, { ...owner, key: `lane-${index + 1}` }]))
   return Object.fromEntries(byMember.map(({ id, tasks }) => [id, tasks.map(({ target, ...task }) => {
     const owner = lanes.get(targetKey(target))

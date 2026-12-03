@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Durable outbox primitives are exercised through focused worker and route tests. */
 import type { Insertable, Kysely, Transaction } from 'kysely'
 import { z } from 'zod'
 import { CoreOrExtensionEntityTargetSchema } from '../../shared/types/schemas/common'
@@ -56,7 +55,6 @@ export const processStorageCleanupBatch = async (
   let retried = 0
   for (let index = 0; index < limit; index++) {
     const jobNow = now ?? new Date()
-    // Claim only the next operation so waiting behind slow I/O cannot expire its lease.
     const [job] = await claimStorageCleanupJobs(db, workerId, 1, 610_000, jobNow)
     if (!job) break
     claimed++
@@ -65,12 +63,10 @@ export const processStorageCleanupBatch = async (
       const provider = await resolveAgencyStorageProvider(db, String(job.agency_id), job.provider_key)
       if (!provider) throw new Error('Recorded storage provider is unavailable')
       if (job.operation === 'restore_metadata') {
-        // A dispatched mutation cannot be reclaimed until its actual promise settles.
         await db.updateTable('storage_cleanup_outbox').set({ lease_expires_at: null })
           .where('id', '=', String(job.id)).where('status', '=', 'processing')
           .where('lease_owner', '=', workerId).execute()
         await db.transaction().execute(async trx => {
-          // The interactive writer holds this same object row through provider I/O and commit.
           await trx.selectFrom('Common_Attachment').select('id')
             .where('egcs_cn_provider', '=', job.provider_key)
             .where('egcs_cn_providerobjectid', '=', job.object_id).forUpdate().executeTakeFirstOrThrow()
@@ -184,11 +180,6 @@ export const supersedeStorageMetadataRestorations = async (
     .where('id', '!=', currentReservationId).where('status', 'in', ['pending', 'processing']).execute()
 }
 
-/**
- * Requires the same Attachment lock as provider metadata reads and writes.
- * @param trx Transaction holding the object lock.
- * @param request Exact recorded provider object identity.
- */
 export const assertStorageMetadataRestored = async (
   trx: Transaction<Database>, request: Pick<StorageCleanupRequest, 'provider_key' | 'agency_id' | 'object_id'>
 ): Promise<void> => {

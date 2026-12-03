@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Local typed assessment scenario controls. */
 import { computed, ref, watch } from 'vue'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { isCanonicalMoney, type MoneyInput } from '~~/shared/utils/money'

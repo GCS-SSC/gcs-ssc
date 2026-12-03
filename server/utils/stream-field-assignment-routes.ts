@@ -12,14 +12,6 @@ import type { Database, StreamFieldAssignmentTarget } from '~~/shared/types/data
 
 type AssignmentOperation = 'read' | 'create' | 'update' | 'delete'
 
-/**
- * Checks that an optional section belongs to the locked Stream.
- * @param event - Current request.
- * @param trx - Authorized transaction.
- * @param streamId - Owning Stream.
- * @param target - Record type receiving the answers.
- * @param sectionId - Requested section.
- */
 const assertSection = async (event: H3Event, trx: Transaction<Database>, streamId: string, target: StreamFieldAssignmentTarget, sectionId: string | null) => {
   if (sectionId === null || target === 'activity') return
   const section = await trx.selectFrom('Transfer_Payment_Stream_Field_Section').select('id')
@@ -28,13 +20,6 @@ const assertSection = async (event: H3Event, trx: Transaction<Database>, streamI
   if (!section) await badRequest(event, 'INVALID_SECTION', 'apiErrors.request.invalid_resource')
 }
 
-/**
- * Reads or mutates only a Stream's association to an Agency field.
- * @param event - Current request.
- * @param operation - Requested action.
- * @param target - Record type the assignment applies to.
- * @returns Assignment rows or a changed row.
- */
 export const streamFieldAssignmentRoute = async (event: H3Event, operation: AssignmentOperation, target: StreamFieldAssignmentTarget = 'agreement') => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id') ?? ''

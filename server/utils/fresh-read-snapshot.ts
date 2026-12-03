@@ -4,14 +4,6 @@ import type { Database } from '~~/shared/types/database'
 import type { AuthContext } from './authorize'
 import { requireAuthContext, requireFreshAuthContext, requireFreshReadAuthContext } from './authorize'
 
-/**
- * Runs a read projection against one freshly authorized repeatable-read snapshot.
- * @param event Active request event.
- * @param callback Projection and optional fresh context created for this transaction; existing transactions receive no context.
- * @param options Authorization strategy; existing callers retain principal locks.
- * @param options.authorization Use snapshot grants for a nonlocking read projection.
- * @returns The callback result.
- */
 export const executeFreshReadSnapshot = async <T>(
   event: H3Event,
   callback: (trx: Transaction<Database>, freshAuthContext?: AuthContext) => Promise<T>,

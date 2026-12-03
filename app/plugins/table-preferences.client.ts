@@ -8,18 +8,12 @@ const cacheSchema = z.object({ preferences: TablePreferencesSchema, pending: z.b
 type CachedPreferences = z.infer<typeof cacheSchema>
 const endpoint = '/api/me/table-preferences'
 
-/** Owns one browser account's preferences and serializes whole-document writes. */
 export default defineNuxtPlugin(nuxtApp => {
   const session = authClient.useSession()
   const state = shallowRef<TablePreferenceSession | null>(null)
   const writes = new Map<string, Promise<void>>()
   const cacheKey = (userId: string) => `gcs-ssc:table-preferences:v1:${userId}`
   const headers = (userId: string) => ({ 'X-GCS-Table-Preferences-User': userId })
-  /**
-   * Reads the account's device cache, tolerating blocked storage and stale data.
-   * @param userId Account whose device copy is needed.
-   * @returns The validated cached document, if present.
-   */
   const readCache = (userId: string) => {
     try {
       return cacheSchema.safeParse(JSON.parse(localStorage.getItem(cacheKey(userId)) ?? 'null')).data
@@ -27,19 +21,14 @@ export default defineNuxtPlugin(nuxtApp => {
       return undefined
     }
   }
-  /**
-   * Stores the current draft before network I/O.
-   * @param userId Account owning the draft.
-   * @param draft Current document and its sync status.
-   */
   const cache = (userId: string, draft: CachedPreferences) => {
     try {
       localStorage.setItem(cacheKey(userId), JSON.stringify({
         preferences: draft.preferences,
         pending: draft.pending
       }))
+    // eslint-disable-next-line no-empty
     } catch {
-      // Account preferences can still sync when browser storage is unavailable.
     }
   }
   const current = (owner: TablePreferenceSession) => active === owner
@@ -48,10 +37,6 @@ export default defineNuxtPlugin(nuxtApp => {
     if (current(owner)) state.value = { ...owner }
   }
 
-  /**
-   * Sends one immutable snapshot while leaving newer edits queued.
-   * @param owner Account session owning the write.
-   */
   const save = (owner: TablePreferenceSession) => {
     if (!current(owner) || !owner.pending || owner.sync === 'loading' || owner.sync === 'load-error' || writes.has(owner.userId)) return
     const sent = owner.preferences
@@ -86,10 +71,6 @@ export default defineNuxtPlugin(nuxtApp => {
     writes.set(owner.userId, write)
   }
 
-  /**
-   * Reads one authoritative baseline for the current login.
-   * @param owner Account session owning the initial read or its retry.
-   */
   const load = async (owner: TablePreferenceSession) => {
     owner.sync = 'loading'
     publish(owner)
@@ -133,11 +114,6 @@ export default defineNuxtPlugin(nuxtApp => {
 
   nuxtApp.vueApp.provide(tablePreferencesKey, {
     state: computed(() => state.value),
-    /**
-     * Changes a table entry in the local draft before saving the whole blob.
-     * @param tableId Stable caller-provided identity.
-     * @param entry Replacement preferences, or omission to reset the table.
-     */
     update: (tableId: string, entry?: TablePreferences[string]) => {
       if (!active || active.sync === 'loading' || active.sync === 'load-error') return
       const preferences = entry

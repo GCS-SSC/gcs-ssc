@@ -70,10 +70,6 @@ export default defineEventHandler(async event => {
             reviewSetId: null, isOpen: runtimeContext.isOpen
           }, 'approval_submission', true)
         : null
-      // Approval submission is optional for reconciliation completion. When no
-      // workflow is configured there is no cancellation status to apply, but
-      // the assigned contributor must still be able to close the draft and
-      // release the single-open-final slot.
       if (setup) {
         await transitionBusinessStatus(
           trx,

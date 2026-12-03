@@ -4,11 +4,6 @@ import { acquireDatabaseLease, environmentDatabaseRuntimeConfig, type DatabaseLe
 import { assertAgencyAuditReady, auditControls, initializeAuditRuntime } from '../utils/audit-runtime'
 import { processStorageCleanupBatch, pruneCompletedStorageCleanupJobs } from '../utils/storage-cleanup-outbox'
 
-/**
- * Runs one standalone cleanup lifecycle against an audit-ready database.
- * @param providedLease - Testable pre-acquired lease; production acquires its own.
- * @returns Completion after capture flush and generation release.
- */
 export const drainStorageCleanup = async (providedLease?: DatabaseLease): Promise<void> => withSystemAudit(async () => {
   const lease = providedLease ?? await acquireDatabaseLease({ config: environmentDatabaseRuntimeConfig, context: { type: 'standalone' } })
   let auditControl: ReturnType<typeof auditControls.get>
@@ -16,9 +11,6 @@ export const drainStorageCleanup = async (providedLease?: DatabaseLease): Promis
   const batchLimit = Math.max(1, Math.min(100, Number.parseInt(process.env.GCS_STORAGE_CLEANUP_BATCH_SIZE ?? '20', 10) || 20))
 
   try {
-    // Standalone workers do not execute Nitro's migration plugin. Starting the
-    // runtime verifies that the deployed audit schema is ready, reconciles its
-    // triggers, and enables capture on this process's database generation.
     await assertAgencyAuditReady(lease.database)
     await initializeAuditRuntime(lease.database)
     auditControl = auditControls.get(lease.database)
@@ -41,9 +33,9 @@ export const drainStorageCleanup = async (providedLease?: DatabaseLease): Promis
     console.info(JSON.stringify({ workerId, ...totals, pruned }))
   } finally {
     try {
-      // A short-lived worker cannot wait for the next Level 0 cycle.
       await auditControl?.flush?.()
-    } catch { /* Generation shutdown reports any remaining best-effort evidence loss. */ } finally {
+    // eslint-disable-next-line no-empty
+    } catch {} finally {
       await lease.release()
     }
   }

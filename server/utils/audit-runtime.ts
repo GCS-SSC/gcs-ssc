@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Runtime lifecycle operations have explicit inputs. */
 import nodeProcess from 'node:process'
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -58,10 +57,6 @@ export const resolveAuditRetention = (env: NodeJS.ProcessEnv = process.env) => {
   return { auditDays: days('GCS_AUDIT_RETENTION_DAYS', 365), accessDays: days('GCS_ACCESS_RETENTION_DAYS', 30) }
 }
 
-/**
- * Refuses standalone business work until the deployed agency-audit upgrade is complete.
- * @param db - Standalone worker database generation to verify.
- */
 export const assertAgencyAuditReady = async (db: Kysely<Database>): Promise<void> => {
   const result = await sql<{ ready: boolean }>`SELECT
     to_regclass('audit.change_event') IS NOT NULL
@@ -100,8 +95,6 @@ export const reconcileAuditCapture = async (db: Kysely<Database>): Promise<void>
         const issues = auditOwnershipRegistrationIssues(tables.rows, rules)
         if (issues.length) throw new Error(`Audit ownership registration failed:\n${issues.join('\n')}`)
       }
-      // Online extension migrations can still roll back after reconciliation.
-      // Never publish their uncommitted metadata into the process-wide control.
       if (!db.isTransaction) await refreshAuditKeys(db)
     }
   })

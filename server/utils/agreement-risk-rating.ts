@@ -6,11 +6,6 @@ import type { WorkflowRoutingEvidence } from './workflow-routing-contract'
 import type { AgreementRiskSource, SubmissionRisk } from '~~/shared/types/risk'
 import { readPublishedWorkflowConfiguration } from './workflow-setup-versioning'
 
-/**
- * Converts a persisted nonmonetary score at the risk catalog response boundary.
- * @param row - Risk catalog projection with exact database decimal text.
- * @returns Existing catalog DTO with its validated numeric score.
- */
 export const toRiskRatingDto = <T extends { egcs_tp_riskscore: string | number }>(row: T) => {
   const { egcs_tp_riskscore: score, ...rest } = row
   return { ...rest, egcs_tp_riskscore: parseSafeDecimal(String(score)) }
@@ -20,13 +15,6 @@ type DbClient = Kysely<Database> | Transaction<Database>
 type RiskRatingMapping = NonNullable<WorkflowRoutingEvidence['riskRatingMapping']>
 const pinnedStates = ['pending', 'active', 'awaiting_action', 'paused', 'unsuccessful', 'denied', 'cancelled', 'failed'] as const
 
-/**
- * Resolves every publication score to exactly one active Stream rating and captures its labels.
- * @param db Database connection.
- * @param streamId Stream identity.
- * @param effect Published score-only risk effect.
- * @returns Mapping ready for immutable attempt evidence.
- */
 export const captureRiskRatingMapping = async (
   db: DbClient, streamId: string, effect: PublishedRiskRatingEffect
 ): Promise<RiskRatingMapping> => {
@@ -49,13 +37,6 @@ export const captureRiskRatingMapping = async (
   return { streamId, bands }
 }
 
-/**
- * Confirms a Stream can map every score required by a Workflow publication.
- * @param db Database transaction.
- * @param streamId Stream identity.
- * @param definition Published Workflow definition.
- * @returns Whether all required scores have one active rating.
- */
 export const validateWorkflowRiskRatingMappingForStream = async (
   db: DbClient, streamId: string, definition: PublishedWorkflowConfiguration
 ): Promise<boolean> => {
@@ -71,12 +52,6 @@ export const validateWorkflowRiskRatingMappingForStream = async (
 
 export type RiskRatingTarget = { entityType: 'fundingcaseagreement' | 'fundingcaseamendment', entityId: string }
 
-/**
- * Resolves the owning Agreement without deriving a target from its parent.
- * @param db Database connection.
- * @param target Exact risk target.
- * @returns Agreement identity, or null for an unavailable amendment.
- */
 export const resolveRiskRatingAgreementId = async (db: DbClient, target: RiskRatingTarget): Promise<string | null> => {
   if (target.entityType === 'fundingcaseagreement') return target.entityId
   const amendment = await db.selectFrom('Funding_Case_Agreement_Amendment')
@@ -84,13 +59,6 @@ export const resolveRiskRatingAgreementId = async (db: DbClient, target: RiskRat
   return amendment ? String(amendment.egcs_fc_fundingagreement) : null
 }
 
-/**
- * Reads the owning Stream's independent risk policy for the exact entity type.
- * @param db Database connection.
- * @param streamId Owning Stream identity.
- * @param entityType Risk-enabled entity type.
- * @returns Enabled state and selected Workflow Setup identity.
- */
 export const readStreamRiskPolicy = async (db: DbClient, streamId: string, entityType: RiskRatingTarget['entityType']) => {
   const stream = await db.selectFrom('Transfer_Payment_Stream').select([
     'egcs_tp_agreementriskenabled', 'egcs_tp_agreementriskworkflow',
@@ -101,12 +69,6 @@ export const readStreamRiskPolicy = async (db: DbClient, streamId: string, entit
     : { enabled: stream.egcs_tp_amendmentriskenabled, setupId: stream.egcs_tp_amendmentriskworkflow }
 }
 
-/**
- * Captures the saved selection identities, so removing and adding back a selection also invalidates a run.
- * @param db Database connection.
- * @param amendmentId Exact Amendment identity.
- * @returns Canonically ordered identities of its live selection rows.
- */
 export const captureAmendmentRiskSelections = async (db: DbClient, amendmentId: string) => {
   const types = await db.selectFrom('Funding_Case_Agreement_Amendment_Type').select('id')
     .where('egcs_fc_amendment', '=', amendmentId).where('_deleted', '=', false).orderBy('id').execute()
@@ -115,12 +77,6 @@ export const captureAmendmentRiskSelections = async (db: DbClient, amendmentId: 
   return { typeSelectionIds: types.map(row => String(row.id)), subtypeSelectionIds: subtypes.map(row => String(row.id)) }
 }
 
-/**
- * Checks that the current Amendment selections match the attempt's captured evidence.
- * @param captured Workflow evidence from the original attempt.
- * @param current Amendment selections as currently saved.
- * @returns Whether both sets of selection identities match exactly.
- */
 export const matchAmendmentRiskSelections = (
   captured: WorkflowRoutingEvidence['amendmentRiskSelections'],
   current: Awaited<ReturnType<typeof captureAmendmentRiskSelections>>
@@ -128,15 +84,6 @@ export const matchAmendmentRiskSelections = (
   && JSON.stringify(captured.typeSelectionIds) === JSON.stringify(current.typeSelectionIds)
   && JSON.stringify(captured.subtypeSelectionIds) === JSON.stringify(current.subtypeSelectionIds)
 
-/**
- * Checks whether Stream policy controls the target's scoring.
- * @param db Database connection.
- * @param target Stream and risk-enabled entity type.
- * @param target.streamId Owning Stream identity.
- * @param target.entityType Exact risk-enabled entity type.
- * @param target.entityId Exact existing target identity when checking active runs.
- * @returns Whether scoring is workflow-managed.
- */
 export const isRiskRatingWorkflowManaged = async (
   db: DbClient,
   target: { streamId: string, entityType: RiskRatingTarget['entityType'], entityId?: string }
@@ -147,24 +94,10 @@ export const isRiskRatingWorkflowManaged = async (
     .where('egcs_cn_state', 'in', ['pending', 'active', 'awaiting_action', 'paused'])
     .where('_deleted', '=', false).executeTakeFirst())
 
-/**
- * Checks whether Agreement risk scoring is workflow-managed.
- * @param db Database connection.
- * @param streamId Stream identity.
- * @param entityId Agreement identity when checking an existing record.
- * @returns Whether scoring is workflow-managed.
- */
 export const isAgreementRiskRatingWorkflowManaged = async (
   db: DbClient, streamId: string, entityId?: string
 ): Promise<boolean> => await isRiskRatingWorkflowManaged(db, { streamId, entityType: 'fundingcaseagreement', entityId })
 
-/**
- * Protects a rating used by a current live link or an active or retryable attempt.
- * @param db Database connection.
- * @param streamId Stream identity.
- * @param riskRatingId Risk rating identity.
- * @returns Whether changing its score or deleting it would invalidate a mapping.
- */
 export const isRiskRatingPinned = async (db: DbClient, streamId: string, riskRatingId: string): Promise<boolean> => {
   const rating = await db.selectFrom('Transfer_Payment_Stream_Risk_Rating')
     .select('egcs_tp_riskscore')
@@ -207,12 +140,6 @@ export const isRiskRatingPinned = async (db: DbClient, streamId: string, riskRat
     .some(band => band.riskRatingId === riskRatingId))
 }
 
-/**
- * Reads the latest successful Agreement Risk Rating attempt and its captured label.
- * @param db Database connection.
- * @param target Exact risk target and optional runtime identity.
- * @returns Latest calculation summary, if one exists.
- */
 export const resolveLatestRiskRating = async (db: DbClient, target: RiskRatingTarget & { runtimeId?: string }) => {
   const run = await db.selectFrom('Common_Runtime as runtime')
     .innerJoin('Common_Workflow_Run as workflow', 'workflow.id', 'runtime.id')
@@ -260,12 +187,6 @@ export const resolveLatestRiskRating = async (db: DbClient, target: RiskRatingTa
     mappedRating: band ? { id: band.riskRatingId, score: band.riskScore, label: band.label } : null }
 }
 
-/**
- * Checks whether an Agreement retains any Risk Rating attempt evidence.
- * @param db Database connection.
- * @param target Exact risk target.
- * @returns Whether at least one attempt exists.
- */
 export const hasRiskRatingRuns = async (db: DbClient, target: RiskRatingTarget): Promise<boolean> => Boolean(
   await db.selectFrom('Common_Runtime').select('id')
     .where('egcs_cn_kind', '=', 'workflow')
@@ -276,31 +197,12 @@ export const hasRiskRatingRuns = async (db: DbClient, target: RiskRatingTarget):
     .executeTakeFirst()
 )
 
-/**
- * Reads the latest successful Agreement calculation.
- * @param db Database connection.
- * @param agreementId Agreement identity.
- * @returns The captured calculation summary.
- */
 export const resolveLatestAgreementRiskRating = async (db: DbClient, agreementId: string) =>
   await resolveLatestRiskRating(db, { entityType: 'fundingcaseagreement', entityId: agreementId })
 
-/**
- * Checks whether an Agreement has risk history.
- * @param db Database connection.
- * @param agreementId Agreement identity.
- * @returns Whether risk history exists.
- */
 export const hasAgreementRiskRatingRuns = async (db: DbClient, agreementId: string): Promise<boolean> =>
   await hasRiskRatingRuns(db, { entityType: 'fundingcaseagreement', entityId: agreementId })
 
-/**
- * Identifies the source that last supplied the Agreement's current score.
- * @param db Database connection.
- * @param agreementId Agreement identity.
- * @param currentScore Live score used to reject superseded evidence.
- * @returns Current source and retained bilingual calculation details.
- */
 export const resolveAgreementRiskSource = async (db: DbClient, agreementId: string, currentScore: number | null): Promise<AgreementRiskSource> => {
   const source = await db.selectFrom('Funding_Case_Agreement_Profile')
     .select(['egcs_fc_riskratingruntime', 'egcs_fc_riskratingamendment'])

@@ -5,7 +5,6 @@ import { useFormSession } from '~/composables/useFormSession'
 import { useBilingualValue } from '~/composables/useBilingualValue'
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
-/* eslint-disable jsdoc/require-param-description, jsdoc/require-jsdoc -- Page-local callbacks are clear from their use. */
 import type { Ref } from 'vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { refDebounced } from '@vueuse/core'
@@ -62,9 +61,6 @@ const rowsResponse: Ref<ListResponse<AdditionalReviewerRow> | null> = ref(null)
 const status: Ref<'idle' | 'pending' | 'success' | 'error'> = ref('idle')
 let rowsRequestGeneration = 0
 
-/**
- *
- */
 const refreshRows = async () => {
   const requestGeneration = ++rowsRequestGeneration
   const requestedReviewId = reviewId
@@ -99,9 +95,6 @@ const userLookupResponse: Ref<ListResponse<UserOptionItem>> = ref({
 const userLookupStatus: Ref<'idle' | 'pending' | 'success' | 'error'> = ref('idle')
 let userLookupGeneration = 0
 
-/**
- *
- */
 const refreshUserLookup = async () => {
   if (reviewersDisabled) {
     return
@@ -154,17 +147,9 @@ const reviewerModal = useCrudModal<AdditionalReviewerRow, AdditionalReviewerModa
     egcs_cn_group: undefined,
     egcs_cn_comments: ''
   }),
-  /**
-   * Maps a table row into editable modal state.
-   *
-   * @param row - Reviewer row selected for editing.
-   * @returns Editable modal state.
-   */
   updateState: row => ({
     id: row.id,
     egcs_cn_user: row.egcs_cn_user ?? undefined,
-    // A claimed group keeps its group in storage as provenance, but the editor
-    // submits the current user as its one selected assignee.
     egcs_cn_group: row.egcs_cn_user ? undefined : row.egcs_cn_group ?? undefined,
     egcs_cn_comments: row.egcs_cn_comments
   })
@@ -212,7 +197,6 @@ watch(lookupRowId, () => {
   void refreshUserLookup()
 })
 
-// Keep the selected identity readable when paging/search replaces the option list.
 watch([() => selectedReviewer.value?.egcs_cn_user, userOptions, rows], ([userId, options, reviewers]) => {
   if (!userId) {
     selectedUserOption.value = null
@@ -233,22 +217,12 @@ const retainedUserOptions = computed(() => {
 })
 
 const openCreateReviewer = reviewerModal.openCreate
-/**
- * Opens the current editable row while the Review remains unlocked.
- * @param row - Row selected by the action control.
- */
 const openUpdateReviewer = (row: AdditionalReviewerRow) => {
   const current = rows.value.find(item => item.id === row.id && item.can_update)
   if (runtimeLocked || !current) return
   selectedAssigneeKind.value = row.egcs_cn_user ? 'user' : 'group'
   reviewerModal.openUpdate(current)
 }
-/**
- *
- * @param url
- * @param method
- * @param body
- */
 const requestJson = async (url: string, method: 'DELETE' | 'PATCH' | 'POST', body?: unknown) => {
   const response = await fetch(getClientRequestUrl(url), {
     method,
@@ -303,9 +277,6 @@ watch(rows, value => {
   })
 }, { immediate: true })
 
-/**
- * Opens the create modal when assessment updates are allowed.
- */
 const openCreate = () => {
   if (!canUpdateAssessment || reviewersDisabled || runtimeLocked) {
     return
@@ -315,9 +286,6 @@ const openCreate = () => {
   selectedAssigneeKind.value = 'user'
 }
 
-/**
- * Creates or updates the selected reviewer entry.
- */
 const saveReviewer = async () => {
   if (!selectedReviewer.value || !canSaveReviewer.value) {
     return
@@ -369,11 +337,6 @@ const saveReviewer = async () => {
 }
 const reviewerForm = useFormSession({ owner: reviewerModal, action: { kind: 'remote', context: reviewerContext }, submit: saveReviewer })
 
-/**
- * Marks an additional reviewer as complete.
- *
- * @param rowId - Reviewer row identifier.
- */
 const completeRow = async (rowId: string) => {
   if (completingRowId.value || runtimeLocked || !rows.value.some(row => row.id === rowId && row.can_complete)) {
     return
@@ -400,11 +363,6 @@ const completeRow = async (rowId: string) => {
   }
 }
 
-/**
- * Soft-deletes an additional reviewer row through the API.
- *
- * @param rowId - Reviewer row identifier.
- */
 const deleteRow = async (rowId: string) => {
   if (deletingRowId.value || runtimeLocked || !rows.value.some(row => row.id === rowId && row.can_delete)) {
     return

@@ -16,11 +16,6 @@ export default defineEventHandler(async event => {
   const request = await readPortableAuthoringCreate(event, ApprovalTemplateCreateSchema, PortableApprovalImportSchema)
 
   const saved = await executeApprovalTemplateScopeWrite(event, 'create', scopeContext, async trx => {
-    /**
-     * Persists a validated approval template inside its Agency transaction.
-     * @param body Creation fields validated by the canonical schema.
-     * @returns The saved template and its steps.
-     */
     const create = async (body: ApprovalTemplateCreateInput) => {
       await assertApprovalTemplateGroups(event, trx, agencyId, body.steps.map(step => step.egcs_cn_defaultgroup))
       const template = await syncApprovalTemplate(trx, {

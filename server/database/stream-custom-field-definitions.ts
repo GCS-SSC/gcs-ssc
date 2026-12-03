@@ -2,13 +2,6 @@ import type { Kysely } from 'kysely'
 import type { Database, StreamFieldAssignmentTarget } from '~~/shared/types/database'
 import type { AgreementCustomFieldSection, AssignedAgencyCustomFieldDefinition } from '~~/shared/types/schemas/agreement-custom-fields'
 
-/**
- * Lists live sections for one Stream and assignment target in display order.
- * @param db - Current database transaction.
- * @param streamId - Owning Stream.
- * @param target - Record type receiving the answers.
- * @returns Configured sections.
- */
 export const readStreamCustomFieldSections = async (
   db: Kysely<Database>, streamId: string, target: Exclude<StreamFieldAssignmentTarget, 'activity'> = 'agreement'
 ): Promise<AgreementCustomFieldSection[]> =>
@@ -17,14 +10,6 @@ export const readStreamCustomFieldSections = async (
     .where('egcs_tp_transferpaymentstream', '=', streamId).where('egcs_tp_target', '=', target).where('_deleted', '=', false)
     .orderBy('egcs_tp_displayorder').orderBy('id').execute()).map(section => ({ ...section, id: String(section.id) }))
 
-/**
- * Projects Agency definitions through live Stream assignments. Retired options remain
- * available to display and clear previously saved selections.
- * @param db - Current database transaction.
- * @param streamId - Owning Stream.
- * @param target - Record type receiving the answers.
- * @returns Agency definitions with independent Stream settings.
- */
 export const readAssignedAgencyCustomFieldDefinitions = async (
   db: Kysely<Database>, streamId: string, target: StreamFieldAssignmentTarget = 'agreement'
 ): Promise<AssignedAgencyCustomFieldDefinition[]> => {

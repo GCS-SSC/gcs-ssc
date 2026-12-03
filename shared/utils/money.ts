@@ -1,4 +1,3 @@
-// Nuxt discovers explicit named SDK exports for its generated auto-imports.
 export {
   absMoney,
   addMoney,

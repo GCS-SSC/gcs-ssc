@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- checklist persistence contracts are covered by focused tests */
 import type { Kysely, Transaction } from 'kysely'
 import type { H3Event } from 'h3'
 import { z } from 'zod'

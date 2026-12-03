@@ -1,6 +1,5 @@
 import type { GuideDocument } from '@gcs-ssc/guided-help/contracts'
 
-/** System-owned example; agency publications independently select discovery and roles. */
 export const addressTypeGuide: GuideDocument = {
   formatVersion: 1,
   title: { en: 'Add an agency address type', fr: 'Ajouter un type d’adresse à un organisme' },

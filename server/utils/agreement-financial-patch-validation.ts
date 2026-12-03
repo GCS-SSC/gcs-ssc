@@ -23,14 +23,6 @@ type PeriodState = {
   egcs_fc_periodend: number
 }
 
-/**
- * Validates a sparse Budget line patch against its complete locked funding state.
- *
- * @param event - Current request event used for localized validation errors.
- * @param existing - Complete persisted funding values read under lock.
- * @param patch - Validated sparse request body.
- * @returns The validated merged funding state.
- */
 export const validateMergedBudgetLineItemFundingPatch = async (
   event: H3Event,
   existing: BudgetFundingState,
@@ -41,13 +33,6 @@ export const validateMergedBudgetLineItemFundingPatch = async (
   egcs_fc_fundingsources: patch.egcs_fc_fundingsources ?? existing.egcs_fc_fundingsources
 })
 
-/**
- * Validates effective bilingual text when a locked Budget line patch changes a translation.
- *
- * @param event - Request event used for localized validation errors.
- * @param existing - Persisted text read under the write lock.
- * @param patch - Validated sparse request body.
- */
 export const validateMergedBudgetLineTextPatch = async (
   event: H3Event,
   existing: Pick<FundingCaseAgreementBudgetLineItem, typeof budgetLineTextPairs[number][number]>,
@@ -58,14 +43,6 @@ export const validateMergedBudgetLineTextPatch = async (
   }
 }
 
-/**
- * Validates a sparse Claim or Payment patch against its complete locked period.
- *
- * @param event - Current request event used for localized validation errors.
- * @param existing - Complete persisted period read under lock.
- * @param patch - Validated sparse request body.
- * @returns The validated merged period state.
- */
 export const validateMergedFinancialPeriodPatch = async (
   event: H3Event,
   existing: PeriodState,

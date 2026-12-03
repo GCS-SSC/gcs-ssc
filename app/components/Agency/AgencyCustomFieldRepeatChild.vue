@@ -18,10 +18,6 @@ const kind = computed<typeof kinds[number]>(() => {
   return kind
 })
 
-/**
- * Rebuilds the child settings while preserving its identity and labels.
- * @param value - The selected child type.
- */
 const setKind = (value: typeof kinds[number]) => {
   if (disabled) return
   const { id, labelEn, labelFr, required, options } = child.value

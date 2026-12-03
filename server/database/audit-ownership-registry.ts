@@ -1,10 +1,5 @@
 import type { Database, HostManagedExtensionsDatabase } from '../../shared/types/database'
 
-/**
- * Single ownership inventory for SQL access and committed row evidence.
- * Relationships describe ownership, not every FK (a reference to a user/status is not ownership).
- * Never cache resolved ownership across statements or infer historical evidence from this registry.
- */
 export type AuditOwnershipRule =
   | { readonly kind: 'stored-audience' }
   | { readonly kind: 'global'; readonly reason: string }
@@ -279,7 +274,6 @@ export const AUDIT_TABLE_OWNERSHIP: Readonly<Record<string, AuditOwnershipRule>>
   'public.kysely_migration_lock': global('Migration journal and lock')
 } satisfies Record<QualifiedCoreTable, AuditOwnershipRule> & Record<string, AuditOwnershipRule>
 
-/** Typed entity references resolve through this same inventory, never through URL inference. */
 export const AUDIT_ENTITY_TABLES: Readonly<Record<string, string>> = {
   agency: 'public.Agency_Profile',
   transferpaymentstream: 'public.Transfer_Payment_Stream',
@@ -300,14 +294,12 @@ export const AUDIT_ENTITY_TABLES: Readonly<Record<string, string>> = {
   fundingcasejournalvoucher: 'public.Funding_Case_Agreement_Journal_Voucher',
   fundingcasepayment: 'public.Funding_Case_Agreement_Payment',
   fundingcasemonitor: 'public.Funding_Case_Agreement_Monitor',
-  // The public SDK persists this owner type in host-managed extension KV/secret records.
   fundingcaseagreementmonitor: 'public.Funding_Case_Agreement_Monitor',
   commonreview: 'public.Common_Review',
   commondatacollection: 'public.Common_Data_Collection',
   commonrecommendation: 'public.Common_Recommendation'
 }
 
-/** Security events use explicit targets; never infer a target from metadata or request routes. */
 export const AUDIT_SECURITY_TARGET_TABLES: Readonly<Record<string, string>> = {
   role: 'public.role',
   user: 'public.user',

@@ -56,13 +56,11 @@ const objectiveModal = useCrudModal<TransferPaymentObjectiveRow, Partial<Transfe
 
 const isObjectiveModalOpen: Ref<boolean> = objectiveModal.isOpen
 const selectedObjective: Ref<Partial<TransferPaymentObjectiveItem> | null> = objectiveModal.selected
-/** Opens a new local draft under the current role and resource. */
 const openCreateObjective = () => {
   if (resourceContext.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = null
   objectiveModal.openCreate()
 }
-/** @param objective - Accepted record whose immutable ID owns the edit. */
 const openUpdateObjective = (objective: TransferPaymentObjectiveRow) => {
   if (resourceContext.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = String(objective.id)
@@ -97,11 +95,6 @@ onScopeDispose(() => {
   objectiveModal.close()
 })
 
-/**
- * Saves the currently selected objective record.
- * Performs a PATCH if the record has an ID (update), or a POST if it doesn't (new).
- * Closes the modal, refreshes objective data, emits an update event, and provides success feedback.
- */
 const saveObjective = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -145,13 +138,6 @@ const saveObjective = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific objective record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes objective data, emits an update event, and providing feedback on successful deletion.
- *
- * @param {TransferPaymentObjectiveRow} item - The objective record to be deleted.
- */
 const deleteObjective = async (item: TransferPaymentObjectiveRow) => {
   const targetId = String(item.id)
   const context = resourceContext.value

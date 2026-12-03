@@ -1,6 +1,5 @@
 import { majorMoneyText } from '~~/shared/utils/money'
 import { assertAgreementCurrency } from '~~/server/utils/agreement-currency'
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Public read contracts are documented at their authorization boundary. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Currency_Codes, Database } from '~~/shared/types/database'
@@ -15,11 +14,9 @@ import type { AgreementScopeContext } from './agreement'
 
 type PaymentSourceDb = Kysely<Database> | Transaction<Database>
 
-/** The shared reader's source grant; callers must not reconstruct this policy. */
 export const canReadAgreementPaymentSources = (auth: AuthContext, context: AgreementScopeContext): boolean =>
   auth.userAbilities.authorize('agreement', 'read', context.scope)
 
-/** Authorizes lookup scope before eligibility, search, pagination or counts are extracted. */
 export const requireAgreementPaymentSourceListRead = async (
   event: H3Event, db: PaymentSourceDb, agreementId: string, freshAuthContext?: AuthContext
 ) => {
@@ -30,7 +27,6 @@ export const requireAgreementPaymentSourceListRead = async (
   return context
 }
 
-/** Lists finalized sources within the same authorized reader boundary as accounting extraction. */
 export const listAgreementPaymentAccountingSources = async (
   event: H3Event, db: PaymentSourceDb,
   input: { agreementId: string; page: number; limit: number; search?: string; currency?: Currency_Codes; commitmentId?: string },
@@ -57,14 +53,6 @@ export const listAgreementPaymentAccountingSources = async (
   total: Number(count.total), page: input.page, limit: input.limit }
 }
 
-/**
- * Resolves a Payment's canonical owner and enforces its normal scoped read grant.
- * @param event - Active request.
- * @param db - Database used to resolve current ownership.
- * @param paymentId - Source Payment identifier.
- * @param freshAuthContext - Already locked authorization context from a protected write.
- * @returns Authorized Payment ownership context.
- */
 export const requireAgreementPaymentSourceRead = async (
   event: H3Event,
   db: PaymentSourceDb,
@@ -82,18 +70,6 @@ export const requireAgreementPaymentSourceRead = async (
   return context
 }
 
-/**
- * Reads source accounting data only after the Payment's own read authorization.
- * Historical catalog labels remain available after retirement. Protected callers
- * supply their locked fresh context instead of reusing request-cached grants.
- * @param event - Active request.
- * @param trx - Owning protected transaction.
- * @param paymentId - Source Payment identifier.
- * @param context - Locked Agreement and authorization context.
- * @param context.agreementId - Expected Agreement owner, resolved by the caller's transaction.
- * @param context.auth - Fresh authorization from that transaction.
- * @returns Source header and exact-money accounting allocations.
- */
 export const readAgreementPaymentAccountingSource = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -123,16 +99,6 @@ export const readAgreementPaymentAccountingSource = async (
     egcs_fc_accountingdimensions: TransferPaymentStreamChartOfAccountDimensionSchema.array().parse(row.egcs_fc_accountingdimensions) })) }
 }
 
-/**
- * SQL predicate for a finalized source Payment, applied before lookup pagination
- * and again inside the protected creation/routing transaction. Legacy terminal
- * Payments without Completion remain eligible. Retained negative approval and
- * unfinished Completion evidence cannot become an accounting baseline.
- * @param paymentAlias - Trusted query alias for the Payment table.
- * @param options - Whether retained target approval evidence must be resolved positively.
- * @param options.requireResolvedApproval - Strict source eligibility for Corrections; existing JV callers retain their policy.
- * @returns A predicate using the ordinary status and shared lifecycle evidence.
- */
 export const agreementPaymentIsFinal = (paymentAlias: string, options: { requireResolvedApproval?: boolean } = {}) => {
   const paymentId = sql.ref(`${paymentAlias}.id`)
   return sql<boolean>`
@@ -159,7 +125,6 @@ export const agreementPaymentIsFinal = (paymentAlias: string, options: { require
   `
 }
 
-/** Retained target approval eligibility without requiring a Completion record. */
 export const agreementPaymentApprovalIsEligible = (paymentAlias: string, options: { requireResolvedApproval?: boolean } = {}) =>
   sql<boolean>`COALESCE((
       SELECT ${options.requireResolvedApproval

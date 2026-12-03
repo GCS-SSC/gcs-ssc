@@ -64,10 +64,6 @@ export default defineEventHandler(async event => {
           .where('Common_Workflow_Setup_Allowed_Start_Status._deleted', '=', false)
           .where('Common_Workflow_Setup._deleted', '=', false)
           .orderBy('egcs_cn_order', 'asc').execute()
-    // Building every nested working definition here recursively loads members, owners,
-    // referenced publications, and statuses once per row. Collection reads instead use
-    // one lifecycle batch and conservatively flag every non-retired setup as editable;
-    // exact working-definition comparison remains available on the detail route.
     const publicationMetadata = await readPublicationMetadataBatch(db, items.map(item => ({
       publicationId: String(item.id)
     })))

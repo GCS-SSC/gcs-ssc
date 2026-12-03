@@ -4,22 +4,11 @@ import { REGISTRY_TYPE_ENUM } from '~~/shared/constants/enums'
 import { CommonAddressBaseSchema, CommonAddressCreateSchema, CommonContactCreateSchema, CommonContactPatchSchema } from './admin-common'
 import { isCanonicalPostgresBigintText, isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
-/**
- * Creates a required ID schema that accepts string or numeric input.
- *
- * @param errorKey Translation key used when the identifier is missing.
- * @returns Normalized string identifier schema.
- */
 const RequiredId = (errorKey: string) =>
   z.union([z.string(), z.number()], { error: errorKey })
     .transform(value => typeof value === 'number' ? String(value) : value.trim())
     .refine(value => value.length > 0, { error: errorKey }).meta({ formRequired: true })
 
-/**
- * Creates an optional trimmed text schema that collapses blank strings.
- *
- * @returns Optional text schema.
- */
 const OptionalText = () =>
   z.preprocess(
     value => {
@@ -31,21 +20,11 @@ const OptionalText = () =>
     z.string().optional()
   ).meta({ formRequired: false })
 
-/**
- * Preserves required errors while rejecting unsafe numeric IDs before conversion.
- * @param errorKey Field-specific required validation key.
- * @returns Canonical positive PostgreSQL bigint reference schema.
- */
 const ProfileReferenceId = (errorKey: string) => z.union([
   z.string(),
   z.number().int({ error: 'validation.invalid_selection' }).safe({ error: 'validation.invalid_selection' })
 ], { error: errorKey }).pipe(RequiredId(errorKey)).refine(isPositivePostgresBigintText, { error: 'validation.invalid_selection' }).meta({ formRequired: true })
 
-/**
- * Keeps optional clearing semantics and checks PostgreSQL text/character limits.
- * @param maxCharacters Optional PostgreSQL character limit.
- * @returns Optional trimmed text schema with storage validation.
- */
 const ProfileText = (maxCharacters?: number) => OptionalText().superRefine((value, context) => {
   if (value === undefined) return
   if (value.includes('\u0000')) {
@@ -69,18 +48,6 @@ export const ApplicantRecipientProfileBaseSchema = z.object({
   egcs_ar_active: z.boolean().optional()
 })
 
-/**
- * Adds one model-level issue, targeted to the English field, when neither official-language value is populated.
- *
- * @param value - Bilingual profile fields.
- * @param value.egcs_ar_description_en - English description.
- * @param value.egcs_ar_description_fr - French description.
- * @param value.egcs_ar_operatingname_en - English operating name.
- * @param value.egcs_ar_operatingname_fr - French operating name.
- * @param value.egcs_ar_legalname_en - English legal name.
- * @param value.egcs_ar_legalname_fr - French legal name.
- * @param context - Zod refinement context.
- */
 const validateBilingualProfileFields = (
   value: {
     egcs_ar_description_en?: string
@@ -143,12 +110,6 @@ export const ApplicantRecipientRegistryBaseSchema = z.object({
   egcs_ar_othercomment: OptionalText().refine(value => value === undefined || !value.includes('\u0000'), { error: 'validation.invalid_text_character' })
 })
 
-/**
- * Validates registry fields whose requiredness and format depend on the selected registry type.
- *
- * @param value - Registry values to validate.
- * @param context - Zod refinement context.
- */
 const validateApplicantRecipientRegistry = (
   value: Partial<z.infer<typeof ApplicantRecipientRegistryBaseSchema>>,
   context: z.RefinementCtx
@@ -229,11 +190,6 @@ export type ApplicantRecipientOtherName = z.infer<typeof ApplicantRecipientOther
 export type ApplicantRecipientOtherNamePatch = z.infer<typeof ApplicantRecipientOtherNamePatchSchema>
 export type ApplicantRecipientOtherNameItem = WithId<ApplicantRecipientOtherName>
 
-/**
- * Treats optional null readback fields as omitted while preserving explicit zero and empty-string edits.
- * @param input Address input, including a complete row returned by the collection.
- * @returns An independent request object with optional nulls omitted.
- */
 const normalizeApplicantRecipientAddressInput = (input: unknown): unknown => {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return input
   const address = { ...input } as Record<string, unknown>

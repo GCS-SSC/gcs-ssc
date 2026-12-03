@@ -24,25 +24,12 @@ export interface AgencyHeroStatsSource {
   } | null
 }
 
-/**
- * Builds the agency create or update request from the current modal state.
- *
- * @param agency - Agency state from the create/update modal.
- * @returns Request path, method, and JSON body.
- */
 export const buildAgencySaveRequest = (agency: Partial<AgencyProfileItem>) => ({
   path: agency.id ? `/api/agency/${agency.id}` : '/api/agency',
   method: agency.id ? 'PATCH' as const : 'POST' as const,
   body: agency
 })
 
-/**
- * Builds the agencies hero stat rows from the list endpoint response.
- *
- * @param source - Agency list response or missing response value.
- * @param translate - i18n translation function.
- * @returns Hero stat rows for total and active agencies.
- */
 export const buildAgencyHeroStats = (
   source: AgencyHeroStatsSource | null | undefined,
   translate: (key: string) => string
@@ -59,11 +46,6 @@ export const buildAgencyHeroStats = (
   }
 ]
 
-/**
- * Persists the selected agency and refreshes the agency list on success.
- *
- * @param options - Save state and dependencies from the agencies page.
- */
 export const saveAgencyProfile = async (options: AgencySaveOptions) => {
   const operation = options.context.capture()
   const session = options.captureSession()

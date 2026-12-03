@@ -19,12 +19,6 @@ interface ResolvedAuthRuntimeConfig {
   githubClientSecret: string
 }
 
-/**
- * Converts a Railway public hostname into an absolute HTTPS URL.
- *
- * @param hostname - Railway-provided public hostname.
- * @returns Absolute public URL when configured.
- */
 const resolveRailwayAuthUrl = (hostname: string | undefined): string | undefined => {
   if (hostname === undefined || hostname.trim().length === 0) {
     return undefined
@@ -36,13 +30,6 @@ const resolveRailwayAuthUrl = (hostname: string | undefined): string | undefined
     : `https://${configuredHostname}`
 }
 
-/**
- * Selects a non-empty environment value before its Nuxt runtime fallback.
- *
- * @param environmentValue - Direct process environment value.
- * @param runtimeValue - Nuxt runtime configuration fallback.
- * @returns Trimmed configured value when present.
- */
 const resolveConfiguredValue = (
   environmentValue: string | undefined,
   runtimeValue: string | undefined
@@ -56,13 +43,6 @@ const resolveConfiguredValue = (
   return undefined
 }
 
-/**
- * Resolves the Better Auth cookie cache version.
- *
- * @param environmentValue - Direct process environment version.
- * @param runtimeValue - Nuxt runtime configuration fallback.
- * @returns Configured version or the stable default.
- */
 const resolveCookieCacheVersion = (
   environmentValue: string | undefined,
   runtimeValue: string | undefined
@@ -74,17 +54,6 @@ const resolveCookieCacheVersion = (
   return '1'
 }
 
-/**
- * Resolves legacy Better Auth variables at server runtime ahead of Nuxt config.
- *
- * GitHub OAuth credentials remain sourced from Nuxt runtime config so matching
- * `NUXT_GITHUB_CLIENT_ID` and `NUXT_GITHUB_CLIENT_SECRET` variables continue to
- * use Nuxt's runtime replacement.
- *
- * @param runtimeConfig - Nuxt runtime authentication configuration.
- * @param env - Runtime process environment.
- * @returns Authentication configuration used to create Better Auth.
- */
 export const resolveAuthRuntimeConfig = (
   runtimeConfig: RuntimeConfig,
   env: NodeJS.ProcessEnv = process.env
@@ -110,12 +79,6 @@ export const resolveAuthRuntimeConfig = (
   }
 }
 
-/**
- * Normalizes a configured Better Auth origin value into an origin string.
- *
- * @param value - Raw configured origin value.
- * @returns A normalized origin array, or an empty array when unset.
- */
 const normalizeOrigin = (value: string | undefined): string[] => {
   if (!value) {
     return []
@@ -135,12 +98,6 @@ const normalizeOrigin = (value: string | undefined): string[] => {
   }
 }
 
-/**
- * Checks whether a hostname is a localhost or private-network development host.
- *
- * @param hostname - Hostname from a URL origin.
- * @returns True when the host is suitable for local development trusted-origin matching.
- */
 const isLocalDevelopmentHostname = (hostname: string): boolean => {
   const normalizedHostname = hostname.trim().toLowerCase()
 
@@ -151,12 +108,6 @@ const isLocalDevelopmentHostname = (hostname: string): boolean => {
     || localIpPattern.test(normalizedHostname)
 }
 
-/**
- * Resolves the configured Better Auth base URL origin and port.
- *
- * @param runtimeConfig - Runtime authentication configuration.
- * @returns Parsed origin details, or null when the auth URL is absent or invalid.
- */
 const resolveConfiguredAuthOrigin = (
   runtimeConfig: ResolvedAuthRuntimeConfig
 ): ConfiguredAuthOrigin | null => {
@@ -177,12 +128,6 @@ const resolveConfiguredAuthOrigin = (
   }
 }
 
-/**
- * Parses a request origin into the fields needed for local trusted-origin matching.
- *
- * @param requestOrigin - Raw request origin header value.
- * @returns Parsed origin details, or null for invalid origin values.
- */
 const parseRequestOrigin = (requestOrigin: string): RequestOrigin | null => {
   try {
     const url = new URL(requestOrigin)
@@ -198,13 +143,6 @@ const parseRequestOrigin = (requestOrigin: string): RequestOrigin | null => {
   }
 }
 
-/**
- * Checks whether a request origin can be trusted for local development access.
- *
- * @param requestOrigin - Parsed request origin.
- * @param configuredAuthOrigin - Parsed configured auth origin.
- * @returns True when the origin matches the configured protocol and port on a local host.
- */
 const isMatchingLocalDevelopmentOrigin = (
   requestOrigin: RequestOrigin,
   configuredAuthOrigin: ConfiguredAuthOrigin
@@ -214,12 +152,6 @@ const isMatchingLocalDevelopmentOrigin = (
   && isLocalDevelopmentHostname(requestOrigin.hostname)
 )
 
-/**
- * Resolves the complete trusted-origin list for Better Auth.
- *
- * @param runtimeConfig - Runtime authentication configuration.
- * @returns A deduplicated trusted-origin list, or undefined when none are configured.
- */
 const resolveTrustedOrigins = (
   runtimeConfig: ResolvedAuthRuntimeConfig
 ): string[] | undefined => {
@@ -235,17 +167,6 @@ const resolveTrustedOrigins = (
   return trustedOrigins.length > 0 ? trustedOrigins : undefined
 }
 
-/**
- * Dynamically resolves trusted origins for Better Auth.
- *
- * In development, this permits local-network access on the same configured port
- * and a browser request whose Origin is exactly the request URL's origin. The
- * latter supports HTTPS forwarding URLs without trusting unrelated origins.
- *
- * @param runtimeConfig - Runtime authentication configuration.
- * @param request - Better Auth request context when available.
- * @returns The merged trusted-origin list.
- */
 const resolveTrustedOriginsForRequest = async (
   runtimeConfig: ResolvedAuthRuntimeConfig,
   request?: Request
@@ -278,25 +199,13 @@ const resolveTrustedOriginsForRequest = async (
     : trustedOrigins
 }
 
-/**
- * Preserves adapter behavior while translating the atomic deleted-user session guard.
- * @param db - Application database connection.
- * @returns Better Auth adapter factory with session eligibility error translation.
- */
 const createAuthDatabaseAdapter = (db: ReturnType<typeof useDb>): ReturnType<typeof kyselyAdapter> => {
   const factory = kyselyAdapter(db, { type: 'postgres' })
   return options => {
     const adapter = factory(options)
-    /**
-     * Creates an adapter record and preserves native authentication rejection semantics.
-     * @param input - Adapter model and record data.
-     * @returns The created record.
-     */
     const create: typeof adapter.create = async input => {
       try {
         if (input.model === 'session' && typeof input.data.userId === 'string') {
-          // Better Auth only asks its adapter to create a session after verifying the login.
-          // Keep an existing actor for delegated flows; otherwise this verified user is the actor.
           const scope = auditScope.getStore()
           return await auditScope.run({
             ...scope,
@@ -326,11 +235,6 @@ const createAuthDatabaseAdapter = (db: ReturnType<typeof useDb>): ReturnType<typ
   }
 }
 
-/**
- * Creates the Better Auth instance after runtime config and database setup are available.
- *
- * @returns A configured Better Auth instance.
- */
 const createAuth = () => {
   const runtimeConfig = resolveAuthRuntimeConfig(useRuntimeConfig())
   const logger = process.env.BETTER_AUTH_DISABLE_LOGGER === 'true'
@@ -367,14 +271,7 @@ const createAuth = () => {
     },
     plugins: [{
       id: 'database-owned-oauth-accounts',
-      /**
-       * Removes retained account cookies before session-owned database account lookup.
-       * @param request - Incoming authentication request.
-       * @param context - Better Auth cookie configuration.
-       * @returns Request without account cache cookies.
-       */
       onRequest: async (request, context) => {
-        // Older clients can retain account cookies even after storage is disabled.
         const accountCookieName = context.authCookies.accountData.name
         const headers = new Headers(request.headers)
         const cookies = (headers.get('cookie') ?? '').split(';').filter(cookie => {
@@ -388,8 +285,6 @@ const createAuth = () => {
     emailAndPassword: {
       enabled: true
     },
-    // GitHub social login is only active when runtime GitHub OAuth credentials are present.
-    // In local/demo environments these may be unset and the login UI is expected to remain disabled.
     socialProviders
   })
 }
@@ -398,11 +293,6 @@ type AuthInstance = ReturnType<typeof createAuth>
 
 let authInstance: AuthInstance | undefined
 
-/**
- * Lazily resolves the singleton Better Auth instance.
- *
- * @returns The configured Better Auth instance.
- */
 const getAuth = (): AuthInstance => {
   if (!authInstance) {
     authInstance = createAuth()

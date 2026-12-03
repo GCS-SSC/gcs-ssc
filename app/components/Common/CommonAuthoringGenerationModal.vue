@@ -29,7 +29,6 @@ const selectFile = (event: Event) => {
   if (event.target instanceof HTMLInputElement) file.value = event.target.files?.[0] ?? null
 }
 
-/** Converts the selected source for the current modal opening. */
 const generate = async () => {
   const owner = action.capture()
   const opening = session.captureSession()

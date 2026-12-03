@@ -1,9 +1,7 @@
-/* eslint-disable jsdoc/require-param -- Installs a database interpreter for the single TypeScript registry. */
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../shared/types/database'
 import { AUDIT_ENTITY_TABLES, AUDIT_SECURITY_TARGET_TABLES, AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from './audit-ownership-registry'
 
-/** No second hand-maintained SQL ownership inventory: constants are compiled from the registry. */
 export const installAuditOwnershipFunctions = async (db: Kysely<Database>, registry: Readonly<Record<string, AuditOwnershipRule>> = AUDIT_TABLE_OWNERSHIP): Promise<void> => {
   const quote = (value: string) => `'${value.replaceAll('\'', '\'\'')}'`
   for (const [name, value] of Object.entries({ ownership_registry: registry,
@@ -13,9 +11,9 @@ export const installAuditOwnershipFunctions = async (db: Kysely<Database>, regis
       LANGUAGE sql IMMUTABLE AS ${quote(body)}`).execute(db)
   }
   await sql.raw(`DO $installation$ BEGIN
-    -- Extension migrations publish their replacement registry only after success.
-    -- During a rename/drop, the installed chain may temporarily reference an
-    -- absent relation/key. Record that precise gap rather than aborting its DML.
+
+
+
     CREATE OR REPLACE FUNCTION audit.ownership_relation_issue(table_name text, column_name text)
       RETURNS text LANGUAGE sql STABLE AS $relation$
       WITH target AS (
@@ -110,8 +108,8 @@ export const installAuditOwnershipFunctions = async (db: Kysely<Database>, regis
             END LOOP; END IF;
           END LOOP;
           EXCEPTION WHEN undefined_table OR undefined_column THEN
-            -- Confirm this exact relation/key is unavailable; errors raised by
-            -- unrelated expressions or functions must still propagate.
+
+
             schema_issue := audit.ownership_relation_issue(owner_table,owner_key);
             IF schema_issue IS NOT NULL THEN RETURN jsonb_build_object('type','unresolved','reason',schema_issue); END IF;
             RAISE;
@@ -190,8 +188,6 @@ export const installAuditOwnershipFunctions = async (db: Kysely<Database>, regis
     END $resolver$;
     END $installation$;
   `).execute(db)
-  // Read evidence must share the business statement's snapshot. Trigger capture
-  // retains VOLATILE visibility for rows created/changed inside that statement.
   const definitions = await sql<{ definition: string }>`SELECT pg_get_functiondef(oid) AS definition
     FROM pg_proc WHERE oid IN (
       'audit.resolve_ownership_rule(jsonb,jsonb,text,text[])'::regprocedure,
@@ -225,8 +221,8 @@ export const installAuditOwnershipFunctions = async (db: Kysely<Database>, regis
         WHERE a.attrelid=to_regclass(format('%I.%I',split_part(table_name,'.',1),split_part(table_name,'.',2)))
           AND a.attname=owner_column AND a.attnum>0 AND NOT a.attisdropped;
       IF column_type IS NULL THEN RETURN jsonb_build_object('type','unresolved','reason','ownership_column_missing'); END IF;
-      -- Comparisons use the scalar base type, without domain constraints or typmod
-      -- rounding/truncation. Never reconstruct unrelated (possibly constrained) fields.
+
+
       LOOP
         SELECT typbasetype INTO base_type FROM pg_type WHERE oid=column_type;
         EXIT WHEN base_type=0 OR base_type IS NULL;

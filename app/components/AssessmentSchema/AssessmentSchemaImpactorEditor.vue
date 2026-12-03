@@ -22,7 +22,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const validationError = ref(false)
-/** Clears validation feedback for each newly opened editing session. */
 watch(open, value => {
   if (value) validationError.value = false
 })
@@ -34,7 +33,6 @@ const closeEditor = () => {
   emit('cancel')
 }
 
-/** Validates and saves the current impactor. */
 const saveEditor = () => {
   if (!impactor.value || !ImpactorsSchema.safeParse(impactor.value).success) {
     validationError.value = true

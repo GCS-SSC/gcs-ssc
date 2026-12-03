@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Assignment helpers are documented by their explicit authorization-oriented names and types. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { AuthorizationResourceOwner, AuthorizationScope, ExactEntityTarget, UserAbilities } from '@gcs-ssc/authorization'
@@ -235,12 +234,10 @@ const resolveSourceOwner = async (
       ? { ...owner, agencyId: source.fallbackAgencyId }
       : owner
   }
-  // A missing typed business owner must never become schema-agency authority.
   if (source.target) return null
   return source.fallbackAgencyId ? { kind: 'agency', agencyId: source.fallbackAgencyId } : null
 }
 
-/** Resolves the explicit inherited-authorization owner of one exact assignable item. */
 export const resolveEntityAssignmentOwner = async (
   db: Kysely<Database>,
   entityType: AssignableEntityType,
@@ -277,7 +274,6 @@ export const resolveEntityAssignmentOwner = async (
   return agreementId ? await resolveAgreementOwner(db, agreementId, policy.subject === 'account_receivable' ? 'account_receivable' : policy.subject === 'correction' ? 'correction' : policy.subject === 'journal_voucher' ? 'journal_voucher' : 'agreement') : null
 }
 
-/** Resolves the explicitly declared source used for runtime ownership inheritance. */
 export const resolveEntityAssignmentSourceTarget = async (
   db: Kysely<Database>,
   entityType: AssignableEntityType,
@@ -288,7 +284,6 @@ export const resolveEntityAssignmentSourceTarget = async (
   return (await resolveRuntimeAssignmentSource(db, entityType, entityId))?.target ?? null
 }
 
-/** Resolves and records every source-bearing runtime row before a qualified roster write. */
 export const resolveQualifiedEntityAssignmentSource = async (
   db: Kysely<Database>,
   entityType: AssignableEntityType,
@@ -313,7 +308,6 @@ export const resolveQualifiedEntityAssignmentSource = async (
     : null
 }
 
-/** Compatibility resolver for Agreement-only callers. */
 export const resolveAssignmentAgreementId = async (
   db: Kysely<Database>,
   entityType: AssignableEntityType,
@@ -401,7 +395,6 @@ export const canManageEntityAssignments = async (event: H3Event, entityType: Ass
   return await isEntityAssignmentRosterWorkable(event.context.$db, entityType, entityId)
 }
 
-/** Keeps ordinary roster visibility separate from exact assignment and approval authority. */
 export const canReadEntityAssignmentRoster = (evidence: {
   hasInheritedOwnerRead: boolean
   hasAssignmentManagement: boolean
@@ -538,7 +531,6 @@ export const isProponentEntityAssigneeEligible = (
     && grant.action === 'update'
     && (grant.scope.type === 'global' || grant.scope.type === 'agency'))
 
-/** Resolves eligible common-user IDs in one owner lookup and one batched role-graph load. */
 export const resolveAgencyValidEntityAssigneeIdsWithDb = async (
   db: Kysely<Database>,
   entityType: AssignableEntityType,
@@ -604,10 +596,6 @@ export const resolveAgencyValidEntityAssigneeIdsWithDb = async (
   }).map(user => String(user.common_user_id)))
 }
 
-/** Lists active users before checking Proponent role eligibility across all agencies.
- * @param db Database connection.
- * @returns Active Common User identities and names.
- */
 export const listActiveCommonUsersForProponentAssignments = async (db: Kysely<Database>): Promise<Array<{ id: string; name: string }>> =>
   (await db.selectFrom('Common_User')
     .innerJoin('user', 'user.id', 'Common_User.egcs_cn_authuserid')

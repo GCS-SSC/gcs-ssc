@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc, jsdoc/require-param-description, jsdoc/require-returns -->
 <script setup lang="ts">
 import { nanoid } from 'nanoid'
 import { reactive } from 'vue'
@@ -58,9 +57,6 @@ const weightModeItems = computed(() => [
   { label: t('transfer_payment.adjustable_weight_array'), value: 'array' as const }
 ])
 
-/**
- *
- */
 const createAdjustableDependencyOn = (): AdjustableDependencyOn => ({
   type: 'helpers',
   field: defaultHelperField.value,
@@ -74,19 +70,12 @@ const createFixedWeight = (): FixedWeight => ({
   weight: 0
 })
 
-/**
- *
- */
 const createAdjustableWeight = (): AdjustableWeight => ({
   adjustable: true,
   on: createAdjustableDependencyOn(),
   weights: {}
 })
 
-/**
- *
- * @param on
- */
 const getAnswersDependencyValue = (on: AdjustableDependencyOn) => {
   return createDependencyTargetAnswerPathValue({
     type: 'answers',
@@ -96,9 +85,6 @@ const getAnswersDependencyValue = (on: AdjustableDependencyOn) => {
   })
 }
 
-/**
- *
- */
 const getWeightMode = (): WeightMode => {
   if (Array.isArray(weight.value)) {
     return 'array'
@@ -112,10 +98,6 @@ const getWeightMode = (): WeightMode => {
   return 'fixed'
 }
 
-/**
- *
- * @param value
- */
 const setWeightMode = (value: WeightMode) => {
   if (value === 'fixed') {
     weight.value = createFixedWeight()
@@ -135,9 +117,6 @@ const weightMode = computed<WeightMode>({
   set: value => setWeightMode(value)
 })
 
-/**
- *
- */
 const getFixedWeight = (): FixedWeight => {
   if (weightMode.value !== 'fixed') {
     setWeightMode('fixed')
@@ -146,9 +125,6 @@ const getFixedWeight = (): FixedWeight => {
   return weight.value as FixedWeight
 }
 
-/**
- *
- */
 const getAdjustableWeight = (): AdjustableWeight => {
   if (weightMode.value !== 'adjustable') {
     setWeightMode('adjustable')
@@ -157,9 +133,6 @@ const getAdjustableWeight = (): AdjustableWeight => {
   return weight.value as AdjustableWeight
 }
 
-/**
- *
- */
 const getAdjustableArrayWeight = (): AdjustableWeightArray => {
   if (weightMode.value !== 'array') {
     setWeightMode('array')
@@ -171,11 +144,6 @@ const getAdjustableArrayWeight = (): AdjustableWeightArray => {
 const getWeightRows = (weights: Record<string, number>) => Object.entries(weights)
   .map(([score, value]) => ({ id: nanoid(), score, value }))
 
-/**
- *
- * @param target
- * @param rows
- */
 const setWeightRows = (target: Record<string, number>, rows: AdjustableWeightRow[]) => {
   for (const key of Object.keys(target)) {
     Reflect.deleteProperty(target, key)
@@ -199,9 +167,6 @@ const rowsMatchWeights = (rows: AdjustableWeightRow[], weights: Record<string, n
     && Object.entries(values).every(([score, value]) => weights[score] === value)
 }
 
-/**
- *
- */
 const syncAdjustableWeightRowsFromModel = () => {
   if (weightMode.value !== 'adjustable') {
     adjustableWeightRows.value = []
@@ -225,9 +190,6 @@ const updateAdjustableWeightRows = () => {
   setWeightRows(getAdjustableWeight().weights, adjustableWeightRows.value)
 }
 
-/**
- *
- */
 const addAdjustableWeightRow = () => {
   adjustableWeightRows.value.push({
     id: nanoid(),
@@ -251,10 +213,6 @@ const removeAdjustableScenario = (index: number) => {
 
 const arrayWeightRowsByScenario = new WeakMap<AdjustableScenario, AdjustableWeightRow[]>()
 
-/**
- *
- * @param scenario
- */
 const ensureScenarioRows = (scenario: AdjustableScenario) => {
   if (!arrayWeightRowsByScenario.has(scenario)) {
     arrayWeightRowsByScenario.set(scenario, reactive(getWeightRows(scenario.weights)))
@@ -263,21 +221,12 @@ const ensureScenarioRows = (scenario: AdjustableScenario) => {
   return arrayWeightRowsByScenario.get(scenario)!
 }
 
-/**
- *
- * @param scenario
- */
 const addArrayWeightRow = (scenario: AdjustableScenario) => {
   const rows = ensureScenarioRows(scenario)
   rows.push({ id: nanoid(), score: '', value: 0 })
   setWeightRows(scenario.weights, rows)
 }
 
-/**
- *
- * @param scenario
- * @param rowId
- */
 const removeArrayWeightRow = (scenario: AdjustableScenario, rowId: string) => {
   const rows = ensureScenarioRows(scenario)
   const index = rows.findIndex(row => row.id === rowId)

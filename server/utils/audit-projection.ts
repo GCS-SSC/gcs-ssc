@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Conservative projection analysis never retains full rows. */
 import type { CompiledQuery } from 'kysely'
 
 interface Node {

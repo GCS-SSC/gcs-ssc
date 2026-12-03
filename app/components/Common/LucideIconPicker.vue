@@ -29,10 +29,6 @@ watch(isOpen, open => {
   if (!open) search.value = ''
 })
 
-/**
- *
- * @param icon Selected canonical Lucide icon identifier.
- */
 const selectIcon = (icon: string): void => {
   model.value = icon
   emitFormChange()

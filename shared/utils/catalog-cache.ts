@@ -56,11 +56,6 @@ export const CATALOG_CACHE_RULES: readonly CatalogCacheRule[] = [
   { id: 'C068', group: 'review-setups', maxAge: week, pattern: /^\/api\/review-sets\/lookups\/setups$/ }
 ]
 
-/**
- * Selects only approved catalog request variants, retaining every caller filter.
- * @param url - Lookup URL with its original query parameters.
- * @returns The approved response rule, or null for excluded requests.
- */
 export const getCatalogCacheRule = (url: URL): CatalogCacheRule | null => {
   const rule = CATALOG_CACHE_RULES.find(candidate => candidate.pattern.test(url.pathname))
   if (!rule) return null

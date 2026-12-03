@@ -31,25 +31,12 @@ const resourceAction: ResourceCrudAction = {
   kind: 'remote', create: createContext, update: updateContext, delete: deleteContext
 }
 const permitted = (action: 'create' | 'update' | 'delete') => action === 'create' ? canCreate : action === 'update' ? canUpdate : canDelete
-/**
- * Checks current action prerequisites before opening the editor.
- * @param action Requested editor action.
- * @param _original Original record supplied by the editor.
- * @param current Whether the captured editor context remains current.
- * @returns Whether the editor may open.
- */
 const beforeOpen = (action: 'create' | 'update', _original: unknown, current: () => boolean) => {
   const generation = actionGeneration
   const proceed = () => generation === actionGeneration && current() && permitted(action)
   return proceed() ? check(action, 'address', proceed) : Promise.resolve(false)
 }
 const beforeSave = (_state: unknown, original: unknown, current: () => boolean) => beforeOpen(original ? 'update' : 'create', original, current)
-/**
- * Checks current delete prerequisites before and after confirmation.
- * @param _id Record identifier supplied by the table.
- * @param current Whether the captured delete context remains current.
- * @returns Whether deletion may proceed.
- */
 const beforeDelete = async (_id: string, current: () => boolean) => {
   const generation = actionGeneration
   const proceed = () => generation === actionGeneration && current() && permitted('delete')
@@ -89,12 +76,6 @@ type NumericAddressField =
 
 const isCanadianAddress = (state: FundingCaseAgreementAddressForm) => String(state.egcs_cn_addresscountry ?? '').toLowerCase() === 'ca'
 
-/**
- * Updates the country and discards a subdivision that belongs to the previous country.
- *
- * @param state - Mutable address form state.
- * @param value - Newly selected country code.
- */
 const updateAddressCountry = (state: FundingCaseAgreementAddressForm, value: string | number | undefined) => {
   const previousCountry = String(state.egcs_cn_addresscountry ?? '').toLowerCase()
   const nextCountry = String(value ?? '').toLowerCase()
@@ -110,12 +91,6 @@ const getNumericFieldModelValue = (state: FundingCaseAgreementAddressForm, key: 
   return String(state[key] ?? '')
 }
 
-/**
- * Preserves bigint text while retaining numeric values for smaller integer fields.
- * @param state - Current address draft.
- * @param key - Address field being edited.
- * @param value - Exact input text.
- */
 const updateNumericFieldValue = (state: FundingCaseAgreementAddressForm, key: NumericAddressField, value: string) => {
   if (key === 'egcs_cn_gcaddressid') {
     state[key] = value === '' ? undefined : value

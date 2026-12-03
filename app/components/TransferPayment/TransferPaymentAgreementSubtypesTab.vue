@@ -113,9 +113,6 @@ onBeforeUnmount(() => {
   modal.close()
 })
 
-/**
- * Persists the selected stream agreement subtype and refreshes the table.
- */
 const save = async () => {
   if (disposed || !selected.value || !canUpdateChild) return
   const targetId = editingTarget.value
@@ -162,11 +159,6 @@ const save = async () => {
   }
 }
 
-/**
- * Soft deletes the selected stream agreement subtype after confirmation.
- *
- * @param row - Row targeted for removal.
- */
 const remove = async (row: AgreementSubtypeRow) => {
   if (disposed || !canDeleteChild || isDeleting.value) return
   const operation = deleteContext.capture()
@@ -203,7 +195,6 @@ const { data: agreementTypeResponse, error: agreementTypeError, refresh: refresh
   query: { page: 1, limit: 100 }
 })
 
-/** Retries the failed reference request without changing the selected subtype. */
 const retryAgreementTypes = async () => {
   if (disposed || isRetryingAgreementTypes.value) return
   const generation = contextGeneration

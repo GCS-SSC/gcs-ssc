@@ -105,11 +105,6 @@ const REVIEW_SET_GROUP_COLUMN_ID = 'reviewSetGroup'
 const REVIEW_SETUP_MEMBER_GROUP_COLUMN_ID = 'reviewSetupMemberGroup'
 
 const { isOpen, selected, openCreate, captureSession, closeSession } = useCrudModal<ReviewSetupWithMembers>({
-  /**
-   * Creates the synchronous defaults shared by all review-setup create flows.
-   *
-   * @returns Initial review-setup form state.
-   */
   createState: () => ({
     egcs_cn_directreview: false,
     egcs_cn_sequential: false,
@@ -163,7 +158,6 @@ onScopeDispose(() => {
 })
 const captureCommitted = useCommittedSettlement({
   context: updateActionContext,
-  /** @returns Explicit readback evidence for the parent table. */
   settle: async () => {
     await refresh()
     return status.value === 'success'
@@ -325,12 +319,6 @@ const groupingOptions = {
 }
 const expandedOptions = { autoResetExpanded: false }
 
-/**
- * Loads the next available review-setup order from the server for this stream scope.
- *
- * @param ownerAgencyId - Agency captured when the create intent began.
- * @returns Server-calculated next execution order for a new review setup.
- */
 const getNextReviewSetupOrder = async (ownerAgencyId: string) => {
   const fetchResponse = await fetch(getClientRequestUrl(`/api/agency/${ownerAgencyId}/review-sets/next-order`))
   if (!fetchResponse.ok) await throwFetchResponseError(fetchResponse)
@@ -338,11 +326,6 @@ const getNextReviewSetupOrder = async (ownerAgencyId: string) => {
   return response.nextOrder
 }
 
-/**
- * Opens the create modal with default review setup state.
- *
- * @param entityType - Optional entity type to prefill and lock for contextual create flows.
- */
 const onAdd = async (entityType?: ReviewSetupWithMembers['egcs_cn_entitytype']) => {
   const owner = context
   if (owner.kind !== 'active' || !canUpdateChild) {
@@ -377,11 +360,6 @@ const onAdd = async (entityType?: ReviewSetupWithMembers['egcs_cn_entitytype']) 
   }
 }
 
-/**
- * Opens the selected review set in its configuration workspace.
- *
- * @param row - Review set selected from the overview.
- */
 const openReviewSetupDetail = async (row: ReviewSetupWithMembers) => {
   if (context.kind !== 'active') return
   beginReviewSetupModalIntent()
@@ -389,11 +367,6 @@ const openReviewSetupDetail = async (row: ReviewSetupWithMembers) => {
   await router.push(localePath(appRouteLocations.agencyReviewSetDetail(agencyId, String(row.id))))
 }
 
-/**
- * Soft deletes a complete review set after confirmation.
- *
- * @param row - Review set selected from the overview.
- */
 const deleteReviewSetup = async (row: ReviewSetupWithMembers) => {
   const owner = context
   if (owner.kind !== 'active' || !canDeleteChild) return
@@ -415,11 +388,6 @@ const deleteReviewSetup = async (row: ReviewSetupWithMembers) => {
   }
 }
 
-/**
- * Opens schema association for a review set.
- *
- * @param row - Review set receiving the associated schema.
- */
 const openAssociateSchema = (row: ReviewSetupWithMembers) => {
   if (context.kind !== 'active' || !canUpdateChild) return
   beginReviewSetupModalIntent()
@@ -429,11 +397,6 @@ const openAssociateSchema = (row: ReviewSetupWithMembers) => {
   isAssociateModalOpen.value = true
 }
 
-/**
- * Opens schema creation for a review set.
- *
- * @param row - Review set receiving the new schema.
- */
 const openCreateSchema = (row: ReviewSetupWithMembers) => {
   if (context.kind !== 'active' || !canUpdateChild) return
   beginReviewSetupModalIntent()
@@ -446,13 +409,6 @@ const openCreateSchema = (row: ReviewSetupWithMembers) => {
   isSchemaCreateModalOpen.value = true
 }
 
-/**
- * Opens the newly created schema editor.
- *
- * @param payload - Created schema identity and review type.
- * @param payload.schemaId - Identifier of the created schema.
- * @param payload.reviewType - Assessment or checklist discriminator.
- */
 const onSchemaCreated = async (payload: { schemaId: string, reviewType: 'assessment' | 'checklist' }) => {
   const owner = context
   const operation = updateActionContext.capture()
@@ -466,11 +422,6 @@ const onSchemaCreated = async (payload: { schemaId: string, reviewType: 'assessm
   }
 }
 
-/**
- * Opens the assessment or checklist schema represented by a member row.
- *
- * @param row - Review-set member row to open.
- */
 const openReviewSchema = async (row: ReviewSetupGroupedLeafRow) => {
   if (context.kind !== 'active') return
   beginReviewSetupModalIntent()

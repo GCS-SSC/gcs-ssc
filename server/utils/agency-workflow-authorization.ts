@@ -7,13 +7,6 @@ import type { Database } from '~~/shared/types/database'
 
 type WorkflowCatalogAction = 'read' | 'update'
 
-/**
- * Authorizes an Agency Workflow catalog while concealing missing or inaccessible Agencies.
- * @param event - Request event.
- * @param action - Agency role action.
- * @param agencyId - Agency route ID.
- * @returns Authorized Agency ID.
- */
 export const authorizeAgencyWorkflowCatalog = async (
   event: H3Event,
   action: WorkflowCatalogAction,
@@ -33,14 +26,6 @@ export const authorizeAgencyWorkflowCatalog = async (
   return result.data!
 }
 
-/**
- * Authorizes a Workflow aggregate in the requested Agency without disclosing foreign rows.
- * @param event - Request event.
- * @param action - Agency role action.
- * @param agencyId - Agency route ID.
- * @param workflowSetupId - Workflow route ID.
- * @returns Authorized Agency ID.
- */
 export const authorizeAgencyWorkflowSetup = async (
   event: H3Event,
   action: WorkflowCatalogAction,
@@ -66,13 +51,6 @@ export const authorizeAgencyWorkflowSetup = async (
   return result.data!
 }
 
-/**
- * Checks that every selected status is active in the Workflow's Agency.
- * @param trx - Locked mutation transaction.
- * @param agencyId - Owning Agency ID.
- * @param statusIds - Selected status IDs.
- * @returns Whether every selected status belongs to the Agency.
- */
 export const areAgencyWorkflowStatusesValid = async (
   trx: Transaction<Database>,
   agencyId: string,

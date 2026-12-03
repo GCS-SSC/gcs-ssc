@@ -8,14 +8,6 @@ import {
 
 export type TransferPaymentAmendmentTypeScopeContext = TransferPaymentStreamScopeContext
 
-/**
- * Resolves the scope context for a transfer payment stream.
- *
- * @param profileId - The ID of the transfer payment profile.
- * @param streamId - The ID of the transfer payment stream.
- * @param db - The database instance.
- * @returns The resolved scope context or null if not found.
- */
 export const resolveTransferPaymentStreamScopeContext = async (
   profileId: string,
   streamId: string,
@@ -23,15 +15,6 @@ export const resolveTransferPaymentStreamScopeContext = async (
 ): Promise<TransferPaymentAmendmentTypeScopeContext | null> =>
   resolveTransferPaymentBaseStreamScopeContext(profileId, streamId, db)
 
-/**
- * Resolves the scope context for a transfer payment amendment type.
- *
- * @param profileId - The ID of the transfer payment profile.
- * @param streamId - The ID of the transfer payment stream.
- * @param amendmentTypeId - The ID of the amendment type.
- * @param db - The database instance.
- * @returns The resolved scope context or null if not found.
- */
 export const resolveTransferPaymentAmendmentTypeScopeContext = async (
   profileId: string,
   streamId: string,

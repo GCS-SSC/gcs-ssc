@@ -64,13 +64,6 @@ const bilingualColumns: BilingualColumnConfig<TransferPaymentMonitorTypeItem>[] 
   { id: 'name', accessorKey: { en: 'egcs_ay_name_en', fr: 'egcs_ay_name_fr' } }
 ]
 
-/**
- * Initiates the deletion process for a specific monitor type record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes the dataset upon successful removal.
- *
- * @param {TransferPaymentMonitorTypeItem} row - The record intended for deletion.
- */
 const onDelete = async (row: TransferPaymentMonitorTypeItem) => {
   const operation = deleteActionContext.capture()
   if (!operation) return

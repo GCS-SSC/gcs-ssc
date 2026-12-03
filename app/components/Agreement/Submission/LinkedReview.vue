@@ -29,10 +29,6 @@ watch(state, (current, previous) => {
   if (startInHero && previous === 'submitted' && current === 'reviewing') summary.value?.focus()
 }, { flush: 'post' })
 
-/**
- * Runs a transition from the host financial editor's review section.
- * @param decision - The selected decision and any validated reason.
- */
 const execute = async (decision: Parameters<typeof review.run>[0] | { action: 'return'; description: string }) => {
   if (locked.value) return
   const owner = focusContext.capture()

@@ -22,12 +22,6 @@ export default defineEventHandler(async event => {
   if (!context) return await respondCompletionRuntimeEntityNotFound(event, body.entityType)
   if (extensionRuntime) await authorizeExtensionLifecycleRead(event, extensionRuntime)
   else await authorizeReviewRuntimeAction(event, 'save_assessment', context)
-  /** Cancels the active Workflow in the caller's already-authorized transaction.
-   * @param trx - Open host transaction.
-   * @param currentContext - Freshly resolved target context.
-   * @param actorUserId - Common user cancelling the Workflow.
-   * @returns The cancelled Workflow projection.
-   */
   const cancelCurrent = async (trx: Parameters<typeof cancelWorkflowRun>[0], currentContext: typeof context, actorUserId: string) => {
     const run = await trx.selectFrom('Common_Runtime')
       .innerJoin('Common_Workflow_Run', 'Common_Workflow_Run.id', 'Common_Runtime.id')

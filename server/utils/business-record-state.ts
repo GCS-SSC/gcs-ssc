@@ -28,12 +28,6 @@ const EMPTY_RECORD_STATE: BusinessRecordStateFields = {
   routingSlipId: null
 }
 
-/**
- * Normalizes adapter-native bigint business status values at the API projection boundary.
- *
- * @param row - Business record returned by the active database adapter.
- * @returns The record with a string status ID when it carries a business status.
- */
 const normalizeBusinessStatusId = <Row>(row: Row): Row => {
   if (
     row !== null
@@ -48,17 +42,6 @@ const normalizeBusinessStatusId = <Row>(row: Row): Row => {
   return row
 }
 
-/**
- * Loads immutable evidence for exact typed business targets in one query.
- *
- * Exact entity-type matching is intentional: a review or recommendation may use
- * the same numeric ID as its business target, but its routing slip is not target-level evidence.
- *
- * @param db - Query client for the active request or transaction.
- * @param entityType - Exact business target type shared by all requested IDs.
- * @param entityIds - Business target IDs to project.
- * @returns Evidence keyed by target ID.
- */
 export const getBusinessRecordStateProjections = async (
   db: DbClient,
   entityType: Workflow_Target_Entity_Type,
@@ -135,14 +118,6 @@ export const getBusinessRecordStateProjections = async (
   }))
 }
 
-/**
- * Adds record-state evidence to list or detail query rows without N+1 queries.
- *
- * @param db - Query client for the active request or transaction.
- * @param entityType - Exact business target type shared by all rows.
- * @param rows - Query rows containing a business target ID.
- * @returns The rows with completion and approval evidence attached.
- */
 export const withBusinessRecordState = async <Row extends { id: string | number }>(
   db: DbClient,
   entityType: Workflow_Target_Entity_Type,

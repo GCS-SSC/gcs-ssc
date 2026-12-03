@@ -4,7 +4,6 @@ import { useCommittedSettlement } from '~/composables/useCommittedSettlement'
 import { useFormSession } from '~/composables/useFormSession'
 import { useFieldTooltipProvider } from '~/composables/useFieldTooltipProvider'
 import { usePageResourceError } from '~/composables/usePageResourceError'
-/* eslint-disable jsdoc/require-jsdoc -- Independent Correction page callbacks have focused request and financial tests. */
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import CommonCompletionPanel from '~/components/Common/Completions/Panel.vue'

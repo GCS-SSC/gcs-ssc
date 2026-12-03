@@ -55,18 +55,11 @@ const rows = computed<GuideRow[]>(() => visibleGroups.value.flatMap(group => {
     return { id: `${group.id}:${id || 'empty'}`, context: group.id, ownerNameEn: group.name.en, ownerNameFr: group.name.fr, name: label(document.title) || t('guided_help.untitled'), document, state: catalog?.publicationState ?? guide?.publicationState ?? offer?.publicationState ?? 'draft', version: Math.max(0, ...(guide?.versions ?? offer?.versions ?? []).map(version => version.version)), guide, catalog, offer, offered: Boolean(offer), placeholder: !id, canEdit: group.canEdit }
   })
 }))
-// Retain owner groups while searching and reveal their matching guide rows.
 const filtered = computed(() => rows.value.filter(row => row.placeholder || !search.value.trim() || [row.context === 'system' ? t('guided_help.system') : row.ownerNameEn, row.name, row.document.title.en, row.document.title.fr, row.ownerNameEn, row.ownerNameFr].some(value => value.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase()))))
 const columns: TableColumnInput<GuideRow>[] = [{ id: 'context', accessorKey: 'context', headerKey: 'guided_help.owner' }, { id: 'name', accessorKey: 'name', headerKey: 'common.name' }, { id: 'state', headerKey: 'common.status' }, { id: 'availability', headerKey: 'guided_help.availability' }, { id: 'actions', headerKey: 'common.actions' }]
 const groupFor = (row: GuideRow) => ownerGroups.value.find(group => group.id === row.context)
 const newest = (guide: HelpGuide) => [...guide.versions].sort((left, right) => right.version - left.version)[0]
 const destinations = (row: GuideRow, action: 'catalog' | 'clone') => groups.filter(group => group.id !== 'system' && group.canEdit && (action === 'clone' || !group.catalogs.some(catalog => catalog.egcs_ay_guide === row.offer?.id)))
-/**
- * Builds actions for the recipient Agency without changing source ownership.
- * @param row Source guide row.
- * @param action Adoption or independent copy.
- * @returns Localized recipient actions.
- */
 const destinationItems = (row: GuideRow, action: 'catalog' | 'clone') => destinations(row, action).map(group => ({
   label: label(group.name), icon: 'i-lucide-building-2', onSelect: () => action === 'catalog'
     ? emit('catalog', group.id, row.offer!.id)

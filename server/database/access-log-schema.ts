@@ -1,7 +1,6 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../shared/types/database'
 
-/** Shared baseline: local test capture and the independent destination retain one evidence schema. */
 export const ACCESS_EVENT_TABLE_SQL = `CREATE TABLE "audit"."access_event" (
   "id" uuid NOT NULL,
   "created_at" timestamp with time zone NOT NULL,
@@ -48,10 +47,6 @@ CREATE INDEX access_event_returned_identities_idx ON audit.access_event USING gi
 
 CREATE INDEX access_event_table_name_created_at_idx ON audit.access_event USING btree (table_name, created_at DESC, id DESC);`
 
-/**
- * Installs the independent access-history schema without any business-database dependencies.
- * @param db Unaudited independent access-history database.
- */
 export const initializeAccessLogStore = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $access_store$ BEGIN
     PERFORM pg_advisory_xact_lock(214735, 914);

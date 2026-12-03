@@ -37,7 +37,6 @@ const databaseProcess = nodeProcess as NodeJS.Process & {
   __gcsSscDatabaseRegistry?: DatabaseRegistry
 }
 
-/** @returns The process owner shared across module reloads. */
 const getDatabaseRegistry = (): DatabaseRegistry => databaseProcess.__gcsSscDatabaseRegistry ??= { kind: 'empty' }
 
 export interface DatabaseRuntimeConfig extends PostgresTimeoutRuntimeConfig {
@@ -56,11 +55,6 @@ export interface DatabaseRuntimeDependencies {
   } | { type: 'standalone' }
 }
 
-/**
- * Reads standalone runtime fallbacks without loading a Nitro application.
- * @param env - Runtime process environment.
- * @returns Explicit runtime fallbacks; direct variables retain their existing precedence.
- */
 export const environmentDatabaseRuntimeConfig = (env: NodeJS.ProcessEnv = nodeProcess.env): DatabaseRuntimeConfig => ({
   databaseUrl: env.NUXT_DATABASE_URL,
   pgliteDataDir: env.NUXT_PGLITE_DATA_DIR,
@@ -79,13 +73,6 @@ interface ResolvedDatabaseConfig {
 
 export const parsePostgresDate = (value: string): Date => new Date(`${value}T00:00:00.000Z`)
 
-/**
- * Selects a database environment value before its Nuxt runtime fallback.
- *
- * @param environmentValue - Direct process environment value.
- * @param runtimeValue - Nuxt runtime configuration fallback.
- * @returns Resolved database configuration value.
- */
 const configuredValue = (environmentValue: string | undefined, runtimeValue: string | undefined): string => {
   if (environmentValue !== undefined && environmentValue.trim().length > 0) {
     return environmentValue.trim()
@@ -96,16 +83,6 @@ const configuredValue = (environmentValue: string | undefined, runtimeValue: str
   return ''
 }
 
-/**
- * Resolves established process environment variables ahead of Nuxt runtime config.
- *
- * Nuxt runtime config remains the fallback so NUXT_DATABASE_URL and
- * NUXT_PGLITE_DATA_DIR continue to work in production artifacts.
- *
- * @param config - Nuxt runtime database configuration.
- * @param env - Runtime process environment.
- * @returns Database configuration used by the Kysely factory.
- */
 export const resolveDatabaseConfig = (
   config: DatabaseRuntimeConfig,
   env: NodeJS.ProcessEnv = nodeProcess.env
@@ -114,18 +91,11 @@ export const resolveDatabaseConfig = (
   pgliteDataDir: configuredValue(env.PGLITE_DATA_DIR, config.pgliteDataDir)
 })
 
-/**
- * Creates the business database and its generation-owned independent access destination.
- *
- * @param dependencies - Runtime configuration and request attribution boundary.
- * @returns The database, health probe and coordinated close operation.
- */
 const createDatabase = (dependencies: DatabaseRuntimeDependencies): Omit<DatabaseGeneration, 'id' | 'leases'> => {
   resolveAuditRetention()
   const audit: AuditControl = {
     enabled: false,
     accessEnabled: resolveAccessLogEnabled(),
-    /** @returns The response lifecycle captured separately from anonymous audit identity. */
     accessRequest: () => {
       const scope = auditScope.getStore()
       if (scope?.identity) return scope.accessRequest
@@ -135,7 +105,6 @@ const createDatabase = (dependencies: DatabaseRuntimeDependencies): Omit<Databas
       if (event.event === 'audit.access_queue') console.info(event)
       else console.error(event)
     },
-    /** @returns Immutable query attribution from the verified request context. */
     identity: () => {
       const scoped = auditScope.getStore()?.identity
       if (scoped) return scoped
@@ -156,14 +125,9 @@ const createDatabase = (dependencies: DatabaseRuntimeDependencies): Omit<Databas
   const accessConfig = resolveAccessLogStorageConfig({ databaseUrl, pgliteDataDir }, config)
   audit.accessMaxBatchesPerFlush = resolveAccessLogFlushBudget()
   let accessStore: ReturnType<typeof createAccessLogStore> | undefined
-  /**
-   * Creates the independent destination only when history work first needs it.
-   * @returns Generation-owned independent store.
-   */
   const getAccessStore = () => accessStore ??= createAccessLogStore(accessConfig, audit.report)
   audit.persistAccess = async events => await getAccessStore().persist(events)
   audit.expireAccess = async days => await getAccessStore().expire(days)
-  /** @returns Initialized access database without acquiring a business connection. */
   audit.accessDatabase = async () => {
     const store = getAccessStore()
     await store.initialize()
@@ -189,13 +153,11 @@ const createDatabase = (dependencies: DatabaseRuntimeDependencies): Omit<Databas
         healthPool,
         timeouts.healthQueryTimeoutMs
       ),
-      /** Destroys both PostgreSQL pools and preserves their first close failure. */
       destroy: async () => {
         const results = await Promise.allSettled([
           database.destroy(),
           healthPool.end()
         ])
-        // The business driver drains its best-effort queue before closing the destination.
         const accessResult = await Promise.allSettled([accessStore?.destroy()])
         const failure = [...results, ...accessResult].find((result): result is PromiseRejectedResult => result.status === 'rejected')
         if (failure) throw failure.reason
@@ -218,7 +180,6 @@ const createDatabase = (dependencies: DatabaseRuntimeDependencies): Omit<Databas
     healthCheck: async () => {
       await withoutAuditCapture(() => sql`SELECT 1`.execute(database))
     },
-    /** Stops business capture before closing the second local database. */
     destroy: async () => {
       try {
         await database.destroy()
@@ -229,12 +190,6 @@ const createDatabase = (dependencies: DatabaseRuntimeDependencies): Omit<Databas
   }
 }
 
-/**
- * Creates an unleased database generation with a unique process identity.
- *
- * @param dependencies - Runtime configuration and request attribution boundary.
- * @returns Newly initialized database generation.
- */
 const createDatabaseGeneration = (dependencies: DatabaseRuntimeDependencies): DatabaseGeneration => {
   const database = createDatabase(dependencies)
   return {
@@ -244,19 +199,9 @@ const createDatabaseGeneration = (dependencies: DatabaseRuntimeDependencies): Da
   }
 }
 
-/**
- * Retrieves the current Kysely generation, creating it when no retirement is active.
- *
- * @param dependencies - Runtime configuration and request attribution boundary.
- * @returns The current Kysely database instance.
- */
 export const useDatabase = (dependencies: DatabaseRuntimeDependencies): Kysely<Database> =>
   getDatabaseGeneration(dependencies).database
 
-/**
- * @param dependencies - Runtime configuration and request attribution boundary.
- * @returns The current generation, creating it only while the registry is empty.
- */
 const getDatabaseGeneration = (dependencies: DatabaseRuntimeDependencies): DatabaseGeneration => {
   const state = getDatabaseRegistry()
   if (state.kind === 'active') return state.generation
@@ -274,12 +219,6 @@ export interface DatabaseLease {
   release: () => Promise<void>
 }
 
-/**
- * Destroys one detached database generation without touching replacement state.
- *
- * @param generation - Current generation to detach and destroy.
- * @returns The shared retirement completion, or an already resolved promise for stale generations.
- */
 const retireDatabaseGeneration = (generation: DatabaseGeneration): Promise<void> => {
   const state = getDatabaseRegistry()
   if (state.kind !== 'active' || state.generation !== generation) return Promise.resolve()
@@ -302,16 +241,6 @@ const retireDatabaseGeneration = (generation: DatabaseGeneration): Promise<void>
   return retirement.promise
 }
 
-/**
- * Acquires one generation-bound lifecycle lease for the process database.
- *
- * Bundler reloads can evaluate adjacent module generations inside one Nitro
- * worker. The returned release function is idempotent, and that worker's
- * database is destroyed only after the final local generation releases its lease.
- *
- * @param dependencies - Runtime configuration and request attribution boundary.
- * @returns The leased generation and an idempotent asynchronous release function.
- */
 export const acquireDatabaseLease = async (dependencies: DatabaseRuntimeDependencies): Promise<DatabaseLease> => {
   let state = getDatabaseRegistry()
   while (state.kind === 'retiring') {
@@ -323,7 +252,6 @@ export const acquireDatabaseLease = async (dependencies: DatabaseRuntimeDependen
   const leaseId = Symbol('gcs-ssc-database-lease')
   generation.leases.add(leaseId)
 
-  /** Releases this lease once and retires the generation after its final lease. */
   const release = async (): Promise<void> => {
     if (!generation.leases.delete(leaseId)) return
     if (generation.leases.size > 0) return
@@ -338,9 +266,6 @@ export const acquireDatabaseLease = async (dependencies: DatabaseRuntimeDependen
   }
 }
 
-/**
- * Force-destroys the database connection and resets all lifecycle state.
- */
 export const destroyDatabase = async (): Promise<void> => {
   const state = getDatabaseRegistry()
   if (state.kind === 'active') {

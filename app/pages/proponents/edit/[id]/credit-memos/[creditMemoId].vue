@@ -5,7 +5,6 @@ import { useActionContext } from '~/composables/useActionContext'
 import { useFormSession } from '~/composables/useFormSession'
 import { useModalSession } from '~/composables/useModalSession'
 import { usePageResourceError } from '~/composables/usePageResourceError'
-/* eslint-disable jsdoc/require-jsdoc -- Independent Proponent credit uses the financial operational-child shell. */
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import CommonCompletionPanel from '~/components/Common/Completions/Panel.vue'

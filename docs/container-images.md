@@ -146,12 +146,12 @@ upload-based recovery command against an image-mode service.
 
 ```bash
 bash -n scripts/test-container-image.sh
-bun x vitest run tooling/gcs-ssc/tests/unit/shared-demo-image.test.ts tooling/gcs-ssc/tests/unit/railway-config.test.ts tooling/gcs-ssc/tests/unit/railway-demo-reset.test.ts
 cd infra/aws
 bun run typecheck
-bun run test
 bun run synth --quiet
 ```
+
+The shared image, Railway, and AWS automated tests require the private tooling checkout.
 
 With Docker available, build using the workflow's arguments and run
 `bash scripts/test-container-image.sh IMAGE`. The smoke script creates and

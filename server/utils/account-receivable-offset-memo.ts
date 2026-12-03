@@ -1,5 +1,4 @@
 import { compareMoney, sumMoney, zeroMoney } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Offset Credit Memos each reduce one established AR within the Payment Agency. */
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { AccountReceivableOffsetMemo, AccountReceivablePaymentCreditMemo } from '~~/shared/types/account-receivable'
@@ -10,7 +9,6 @@ import type { AgreementCodingAllocation } from './agreement-coding-allocator'
 
 const isoDate = (value: Date | string): string => new Date(value).toISOString()
 
-/** Agency/global AR authority is required before projecting a complete pool. */
 export const readAccountReceivableOffsetMemos = async (db: Kysely<Database>, poolIds: string[], memoIds?: string[]): Promise<AccountReceivableOffsetMemo[]> => {
   if (!poolIds.length || (memoIds && !memoIds.length)) return []
   let query = db.selectFrom('Funding_Case_Account_Receivable_Offset_Memo').selectAll()
@@ -80,7 +78,6 @@ export const linkAccountReceivablePoolOffsetApplication = async (trx: Transactio
   }
 }
 
-/** Authorized Payment projection excludes source identities and unrelated Agreement navigation. */
 export const readAccountReceivablePaymentCreditMemos = async (db: Kysely<Database>, recoveryId: string | undefined): Promise<AccountReceivablePaymentCreditMemo[]> => {
   if (!recoveryId) return []
   const recovery = await db.selectFrom('Funding_Case_Account_Receivable_Recovery').select('egcs_fc_pool').where('id', '=', recoveryId).executeTakeFirstOrThrow()
@@ -97,7 +94,6 @@ export const readAccountReceivablePaymentCreditMemos = async (db: Kysely<Databas
   })
 }
 
-/** Payment readers may receive their retained approval basis, never unauthorized live pool totals. */
 export const readPinnedAccountReceivablePaymentCreditMemos = async (db: Kysely<Database>, paymentId: string): Promise<AccountReceivablePaymentCreditMemo[]> => {
   const run = await db.selectFrom('Common_Workflow_Run as run').innerJoin('Common_Runtime as runtime', 'runtime.id', 'run.id')
     .select('run.egcs_cn_routing').where('runtime.egcs_cn_entitytype', '=', 'fundingcasepayment').where('runtime.egcs_cn_entityid', '=', paymentId)

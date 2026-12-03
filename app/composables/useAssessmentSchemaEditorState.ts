@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- exported editor helpers are self-descriptive */
 import { nanoid } from 'nanoid'
 import { ASSESSMENT_CALCULATION_OPERATORS } from '~~/shared/types/schemas/assessment/calculation'
 import type { AssessmentCalculationExpression } from '~~/shared/types/schemas/assessment/calculation'

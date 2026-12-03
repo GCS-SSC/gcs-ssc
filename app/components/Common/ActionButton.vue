@@ -13,10 +13,6 @@ const slots = useSlots()
 const button = useTemplateRef<ComponentPublicInstance>('button')
 
 defineExpose({
-  /**
-   * Keep popover and dropdown trigger references on the actual button.
-   * @returns The underlying interactive element.
-   */
   get $el() { return button.value?.$el }
 })
 const recordActionIcons = { open: 'i-lucide-arrow-right', edit: 'i-lucide-pencil', preview: 'i-lucide-eye' }

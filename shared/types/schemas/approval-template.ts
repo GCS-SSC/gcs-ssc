@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { z } from 'zod'
 import { SYSTEM_LIFECYCLE, type PublicationState } from '../../constants/system-lifecycle'
 import {
@@ -51,7 +50,6 @@ export const AdditionalApprovalCertificationPatchSchema = AdditionalApprovalCert
 export type AdditionalApprovalCertification = z.infer<typeof AdditionalApprovalCertificationSchema>
 export type AdditionalApprovalCertificationItem = WithId<AdditionalApprovalCertification>
 
-// Supplied IDs identify existing rows even when a row is marked for deletion.
 const validateApprovalTemplateRowIds = (
   items: Array<{ id?: string }> | undefined,
   field: 'steps' | 'certifications' | 'additionalApprovalCertifications',
@@ -233,7 +231,6 @@ const AdditionalApprovalPersistenceCertificationSchema = z.union([
   })
 ])
 
-/** Full template fields with parent-merged children retained for aggregate persistence. */
 export const ApprovalTemplatePersistenceSchema = ApprovalTemplateBaseSchema
   .omit({ steps: true, additionalApprovalCertifications: true })
   .extend({

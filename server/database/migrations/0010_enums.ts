@@ -3,9 +3,7 @@ import { installCurrencyMoneyFunctions } from '../schema/currency-money'
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-// Clean-cutover baseline: enums. Edit this subject directly.
 
-/** Installs the current up definitions for this subject on a fresh database. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE EXTENSION IF NOT EXISTS citext;

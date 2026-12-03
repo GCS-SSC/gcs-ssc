@@ -39,14 +39,6 @@ export interface AssignedWorkSearchCandidate {
   rank: number
 }
 
-/**
- * Builds the bounded assignment-first query for execution and PostgreSQL plan verification.
- * @param options Personal search context.
- * @param options.commonUserId Current active Common User identity.
- * @param options.auth Fresh authorization snapshot supplied by the caller.
- * @param options.search Optional trimmed own-identity text.
- * @returns Bounded candidates and one response truncation probe.
- */
 export const buildAssignedWorkSearchCandidates = async (options: {
   commonUserId: string
   auth: AuthContext
@@ -232,13 +224,6 @@ export const buildAssignedWorkSearchCandidates = async (options: {
   `
 }
 
-/**
- * Loads parent display identities only for the five final authorized palette selections.
- * @param db Database transaction holding the search snapshot.
- * @param auth Fresh read grants used to mask parent names.
- * @param candidates Final five authorized candidates.
- * @returns Bilingual search results with direct destinations and permitted parent labels.
- */
 const loadAssignedWorkSearchContext = async (
   db: Kysely<Database>, auth: AuthContext, candidates: AssignedWorkSearchCandidate[]
 ): Promise<SearchResult[]> => {
@@ -249,11 +234,6 @@ const loadAssignedWorkSearchContext = async (
     ${candidate.program_id}::bigint, ${candidate.owner_subject}::text
   )`))
   const readGrants = auth.userAbilities.getGrants().filter(grant => grant.action === 'read')
-  /**
-   * Authorizes an independently readable display parent.
-   * @param subject Subject of the displayed parent identity.
-   * @returns Matching parent-scope predicate.
-   */
   const parentRead = (subject: 'agreement' | 'agency' | 'transfer_payment'): RawBuilder<unknown> => {
     const scopes = readGrants.filter(grant => grant.subject === subject).map(grant => {
       if (grant.scope.type === 'global') return sql`TRUE`
@@ -298,14 +278,6 @@ const loadAssignedWorkSearchContext = async (
   })
 }
 
-/**
- * Returns personal suggestions or own-identity matches using the caller's fresh read snapshot.
- * @param db Database transaction holding the search snapshot.
- * @param _event Authenticated request; authorization is already resolved by the caller.
- * @param auth Fresh read authorization snapshot.
- * @param search Optional own-identity search text.
- * @returns Up to five personal matches and a truncation indicator.
- */
 export const searchAssignedWork = async (
   db: Kysely<Database>, _event: H3Event, auth: AuthContext, search: string
 ): Promise<{ items: SearchResult[]; hasMore: boolean }> => {

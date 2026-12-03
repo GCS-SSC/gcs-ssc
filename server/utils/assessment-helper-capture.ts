@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- transaction-bound assessment helper snapshot */
 import { sql, type Transaction } from 'kysely'
 import type { Database, Entity_Type, JsonValue } from '~~/shared/types/database'
 import { getAssessmentHelperDefinition, referencedAssessmentHelperFields } from '~~/shared/utils/assessment-helpers'

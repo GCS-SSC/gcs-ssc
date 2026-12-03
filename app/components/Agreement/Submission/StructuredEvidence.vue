@@ -20,12 +20,6 @@ const table = computed(() => (value?.kind ?? previous?.kind) === 'table'
 type RowChange = 'added' | 'changed' | 'removed'
 type MatchedRow = { before?: Row; after?: Row; change?: RowChange }
 
-/**
- * Compares captured cell values without considering later rendering metadata.
- * @param before - Row in the earlier snapshot.
- * @param after - Row in the later snapshot.
- * @returns Whether the captured cells are unchanged.
- */
 const sameCells = (before: Row, after: Row) => sameClaimCustomFieldEvidence(
   { key: '', displayed: { rows: [before] } },
   { key: '', displayed: { rows: [after] } }
@@ -48,12 +42,6 @@ const rows = computed<MatchedRow[]>(() => {
   return [...current, ...removed]
 })
 
-/**
- * Returns the prior cell only when its captured display value differs.
- * @param row - Matched captured rows.
- * @param index - Cell position in the pinned structure.
- * @returns Previous value for an inline comparison.
- */
 const previousValue = (row: typeof rows.value[number], index: number) => {
   if (!row.change || row.change === 'added') return undefined
   const before = row.before?.cells[index]

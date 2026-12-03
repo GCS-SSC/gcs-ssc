@@ -26,11 +26,6 @@ export const QuestionnaireQuestionBaseSchema = z.strictObject({
   help: z.array(QuestionnaireHelpSchema).optional()
 }, { error: 'validation.invalid_selection' })
 
-/**
- * Enforces option-key uniqueness for both decision and decision-free questionnaires.
- * @param options Authored radio options.
- * @param ctx Validation issue collector.
- */
 export const validateQuestionnaireOptionKeys = (options: Array<{ key: string }>, ctx: z.RefinementCtx) => {
   const keys = new Set<string>()
   options.forEach((option, index) => {
@@ -71,11 +66,6 @@ export const QuestionnaireDefinitionBaseSchema = z.strictObject({
   sections: z.array(QuestionnaireSectionSchema).min(1, { error: 'validation.recommendation_section_required' })
 }, { error: 'validation.invalid_selection' })
 
-/**
- * Structural keys have separate namespaces; question keys are unique across the complete form.
- * @param definition Authored questionnaire definition.
- * @param ctx Validation issue collector.
- */
 export const validateQuestionnaireDefinitionKeys = (definition: QuestionnaireDefinition, ctx: z.RefinementCtx) => {
   const sectionKeys = new Set<string>()
   const subSectionKeys = new Set<string>()
@@ -106,11 +96,6 @@ export const QuestionnaireResponseSchema = z.strictObject({
   value: z.string(),
   comment: z.string().optional()
 }, { error: 'validation.invalid_selection' })
-/**
- * Rejects ambiguous duplicate response keys.
- * @param responses Submitted response document.
- * @param ctx Validation issue collector.
- */
 export const validateQuestionnaireResponseKeys = (responses: QuestionnaireResponse[], ctx: z.RefinementCtx) => {
   const seen = new Set<string>()
   responses.forEach((response, index) => {
@@ -125,14 +110,6 @@ export const QuestionnaireResponseEnvelopeSchema = z.strictObject({
   responses: QuestionnaireResponsesSchema.default([])
 }, { error: 'validation.invalid_selection' })
 
-/**
- * Drafts retain incomplete answers; every supplied nonempty answer still belongs to the pinned form.
- * @param definition Immutable questionnaire definition.
- * @param responses Current response draft.
- * @param root0 Validation coordination options.
- * @param root0.mode Draft or final submission requirements.
- * @returns Validation issues keyed to their interactive questions.
- */
 export const validateQuestionnaireResponses = (
   definition: QuestionnaireDefinition,
   responses: QuestionnaireResponse[],
@@ -169,10 +146,6 @@ export const validateQuestionnaireResponses = (
   return issues
 }
 
-/**
- * Provides a stable initial form; authoring controls localize its blank bilingual content.
- * @returns Incomplete authoring form with stable structural keys.
- */
 export const createDefaultQuestionnaireDefinition = (): QuestionnaireDefinition => ({
   sections: [{ key: 'section-1', label: { en: '', fr: '' }, subSections: [{
     key: 'subsection-1', label: { en: '', fr: '' }, questions: [{

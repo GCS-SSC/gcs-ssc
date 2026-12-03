@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useFieldTooltipProvider } from '~/composables/useFieldTooltipProvider'
 import { usePageResourceError } from '~/composables/usePageResourceError'
-/* eslint-disable jsdoc/require-jsdoc -- concise page-local interaction handlers are self-documenting */
 import { computed, defineComponent, Fragment, h, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { GuideObservedContext } from '@gcs-ssc/guided-help/runtime'
@@ -254,8 +253,8 @@ const retryLoad = async () => {
   reloadState.value = request
   try {
     await refreshRuntime()
+  // eslint-disable-next-line no-empty
   } catch {
-    // The embedded load alert remains available.
   } finally {
     if (reloadState.value === request) reloadState.value = { kind: 'idle' }
   }

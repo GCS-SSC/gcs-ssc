@@ -27,15 +27,10 @@ const information = request.data
 const isLoading = computed(() => request.status.value === 'pending')
 const hasLoadError = computed(() => request.status.value === 'error')
 const content: Ref<HTMLElement | null> = ref(null)
-/** Refreshes the current target using the shared request owner. */
 const loadInformation = async (): Promise<void> => {
   await request.refresh()
 }
 
-/**
- * Retries a failed read and restores keyboard focus to the recovered view.
- * @returns Completion of the recovery action.
- */
 const retry = async (): Promise<void> => {
   await loadInformation()
   if (!information.value) return

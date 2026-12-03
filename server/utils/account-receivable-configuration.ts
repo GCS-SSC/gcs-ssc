@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agency definitions are captured once and retained by each independent AR case. */
 import { sql, type Kysely } from 'kysely'
 import type { Database, Currency_Codes } from '~~/shared/types/database'
 

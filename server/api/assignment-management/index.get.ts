@@ -61,12 +61,6 @@ export default defineEventHandler(async event => {
   const qualifiedBindings = await buildAssignedWorkExtensionSources()
   const offset = (query.page - 1) * query.limit
   const businessEntityTypes = [...WORKFLOW_TARGET_ENTITY_TYPE_ENUM]
-  /**
-   * Executes the authorization-filtered projection at one page boundary.
-   * @param limit Maximum rows to return.
-   * @param pageOffset Number of authorized rows to skip.
-   * @returns The projected rows and windowed total.
-   */
   const executePage = async (limit: number, pageOffset: number) => await sql<CandidateRow>`
     WITH base_work AS (
       SELECT profile.id, 'applicantrecipient'::text entity_type,

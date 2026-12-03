@@ -3,12 +3,6 @@ import type { MaybeRefOrGetter } from 'vue'
 import type { FetchError } from 'ofetch'
 import type { WorkflowEntityTypesResponse } from '~~/shared/types/workflow-catalog'
 
-/**
- * Loads Agency workflow targets and the selected target's supported purposes.
- * @param agencyId Agency that owns the workflow catalog.
- * @param entityType Selected workflow target identity.
- * @returns Bilingual target metadata, supported purposes and request recovery.
- */
 export const useAgencyWorkflowEntityTypes = (
   agencyId: MaybeRefOrGetter<string>,
   entityType: MaybeRefOrGetter<string | undefined>

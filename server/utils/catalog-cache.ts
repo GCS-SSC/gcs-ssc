@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Catalog boundary helpers have explicit signatures. */
 import { getResponseHeader, getResponseStatus, setResponseHeader, type H3Event } from 'h3'
 import { z } from 'zod'
 import { CATALOG_CACHE_QUERY_KEYS, getCatalogCacheRule } from '../../shared/utils/catalog-cache'
@@ -16,7 +15,6 @@ const RevisionPairsSchema = z.array(z.tuple([
   z.string().regex(/^[A-Za-z0-9_-]{21}$/)
 ])).max(1000)
 
-/** Removes transport metadata before ordinary route query validation. */
 export const prepareCatalogCacheRequest = (event: H3Event): void => {
   const url = new URL(event.path, 'http://catalog.local')
   if (url.pathname === '/api/catalog-versions') setResponseHeader(event, 'Cache-Control', 'no-store')
@@ -28,7 +26,6 @@ export const prepareCatalogCacheRequest = (event: H3Event): void => {
   stripCatalogCacheRequestMetadata(event)
 }
 
-/** H3 restores its captured path after onRequest; validation reapplies this same transport boundary. */
 export const stripCatalogCacheRequestMetadata = (event: H3Event): void => {
   const request = requests.get(event)
   if (!request) return
@@ -41,7 +38,6 @@ export const stripCatalogCacheRequestMetadata = (event: H3Event): void => {
     for (const key of CATALOG_CACHE_QUERY_KEYS) original.searchParams.delete(key)
     event.node.req.originalUrl = `${original.pathname}${original.search}`
   }
-  // H3 1.x reads getQuery() through its cached path, and web adapters retain a Request.
   event._path = undefined
   if (event.web) {
     const webUrl = new URL(path, event.web.request?.url ?? event.web.url ?? request.url)
@@ -50,16 +46,13 @@ export const stripCatalogCacheRequestMetadata = (event: H3Event): void => {
   }
 }
 
-/** Returns the original transport URL only for an approved catalog request. */
 export const getCatalogCacheRequestUrl = (event: H3Event): URL | null => requests.get(event)?.url ?? null
 
-/** Retains ownership from the route's authorized snapshot without another ownership query. */
 export const setCatalogCacheAgencies = (event: H3Event, agencyIds: readonly string[]): void => {
   const request = requests.get(event)
   if (request) request.agencies = [...new Set(agencyIds)].sort()
 }
 
-/** Preserves response negotiation fields while adding private authentication variation. */
 const appendAuthenticationVary = (event: H3Event): void => {
   const existing = getResponseHeader(event, 'Vary')
   const values = (Array.isArray(existing) ? existing.join(',') : String(existing ?? ''))
@@ -70,7 +63,6 @@ const appendAuthenticationVary = (event: H3Event): void => {
   setResponseHeader(event, 'Vary', values.join(', '))
 }
 
-/** Validates opaque revision pairs against the complete authorized Agency identity. */
 const hasRevisionIdentity = (request: CatalogCacheRequest): boolean => {
   const { agencies, url } = request
   if (!agencies?.length || url.searchParams.get('catalogAgencies') !== agencies.join(',')) return false
@@ -88,7 +80,6 @@ const hasRevisionIdentity = (request: CatalogCacheRequest): boolean => {
     && pairs.data.every(([agencyId], index) => agencyId === agencies[index])
 }
 
-/** Enables private HTTP reuse only after the original route authorized and completed. */
 export const finishCatalogCacheResponse = async (event: H3Event, body?: unknown): Promise<void> => {
   const request = requests.get(event)
   if (!request) return
@@ -108,6 +99,5 @@ export const finishCatalogCacheResponse = async (event: H3Event, body?: unknown)
   if (!session || String(session.user.id) !== accountId
     || request.url.searchParams.get('catalogSession') !== String(session.session.id)) return
 
-  // An old browser revision remains valid until the agreed version check; always return live data.
   setResponseHeader(event, 'Cache-Control', `private, max-age=${request.rule.maxAge}, must-revalidate`)
 }

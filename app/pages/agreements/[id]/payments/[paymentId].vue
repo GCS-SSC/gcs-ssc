@@ -6,7 +6,6 @@ import { useFieldTooltipProvider } from '~/composables/useFieldTooltipProvider'
 import { usePageResourceError } from '~/composables/usePageResourceError'
 import { useCrudModalPending } from '~/composables/useCrudModal'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'
-/* eslint-disable jsdoc/require-param-description, jsdoc/require-returns -- legacy page callbacks remain concise during request isolation */
 import type { FetchError } from 'ofetch'
 import { computed, onScopeDispose, ref } from 'vue'
 import type { Ref } from 'vue'
@@ -83,10 +82,6 @@ const lineModal = useCrudModal<FundingCaseAgreementPaymentLineRow, FundingCaseAg
     lineTarget.value = null
     return { egcs_fc_fundingagreementpayment: paymentId }
   },
-  /**
-   *
-   * @param line
-   */
   updateState: line => {
     lineTarget.value = String(line.id)
     return {
@@ -223,15 +218,6 @@ const MONTH_KEYS = ['apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec
 const paymentPeriodLabel = (start: number, end: number) =>
   `${t(`agreement.payments.months.${MONTH_KEYS[start]}`)} - ${t(`agreement.payments.months.${MONTH_KEYS[end]}`)}`
 
-/**
- *
- * @param labelKey
- * @param value
- */
-/**
- *
- * @param line
- */
 const getCodingSecondaryText = (line: FundingCaseAgreementPaymentLineRow) => {
   const activeLocale = locale.value === 'fr' ? 'fr' : 'en'
   return line.accounting_dimensions.slice(1)
@@ -239,11 +225,6 @@ const getCodingSecondaryText = (line: FundingCaseAgreementPaymentLineRow) => {
     .join(' | ')
 }
 
-/**
- * Formats the first configured dimension as the coding cell's primary text.
- *
- * @param line - Payment line carrying ordered accounting dimensions.
- */
 const getCodingPrimaryText = (line: FundingCaseAgreementPaymentLineRow) => {
   const dimension = line.accounting_dimensions[0]
   if (!dimension) return '-'
@@ -263,7 +244,6 @@ const refreshPage = async () => {
   approvalsRefreshKey.value += 1
 }
 
-/** Creates or updates a payment coding line, then refreshes detail and approvals. */
 const saveLine = async () => {
   if (!selectedLine.value || !isCurrentPage()) {
     return
@@ -304,10 +284,6 @@ const saveLine = async () => {
   }
 }
 
-/**
- *
- * @param lineId
- */
 const deleteLine = async (lineId: string) => {
   const operation = deleteLineContext.capture()
   if (!operation?.canDispatch()) return

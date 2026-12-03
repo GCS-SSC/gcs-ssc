@@ -11,13 +11,6 @@ export interface AgreementDocumentCustomFieldEntry {
   value: string
 }
 
-/**
- * Resolves saved values through the Agreement's assigned definitions for document output.
- * @param definitions - Live Stream assignments, including inactive retained fields/options.
- * @param values - Saved Agreement values keyed by Agency field ID.
- * @param language - Language of the generated document.
- * @returns Stable-ID lookups and an ordered list of populated, localized fields.
- */
 export const buildAgreementDocumentCustomFields = (
   definitions: AssignedAgencyCustomFieldDefinition[],
   values: AgreementCustomFieldValues,

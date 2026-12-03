@@ -1,6 +1,5 @@
 import { provideBilingualFieldScope } from '~/utils/bilingual-field-context'
 import type { FetchError } from 'ofetch'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param-description, jsdoc/require-returns -- schema editor helpers use self-descriptive local signatures */
 import type { ComputedRef, Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
 import type {
@@ -53,11 +52,6 @@ type AgencyNameResponse = {
   egcs_ay_name_fr: string
 }
 
-/**
- *
- * @param state
- */
-/** Coordinates assessment-schema detail fetching, editing, and save flows. */
 export const useAssessmentSchemaDetailPage = async () => {
   const route = useRoute<'agencies-id-review-schemas-schemaId___en' | 'agencies-id-review-schemas-schemaId___fr'>()
   const localePath = useLocalePath()
@@ -125,10 +119,6 @@ export const useAssessmentSchemaDetailPage = async () => {
       : [])
   ].map(item => ({ ...item, panelId: item.value })))
 
-  /**
-   *
-   * @param sectionId
-   */
   const scrollToSection = (sectionId: string) => {
     if (!import.meta.client) {
       return
@@ -299,16 +289,10 @@ export const useAssessmentSchemaDetailPage = async () => {
     return true
   }
 
-  /**
-   *
-   */
   const saveGeneral = async () => {
     await saveAll()
   }
 
-  /**
-   *
-   */
   const saveSchemaDefinition = async () => {
     await saveAll()
   }

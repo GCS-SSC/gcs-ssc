@@ -19,14 +19,6 @@ type TransferPaymentAction = 'create' | 'read' | 'update' | 'delete'
 
 const isDatabaseId = isPositivePostgresBigintText
 
-/**
- * Authorizes a profile without revealing whether an inaccessible id exists.
- *
- * @param event - Active request event.
- * @param action - Requested transfer-payment action.
- * @param profileId - Profile identifier from the route.
- * @returns Canonical owner context, or null for an authorized missing resource.
- */
 export const authorizeTransferPaymentProfileResource = async (
   event: H3Event,
   action: TransferPaymentAction,
@@ -59,15 +51,6 @@ export const authorizeTransferPaymentProfileResource = async (
   return data ?? null
 }
 
-/**
- * Authorizes a stream without revealing whether an inaccessible profile/stream pair exists.
- *
- * @param event - Active request event.
- * @param action - Requested transfer-payment action.
- * @param profileId - Owning profile identifier.
- * @param streamId - Stream identifier.
- * @returns Canonical stream context, or null for an authorized missing resource.
- */
 export const authorizeTransferPaymentStreamResource = async (
   event: H3Event,
   action: TransferPaymentAction,
@@ -90,15 +73,6 @@ export const authorizeTransferPaymentStreamResource = async (
   return data ?? null
 }
 
-/**
- * Authorizes an outcome through its active canonical profile ownership chain.
- *
- * @param event - Active request event.
- * @param action - Requested transfer-payment action.
- * @param profileId - Owning profile identifier.
- * @param outcomeId - Outcome identifier.
- * @returns Canonical outcome access context, or null for authorized absence.
- */
 export const authorizeTransferPaymentOutcomeResource = async (
   event: H3Event,
   action: TransferPaymentAction,
@@ -134,15 +108,6 @@ export const authorizeTransferPaymentOutcomeResource = async (
   return data ?? null
 }
 
-/**
- * Authorizes an objective through its active canonical profile ownership chain.
- *
- * @param event - Active request event.
- * @param action - Requested transfer-payment action.
- * @param profileId - Owning profile identifier.
- * @param objectiveId - Objective identifier.
- * @returns Canonical objective access context, or null for authorized absence.
- */
 export const authorizeTransferPaymentObjectiveResource = async (
   event: H3Event,
   action: TransferPaymentAction,
@@ -174,15 +139,6 @@ export const authorizeTransferPaymentObjectiveResource = async (
   return data ?? null
 }
 
-/**
- * Authorizes an active program budget through its canonical profile ownership chain.
- *
- * @param event - Active request event.
- * @param action - Requested transfer-payment action.
- * @param profileId - Owning profile identifier.
- * @param budgetId - Program budget identifier.
- * @returns Canonical budget access or an authorized missing-resource discriminator.
- */
 export const authorizeTransferPaymentBudgetResource = async (
   event: H3Event, action: TransferPaymentAction, profileId: string, budgetId: string
 ) => {
@@ -215,16 +171,6 @@ export const authorizeTransferPaymentBudgetResource = async (
   return data ?? null
 }
 
-/**
- * Authorizes an active stream-budget through its canonical profile and stream chain.
- *
- * @param event - Active request event.
- * @param action - Requested transfer-payment action.
- * @param profileId - Owning profile identifier.
- * @param streamId - Owning stream identifier.
- * @param streamBudgetId - Stream-budget identifier.
- * @returns Canonical stream-budget access context, or null for authorized absence.
- */
 export const authorizeTransferPaymentStreamBudgetResource = async (
   event: H3Event, action: TransferPaymentAction, profileId: string, streamId: string, streamBudgetId: string
 ) => {
@@ -258,16 +204,6 @@ export const authorizeTransferPaymentStreamBudgetResource = async (
   return data ?? null
 }
 
-/**
- * Authorizes an active eligible-recipient link through its canonical stream chain.
- *
- * @param event - Active request event.
- * @param action - Requested transfer-payment action.
- * @param profileId - Owning profile identifier.
- * @param streamId - Owning stream identifier.
- * @param recipientId - Eligible-recipient link identifier.
- * @returns Canonical link access context, or null for authorized absence.
- */
 export const authorizeTransferPaymentEligibleRecipientResource = async (
   event: H3Event, action: TransferPaymentAction, profileId: string, streamId: string, recipientId: string
 ) => {
@@ -298,16 +234,6 @@ export const authorizeTransferPaymentEligibleRecipientResource = async (
   return data ?? null
 }
 
-/**
- * Authorizes an active stream cost-category line-item link without disclosing existence.
- *
- * @param event - Active request event.
- * @param action - Requested action.
- * @param profileId - Owning profile id.
- * @param streamId - Owning stream id.
- * @param lineItemId - Link id.
- * @returns Canonical access context, or null for authorized absence.
- */
 export const authorizeTransferPaymentCostCategoryLineItemResource = async (
   event: H3Event, action: TransferPaymentAction, profileId: string, streamId: string, lineItemId: string
 ) => {
@@ -334,14 +260,6 @@ export const authorizeTransferPaymentCostCategoryLineItemResource = async (
   return data ?? null
 }
 
-/**
- * Builds the common transfer-payment scoped authorization resolver for route-level `authorize(...)` calls.
- *
- * @param action - The transfer payment action being authorized.
- * @param scope - The resolved transfer payment scope for the route.
- * @param _db - The Kysely database client retained for the shared route-helper contract.
- * @returns A resolver callback for `authorize(...)`.
- */
 export const createTransferPaymentScopedAuthorizeHandler = (
   action: 'create' | 'read' | 'update' | 'delete',
   scope: Scope,

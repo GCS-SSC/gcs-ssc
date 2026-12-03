@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local policy-editor mutations are self-describing */
 import { computed } from 'vue'
 import { nanoid } from 'nanoid'
 import { createLanguageIndependentCode } from '~/utils/language-independent-code'

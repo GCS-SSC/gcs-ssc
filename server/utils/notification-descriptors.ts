@@ -22,11 +22,6 @@ interface NotificationSource {
 
 type NotificationTarget = { entityType: Entity_Type; entityId: string }
 
-/**
- * Builds the bounded, live typed lineage shared by message descriptors and canonical scope.
- * @param target Exact approval target.
- * @returns SQL context with source facts and qualified-owner validity.
- */
 const buildNotificationSourceContext = async (target: NotificationTarget) => {
   const qualifiedBindings = await buildAssignedWorkSearchQualifiedBindings()
   return sql`
@@ -74,12 +69,6 @@ interface NotificationScope {
   streamNameFr: string | null
 }
 
-/**
- * Reads canonical ownership and its current display names through one live scope query.
- * @param db Current database connection.
- * @param target Exact approval target.
- * @returns Canonical scope with names, when its complete lineage remains valid.
- */
 const readNotificationScope = async (db: Kysely<Database>, target: NotificationTarget): Promise<NotificationScope | null> => {
   const context = await buildNotificationSourceContext(target)
   const result = await sql<NotificationScope>`
@@ -111,12 +100,6 @@ const readNotificationScope = async (db: Kysely<Database>, target: NotificationT
   return result.rows[0] ?? null
 }
 
-/**
- * Resolves the exact live Stream owner without searching Agency or Proponent siblings.
- * @param db Current database connection.
- * @param target Approval business target.
- * @returns Canonical Agency and Stream, or null for streamless or invalid sources.
- */
 export const resolveApprovalNotificationScope = async (
   db: Kysely<Database>, target: NotificationTarget
 ): Promise<{ agencyId: string; streamId: string } | null> => {
@@ -124,21 +107,9 @@ export const resolveApprovalNotificationScope = async (
   return scope ? { agencyId: scope.agencyId, streamId: scope.streamId } : null
 }
 
-/**
- * Joins available bilingual names without repeating equal translations.
- * @param names Available English and French values.
- * @returns Bilingual display name, or blank when neither value exists.
- */
 const bilingualName = (...names: (string | null | undefined)[]): string =>
   [...new Set(names.filter(name => name !== null && name !== undefined && name.trim() !== ''))].join(' / ')
 
-/**
- * Resolves approval message identity through the same bounded business sources as assigned work.
- * Qualified entities have no SDK detail-route contract, so their owning business record is used.
- * @param db Current database connection.
- * @param target Approval business target.
- * @returns Business reference, bilingual title, canonical scope and authenticated detail path, when live.
- */
 export const resolveApprovalNotificationDescriptor = async (
   db: Kysely<Database>,
   target: NotificationTarget

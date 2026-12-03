@@ -6,14 +6,6 @@ import type { TransferPaymentVisibility } from './authorize'
 import { buildListRouteResponse, emptyListRouteResponse } from './list-route-response'
 import { escapeLikePattern } from './sql-like'
 
-/**
- * Lists visible transfer payments with filtered pagination and visibility-scoped statistics.
- *
- * @param db - Database connection.
- * @param visibility - Resolved transfer-payment visibility.
- * @param listQuery - Validated pagination and user filters.
- * @returns Paginated transfer payments, filtered count, and visibility-scoped statistics.
- */
 export const listTransferPayments = async (
   db: Kysely<Database>,
   visibility: TransferPaymentVisibility | undefined,

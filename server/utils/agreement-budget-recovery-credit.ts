@@ -3,14 +3,6 @@ import type { Currency_Codes, Database } from '~~/shared/types/database'
 import { compareMoney, zeroMoney, subtractMoney } from '~~/shared/utils/money'
 import { parseDatabaseMoney } from './database-money'
 
-/**
- * Adds actual Claim AR receipts to budget-reduction credit without counting applied plans twice.
- * Payment inputs and ordinary Claim/reconciliation capacity retain their separate plan-based rules.
- * @param db - Snapshot holding the Agreement write lock when validating a budget change.
- * @param agreementId - Agreement whose retained Claim sources supply the credit.
- * @param currency - Owning Agreement currency.
- * @returns Additional negative usage adjustments, attributed to each original Claim and stable year.
- */
 export const readAgreementBudgetRecoveryCredits = async (
   db: Kysely<Database>, agreementId: string, currency: Currency_Codes
 ) => {

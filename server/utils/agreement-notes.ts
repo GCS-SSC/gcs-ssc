@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agreement note route helpers. */
 import { getRouterParam, type H3Event } from 'h3'
 import { authorizeAgreementResource } from './agreement'
 import { executeFreshAuthorizedAgreementWrite } from './agreement-write-transaction'

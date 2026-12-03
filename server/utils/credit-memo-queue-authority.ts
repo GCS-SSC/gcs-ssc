@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Credit Memo queues require the same linked-AR owner and Agency financial authority as direct reads. */
 import { sql, type RawBuilder } from 'kysely'
 import type { StaticAuthorizationGrant } from '@gcs-ssc/authorization'
 

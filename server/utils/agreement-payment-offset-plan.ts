@@ -1,6 +1,5 @@
 import { zeroMoney } from '~~/shared/utils/money'
 import { useRuntimeConfig } from 'nitropack/runtime'
-/* eslint-disable jsdoc/require-jsdoc -- Payment creation retains an explicit, exact, user-reviewed offset coding plan. */
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
@@ -29,7 +28,6 @@ type PreparedPaymentOffsetPlan = {
 }
 const asJson = (value: unknown): JsonValue => JSON.parse(JSON.stringify(value)) as JsonValue
 const processDateSecret = randomBytes(32).toString('hex')
-// Local auth may omit a secret; restart invalidates only unsaved local previews.
 const dateToken = (event: H3Event, agreementId: string, date: string) => {
   const secret = process.env.BETTER_AUTH_SECRET || (typeof useRuntimeConfig === 'function' ? useRuntimeConfig().authSecret : '') || processDateSecret
   return createHmac('sha256', secret).update(JSON.stringify({ agreementId, date, userId: event.context?.$authContext?.userId ?? null })).digest('hex')
@@ -114,7 +112,6 @@ export const prepareAgreementPaymentOffsetPlan = async (
     if (evidence?.policy && allocated === null) return await withPaymentRecoveryErrors(event, async () => {
       throw new Error('AR_OFFSET_CODING_INVALID')
     })
-    // Bind enabled provider configuration even when it explicitly returns null for this output.
     for (const extension of getGcsExtensions()) {
       if (!extension.codingAllocator || evidence?.policy) continue
       const agency = await trx.selectFrom('extensions.agency_enablement').select(['enabled', 'config'])

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Local shaping helpers are covered by the exported builder's contract. */
 import type { Currency_Codes } from '~~/shared/types/database'
 import { addMoney, compareMoney, zeroMoney, sumMoney, type Money } from '~~/shared/utils/money'
 
@@ -89,21 +88,6 @@ const lineFromBudget = (line: SummaryBudgetLine, hasActiveForecast: boolean): Su
   claimed: emptyMonths(line.currency), reconciled: emptyMonths(line.currency), originalClaimed: emptyMonths(line.currency), originalReconciled: emptyMonths(line.currency), accountReceivableRecoveries: emptyMonths(line.currency)
 })
 
-/**
- * Builds one fiscal-year-at-a-time monthly financial grid. Annual budget has no monthly allocation.
- *
- * @param agreementCurrency - Denomination for a fiscal year without currency-bearing records.
- * @param fiscalYears - Current agreement budget fiscal years.
- * @param budgetLines - Current annual budget lines, using stable lineage IDs and total amount.
- * @param forecasts - Authored forecast records; only the active record may be displayed.
- * @param forecastLines - Monthly lines belonging to separate Forecast records.
- * @param claimLines - Non-deleted claim lines.
- * @param reconciliations - Reconciliation lines with positive lifecycle evidence.
- * @param payments - Payment records with terminal status indicators.
- * @param accountingEntries - Effective separately attributed JV and Correction entries.
- * @param claimRecoveries - Signed reductions attributed to the original source Claim periods.
- * @returns Fiscal years with currency-specific monthly line grids and payment totals.
- */
 export const buildAgreementFinancialSummary = (
   agreementCurrency: Currency_Codes,
   fiscalYears: SummaryFiscalYear[],
@@ -168,7 +152,6 @@ export const buildAgreementFinancialSummary = (
       }
       let latestReconciledMonth: number | null = null
       for (const claim of yearClaimLines.filter(row => row.currency === currency)) {
-        // A claim/reconciliation spanning months is recognized in the end month, including overlaps.
         const line = claim.budgetLineId ? byId.get(claim.budgetLineId) : undefined
         const target = line ?? ensureUnmatchedLine(claim.budgetLineId ?? `claim:${claim.id}`, claim.description)
         if (compareMoney(target.budget, ZERO) === 0 && target.nameEn === `#${claim.budgetLineId}` && claim.description) {

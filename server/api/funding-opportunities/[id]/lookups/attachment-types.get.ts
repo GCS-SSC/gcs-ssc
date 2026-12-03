@@ -7,7 +7,6 @@ import { requireFundingOpportunityAccess } from '~~/server/utils/funding-case-ac
 import { escapeLikePattern } from '~~/server/utils/sql-like'
 import { notFound } from '~~/server/utils/api-errors'
 
-/** Reads Agency attachment types through the Opportunity's Program-scoped access. */
 export default defineEventHandler(async event => {
   await requireAuthContext(event)
   const id = getRouterParam(event, 'id')

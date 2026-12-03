@@ -40,7 +40,6 @@ watch(() => state.value?.egcs_fc_commitmentline, (commitmentId, previous) => {
   const baseline = original.find(line => line.egcs_fc_commitmentline === commitmentId)
   if (baseline) state.value.egcs_fc_chartofaccount = baseline.egcs_fc_chartofaccount
 })
-/** Applies only validated allocation fields and the resolved coding snapshot to the entry draft. */
 const apply = () => {
   if (!state.value || !dimensions.value.success) return
   const allocation = JournalVoucherAllocationSchema.parse(state.value)

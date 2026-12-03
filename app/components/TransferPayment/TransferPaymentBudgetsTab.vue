@@ -104,11 +104,6 @@ onScopeDispose(() => {
   budgetModal.close()
 })
 
-/**
- * Saves the currently selected budget record.
- * Performs a PATCH if the record has an ID (update), or a POST if it doesn't (new).
- * Closes the modal, refreshes the budget data, and provides success feedback to the user.
- */
 const saveBudget = async () => {
   if (disposed || !selectedBudget.value || !agencyId || !canUpdateChild) return
   const targetId = editingTarget.value
@@ -155,13 +150,6 @@ const saveBudget = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific budget record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes the budget dataset and providing feedback on successful deletion.
- *
- * @param {TransferPaymentBudgetRow} budget - The budget record to be deleted.
- */
 const deleteBudget = async (budget: TransferPaymentBudgetRow) => {
   if (disposed || !canDeleteChild) return
   const operation = deleteContext.capture()

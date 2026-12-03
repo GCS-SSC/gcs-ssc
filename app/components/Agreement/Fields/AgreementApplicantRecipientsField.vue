@@ -59,10 +59,6 @@ type PickerSession = { kind: 'closed' } | { kind: 'open'; draft: string[] }
 const pickerSession = ref<PickerSession>({ kind: 'closed' })
 const isOpen = computed({
   get: () => pickerSession.value.kind === 'open',
-  /**
-   * Opens the picker only while its owning Form permits edits.
-   * @param open - Requested picker visibility.
-   */
   set: (open: boolean) => {
     if (open && isInteractionDisabled.value) return
     if (open === (pickerSession.value.kind === 'open')) return
@@ -95,13 +91,6 @@ const currentVisibleSearchAttempt = () => 'attempt' in visibleSearch.value ? vis
 const ownsVisibleSearch = (attempt: VisibleSearchAttempt) => currentVisibleSearchAttempt() === attempt
 const pendingHydrationById: Map<string, SelectedHydrationRequest> = shallowReactive(new Map())
 
-/**
- * Compares selected applicant-recipient id arrays in order.
- *
- * @param left - Existing selected ids.
- * @param right - Incoming selected ids.
- * @returns Whether both arrays contain the same ids in the same order.
- */
 const areIdsEqual = (left: string[], right: string[]) => {
   if (left.length !== right.length) {
     return false
@@ -111,12 +100,6 @@ const areIdsEqual = (left: string[], right: string[]) => {
 }
 const activeSelectedIds = () => isOpen.value ? draftSelectedIds.value : selectedIds.value
 
-/**
- * Caches lookup rows by id so selected proponents keep their labels after searching.
- *
- * @param items - Lookup items to merge into the id cache.
- * @param requestStartedSequence - Sequence of the request that returned the items.
- */
 const mergeCachedItems = (
   items: FundingCaseAgreementApplicantRecipientLookupItem[],
   requestStartedSequence: number
@@ -137,7 +120,6 @@ const mergeCachedItems = (
   cachedItemsById.value = nextItems
 }
 
-/** Invalidates visible work while keeping selected-label hydration independent. */
 const invalidateVisibleSearch = () => {
   if (visibleSearch.value.kind === 'debouncing') clearTimeout(visibleSearch.value.timer)
   const attempt = currentVisibleSearchAttempt()
@@ -149,13 +131,6 @@ const invalidateVisibleSearch = () => {
   lookupItems.value = []
 }
 
-/**
- * Settles one visible-search attempt exactly once.
- *
- * @param attempt - Search attempt being completed.
- * @param outcome - Terminal outcome for the attempt.
- * @returns Operation sequence assigned to the settlement.
- */
 const settleVisibleSearchAttempt = (
   attempt: VisibleSearchAttempt,
   outcome: VisibleSearchOutcome
@@ -168,12 +143,6 @@ const settleVisibleSearchAttempt = (
   return sequence
 }
 
-/** Reports only the newest lookup failure to avoid duplicate stale toasts.
- *
- * @param error - Lookup failure to display.
- * @param requestStartedSequence - Sequence assigned when the request began.
- * @param errorSequence - Optional preassigned settlement sequence.
- */
 const reportLookupError = (
   error: unknown,
   requestStartedSequence: number,
@@ -192,11 +161,6 @@ const reportLookupError = (
     : errorSequence
 }
 
-/**
- * Creates the completion signal used to coordinate visible search and label hydration.
- *
- * @returns The current visible search attempt.
- */
 const createVisibleSearchAttempt = (): VisibleSearchAttempt => {
   let resolveAttempt: (outcome: VisibleSearchOutcome) => void = () => {}
   const promise = new Promise<VisibleSearchOutcome>(resolve => {
@@ -214,12 +178,6 @@ const createVisibleSearchAttempt = (): VisibleSearchAttempt => {
   return attempt
 }
 
-/**
- * Loads visible applicant-recipient options for the command palette.
- *
- * @param search - Optional search term used to filter results.
- * @param attempt - Search attempt captured when the request was scheduled.
- */
 const fetchVisibleItems = async (search: string, attempt: VisibleSearchAttempt) => {
   if (!ownsVisibleSearch(attempt)) {
     settleVisibleSearchAttempt(attempt, 'cancelled')
@@ -260,12 +218,6 @@ const fetchVisibleItems = async (search: string, attempt: VisibleSearchAttempt) 
   }
 }
 
-/**
- * Waits for the latest visible search that could satisfy pending selected labels.
- *
- * @param hydrationStartedSequence - Sequence captured when selected-label hydration began.
- * @returns Whether that search already reported a lookup error.
- */
 const waitForCurrentVisibleSearch = async (
   hydrationStartedSequence: number
 ): Promise<boolean> => {
@@ -296,11 +248,6 @@ const waitForCurrentVisibleSearch = async (
   return false
 }
 
-/**
- * Aborts hydration requests that can no longer provide a missing selected label.
- *
- * @param ids - Currently selected applicant-recipient ids.
- */
 const abortUnneededHydrationRequests = (ids: string[]) => {
   const selectedIdSet = new Set(ids)
   const requests = new Set(pendingHydrationById.values())
@@ -322,9 +269,6 @@ const abortUnneededHydrationRequests = (ids: string[]) => {
   })
 }
 
-/**
- * Aborts every in-flight selected-label hydration request.
- */
 const abortPendingHydrationRequests = () => {
   new Set(pendingHydrationById.values()).forEach(request => {
     request.controller.abort()
@@ -332,11 +276,6 @@ const abortPendingHydrationRequests = () => {
   pendingHydrationById.clear()
 }
 
-/**
- * Removes ids disproved by a successful authoritative lookup and records user feedback.
- *
- * @param ids - Selected ids absent from the successful lookup response.
- */
 const removeInvalidSelectedIds = (ids: string[]) => {
   const selectedIdSet = new Set(activeSelectedIds())
   const invalidIds = ids.filter(id => selectedIdSet.has(id))
@@ -356,20 +295,12 @@ const removeInvalidSelectedIds = (ids: string[]) => {
   }
 }
 
-/**
- * Invalidates all visible-search and selected-label lookup work.
- */
 const teardownLookupRequests = () => {
   invalidateVisibleSearch()
   hydrationLifetime.value = { kind: 'disposed' }
   abortPendingHydrationRequests()
 }
 
-/**
- * Hydrates one endpoint-sized batch of selected applicant-recipient ids.
- *
- * @param missingIds - Uncached selected ids, capped to the endpoint limit.
- */
 const hydrateSelectedItemsChunk = async (missingIds: string[]) => {
   if (hydrationLifetime.value.kind === 'disposed') return
   const request: SelectedHydrationRequest = {
@@ -453,11 +384,6 @@ const hydrateSelectedItemsChunk = async (missingIds: string[]) => {
   }
 }
 
-/**
- * Hydrates selected proponents by id so preselected forms render labels.
- *
- * @param ids - Selected applicant-recipient ids.
- */
 const hydrateSelectedItems = async (ids: string[]) => {
   abortUnneededHydrationRequests(ids)
   const missingIds = ids.filter(id =>
@@ -511,7 +437,6 @@ watch(draftSelectedIds, value => {
   if (isOpen.value) void hydrateSelectedItems(value)
 })
 
-/** Commits the picker draft only while its owning Form permits edits. */
 const saveSelection = () => {
   if (isInteractionDisabled.value) return
   selectedIds.value = [...draftSelectedIds.value]
@@ -557,12 +482,6 @@ const selectedItems = computed(() => selectedIds.value.map(id =>
   cachedItemsById.value[id] ?? { id }
 ))
 
-/**
- * Resolves the visible bilingual label for a selected proponent.
- *
- * @param item - Selected proponent lookup item.
- * @returns The locale-aware label for display.
- */
 const getSelectedLabel = (item: FundingCaseAgreementApplicantRecipientLookupItem) => {
   const label = locale.value === 'fr'
     ? item.label_fr ?? item.label_en
@@ -576,11 +495,6 @@ const getSelectedLabel = (item: FundingCaseAgreementApplicantRecipientLookupItem
     : t('agreement.applicant_recipients.unavailable')
 }
 
-/**
- * Removes a selected applicant-recipient id from the form model.
- *
- * @param id - Applicant-recipient id to remove.
- */
 const removeSelectedId = (id: string) => {
   if (isInteractionDisabled.value) return
   selectedIds.value = selectedIds.value.filter(value => value !== id)

@@ -30,7 +30,6 @@ const { applicantRecipientId, canCreateRole = false, canUpdateRole = false, canD
 }>()
 
 const { canAny } = useCan()
-// Role admission lets the fresh domain prerequisite check explain missing assignment.
 const createContext = useActionContext({
   identity: [() => applicantRecipientId],
   authority: () => canAny('applicant_recipient', 'create', ['global', 'agency']) && canCreateRole
@@ -48,11 +47,6 @@ const resourceAction = { kind: 'remote', create: createContext, update: updateCo
 const { t } = useI18n()
 const toast = useLocalizedToast()
 const { showError } = useApiErrorToast()
-/** Rechecks the exact Proponent before opening or executing a child mutation.
- * @param action Child operation being activated.
- * @param current Whether the original CRUD session still owns this action.
- * @returns Whether the live assignment permits the operation.
- */
 const checkPrerequisite = async (action: 'create' | 'update' | 'delete', current: () => boolean) => {
   const ownerId = applicantRecipientId
   try {
@@ -74,9 +68,6 @@ const confirmationGuard: Ref<(() => boolean) | null> = ref(null)
 let usesController: AbortController | null = null
 let disposed = false
 
-/** Settles the pending warning without changing any financial ID.
- * @param confirmed Whether the user accepted the warning.
- */
 const settleWarning = (confirmed: boolean) => {
   const pending = warning.value
   warning.value = null
@@ -85,7 +76,6 @@ const settleWarning = (confirmed: boolean) => {
   pending?.resolve(confirmed)
 }
 
-/** Rejects stale preflight requests and confirmations after the Proponent changes. */
 const cancelWarning = () => {
   usesController?.abort()
   usesController = null
@@ -103,13 +93,6 @@ onBeforeUnmount(() => {
   cancelWarning()
 })
 
-/**
- * Lists retained Agreement uses before disabling or deleting a financial ID.
- * @param id The financial ID row identity.
- * @param operation The action requiring confirmation.
- * @param shouldProceed Whether the original resource and modal session still own the action.
- * @returns Confirmation, or undefined when the usual action needs no usage warning.
- */
 const confirmUses = async (id: string, operation: 'disable' | 'delete', shouldProceed: () => boolean): Promise<boolean | undefined> => {
   if (disposed || usesController || warning.value || !shouldProceed()) return false
   const ownerId = applicantRecipientId
@@ -141,23 +124,12 @@ const confirmUses = async (id: string, operation: 'disable' | 'delete', shouldPr
   })
 }
 
-/** Confirms only an existing active ID's transition to disabled.
- * @param state Pending financial ID values.
- * @param original The existing row captured when editing began.
- * @param shouldProceed Whether the original modal session still owns the save.
- * @returns Whether saving may continue.
- */
 const beforeSave = async (state: Record<string, unknown>, original: Record<string, unknown> | null, shouldProceed: () => boolean) => {
   if (!await checkPrerequisite(original ? 'update' : 'create', shouldProceed)) return false
   if (typeof state.id !== 'string' || original?.egcs_ar_active !== true || state.egcs_ar_active !== false) return true
   return (await confirmUses(state.id, 'disable', shouldProceed)) ?? true
 }
 
-/** Adds the usage warning to deletion, retaining normal confirmation for unused IDs.
- * @param id The financial ID row identity.
- * @param shouldProceed Whether the original resource still owns the delete.
- * @returns Confirmation or undefined for the normal delete confirmation.
- */
 const beforeDelete = async (id: string, shouldProceed: () => boolean) => {
   if (!await checkPrerequisite('delete', shouldProceed)) return false
   return await confirmUses(id, 'delete', shouldProceed)
@@ -174,12 +146,6 @@ const bilingualColumns: BilingualColumnConfig<{ id: string } & Record<string, un
   { id: 'agency_name_en', accessorKey: { en: 'agency_name_en', fr: 'agency_name_fr' } }
 ]
 
-/**
- * Builds an availability-filtered Agency lookup that can hydrate the existing selection.
- *
- * @param state - Current Agency financial ID form state.
- * @returns Lookup URL for the current create or update form.
- */
 const getAgencyLookupUrl = (state: ApplicantRecipientAgencyFinancialIdForm) => {
   const permissionAction = state.id ? 'update' : 'create'
   const selectedId = state.egcs_ar_agency ? `&selected_id=${encodeURIComponent(String(state.egcs_ar_agency))}` : ''

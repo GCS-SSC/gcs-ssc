@@ -90,8 +90,6 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
-  // Assessment is a generic review child resource. It authorizes through the attached entity,
-  // while breadcrumbs and navigation continue to be handled by the page using the payload below.
   const runtimeEntity = await resolveReviewRuntimeEntityFromReview(db, reviewId)
   if (!runtimeEntity) {
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')

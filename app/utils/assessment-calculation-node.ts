@@ -1,14 +1,5 @@
 import type { AssessmentCalculationExpression } from '~~/shared/types/schemas/assessment/calculation'
 
-/**
- * Builds the default expression for a calculation node kind.
- *
- * @param kind - Requested expression kind.
- * @param options - Node context used for root and helper defaults.
- * @param options.depth - Current calculation node depth.
- * @param options.defaultHelperField - Default helper field for helper expressions.
- * @returns Default calculation expression for the requested node.
- */
 export const createDefaultAssessmentCalculationExpression = (
   kind: AssessmentCalculationExpression['kind'],
   options: {

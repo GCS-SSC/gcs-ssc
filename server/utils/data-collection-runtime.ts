@@ -1,5 +1,4 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
-/* eslint-disable jsdoc/require-jsdoc -- Typed Data Collection runtime adapter. */
 import type { H3Event } from 'h3'
 import type { Kysely, Selectable, Transaction } from 'kysely'
 import { RUNTIME_TERMINAL_STATES } from '~~/shared/constants/system-lifecycle'

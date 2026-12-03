@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc, jsdoc/require-param -->
 <script setup lang="ts">
 import type { TreeItem } from '@nuxt/ui'
 import { computed, inject, ref, useId } from 'vue'
@@ -26,9 +25,7 @@ const treeId = `assessment-answer-path-${useId()}`
 const inheritedRequirement = inject(fieldRequirementKey, undefined)
 const isRequired = computed(() => required ?? inheritedRequirement?.value ?? false)
 
-/** Maps the normalized answer-path tree into Nuxt UI tree items. */
 const treeItems = computed<TreeItem[]>(() => tree)
-/** Expands all section and subsection nodes by default for faster scanning. */
 const expanded = computed(() => tree.flatMap(section => {
   const keys: string[] = [section.id]
   section.children?.forEach(child => {
@@ -37,7 +34,6 @@ const expanded = computed(() => tree.flatMap(section => {
   return keys
 }))
 
-/** Resolves the selected node label for the trigger button. */
 const selectedLabel = computed(() => {
   const findLabel = (nodes: AssessmentAnswerPathTreeNode[]): string => {
     for (const node of nodes) {
@@ -59,7 +55,6 @@ const selectedLabel = computed(() => {
   return findLabel(tree)
 })
 
-/** Updates the current path from a selected leaf node. */
 const handleSelection = (item: TreeItem | undefined) => {
   const value = typeof item?.value === 'string' ? item.value : ''
   if (!value) {

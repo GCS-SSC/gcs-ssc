@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agreement address helpers expose typed contracts covered by route tests. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
@@ -27,13 +26,6 @@ export const AgreementAddressPatchRequestSchema = z.preprocess(input => {
 
 type AgreementAddressDb = Kysely<Database> | Transaction<Database>
 
-/**
- * Locks an active common address before deciding whether it is safe to mutate.
- *
- * @param db - Owning Agreement write transaction.
- * @param commonAddressId - Common address identifier to lock.
- * @returns The active locked address, or undefined when it is no longer active.
- */
 export const lockActiveAgreementCommonAddress = async (
   db: AgreementAddressDb,
   commonAddressId: string
@@ -45,14 +37,6 @@ export const lockActiveAgreementCommonAddress = async (
   .forUpdate()
   .executeTakeFirst()
 
-/**
- * Checks all other active Proponent and Agreement links for a common address.
- *
- * @param db - Owning Agreement write transaction.
- * @param commonAddressId - Common address identifier to inspect.
- * @param excludedAgreementAddressId - Current Agreement address link omitted from the check.
- * @returns Whether another active link still references the common address.
- */
 export const hasOtherActiveAgreementCommonAddressReferences = async (
   db: AgreementAddressDb,
   commonAddressId: string,
@@ -163,8 +147,6 @@ export const patchAgreementAddress = async (
     return existing
   }
 
-  // A previously retired type remains the exact reference of this locked
-  // Agreement address. Only a new selection needs current catalog eligibility.
   if (validated.egcs_fc_addresstype !== existing.egcs_fc_addresstype) {
     const addressTypeGuard = await assertAgreementAddressType(event, db, agencyId, validated.egcs_fc_addresstype)
     if (addressTypeGuard) {
@@ -188,8 +170,6 @@ export const patchAgreementAddress = async (
       })
     }
 
-    // Compare validated physical fields using their database types. In
-    // particular, bigint and numeric readbacks must not pass through Number.
     hasAddressChanges = Boolean(await db.selectFrom('Common_Address')
       .select('id')
       .where('id', '=', existing.egcs_fc_address)

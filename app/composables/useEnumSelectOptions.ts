@@ -18,12 +18,6 @@ const translationNamespaceByEnum: Partial<Record<EnumKey, EnumKey>> = {
   transfer_payment_document_template_entity_type: 'entity_type'
 }
 
-/**
- * Returns localized options for an enum selector.
- *
- * @param options Reactive enum selection options.
- * @returns Localized enum items and their loading state.
- */
 export const useEnumSelectOptions = (options: EnumSelectOptions) => {
   const { t, locale } = useI18n()
 

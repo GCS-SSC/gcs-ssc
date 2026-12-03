@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- typed publication adapter */
 import type { Kysely, Selectable, Transaction } from 'kysely'
 import type { PublicationMetadata } from './system-publication'
 import type { Database, JsonValue } from '~~/shared/types/database'

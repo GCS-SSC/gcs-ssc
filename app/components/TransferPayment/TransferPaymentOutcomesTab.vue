@@ -57,13 +57,11 @@ const outcomeModal = useCrudModal<TransferPaymentOutcomeRow, Partial<TransferPay
 
 const isOutcomeModalOpen: Ref<boolean> = outcomeModal.isOpen
 const selectedOutcome: Ref<Partial<TransferPaymentOutcomeItem> | null> = outcomeModal.selected
-/** Opens a new local draft under the current role and resource. */
 const openCreateOutcome = () => {
   if (resourceContext.value.kind === 'disposed' || !canUpdateChild) return
   editingTarget.value = null
   outcomeModal.openCreate()
 }
-/** @param outcome - Accepted record whose immutable ID owns the edit. */
 const openUpdateOutcome = (outcome: TransferPaymentOutcomeRow) => {
   if (resourceContext.value.kind === 'disposed' || !canUpdateChild) return
   editingTarget.value = String(outcome.id)
@@ -98,11 +96,6 @@ onScopeDispose(() => {
   outcomeModal.close()
 })
 
-/**
- * Saves the currently selected outcome record.
- * Performs a PATCH if the record has an ID (update), or a POST if it doesn't (new).
- * Closes the modal, refreshes outcome data, emits an update event, and provides success feedback.
- */
 const saveOutcome = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -146,13 +139,6 @@ const saveOutcome = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific outcome record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes outcome data, emits an update event, and providing feedback on successful deletion.
- *
- * @param {TransferPaymentOutcomeRow} item - The outcome record to be deleted.
- */
 const deleteOutcome = async (item: TransferPaymentOutcomeRow) => {
   const targetId = String(item.id)
   const context = resourceContext.value

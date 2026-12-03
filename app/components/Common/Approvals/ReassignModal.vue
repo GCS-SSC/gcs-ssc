@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Modal-local event handlers are clear from their use. */
 /* eslint-disable vue/no-mutating-props -- modal drafts update parent-owned reactive state */
 import { computed, ref, watch } from 'vue'
 import type { ApprovalStepItem, ReassignModalState } from './types'

@@ -5,7 +5,6 @@ import { useCommittedSettlement } from '~/composables/useCommittedSettlement'
 import type { CommittedReadbackResult } from '~/composables/useCommittedSettlement'
 import { useActionContext } from '~/composables/useActionContext'
 import { useBusinessStatusState } from '~/composables/useBusinessStatusState'
-/* eslint-disable jsdoc/require-jsdoc -- Monitor table callbacks are exercised by focused component tests. */
 import { computed, onBeforeUnmount, ref, shallowReactive, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { TableColumnInput } from '~/composables/useTableColumns'

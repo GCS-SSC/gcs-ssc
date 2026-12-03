@@ -32,9 +32,6 @@ const modalTitle = computed(() => (
   mode === 'create' ? t('transfer_payment.assessment_item_create') : t('transfer_payment.assessment_item_update')
 ))
 
-/**
- * Cancels the editor when the modal closes outside explicit save/cancel actions.
- */
 const handleModalClose = () => {
   const action = closeAction.value
   closeAction.value = 'dismiss'
@@ -47,18 +44,12 @@ const handleModalClose = () => {
   emit('cancel')
 }
 
-/**
- * Closes the editor and emits a cancel action.
- */
 const closeEditor = () => {
   closeAction.value = 'cancel'
   open.value = false
   emit('cancel')
 }
 
-/**
- * Closes the editor and emits a save action.
- */
 const saveEditor = () => {
   if (!item.value || !AssessmentQuestionItemSchema.safeParse(item.value).success) {
     validationError.value = true

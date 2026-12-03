@@ -35,9 +35,6 @@ watch(open, value => {
   if (value) modal.openCreate()
   else modal.close()
 }, { immediate: true, flush: 'sync' })
-/**
- *
- */
 const save = async () => {
   const operation = actionContext.capture()
   if (!operation?.canDispatch()) return

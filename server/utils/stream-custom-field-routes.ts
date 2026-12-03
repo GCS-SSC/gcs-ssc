@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Stream-owned section configuration adapter. */
 import { getQuery, getRouterParam, type H3Event } from 'h3'
 import { authorize } from './authorize'
 import { authorizeTransferPaymentStreamResource } from './transfer-payment-route-authorization'

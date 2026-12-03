@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Internal bounded snapshot helpers. */
 import type { CompiledQuery } from 'kysely'
 
 const REDACTED = '[REDACTED]'
@@ -6,9 +5,6 @@ const auditMarkers = new Set([REDACTED, '[UNAVAILABLE]', '[TRUNCATED]', '[REDACT
 const sensitive = /password|passwd|token|cookie|authorization|api.?key|secret|credential|encrypted|cipher|private.?key|(^|_)salt($|_)/i
 export type AuditCapturePolicy = ReadonlyMap<string, readonly string[]>
 
-/**
- * Sanitizes before serialization; never invokes user-controlled toJSON methods.
- */
 export const sanitizeAuditInput = (value: unknown, depth = 0, budget = { remaining: 24000 }): unknown => {
   if (depth > 20 || budget.remaining <= 0) return '[TRUNCATED]'
   budget.remaining -= 16
@@ -20,7 +16,6 @@ export const sanitizeAuditInput = (value: unknown, depth = 0, budget = { remaini
       budget.remaining = 0
       return '[TRUNCATED]'
     }
-    // Encoded documents may contain credentials under otherwise innocuous column names.
     if (!auditMarkers.has(value) && /^\s*[[{]/.test(value)) {
       try {
         const exact = value.replace(/"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, token => token.startsWith('"') ? token : JSON.stringify(token))
@@ -32,7 +27,8 @@ export const sanitizeAuditInput = (value: unknown, depth = 0, budget = { remaini
     try {
       const url = new URL(value)
       if (url.username || url.password || [...url.searchParams.keys()].some(key => sensitive.test(key))) return REDACTED
-    } catch { /* Most business strings are not URLs. */ }
+    // eslint-disable-next-line no-empty
+    } catch {}
     if (/(?:Bearer|Basic)\s+\S+|(?:authorization|password|passwd|token|secret|api[_-]?key|credential)\s*[=:]\s*\S+|[a-z][a-z0-9+.-]*:\/\/[^\s/@]+:[^\s/@]+@/i.test(value)) return REDACTED
     const size = Buffer.byteLength(value)
     if (size > budget.remaining) {
@@ -79,9 +75,6 @@ const columnName = (value: unknown): string | undefined => {
   return undefined
 }
 
-/**
- * Only bindings tied to a single installed table and a known safe column are captured.
- */
 export const captureAuditParameters = (query: CompiledQuery, policies: AuditCapturePolicy): unknown[] => {
   const tables = new Set<string>()
   const findTables = (value: unknown): void => {
@@ -158,16 +151,12 @@ export const captureAuditInputs = (query: CompiledQuery, policies: AuditCaptureP
     truncated: query.parameters.length > 1000
   }
   const serialized = JSON.stringify(snapshot)
-  // Leave room for PostgreSQL jsonb's whitespace-normalized serialization.
   if (Buffer.byteLength(serialized) > 24000 || serialized.includes('[TRUNCATED]')) {
     return { state: 'unavailable', truncated: true }
   }
   return snapshot
 }
 
-/**
- * Infrastructure evidence never inherits an agency business-operation scope.
- */
 export const isGlobalAuditQuery = (query: CompiledQuery): boolean => {
   let global = query.query.kind === 'RawNode'
   const inspect = (value: unknown): void => {

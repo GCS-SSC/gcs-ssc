@@ -27,13 +27,6 @@ const CONSTRAINT_ERROR_MAP: Record<string, ConstraintErrorMapping> = {
   }
 }
 
-/**
- * Throws a localized API error for known applicant recipient unique constraint violations.
- *
- * @param event - Active H3 event.
- * @param error - Caught database error.
- * @returns Never when a known violation is matched.
- */
 export const throwIfApplicantRecipientUniqueConstraintError = async (event: H3Event, error: unknown): Promise<never> => {
   return await throwIfMappedConstraintError(event, error, [UNIQUE_VIOLATION_CODE, CHECK_VIOLATION_CODE], CONSTRAINT_ERROR_MAP)
 }

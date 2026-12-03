@@ -1,6 +1,5 @@
 import type { GuideDocument } from '@gcs-ssc/guided-help/contracts'
 
-/** Reusable guidance for one real assessment, independent of its workflow position. */
 export const assessmentGuide: GuideDocument = {
   formatVersion: 1,
   title: { en: 'Complete a workflow assessment', fr: 'Terminer une évaluation du processus' },

@@ -17,9 +17,6 @@ const { id, name, disabled, color, highlight, ariaAttrs, emitFormBlur, emitFormF
 const entryRequired = computed(() => Boolean(props.required && !disabled.value && !props.readonly))
 const ui = computed(() => tv(theme)({ color: color.value, highlight: highlight.value }))
 const inputsRef = ref<(Element | ComponentPublicInstance | null)[]>([])
-/** Emits the selected date and triggers the owning Nuxt form's validation.
- * @param value Selected calendar date or cleared value.
- */
 const updateValue = (value: DateFieldRootProps['modelValue']) => {
   if (disabled.value || props.readonly) return
   emit('update:modelValue', value)

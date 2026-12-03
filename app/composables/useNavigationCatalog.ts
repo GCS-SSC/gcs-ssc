@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Navigation entries declare the existing sidebar policy. */
 import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import type { NavigationMenuItem } from '@nuxt/ui'
@@ -14,11 +13,6 @@ export type NavigationCatalogItem = NavigationMenuItem & {
   navigation: { category: GcsExtensionWorkspaceNavigation['category'] | 'primary'; order: number }
 }
 
-/**
- * Supplies the same permitted page destinations to the sidebar and global search.
- * @param workspaces - Server-permitted extension workspace entries.
- * @returns Reactive sidebar groups and searchable page destinations.
- */
 export const useNavigationCatalog = (workspaces: MaybeRefOrGetter<ExtensionAgencyWorkspaceListItem[]>) => {
   const { t, locale } = useI18n()
   const localePath = useLocalePath()

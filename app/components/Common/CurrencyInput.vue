@@ -45,10 +45,6 @@ const displayValue = computed(() => {
   if (!currency || modelValue.currency !== currency.toUpperCase()) return draft.value.text
   return formatMoneyText(modelValue, locale.value)
 })
-/**
- * Converts a human draft to exact currency money while preserving invalid text.
- * @param value Current native input text.
- */
 const update = (value: string | number | undefined) => {
   const text = value === undefined ? '' : String(value)
   if (text === '') {

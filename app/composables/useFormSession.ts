@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- captured callbacks implement the Form lifetime contract. */
 import { computed, getCurrentScope, onScopeDispose, ref, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import type { ActionContext } from '~/composables/useActionContext'
@@ -12,15 +11,6 @@ export type FormActionPolicy =
   | { kind: 'remote'; context: MaybeRefOrGetter<ActionContext | null> }
   | { kind: 'local-draft'; purpose: 'guided-help-step' | 'journal-voucher-allocation' | 'review-schema-import' | 'checklist-question' }
 
-/**
- * Binds validated submission to its opening, rendered Form lifetime and declared action owner.
- * @param options - Explicit submission ownership.
- * @param options.owner - Opening and identity lifetime.
- * @param options.action - Remote authority or verified local draft purpose.
- * @param options.submit - Current validated submission.
- * @param options.onDenied - Optional warning-only feedback for initially unavailable admission.
- * @returns Bindings for the actual rendered Form.
- */
 export const useFormSession = <Event>(options: {
   owner: FormSessionOwner
   action: FormActionPolicy
@@ -49,7 +39,6 @@ export const useFormSession = <Event>(options: {
     const operation = context?.capture()
     const actor = actorEpoch.value
     const contextGeneration = contextEpoch.value
-    // A conditional remount must get a new callback even when its opening is unchanged.
     void mountEpoch.value
     let retired = false
     return {

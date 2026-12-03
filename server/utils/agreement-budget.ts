@@ -7,7 +7,6 @@ import { FundingCaseAgreementBudgetFiscalYearPatchSchema,
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { prepareBudgetCalculation, prepareNewBudgetLine, recalculateBudgetAfterLineWrite } from '~~/server/utils/agreement-budget-calculation'
 import { loadAgreementBudgetManagement } from '~~/server/utils/agreement-funding-breakdown'
-/* eslint-disable jsdoc/require-jsdoc -- Existing helpers use descriptive names and narrow types. */
 import { sql } from 'kysely'
 import type { Kysely, Transaction } from 'kysely'
 import type { H3Event } from 'h3'
@@ -207,7 +206,6 @@ export const exceedsAgreementBudgetProgramFundingCapacity = (
   nextProgramFunding: Money
 ) => {
   const requested = addMoney(capacity.allocatedProgramFunding, nextProgramFunding)
-  // The threshold is dimensionless; compare exact products without rounding the currency ceiling.
   const maximumFactor = parseDecimalText(`${(BigInt(100) + capacity.overcommitThresholdHundredths) / BigInt(100)}.${String((BigInt(100) + capacity.overcommitThresholdHundredths) % BigInt(100)).padStart(2, '0')}`)
   return compareScaledMoney(requested, parseDecimalText('1'), capacity.streamBudgetTotal, maximumFactor) > 0
 }

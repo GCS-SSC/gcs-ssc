@@ -64,13 +64,6 @@ const asExtensionHostComponent = (component: object): Component => component as 
 
 const extensionAlert = defineComponent({
   inheritAttrs: false,
-  /**
-   * Routes the extension alert API through the host notice treatments.
-   *
-   * @param _props - The adapter has no declared props.
-   * @param context - Extension-provided content and attributes.
-   * @returns A renderer that preserves the latest extension content.
-   */
   setup: (_props, context) => {
     const { attrs, slots } = context
     return () => {
@@ -133,12 +126,6 @@ const extensionHostComposables = {
     return options => confirm(options)
   },
   useFetch: useExtensionFetch,
-  /**
-   * Exposes only the extension-facing grouped table expansion contract.
-   *
-   * @param options - Grouping configuration supplied by an extension.
-   * @returns Grouped table state and helpers supported by the extension API.
-   */
   useGroupedTableExpansion: <Row>(
     options: GcsGroupedTableExpansionOptions<Row>
   ): GcsGroupedTableExpansionResult<Row> => {
@@ -157,11 +144,6 @@ const extensionHostComposables = {
       updateExpandedRows: result.updateExpandedRows
     }
   },
-  /**
-   * Adapts the host i18n signatures to the extension runtime contract.
-   *
-   * @returns Locale, translation, and number-formatting helpers.
-   */
   useI18n: (): GcsExtensionI18n => {
     const i18n = useI18n()
     return {
@@ -171,11 +153,6 @@ const extensionHostComposables = {
         : i18n.n(value, options)
     }
   },
-  /**
-   * Restricts host toast access to extension-supported notifications.
-   *
-   * @returns The extension-facing toast adapter.
-   */
   useToast: (): GcsExtensionToast => {
     const toast = useToast()
     return {

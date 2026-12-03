@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { getRouterParam, type H3Event } from 'h3'
 import { z } from 'zod'
 import { authorize } from './authorize'
@@ -21,7 +20,6 @@ export const streamReviewSetRoute = async (event: H3Event, action: LinkAction) =
   const streamId = getRouterParam(event, 'streamId') ?? ''
   if (!profileId || !streamId) return await badRequest(event, 'MISSING_IDS', 'apiErrors.request.missing_ids')
 
-  // Link removal is a Contributor operation, like other Stream configuration edits.
   const accessAction = action === 'read' ? 'read' : 'update'
   const stream = await authorizeTransferPaymentStreamResource(event, accessAction, profileId, streamId)
   if (!stream) return await notFound(event, 'TRANSFER_PAYMENT_STREAM_NOT_FOUND', 'apiErrors.transfer_payment.stream_not_found')

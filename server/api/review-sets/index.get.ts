@@ -45,8 +45,6 @@ export default defineEventHandler(async event => {
     return await respondReviewRuntimeEntityNotFound(event, entityType)
   }
 
-  // The route is review-specific, not applicant-recipient-specific. Entity auth resolves here so
-  // the list payload can stay generic when the next review target entity is added.
   if (extensionRuntime) await authorizeExtensionLifecycleRead(event, extensionRuntime)
   else await authorizeReviewRuntimeAction(event, 'list_review_sets', runtimeEntity)
 

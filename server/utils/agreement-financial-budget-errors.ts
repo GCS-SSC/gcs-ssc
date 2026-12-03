@@ -7,11 +7,6 @@ import { badRequest, throwApiError } from './api-errors'
 import { resolveRequestLocale } from './request-locale'
 import { formatMoneyText } from '~~/shared/utils/money'
 
-/**
- * Maps a domain budget failure to a localized request error after transaction rollback.
- * @param event - Authorized request.
- * @param error - Failure from the locked write.
- */
 export const throwIfAgreementFinancialBudgetError = async (event: H3Event, error: unknown): Promise<void> => {
   if (error instanceof AgreementBudgetFinancialLimitConfigurationError) {
     await badRequest(event, 'INVALID_CURRENCY_AMOUNT', 'validation.invalid_number')

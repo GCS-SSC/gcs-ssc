@@ -77,11 +77,6 @@ const agencyActionContext = useActionContext({
   identity: [() => id],
   authority: canUpdateAgency
 })
-/**
- * Returns the Agency-owned configuration capabilities for the active detail route.
- *
- * @returns Explicit create, update, and delete capability props.
- */
 const agencyResourceCapabilities = () => ({
   agencyId: id,
   canCreate: canUpdateAgency.value,
@@ -94,10 +89,6 @@ const fieldCatalogEnabled = ref(false)
 const fieldCatalog = useResourceRequest<{ items: AgencyCustomFieldDefinition[] }>({
   identity: () => JSON.stringify([id, currentActor.value?.id, permissionRevision.value]),
   enabled: fieldCatalogEnabled,
-  /**
-   * @param signal - Catalog request lifetime.
-   * @returns The accepted Agency field catalog.
-   */
   load: async signal => {
     const response = await fetch(getClientRequestUrl(`/api/agency/${id}/custom-fields`), { signal })
     if (!response.ok) await throwFetchResponseError(response)
@@ -109,17 +100,14 @@ let fieldCatalogOwnerActive = true
 onBeforeUnmount(() => {
   fieldCatalogOwnerActive = false
 })
-/** @returns The write admission and readback for this live Agency catalog. */
 const captureFieldCommitted: CaptureCommittedSettlement = () => {
   const operation = agencyActionContext.capture()
   if (!operation?.canDispatch()) return null
 
   return {
     canDispatch: operation.canDispatch,
-    /** @returns Readback under the active Agency view. */
     settle: async () => {
       if (!fieldCatalogOwnerActive || route.params.id !== id) return { kind: 'retired' }
-      // Refresh the committed resource under the live context, even if the submitting editor has retired.
       return await fieldCatalog.refresh()
         ? { kind: 'refreshed' }
         : { kind: 'unavailable', error: fieldCatalog.error.value }
@@ -128,12 +116,6 @@ const captureFieldCommitted: CaptureCommittedSettlement = () => {
 }
 
 const { confirmDeleteRequest: confirmFieldDelete } = useConfirmDeleteRequest()
-/**
- * Confirms a catalog deletion and refreshes the live Agency after acknowledgment.
- * @param path - Captured field or option endpoint.
- * @param target - Current accepted row and its captured identity.
- * @param shouldProceed - Whether the originating panel still admits the delete.
- */
 const removeFieldCatalogEntry: <Row>(path: string, target: DeleteTarget<Row>, shouldProceed: () => boolean) => Promise<void> = async (path, target, shouldProceed) => {
   const operation = agencyActionContext.capture()
   const committed = captureFieldCommitted()
@@ -214,11 +196,6 @@ onBeforeUnmount(() => {
   isAgencyPageDisposed = true
   agencyLoadGeneration += 1
 })
-/**
- * Refreshes the profile while accepting only the latest mounted-page request.
- *
- * @param ownsFeedback - Whether the initiating interaction still owns error feedback.
- */
 const refresh = async (ownsFeedback: () => boolean = () => true) => {
   if (isAgencyPageDisposed) return
   const generation = ++agencyLoadGeneration
@@ -258,19 +235,11 @@ watch(captureAgencySession, () => {
 const agencyPending = useCrudModalPending(captureAgencySession)
 const isSavingAgency = agencyPending.isPending
 
-/**
- * Opens the update modal for the agency profile.
- * Pre-populates the modal state with the current agency data.
- */
 const openUpdateModal = () => {
   if (isAgencyPageDisposed || !agency.value || !canUpdateAgency.value) return
   openAgencyUpdate(agency.value)
 }
 
-/**
- * Persists changes to the agency profile via an API PATCH request.
- * Closes the modal, refreshes the agency data, and provides success feedback.
- */
 const updateAgency = async () => {
   const operation = agencyActionContext.capture()
   if (isAgencyPageDisposed || !selectedAgency.value || !operation?.canDispatch()) return
@@ -358,7 +327,6 @@ const isHeroCollapsed = getHeroCollapsed('agency-detail')
         </CommonDetailWorkspace>
       </div>
 
-      <!-- Update Modal -->
       <AgencyModal
         v-if="selectedAgency"
         v-model:open="isAgencyModalOpen"

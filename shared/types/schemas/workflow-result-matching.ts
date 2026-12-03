@@ -1,11 +1,6 @@
 import type { WorkflowResultCondition } from './agreement-custom-fields'
 import type { ChecklistResult } from './checklist/checklist'
 
-/**
- * @param condition - Predicate pinned in the workflow publication.
- * @param actual - Final value from this attempt, or null for a skipped source.
- * @returns Whether the source produced a value that satisfies the predicate.
- */
 export const matchWorkflowResult = (condition: WorkflowResultCondition, actual: number | boolean | ChecklistResult | null): boolean => {
   switch (condition.source) {
     case 'checklist_result':

@@ -5,7 +5,6 @@ import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { requireAuthContext } from '~~/server/utils/authorize'
 import { TablePreferencesSchema, type TablePreferences } from '~~/shared/types/schemas/table-preferences'
 
-/** Replaces the current active account's saved table preferences atomically. */
 export default defineEventHandler(async event => {
   const { userId } = await requireAuthContext(event)
   if (getHeader(event, 'X-GCS-Table-Preferences-User') !== userId) return await forbidden(event)

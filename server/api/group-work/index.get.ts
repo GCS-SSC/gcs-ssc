@@ -52,8 +52,6 @@ export default defineEventHandler(async event => {
     if (query.view === 'available' && !hasMembership) {
       return { items: [], page: query.page, limit: query.limit, total: 0, has_membership: false }
     }
-    // Resolve independent Recommendation ownership before SQL pagination and totals.
-    // Membership exposes queue identity only when the ordinary owner role permits it.
     const recommendationCandidates = await trx.selectFrom('Common_Recommendation as recommendation')
       .innerJoin('Common_Group as grp', 'grp.id', 'recommendation.egcs_cn_group')
       .leftJoin('Common_Group_Member as member', join => join
@@ -96,8 +94,6 @@ export default defineEventHandler(async event => {
         authorizedCollectionIds.push(String(candidate.id))
       }
     }
-    // Group participation exposes minimal identity, not parent read permission.
-    // Resolve the live owner before counts/pages for Review-backed work too.
     const reviewCandidates = await sql<{ id: string }>`
       SELECT DISTINCT candidate.review_id::text id FROM (
         SELECT review.id review_id, review.egcs_cn_group group_id, review.egcs_cn_groupclaimedby claimed_by
@@ -151,14 +147,6 @@ export default defineEventHandler(async event => {
       liveApprovalIds.push(String(candidate.id))
     }
     const grants = auth.userAbilities.getGrants()
-    /**
-     * Builds the parent access predicate for one authorization subject and action.
-     * @param subject Authorization subject.
-     * @param action Required authorization action.
-     * @param agencyColumn SQL reference to the parent Agency.
-     * @param programColumn SQL reference to the parent Program.
-     * @returns Scoped read predicate.
-     */
     const scopedAccess = (subject: string, action: 'read' | 'update', agencyColumn: string, programColumn: string): RawBuilder<boolean> => {
       const predicates = grants.filter(grant => grant.subject === subject && grant.action === action).map(grant => {
         if (grant.scope.type === 'global') return sql`TRUE`
@@ -182,12 +170,6 @@ export default defineEventHandler(async event => {
     const creditMemoRead = creditMemoReadPredicates.length
       ? sql`(${sql.join(creditMemoReadPredicates, sql` OR `)})`
       : sql`FALSE`
-    /**
-     * Reads one page after exact group participation and live owner validation.
-     * @param limit Maximum rows to return.
-     * @param offset Rows to skip.
-     * @returns The page with its complete filtered count.
-     */
     const executePage = async (limit: number, offset: number) => await sql<GroupWorkRow>`
       WITH RECURSIVE active_membership AS (
         SELECT member.egcs_cn_group FROM "Common_Group_Member" member

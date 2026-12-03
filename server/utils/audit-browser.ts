@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Shared read-only query contracts. */
 import { sql } from 'kysely'
 import type { Kysely, RawBuilder } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -13,7 +12,6 @@ import type { UserAbilities } from '@gcs-ssc/authorization'
 import { notFound, throwApiError } from './api-errors'
 import { executeAccessLogRead } from './access-log-read'
 
-/** Remote storage failures are unavailable history, never empty successful results. */
 const readAccessHistory = async <T>(event: H3Event, business: Kysely<Database>, query: RawBuilder<T>): Promise<import('kysely').QueryResult<T>> => {
   try {
     return await executeAccessLogRead(business, query)
@@ -22,9 +20,6 @@ const readAccessHistory = async <T>(event: H3Event, business: Kysely<Database>, 
   }
 }
 
-/**
- * Grant predicates are part of the evidence query, before search, counts and pagination.
- */
 export const auditVisibilityPredicate = (abilities: UserAbilities) => {
   if (abilities.authorize('audit', 'read', { type: 'global' })) return sql`true`
   const agencies = abilities.getGrants().flatMap(grant =>
@@ -35,7 +30,6 @@ export const auditVisibilityPredicate = (abilities: UserAbilities) => {
     : sql`false`
 }
 
-/** Uses the same request grant snapshot for entry and row predicates. */
 export const resolveAuditReadAccess = async ({ context }: { context: AuthContext }) => ({
   scopes: context.userAbilities.getGrants().filter(grant => grant.subject === 'audit' && grant.action === 'read').map(grant => grant.scope)
 })
@@ -90,14 +84,12 @@ export const listAuditEvents = async (event: H3Event, kind: 'events' | 'access')
       conditions.push(sql`(table_name ILIKE ${pattern} OR request_id ILIKE ${pattern} OR operation ILIKE ${pattern} OR actor_user_id ILIKE ${pattern})`)
     }
     if (kind === 'access') {
-      // Freeze the upper bound across pages; explicit historical searches remain supported.
       const to = filters.to ?? new Date().toISOString()
       const from = filters.from ?? new Date(new Date(to).getTime() - 7 * 86400000).toISOString()
       conditions.push(sql`created_at >= ${from}::timestamptz AND created_at <= ${to}::timestamptz`)
       if ('before' in filters && filters.before && filters.beforeId) {
         conditions.push(sql`(created_at, id) < (${filters.before}::timestamptz, ${filters.beforeId}::uuid)`)
       }
-      // Finish the business authorization snapshot before waiting on remote storage.
       return async () => {
         const query = sql<AuditSummary & { cursor_created_at: string }>`SELECT id, kind, created_at,
           to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_created_at, actor_user_id, request_id, table_name, record_id, operation, scope_type, agency_id, agency_ids

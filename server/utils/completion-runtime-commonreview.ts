@@ -1,6 +1,5 @@
 import { applyOfficialReviewClauses } from './review-agreement-clauses'
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
-/* eslint-disable jsdoc/require-jsdoc -- Completion helpers expose typed contracts covered by focused runtime tests. */
 import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
 import type { CompletionHookPayload } from '~~/shared/types/completion'
@@ -79,14 +78,6 @@ export const resolveReviewCompletionTerminalState = (input: {
     : 'succeeded'
 }
 
-/**
- * Resolves runtime completion execution against the review row while authorizing through the
- * business entity that owns it.
- *
- * @param db - Database connection.
- * @param reviewId - Runtime review identifier.
- * @returns Resolved context when the review exists and its owner can be resolved.
- */
 export const resolveCommonReviewCompletionContext = async (
   db: H3Event['context']['$db'],
   reviewId: string
@@ -216,13 +207,6 @@ const applyCommonReviewCompletionSideEffects = async (
   }
 }
 
-/**
- * Returns the generic runtime completion state for a review-backed executable entity.
- *
- * @param event - Active request event.
- * @param reviewId - Runtime review identifier.
- * @returns Completion runtime payload or null when the review does not exist.
- */
 export const getCommonReviewCompletionRuntime = async (
   event: H3Event,
   reviewId: string
@@ -245,13 +229,6 @@ export const getCommonReviewCompletionRuntime = async (
   }
 }
 
-/**
- * Executes runtime completion for a review-backed assessment.
- *
- * @param event - Active request event.
- * @param input - Generic completion input to be parsed by the commonreview adapter.
- * @returns Completion runtime payload or null when the review does not exist.
- */
 export const executeCommonReviewCompletion = async (
   event: H3Event,
   input: CompletionExecuteInput

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Internal relationship policy helpers. */
 import { sql, type Kysely } from 'kysely'
 import type { H3Event } from 'h3'
 import { z } from 'zod'

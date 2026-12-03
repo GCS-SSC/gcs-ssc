@@ -87,24 +87,17 @@ onScopeDispose(() => {
   context.value = { kind: 'disposed' }
   close()
 })
-/** Opens a new local draft under the current role and resource. */
 const openCreate = () => {
   if (context.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = null
   createDraft()
 }
-/** @param row - Accepted record whose immutable ID owns the edit. */
 const openUpdate = (row: TransferPaymentAmendmentTypeItem) => {
   if (context.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = String(row.id)
   updateDraft(row)
 }
 
-/**
- * Saves the currently selected amendment type record.
- * Performs a PATCH if the record has an ID (update), or a POST if it doesn't (new).
- * Closes the modal, refreshes the dataset, and provides success feedback.
- */
 const saveItem = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -139,13 +132,6 @@ const saveItem = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific amendment type record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes the dataset and provides feedback on successful removal.
- *
- * @param {TransferPaymentAmendmentTypeItem} row - The record to be deleted.
- */
 const deleteItem = async (row: TransferPaymentAmendmentTypeItem) => {
   const targetId = String(row.id)
   if (context.value.kind === 'disposed' || !canDeleteChild) return

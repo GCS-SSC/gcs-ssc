@@ -3,7 +3,6 @@ import { useActionContext } from '~/composables/useActionContext'
 import type { CaptureCommittedSettlement, CommittedSettlementResult } from '~/composables/useCommittedSettlement'
 import { useFormSession } from '~/composables/useFormSession'
 import { moneyMatchesSearch } from '~/utils/money-search'
-/* eslint-disable jsdoc/require-jsdoc -- Credit Memo line modal follows the established Commitment authoring pattern. */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { AccountReceivableCreditMemoLine } from '~~/shared/types/account-receivable'

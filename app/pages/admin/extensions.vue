@@ -28,11 +28,6 @@ const { data, status, refresh } = useResourceRequest<{ items: ExtensionSystemReg
   identity: () => JSON.stringify([user.value?.id, permissionRevision.value]),
   enabled: canRead,
   failureData: 'clear',
-  /**
-   * Reads the system extension catalog for the current administrator.
-   * @param signal - Cancels a superseded catalog request.
-   * @returns The current catalog and authorized workspaces.
-   */
   load: async signal => {
     const response = await fetch(getClientRequestUrl('/api/extensions/system'), { signal })
     if (!response.ok) await throwFetchResponseError(response)
@@ -65,11 +60,6 @@ const workspaces = computed(() => {
 })
 const language = computed(() => locale.value === 'fr' ? 'fr' : 'en')
 
-/**
- * Saves a single extension switch and refreshes the app-wide projections after acknowledgment.
- * @param item - The catalog row that owns the control.
- * @param enabled - The desired setting.
- */
 const updateEnablement = async (item: ExtensionSystemRegistryItem, enabled: boolean) => {
   const operation = actionContext.capture()
   if (!operation?.canDispatch() || status.value !== 'success' || pendingKeys.value.includes(item.key) || enabled === item.enabled) return

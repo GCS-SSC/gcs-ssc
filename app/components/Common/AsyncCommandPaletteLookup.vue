@@ -47,11 +47,6 @@ const searchTerm: Ref<string> = ref('')
 const request = useDebouncedRequest<LookupItem[]>({
   initialData: [],
   failureEvidence: 'clear',
-  /**
-   * Fetches options for the current lookup query.
-   * @param signal - Cancellation owned by the current request.
-   * @returns The accepted option rows.
-   */
   load: async signal => {
     const requestUrl = getClientRequestUrl(fetchUrl)
     requestUrl.searchParams.set('page', '1')

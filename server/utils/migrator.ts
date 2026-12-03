@@ -7,21 +7,10 @@ import type { Migration, MigrationProvider } from 'kysely'
 type DemoMigrationBundle = { demoMigrations: Record<string, Migration> }
 type DemoMigrationLoader = (url: string) => Promise<DemoMigrationBundle>
 
-/**
- * Loads the separately packaged demo migrations.
- *
- * @param url - Packaged demo migration URL.
- * @returns Demo migration module.
- */
 const loadPackagedDemoMigration: DemoMigrationLoader = async (url) => {
   return await import(url) as DemoMigrationBundle
 }
 
-/**
- * Resolves the running server entry point as a module URL.
- *
- * @returns Runtime entry point URL.
- */
 const resolveRuntimeModuleUrl = (): string => {
   const runtimeEntryPath = process.argv[1]
   if (runtimeEntryPath === undefined) {
@@ -30,15 +19,6 @@ const resolveRuntimeModuleUrl = (): string => {
   return pathToFileURL(resolve(runtimeEntryPath)).href
 }
 
-/**
- * Resolves demo migrations only for explicit demo runtime modes.
- *
- * @param migrationMode - Explicit runtime migration mode.
- * @param demoMigrationSuffix - Required demo migration suffix.
- * @param demoMigrationLoader - Loader for the separately packaged demo module.
- * @param moduleUrl - Current runtime module URL.
- * @returns Environment-appropriate migration provider.
- */
 export const resolveProductionMigrationProvider = async (
   migrationMode: string | undefined,
   demoMigrationSuffix: string | undefined,
@@ -53,10 +33,6 @@ export const resolveProductionMigrationProvider = async (
     new URL('./demo-migrations/demo.mjs', moduleUrl).href
   )
   return {
-    /**
-     * Includes the current core baselines and canonical seed for a fresh demo database.
-     * @returns Core migrations and the separately packaged demo migrations.
-     */
     getMigrations: async () => ({
       ...await productionCoreMigrationProvider.getMigrations(),
       ...demoMigration.demoMigrations
@@ -64,11 +40,6 @@ export const resolveProductionMigrationProvider = async (
   }
 }
 
-/**
- * Resolves the runtime provider while keeping demo source out of production.
- *
- * @returns Runtime migration provider.
- */
 export const resolveRuntimeMigrationProvider = async (): Promise<MigrationProvider> => {
   if (process.env.NODE_ENV === 'production') {
     if (process.env.ENVIRONMENT_TYPE === 'demo') {
@@ -85,11 +56,6 @@ export const resolveRuntimeMigrationProvider = async (): Promise<MigrationProvid
   return coreMigrationProvider
 }
 
-/**
- * Creates a Kysely migrator for the bundled core migrations.
- *
- * @returns A Kysely migrator configured with the core migration provider.
- */
 export const useMigrator = async () => {
   const db = useDb()
   const provider = await resolveRuntimeMigrationProvider()

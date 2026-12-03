@@ -3,11 +3,6 @@ import { useRuntimeConfig } from 'nitropack/runtime'
 import { resolveAuthRuntimeConfig } from './auth'
 import { throwApiError } from './api-errors'
 
-/**
- * Parses only HTTP(S) origins, excluding opaque and malformed values.
- * @param value - Configured URL or request header.
- * @returns The serialized origin when valid.
- */
 const parseHttpOrigin = (value: string): string | undefined => {
   try {
     const url = new URL(value)
@@ -20,11 +15,6 @@ const parseHttpOrigin = (value: string): string | undefined => {
   }
 }
 
-/**
- * Requires browser request intent before a protected business mutation.
- * @param event - Current HTTP request.
- * @returns Resolves for safe reads or a trusted mutation source.
- */
 export const requireBusinessRequestIntent = async (event: H3Event): Promise<void> => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(getMethod(event))) {
     return
@@ -37,7 +27,6 @@ export const requireBusinessRequestIntent = async (event: H3Event): Promise<void
     return
   }
 
-  // HTTP LAN development pages do not receive secure-context Fetch Metadata.
   if (process.env.NODE_ENV === 'development' && origin !== undefined && isSerializedOrigin
     && origin === getRequestURL(event, { xForwardedHost: false, xForwardedProto: false }).origin) {
     return

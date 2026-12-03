@@ -60,21 +60,6 @@ export const BADGE_VARIANT_MAP: Record<string, BadgeVariantConfig> = {
   message: { color: 'neutral', icon: 'i-lucide-message-square', labelKey: 'common.comment' }
 }
 
-/**
- * Resolves a status value to a UI presentation configuration.
- *
- * @remarks
- * Falls back to a neutral "unknown" configuration when no mapping exists.
- *
- * @param type - Status group key such as `publication_state`.
- * @param value - Status value such as `active`.
- * @returns Status badge configuration.
- *
- * @example
- * ```typescript
- * const config = getStatusConfig('publication_state', 'published')
- * ```
- */
 export const getStatusConfig = (type: string, value: string): StatusConfig => {
   const normalizedType = type.toLowerCase()
   const normalizedValue = value.toLowerCase()
@@ -83,12 +68,6 @@ export const getStatusConfig = (type: string, value: string): StatusConfig => {
   return config || { color: 'neutral', icon: 'i-lucide-help-circle' }
 }
 
-/**
- * Resolves a badge variant to a UI presentation configuration.
- *
- * @param variant - Badge variant key such as `active` or `deleted`.
- * @returns Badge variant configuration with a localized label key.
- */
 export const getBadgeVariantConfig = (variant: string): BadgeVariantConfig => {
   const normalizedVariant = variant.toLowerCase()
   return BADGE_VARIANT_MAP[normalizedVariant] || {

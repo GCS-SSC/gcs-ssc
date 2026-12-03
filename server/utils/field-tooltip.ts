@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- typed operations define the field help boundary */
 import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'

@@ -1,13 +1,6 @@
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 
-/**
- * Locks active transfer-payment streams in a deterministic order.
- *
- * @param trx - Transaction that owns the row locks.
- * @param streamIds - Transfer-payment stream identifiers to lock.
- * @returns Identifiers of active streams whose rows were locked.
- */
 export const lockTransferPaymentStreams = async (
   trx: Transaction<Database>,
   streamIds: string[]

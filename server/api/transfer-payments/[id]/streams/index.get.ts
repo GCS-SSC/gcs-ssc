@@ -1,5 +1,4 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-/* eslint-disable jsdoc/require-jsdoc -- Transfer-payment stream route behavior is covered by focused tests. */
 import type { ExpressionBuilder, Kysely } from 'kysely'
 import { TransferPaymentListQuerySchema } from '~~/shared/types/schemas'
 import type { Database } from '~~/shared/types/database'
@@ -113,12 +112,6 @@ const listTransferPaymentStreams = async (
   return buildListRouteResponse(items, countResult, statsResult, page, limit)
 }
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 export default defineEventHandler(async event => {
   const profileId = getRouterParam(event, 'id')
   if (!profileId) {

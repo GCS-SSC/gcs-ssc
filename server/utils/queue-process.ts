@@ -1,7 +1,5 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Internal process execution contracts are explicit. */
 import { getQueueLevel, queueCycleAt, queueNextRunAt, queueRetryDelayMs } from '../../shared/utils/queue-levels'
 
-/** Native work whose data belongs to this process rather than a shared cluster claim. */
 export type ProcessQueueHandler = {
   id: string
   queueLevel: number
@@ -26,7 +24,6 @@ type ProcessQueueRuntime = {
 }
 
 const processRuntimeKey = Symbol.for('gcs-ssc.process-queue-runtime')
-/** Retains local execution state with the application across module reloads. */
 const runtimeFor = (app: object): ProcessQueueRuntime => {
   const existing = Object.hasOwn(app, processRuntimeKey)
     ? Reflect.get(app, processRuntimeKey) as ProcessQueueRuntime
@@ -37,7 +34,6 @@ const runtimeFor = (app: object): ProcessQueueRuntime => {
   return runtime
 }
 
-/** Initializes a local subscription, retaining retry evidence across same-level replacement. */
 export const registerProcessQueueState = (handler: ProcessQueueHandler, app: object): void => {
   const definition = getQueueLevel(handler.queueLevel)
   if (!definition) throw new Error(`Invalid queue level for ${handler.id}: ${handler.queueLevel}`)
@@ -53,13 +49,11 @@ export const registerProcessQueueState = (handler: ProcessQueueHandler, app: obj
       })
 }
 
-/** Deletes only the owning registration's state; stale lifecycle callbacks cannot remove replacements. */
 export const unregisterProcessQueueState = (handler: ProcessQueueHandler, app: object): void => {
   const runtime = runtimeFor(app)
   if (runtime.states.get(handler.id)?.handler === handler) runtime.states.delete(handler.id)
 }
 
-/** Reads genuine app-local evidence without creating a shared lease or contacting a database. */
 export const readProcessQueueState = (handler: ProcessQueueHandler, app: object) => {
   const runtime = runtimeFor(app)
   const state = runtime.states.get(handler.id)
@@ -80,7 +74,6 @@ export const readProcessQueueState = (handler: ProcessQueueHandler, app: object)
   }
 }
 
-/** Offers one aligned local cycle without consulting primary database readiness or leases. */
 export const runProcessQueueHandler = async (handler: ProcessQueueHandler, app: object): Promise<boolean> => {
   const definition = getQueueLevel(handler.queueLevel)
   if (!definition) throw new Error(`Invalid queue level for ${handler.id}: ${handler.queueLevel}`)
@@ -99,7 +92,6 @@ export const runProcessQueueHandler = async (handler: ProcessQueueHandler, app: 
       failed = true
       failure = error
     }
-    // Replaced or disposed callbacks must not overwrite the new registration's evidence.
     if (runtime.states.get(handler.id) !== state) return
     const now = new Date()
     state.lastCycleAt = queueCycleAt(now, definition.cadenceMs)

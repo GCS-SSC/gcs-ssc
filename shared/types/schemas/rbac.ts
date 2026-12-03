@@ -6,7 +6,6 @@ import { PositivePostgresBigintIdSchema } from './common'
 export const ROLE_ACCESS_LEVELS = ['viewer', 'contributor', 'manager'] as const
 export type RoleAccessLevel = (typeof ROLE_ACCESS_LEVELS)[number]
 
-/** Validates the decimal string form used by PostgreSQL bigint role IDs at API boundaries. */
 export const RoleIdSchema = PositivePostgresBigintIdSchema
 
 export const RolePermissionSchema = z.object({
@@ -49,11 +48,6 @@ const RoleCoreFields = {
   permissions: z.array(RolePermissionSchema)
 }
 
-/**
- * Adds a validation issue for each repeated subject permission.
- * @param permissions Permission rows to inspect.
- * @param context Zod refinement context receiving issues.
- */
 const validateUniquePermissions = (
   permissions: Array<{ subject: RoleAbilitySubject }>,
   context: z.RefinementCtx

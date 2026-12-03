@@ -17,12 +17,6 @@ export interface ApprovalTemplateDetailSaveOptions {
   canSettle: () => boolean
 }
 
-/**
- * Builds the persisted approval template payload from the detail editor state.
- *
- * @param state - Current approval template editor state.
- * @returns API payload with ordered steps and certifications.
- */
 export const buildApprovalTemplateDetailPayload = (
   state: ApprovalTemplateEditorTemplate
 ): ApprovalTemplate => ({
@@ -81,12 +75,6 @@ export const buildApprovalTemplateDetailPayload = (
     }))
 })
 
-/**
- * Saves an approval template detail editor state through the existing PATCH flow.
- *
- * @param options - Save dependencies and current editor state.
- * @returns Whether validation and persistence completed for the current owner.
- */
 export const saveApprovalTemplateDetail = async (options: ApprovalTemplateDetailSaveOptions): Promise<boolean> => {
   const {
     state,

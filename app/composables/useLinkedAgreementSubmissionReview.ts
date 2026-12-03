@@ -21,19 +21,6 @@ type ReviewRecovery =
   | { kind: 'write-failed'; error: unknown }
   | { kind: 'readback-failed'; error?: unknown }
 
-/**
- * Loads and settles review actions for a single native Agreement editor.
- * @param agreementId - Owning Agreement.
- * @param target - Financial record type.
- * @param targetId - Native financial record ID.
- * @param native - Read and refresh the overview owned by the native editor.
- * @param native.read - Linked review evidence from the financial snapshot.
- * @param native.status - Status of the financial overview request.
- * @param native.refresh - Refreshes the native values on the current page.
- * @param native.canReviewRole - Whether the actor has update permission at the owning scope.
- * @param native.isAssigned - Whether the actor is assigned to the exact financial record.
- * @returns Review evidence, native editing admission, and review actions.
- */
 export const useLinkedAgreementSubmissionReview = (agreementId: string, target: 'claim' | 'forecast', targetId: string, native: {
   read: () => LinkedSubmissionOverviewReview | null | undefined
   status: () => 'idle' | 'pending' | 'success' | 'error'
@@ -50,11 +37,6 @@ export const useLinkedAgreementSubmissionReview = (agreementId: string, target: 
   const resource = useResourceRequest<LinkedEvidence>({
     identity,
     enabled: () => Boolean(user.value),
-    /**
-     * Loads evidence linked to the financial record.
-     * @param signal - Cancellation signal for the native editor read.
-     * @returns Linked review detail or an explicit unlinked result.
-     */
     load: async signal => {
       const { items } = await fetchJson<AgreementSubmissionList>(base, { query: { target, targetId }, signal })
       const submission = items[0]
@@ -136,11 +118,6 @@ export const useLinkedAgreementSubmissionReview = (agreementId: string, target: 
   })
   const returnEditor = useSubmissionReturn({ context: returnContext, eligible: actionReady })
 
-  /**
-   * Checks the visible action's prerequisites before opening an editor or sending a command.
-   * @param action - The selected review action.
-   * @returns Whether the current actor may proceed.
-   */
   const canActivate = (action: ReviewAction) => {
     if (!detail.value || !canReviewRole.value || !actionReady.value) return false
     if (state.value !== agreementSubmissionReviewTransitions[action].from) return false
@@ -154,12 +131,10 @@ export const useLinkedAgreementSubmissionReview = (agreementId: string, target: 
     return action === 'return' ? detail.value.canReturn : detail.value.canReview
   }
 
-  /** Opens a fresh return dialog draft after prerequisites are checked. */
   const openReturn = () => {
     if (canActivate('return') && returnDecisionDigest.value) returnEditor.open()
   }
 
-  /** @returns Whether a fresh read established the review state. */
   const refresh = async () => {
     if (operation.value.kind !== 'idle') return false
     const owner = nativeContext.capture()
@@ -181,11 +156,6 @@ export const useLinkedAgreementSubmissionReview = (agreementId: string, target: 
     }
   }
 
-  /**
-   * Applies one review decision against the loaded revision.
-   * @param command - Review action and its required evidence.
-   * @returns Whether the currently selected review adopted the result.
-   */
   const execute = async (command: ReviewCommand) => {
     if (!canActivate(command.action)) return false
     const current = detail.value
@@ -236,21 +206,11 @@ export const useLinkedAgreementSubmissionReview = (agreementId: string, target: 
     }
   }
 
-  /**
-   * Issues a return from the current, validated dialog opening.
-   * @param description - Validated reason from the Return Form.
-   * @returns Whether the decision was adopted by this editor.
-   */
   const confirmReturn = async (description: string) => {
     if (!returnEditor.session.isOpen.value || !returnContext.capture()?.canDispatch()) return false
     return execute({ action: 'return', description })
   }
 
-  /**
-   * Issues a decision that needs no dialog opening.
-   * @param command - The selected review decision.
-   * @returns Whether the decision was adopted by this editor.
-   */
   const run = (command: Exclude<ReviewCommand, { action: 'return' }>) => execute(command)
 
   return {

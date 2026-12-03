@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc, jsdoc/require-param -->
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useAssessmentSchemaHelperDefinitions } from '~/composables/useAssessmentSchemaHelpers'
@@ -31,15 +30,12 @@ const dependencyOnTypeItems = computed(() => [
   { label: t('transfer_payment.answers_dependency'), value: 'answers' as const }
 ])
 
-/** Returns the serialized tree path for an answers dependency target. */
 const answerPathValue = computed(() => createDependencyTargetAnswerPathValue(modelValue.value))
 
-/** Updates the answers dependency target from a serialized tree value. */
 const updateAnswerPath = (value: string) => {
   modelValue.value = parseDependencyTargetAnswerPathValue(value)
 }
 
-/** Switches dependency target modes and resets irrelevant fields. */
 const updateType = (value: string | number) => {
   if (value === 'answers') {
     modelValue.value = {

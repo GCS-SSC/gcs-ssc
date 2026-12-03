@@ -3,7 +3,6 @@ import type { RouteLocationResolvedGeneric } from 'vue-router'
 
 type ReturnRouteResolver = { resolve: (path: string) => RouteLocationResolvedGeneric }
 
-/* eslint-disable jsdoc/require-jsdoc */
 export const getReviewReturnPath = (value: unknown): string | null => {
   if (typeof value !== 'string') return null
   if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return null
@@ -18,12 +17,6 @@ export const resolveReviewReturnLocation = (value: unknown, router: ReturnRouteR
   return { path: resolved.path, name: resolved.name, params: resolved.params, query: resolved.query, hash: resolved.hash }
 }
 
-/** Keeps an Agreement review's ordinary return link on its loaded owner.
- * @param value Requested native return location.
- * @param router Host route resolver.
- * @param owner Authorized loaded review owner.
- * @returns The same-owner return location, or the owner's risk workspace.
- */
 export const resolveOwnedReviewReturnLocation = (
   value: unknown,
   router: ReturnRouteResolver,

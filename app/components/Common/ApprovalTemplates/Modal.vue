@@ -2,7 +2,6 @@
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
 import { buildApprovalTemplateModalSubmitRequest } from '~/utils/approval-template-modal'
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, watch } from 'vue'
 import { useModalSession } from '~/composables/useModalSession'
 import type { ActionContext } from '~/composables/useActionContext'

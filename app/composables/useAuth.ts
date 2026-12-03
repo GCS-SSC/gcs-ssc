@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-returns -- Authorization helpers expose typed contracts while focused tests document behavior. */
 import { computed, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { FetchError } from 'ofetch'
@@ -46,7 +45,6 @@ const parsePermissions = (value: unknown): StaticPermissionGrant[] => {
   })
 }
 
-/** Provides authenticated state and client-side hints over canonical static grants. */
 export const useAuth = () => {
   const session = authClient.useSession()
   const user = computed(() => session.value.data?.user)

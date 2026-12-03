@@ -28,25 +28,12 @@ export const isAgreementFinancialNumberProviderError = (error: unknown) =>
   isError(error) && typeof error.data === 'object' && error.data !== null
   && 'code' in error.data && error.data.code === errors.invalid.code
 
-/**
- * Reports a policy failure at an HTTP or background workflow boundary.
- * @param event Current HTTP event when available.
- * @param reason Policy failure category.
- * @returns Rejected promise with a stable API error code.
- */
 const fail = async (event: H3Event | undefined, reason: keyof typeof errors): Promise<never> => {
   const { code, key } = errors[reason]
   if (event) return await throwApiError(event, { statusCode: 409, code, key })
   throw createError({ statusCode: 409, message: code, data: { code, translation: { key } } })
 }
 
-/**
- * Reads the enabled Agency provider and validates its policy.
- * @param event Current HTTP event when available.
- * @param db Authorized request snapshot or write transaction.
- * @param context Operation and Agreement field context.
- * @returns Validated field policy.
- */
 export const resolveAgreementFinancialNumberPolicy = async (
   event: H3Event | undefined,
   db: Kysely<Database>,
@@ -76,13 +63,6 @@ export const resolveAgreementFinancialNumberPolicy = async (
   }
 }
 
-/**
- * Enforces field ownership and resolves the effective value for a write.
- * @param event Current HTTP event when available.
- * @param db Authorized write transaction.
- * @param context Operation and Agreement field context.
- * @returns Financial System Number to persist.
- */
 export const applyAgreementFinancialNumberPolicy = async (
   event: H3Event | undefined,
   db: Kysely<Database>,
@@ -100,12 +80,6 @@ export const applyAgreementFinancialNumberPolicy = async (
   return value
 }
 
-/**
- * Reads only successful collection items belonging to the approval run.
- * @param trx Active workflow transaction.
- * @param runId Exact approval run.
- * @returns Finalized responses with their runtime item and setup identifiers.
- */
 const readFinalizedAnswers = async (trx: Transaction<Database>, runId: string) => {
   const rows = await trx.selectFrom('Common_Data_Collection as collection')
     .innerJoin('Common_Runtime_Item as item', 'item.id', 'collection.egcs_cn_runtimeitem')
@@ -123,12 +97,6 @@ const readFinalizedAnswers = async (trx: Transaction<Database>, runId: string) =
   }))
 }
 
-/**
- * Applies the provider's field value before publishing initial Agreement approval.
- * @param trx Workflow transaction holding the Agreement lock.
- * @param agreementId Locked Agreement.
- * @param runId Approval run whose collected responses may be read.
- */
 export const applyAgreementApprovalFinancialNumber = async (
   trx: Transaction<Database>,
   agreementId: string,
@@ -142,7 +110,8 @@ export const applyAgreementApprovalFinancialNumber = async (
   let event: H3Event | undefined
   try {
     event = useEvent()
-  } catch { /* Runtime operations can also run without an HTTP request. */ }
+  // eslint-disable-next-line no-empty
+  } catch {}
   const value = await applyAgreementFinancialNumberPolicy(event, trx, {
     operation: 'approval', agreementId,
     agencyId: String(agreement.agencyId), streamId: String(agreement.streamId),

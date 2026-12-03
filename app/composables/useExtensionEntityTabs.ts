@@ -20,33 +20,14 @@ interface ExtensionEntityTabsOptions {
   opportunityId?: MaybeRefString
 }
 
-/**
- * Reads a plain string, ref, computed ref, or undefined into a query-safe string.
- *
- * @param value - Optional plain or reactive string.
- * @returns Resolved string value.
- */
 const resolveMaybeRefString = (value: MaybeRefString): string | undefined => {
   return toValue(value)
 }
 
-/**
- * Resolves the current locale-specific label for an extension entity tab.
- *
- * @param item - Extension tab item returned by the host runtime endpoint.
- * @param locale - Active locale ref.
- * @returns Localized tab label.
- */
 const localizedLabel = (item: ExtensionEntityTabItem, locale: Ref<string>) => {
   return locale.value === 'fr' ? item.label.fr : item.label.en
 }
 
-/**
- * Loads extension tabs for a host entity detail page and maps them to route-tab items.
- *
- * @param options - Entity target and identifier refs used in the runtime query.
- * @returns Reactive extension tab state and lookup helpers.
- */
 export const useExtensionEntityTabs = (options: ExtensionEntityTabsOptions) => {
   const { locale } = useI18n()
   const { user, permissionRevision } = useAuth()
@@ -80,11 +61,6 @@ export const useExtensionEntityTabs = (options: ExtensionEntityTabsOptions) => {
     enabled: () => Boolean(requiredId.value),
     refreshData: 'clear',
     failureData: 'clear',
-    /**
-     * Loads tabs for the exact subject captured before the request starts.
-     * @param signal - Cancellation owned by the shared request lifecycle.
-     * @returns The host's authorized extension discovery response.
-     */
     load: async signal => {
       const resolvedQuery = query.value
       const requestUrl = getClientRequestUrl('/api/extensions/entity-tabs')
@@ -98,7 +74,6 @@ export const useExtensionEntityTabs = (options: ExtensionEntityTabsOptions) => {
       return response.json()
     }
   })
-  /** Refreshes discovery without exposing the shared request's settlement result. */
   const refresh = async (): Promise<void> => {
     await refreshRequest()
   }

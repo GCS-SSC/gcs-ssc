@@ -1,6 +1,5 @@
 import { RequiredDateSchema } from './form-input'
 import { BudgetPercentageSchema } from './budget-calculation'
-/* eslint-disable jsdoc/require-jsdoc -- Existing schemas use descriptive exports and inferred metadata. */
 import { z } from 'zod'
 import { AgreementCustomFieldValuesSchema } from './agreement-custom-fields'
 import type { Agreement_Type, Follow_Up_Status, Monitor_Action_Type, Monitor_Responsible_Party } from '~~/shared/types/database'
@@ -150,7 +149,6 @@ export const FundingCaseAgreementCreateSchema = FundingCaseAgreementProfileBaseS
   }
 )
 
-/** Structural create contract; the host enforces numbering mode under the scope locks. */
 export const FundingCaseAgreementGeneratedCreateSchema = FundingCaseAgreementProfileBaseSchema.extend({
   egcs_fc_agreementnumber: AgreementProfileText(15).optional(),
   egcs_fc_applicantrecipients: RequiredProponentsSchema(),

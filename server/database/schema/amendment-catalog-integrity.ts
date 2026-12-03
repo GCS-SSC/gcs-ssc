@@ -1,10 +1,6 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-/**
- * Installs retained Amendment catalog identity and selection guards in the Agreement baseline.
- * @param db Database being initialized.
- */
 export const installAmendmentCatalogIntegrity = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE OR REPLACE FUNCTION guard_used_amendment_catalog() RETURNS trigger LANGUAGE plpgsql AS $function$

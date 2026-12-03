@@ -44,11 +44,6 @@ type AssignedWorkRow = {
   total_count: number
 }
 
-/**
- * Builds the existing queue read policy against a resolved work owner.
- * @param readGrants Fresh read grants for the current actor.
- * @returns Owner-scope SQL predicates against the work alias.
- */
 export const buildAssignedWorkReadPredicates = (readGrants: ReturnType<AuthContext['userAbilities']['getGrants']>): RawBuilder<unknown>[] => {
   return readGrants.map(grant => {
     if (grant.subject === 'applicant_recipient') {
@@ -66,12 +61,6 @@ export const buildAssignedWorkReadPredicates = (readGrants: ReturnType<AuthConte
   })
 }
 
-/**
- * Applies the shared open-target policy without changing the dashboard's writable queue.
- * @param options Named lifecycle mode.
- * @param options.mode Dashboard keeps normal writable targets; palette includes unfinished read-only targets.
- * @returns Target eligibility predicate against the queue aliases.
- */
 export const buildAssignedWorkOpenPredicate = (options: { mode: 'dashboard' | 'palette' }): RawBuilder<unknown> => sql`(
   (work.entity_type = 'applicantrecipient' AND work.status = 'active')
   OR (work.entity_type = 'commonreview' AND work.status IN (${sql.join([...ASSIGNABLE_ENGINE_OPEN_QUEUE_STATUSES.commonreview])}))
@@ -87,14 +76,6 @@ export const buildAssignedWorkOpenPredicate = (options: { mode: 'dashboard' | 'p
   )
 )`
 
-/**
- * Executes the dashboard's existing authorized pagination, ordering, and counts.
- * @param trx Repeatable-read transaction used by the dashboard.
- * @param event Authenticated request.
- * @param auth Fresh authorization snapshot inside this transaction.
- * @param query Existing dashboard filters and pagination.
- * @returns The unchanged dashboard page and full filtered count.
- */
 export const queryAssignedWorkDashboard = async (
   trx: Kysely<Database>,
   event: H3Event,
@@ -141,7 +122,6 @@ export const queryAssignedWorkDashboard = async (
     localizedLabelPredicate = sql`(${sql.join(localizedLabelPredicates, sql` OR `)})`
   }
   const businessEntityTypes = [...WORKFLOW_TARGET_ENTITY_TYPE_ENUM]
-  // These sources have an explicit owner; a missing parent must not change their subject.
   const typedOwnerSources = [...ASSIGNABLE_ENTITY_TYPE_ENUM, 'transferpaymentstream']
   const qualifiedBindings = await buildAssignedWorkExtensionSources()
   const [recentAgreementIds, recentProponentIds] = await Promise.all([
@@ -155,12 +135,6 @@ export const queryAssignedWorkDashboard = async (
       END ASC NULLS LAST,`
     : sql``
   const offset = (query.page - 1) * query.limit
-  /**
-     * Executes one authorized queue page.
-     * @param limit Maximum rows to return.
-     * @param pageOffset Rows to skip.
-     * @returns Query result containing the page and its full filtered count.
-     */
   const executePage = async (limit: number, pageOffset: number) => await sql<AssignedWorkRow>`
   WITH base_work AS (
     SELECT profile.id, 'applicantrecipient'::text entity_type,

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc */
 import type { TableColumn } from '@nuxt/ui'
 import { useLocalRowEditor } from '~/composables/useLocalRowEditor'
 import type { ActionContext } from '~/composables/useActionContext'

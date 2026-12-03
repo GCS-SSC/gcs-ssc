@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Page-local queue actions are named for their behavior. */
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import type { AssignedWorkItem, GroupWorkItem } from '~~/shared/types/assigned-work'

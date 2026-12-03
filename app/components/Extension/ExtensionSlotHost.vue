@@ -73,11 +73,6 @@ const { data, status, error, refresh } = useResourceRequest<ExtensionRuntimeResp
   identity: () => JSON.stringify([runtimeQuery.value, user.value?.id, permissionRevision.value]),
   refreshData: 'clear',
   failureData: 'clear',
-  /**
-   * Loads contributions for the current authorized slot subject.
-   * @param signal - Cancellation owned by the current request.
-   * @returns Current slot discovery evidence.
-   */
   load: async signal => {
     const requestUrl = getClientRequestUrl('/api/extensions/runtime')
     for (const [key, value] of Object.entries(runtimeQuery.value)) {
@@ -99,12 +94,6 @@ const workflowViewer = computed(() => {
     : null
 })
 
-/**
- * Resolves the registered client component for a runtime extension slot item.
- *
- * @param componentName - Registered client component name.
- * @returns Vue component definition or undefined when not registered.
- */
 const resolveComponent = (componentName: string) => getGcsExtensionComponent(componentName)
 </script>
 

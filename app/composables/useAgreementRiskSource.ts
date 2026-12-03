@@ -2,11 +2,6 @@ import { computed, toValue } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import type { AgreementRiskSource } from '~~/shared/types/risk'
 
-/**
- * Presents the source that produced the Agreement's current risk score.
- * @param source - Reactive immutable promotion or workflow evidence.
- * @returns Localized source labels and captured completion date.
- */
 export const useAgreementRiskSource = (source: MaybeRefOrGetter<AgreementRiskSource | undefined>) => {
   const { t } = useI18n()
   const { getBilingualValue } = useBilingualValue()

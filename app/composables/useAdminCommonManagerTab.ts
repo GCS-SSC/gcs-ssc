@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- exported manager helpers are self-descriptive */
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import { useJsonFieldHelpers } from './useJsonFieldHelpers'

@@ -12,11 +12,6 @@ import {
   HOLDBACK_BASES_ENUM
 } from '~~/shared/constants/enums'
 
-/**
- * Builds an Agency bigint identifier schema while preserving field-specific required errors.
- * @param requiredError Stable validation key for a missing identifier.
- * @returns Canonical positive PostgreSQL bigint identifier schema.
- */
 const createAgencyBigintIdSchema = (requiredError: string) => z.preprocess(
   value => typeof value === 'number' && Number.isSafeInteger(value) ? String(value) : value,
   z.string({ error: requiredError })
@@ -43,11 +38,6 @@ export const AgencyClaimReconciliationStatusConfigurationSchema = z.object({
 })
 export type AgencyClaimReconciliationStatusConfiguration = z.infer<typeof AgencyClaimReconciliationStatusConfigurationSchema>
 
-/**
- * Builds an Agency label with PostgreSQL varchar character-count semantics.
- * @param requiredKey Localized validation key for an empty label.
- * @returns Trimmed label limited to 255 Unicode code points and rejecting NUL.
- */
 const AgencyLabelSchema = (requiredKey: string) => z.string({ error: requiredKey })
   .trim()
   .min(1, { error: requiredKey })
@@ -58,7 +48,6 @@ const AgencyLabelSchema = (requiredKey: string) => z.string({ error: requiredKey
   })
   .refine(value => !value.includes('\u0000'), { error: 'validation.invalid_text_character' })
 
-// --- Agency Profile ---
 export const AgencyProfileSchema = z.object({
   egcs_ay_gwcoanumber: AgencyGwcoaIdSchema,
   egcs_ay_agencyfinancialsystemid: AgencyRequiredIdSchema,
@@ -203,7 +192,6 @@ export const AgencyAccountReceivableTypePatchSchema = AgencyAccountReceivableTyp
 export type AgencyAccountReceivableType = z.infer<typeof AgencyAccountReceivableTypeSchema>
 export type AgencyAccountReceivableTypeItem = WithId<AgencyAccountReceivableType & { egcs_ay_organizationagency: string; is_in_use: boolean }>
 
-// --- Cost Category ---
 export const AgencyCostCategorySchema = z.object({
   egcs_ay_active: z.boolean({ error: 'validation.required' }).default(true),
   egcs_ay_name_en: AgencyLabelSchema('validation.name_en_required'),
@@ -222,7 +210,6 @@ export const AgencyCostCategoryInitial: AgencyCostCategoryItem = {
   egcs_ay_name_fr: ''
 }
 
-// --- Cost Category Line Item ---
 export const AgencyCostCategoryLineItemBaseSchema = z.object({
   egcs_ay_active: z.boolean({ error: 'validation.required' }).default(true),
   ...AgencyCalculationFields,
@@ -243,7 +230,6 @@ export const AgencyCostCategoryLineItemInitial: AgencyCostCategoryLineItemItem =
   egcs_ay_name_fr: ''
 }
 
-// --- Fiscal Year ---
 const AgencyFiscalYearBaseSchema = z.object({
   egcs_ay_fiscalyeardisplay: z
     .string({ error: 'validation.display_required' })
@@ -266,10 +252,6 @@ export const AgencyFiscalYearPatchSchema = AgencyFiscalYearBaseSchema.extend({
 export type AgencyFiscalYear = z.infer<typeof AgencyFiscalYearSchema>
 export type AgencyFiscalYearItem = WithId<AgencyFiscalYear>
 
-/**
- * Creates fiscal-year form defaults without silently supplying date boundaries.
- * @returns A fresh fiscal-year form item.
- */
 export const createAgencyFiscalYearInitial = (): Partial<AgencyFiscalYearItem> => {
   return {
     id: '',
@@ -279,7 +261,6 @@ export const createAgencyFiscalYearInitial = (): Partial<AgencyFiscalYearItem> =
   }
 }
 
-// --- Address Type ---
 export const AgencyAddressTypeSchema = z.object({
   egcs_ay_typename_en: AgencyLabelSchema('validation.type_en_required'),
   egcs_ay_typename_fr: AgencyLabelSchema('validation.type_fr_required')
@@ -293,7 +274,6 @@ export const AgencyAddressTypeInitial: AgencyAddressTypeItem = {
   egcs_ay_typename_fr: ''
 }
 
-// --- Agreement Relationship Type ---
 export const AgencyAgreementRelationshipTypeSchema = z.object({
   egcs_ay_typename_en: AgencyLabelSchema('validation.type_en_required'),
   egcs_ay_typename_fr: AgencyLabelSchema('validation.type_fr_required')
@@ -307,7 +287,6 @@ export const AgencyAgreementRelationshipTypeInitial: AgencyAgreementRelationship
   egcs_ay_typename_fr: ''
 }
 
-// --- Applicant/Recipient Subtype ---
 export const AgencyApplicantRecipientSubtypeSchema = z.object({
   egcs_ay_applicantrecipienttype: z.enum(APPLICANT_RECIPIENT_TYPE_ENUM),
   egcs_ay_name_en: AgencyLabelSchema('validation.name_en_required'),
@@ -335,7 +314,6 @@ export const AgencyApplicantRecipientSubtypeInitial: AgencyApplicantRecipientSub
   egcs_ay_description_fr: ''
 }
 
-// --- Approval Behalf Type ---
 export const AgencyApprovalBehalfTypeSchema = z.object({
   egcs_ay_name_en: AgencyLabelSchema('validation.name_en_required'),
   egcs_ay_name_fr: AgencyLabelSchema('validation.name_fr_required'),
@@ -351,7 +329,6 @@ export const AgencyApprovalBehalfTypeInitial: AgencyApprovalBehalfTypeItem = {
   egcs_ay_requireactual: false
 }
 
-// --- Agreement Type ---
 export const AgencyAgreementTypeSchema = z.object({
   egcs_ay_agreementtype: z.enum(AGREEMENT_TYPE_ENUM),
   egcs_ay_name_en: AgencyLabelSchema('validation.name_en_required'),

@@ -1,4 +1,3 @@
-/** Retained claim reductions are authored with the AR and take effect only at full clearance. */
 export const ACCOUNT_RECEIVABLE_CLAIM_REDUCTION_SQL = `
 CREATE TABLE "Funding_Case_Account_Receivable_Claim_Reduction" (
   id bigserial PRIMARY KEY,
@@ -38,8 +37,8 @@ BEGIN
     IS DISTINCT FROM (NEW.egcs_fc_receivable,NEW.egcs_fc_claim,NEW.egcs_fc_claimline) THEN
     RAISE EXCEPTION 'Claim reduction lineage is immutable' USING ERRCODE='23514';
   END IF;
-  -- An unapplied, unsubmitted plan can be cleared even if its source was lost.
-  -- Soft deletion cannot also rewrite its lineage, amount or applied marker.
+
+
   IF TG_OP='UPDATE' AND NOT OLD._deleted AND NEW._deleted AND OLD.egcs_fc_appliedat IS NULL
     AND (to_jsonb(OLD)-'_deleted') IS NOT DISTINCT FROM (to_jsonb(NEW)-'_deleted') THEN RETURN NEW; END IF;
   SELECT * INTO claim_line FROM "Funding_Case_Agreement_Claim_Line_Item" WHERE id=NEW.egcs_fc_claimline FOR UPDATE;

@@ -48,17 +48,11 @@ export const AgencyCustomFieldBaseSchema = z.object({
   egcs_ay_structure: CustomFieldStructureSchema.nullish(),
   egcs_ay_minimum: z.number({ error: 'validation.custom_field_number' }).nullish(),
   egcs_ay_maximum: z.number({ error: 'validation.custom_field_number' }).nullish(),
-  // The smallest positive JavaScript number is 5e-324.
   egcs_ay_decimalplaces: z.int({ error: 'validation.custom_field_decimal_places_config' })
     .min(0, { error: 'validation.custom_field_decimal_places_config' })
     .max(324, { error: 'validation.custom_field_decimal_places_config' }).nullish()
 }).strict()
 
-/**
- * Enforces kind-dependent Agency definition settings after schema defaults are applied.
- * @param value - Parsed definition settings.
- * @param ctx - Validation issue collector.
- */
 const validateAgencyCustomField = (value: z.infer<typeof AgencyCustomFieldBaseSchema>, ctx: z.RefinementCtx) => {
   const { egcs_ay_minimum: minimum, egcs_ay_maximum: maximum } = value
   if (value.egcs_ay_kind !== 'number') {
@@ -142,7 +136,6 @@ export const StreamFieldAssignmentPatchSchema = StreamFieldAssignmentBaseSchema.
   egcs_tp_displayorder: DisplayOrder.optional()
 }).partial().strict()
 
-/** Agency definition projected through one Stream's assignment for Agreement editing. */
 export type AssignedAgencyCustomFieldDefinition = z.infer<typeof AgencyCustomFieldCreateSchema> & {
   id: string
   assignmentId: string
@@ -206,7 +199,6 @@ export const ClaimCustomFieldSnapshotSchema = z.array(z.object({
 
 export type ClaimCustomFieldSnapshot = z.infer<typeof ClaimCustomFieldSnapshotSchema>
 
-/** Agency-owned definition used by portable Workflow catalog authoring. */
 export type AgencyCustomFieldDefinition = z.infer<typeof AgencyCustomFieldCreateSchema> & {
   id: string
   options: Array<z.infer<typeof AgencyCustomFieldOptionCreateSchema> & { id: string }>
@@ -216,21 +208,12 @@ export type ScalarCustomFieldValue = string | number | string[] | Money
 export type CustomFieldValue = ScalarCustomFieldValue | CustomFieldStructuredAnswer
 export type AgreementCustomFieldValues = Record<string, CustomFieldValue>
 
-/**
- * Reads canonical choice IDs without interpreting scalar or structured answers.
- * @param value - Stored choice or absent answer.
- * @returns Selected IDs.
- */
 export const customFieldOptionIds = (value: CustomFieldValue | null | undefined): string[] => {
   if (value === null || value === undefined) return []
   if (!Array.isArray(value)) throw new TypeError('Relational custom-field values must be option-ID arrays')
   return value
 }
 
-/**
- * @param value - Stored or cleared answer.
- * @returns Whether the answer has content.
- */
 export const customFieldHasValue = (value: CustomFieldValue | null | undefined): boolean => {
   if (Array.isArray(value)) return value.length > 0
   if (typeof value === 'string') return value.trim().length > 0
@@ -238,11 +221,6 @@ export const customFieldHasValue = (value: CustomFieldValue | null | undefined):
   return isCanonicalMoney(value) || Boolean(value && 'rows' in value && value.rows.length)
 }
 
-/**
- * Checks whether an active numeric definition admits a finite answer at its configured precision.
- * @param definition - Numeric bounds and decimal places.
- * @returns Whether at least one allowed answer exists.
- */
 export const customFieldNumberHasAnswer = (
   definition: Pick<AssignedAgencyCustomFieldDefinition, 'egcs_ay_minimum' | 'egcs_ay_maximum' | 'egcs_ay_decimalplaces'>
 ): boolean => {
@@ -251,7 +229,6 @@ export const customFieldNumberHasAnswer = (
   if (minimum > maximum) return false
   if (places == null || decimalPlaces(minimum) <= places || decimalPlaces(maximum) <= places) return true
 
-  // Scale the canonical decimal digits exactly to avoid binary rounding and overflow.
   const [coefficient = '0'] = String(minimum).split('e')
   const digits = BigInt(coefficient.replace('.', ''))
   const divisor = BigInt(10) ** BigInt(decimalPlaces(minimum) - places)
@@ -261,16 +238,6 @@ export const customFieldNumberHasAnswer = (
 }
 
 export type AgreementCustomFieldPatch = z.infer<typeof AgreementCustomFieldValuesSchema>
-/**
- * Validates the merged record, preserving formatting and unchanged retired selections.
- * @returns A schema producing merged canonical values.
- * @param definitions - Authoritative stream definitions.
- * @param current - Stored values.
- * @param options - Required answer validation settings.
- * @param options.requireAnswers - Validate that required fields have answers.
- * @param options.labelRequiredAnswers - Include the bilingual field label in required-answer errors.
- * @param options.currency - Owning Agreement denomination, when known.
- */
 export const agreementCustomFieldMergeSchema = (
   definitions: AssignedAgencyCustomFieldDefinition[],
   current: AgreementCustomFieldValues,
@@ -444,10 +411,6 @@ export type AgreementProfileCondition = z.infer<typeof AgreementProfileCondition
 export type WorkflowMemberCondition = z.infer<typeof WorkflowMemberConditionsSchema>[number]
 export type WorkflowStartCondition = Exclude<WorkflowMemberCondition, WorkflowResultCondition>
 
-/**
- * @param condition - Authored workflow predicate.
- * @returns Whether the predicate references an earlier workflow result.
- */
 export const isWorkflowResultCondition = (condition: WorkflowMemberCondition): condition is WorkflowResultCondition =>
   'workflowMemberId' in condition
 export type AgreementRoutingValues = {
@@ -460,24 +423,12 @@ export type AgreementRoutingValues = {
   further_distribution: boolean
   recipient_subtype: Array<string | null>
 }
-/**
- * Stable identity shared by legacy and Agreement profile predicates.
- * @returns Stable field or profile source key.
- * @param condition - Saved workflow predicate.
- */
 export const workflowConditionKey = (condition: WorkflowMemberCondition): string => {
   if ('fieldId' in condition) return condition.fieldId
   if (!isWorkflowResultCondition(condition)) return condition.source
   const reference = `${condition.source}:${condition.workflowMemberId}:${condition.nestedMemberId}`
   return condition.source === 'assessment_score' ? `${reference}:${condition.operator}` : reference
 }
-/**
- *
- * @returns Whether every predicate matches.
- * @param conditions - Predicates combined with AND.
- * @param values - Captured custom selections.
- * @param profile - Captured Agreement values.
- */
 export const workflowConditionsMatch = (conditions: WorkflowMemberCondition[], values: AgreementCustomFieldValues, profile?: Partial<AgreementRoutingValues>): boolean =>
   conditions.every(condition => {
     if (isWorkflowResultCondition(condition)) return false

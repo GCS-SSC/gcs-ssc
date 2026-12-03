@@ -99,7 +99,6 @@ const openCreateStreamBudget = () => {
   streamBudgetModal.openCreate()
 }
 
-/** Persists the selected stream budget and refreshes the table. */
 const saveStreamBudget = async () => {
   if (disposed || !selectedStreamBudget.value || !canUpdateChild) return
   const targetId = editingTarget.value
@@ -145,11 +144,6 @@ const saveStreamBudget = async () => {
   }
 }
 
-/**
- * Confirms and deletes a stream budget, then refreshes the table.
- *
- * @param row - The stream budget to delete.
- */
 const deleteStreamBudget = async (row: TransferPaymentStreamBudgetRow) => {
   if (disposed || !canDeleteChild || isDeletingStreamBudget.value) return
   const operation = deleteContext.capture()

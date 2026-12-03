@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Internal target resolvers use explicit names and narrow return types. */
 import type { Kysely } from 'kysely'
 import type { ExactEntityTarget } from '@gcs-ssc/authorization'
 import type { AssignableEntityType, Database } from '~~/shared/types/database'
@@ -6,7 +5,6 @@ import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 type AssignmentTarget = ExactEntityTarget<AssignableEntityType>
 
-/** Resolves the canonical Agreement owning an exact assignment target. */
 export const resolveAssignmentTargetAgreementId = async (
   db: Kysely<Database>,
   target: AssignmentTarget,

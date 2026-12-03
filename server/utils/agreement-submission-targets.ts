@@ -19,24 +19,12 @@ type TargetInput = {
   primaryUserId: string
 }
 
-/** An expected target precondition for a Claim or Forecast submission. */
 export class SubmissionTargetError extends Error {
-  /**
-   * Stable blocker code and its default description.
-   * @param code - Stable blocker code.
-   * @param message - Default text describing the blocker.
-   */
   constructor(readonly code: string, message: string) {
     super(message)
   }
 }
 
-/**
- * Materializes a target inside the caller's fresh, authorized Agreement transaction.
- * @param trx - Transaction holding the Agreement and target authorization.
- * @param input - Version-one target payload and transaction-resolved owner.
- * @returns Created Claim or Forecast ID.
- */
 export const applyAgreementSubmissionTarget = async (trx: Transaction<Database>, input: TargetInput): Promise<{ id: string }> => {
   const { event, agreementId, streamId, agencyId, payload, primaryUserId } = input
 

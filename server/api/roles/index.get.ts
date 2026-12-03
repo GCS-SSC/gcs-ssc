@@ -1,5 +1,4 @@
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
-/* eslint-disable jsdoc/require-jsdoc -- Query-construction callbacks are local and covered by route tests. */
 import { defineEventHandler, type H3Event } from 'h3'
 import { PaginationSchema } from '~~/shared/types/schemas'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
@@ -100,14 +99,6 @@ export default defineEventHandler(async event => await executeFreshReadSnapshot(
   return await listRolesForScopes(event, db, agencyIds)
 }))
 
-/**
- * Lists roles filtered by agency scopes.
- *
- * @param event - The H3 event.
- * @param db - The database instance.
- * @param agencyIds - The list of agency IDs to filter by, or null for all.
- * @returns The list of roles with stats.
- */
 const listRolesForScopes = async (event: H3Event, db: Kysely<Database>, agencyIds: string[] | null) => {
   const query = await getValidatedQueryI18n(event, PaginationSchema)
   const { page, limit, search } = query

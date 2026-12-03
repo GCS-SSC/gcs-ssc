@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { usePageResourceError } from '~/composables/usePageResourceError'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param -- page-local handlers are clear from their names and types */
 import { onScopeDispose } from 'vue'
 import { useActionContext } from '~/composables/useActionContext'
 import type { ComputedRef, Ref } from 'vue'
@@ -65,7 +64,6 @@ queueMicrotask(() => {
   void refresh()
 })
 
-/** Retries the role read without returning the internal success flag to the click handler. */
 const retryLoad = async () => {
   await refresh()
 }
@@ -118,7 +116,6 @@ const updateRole = async () => {
   }
 }
 
-/** Applies an allowed ability change and reloads the persisted role. */
 const updatePermission = async (subject: RoleAbilitySubject, permission: RolePermissionInput | null) => {
   const operation = updateContext.capture()
   if (!isPageActive() || !role.value || !operation?.canDispatch() || isSavingRole.value || isUpdateModalOpen.value) return

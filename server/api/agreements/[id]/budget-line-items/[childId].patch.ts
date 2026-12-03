@@ -4,7 +4,6 @@ import { assertAgreementCurrency, assertCurrencyMoneyValues } from '~~/server/ut
 import { fetchAgreementBudgetCostCategory } from '~~/server/utils/cost-configuration-integrity'
 import { prepareBudgetCalculation, recalculateBudgetAfterLineWrite, validateBudgetLinePatch } from '~~/server/utils/agreement-budget-calculation'
 import { loadAgreementBudgetManagement } from '~~/server/utils/agreement-funding-breakdown'
-/* eslint-disable jsdoc/require-jsdoc -- Budget line-item route behavior is covered by focused route tests. */
 import { defineEventHandler, getRouterParam, type H3Event } from 'h3'
 import { authorize } from '~~/server/utils/authorize'
 import { badRequest } from '~~/server/utils/api-errors'

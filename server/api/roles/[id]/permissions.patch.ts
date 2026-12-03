@@ -13,7 +13,6 @@ import { getActiveStructuralRoles } from '~~/server/utils/active-user-scopes'
 import { recordSecurityAuditEvent } from '~~/server/utils/security-audit'
 import { isRoleAbilitySubject } from '@gcs-ssc/authorization'
 
-/** Replaces one subject permission atomically without accepting stale profile fields. */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const idParam = getRouterParam(event, 'id')

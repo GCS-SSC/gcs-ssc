@@ -40,11 +40,6 @@ watch(isOpen, open => {
   if (open) state.value = {}
 }, { immediate: true })
 
-/**
- * Saves the selected Agency chart association for this Stream.
- *
- * @param event - Validated link form submission.
- */
 const onSubmit = async (event: FormSubmitEvent<z.infer<typeof TransferPaymentStreamChartOfAccountSchema>>) => {
   const operation = actionContext.capture()
   const refreshCommittedCollection = refreshCollection

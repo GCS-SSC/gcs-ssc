@@ -1,11 +1,9 @@
-/* eslint-disable jsdoc/require-param -- Canonical Payment recovery lock planning. */
 import type { Transaction } from 'kysely'
 import type { H3Event } from 'h3'
 import type { Currency_Codes, Database } from '~~/shared/types/database'
 import { lockAccountReceivableRecoveryPool, lockExistingAccountReceivableRecoveryPool } from './account-receivable-context'
 import { assertAgreementCorrectionFinancialUnlocked, assertAgreementCorrectionFinancialWriteAllowed } from './correction-lock'
 
-/** Pool locks precede every originating/paying Agreement lock, including payee changes. */
 export const lockPaymentRecoveryAgreements = async (
   trx: Transaction<Database>,
   input: { agreementId: string; agencyId: string; payees?: Array<{ applicantRecipientId: string; currency: Currency_Codes }>; event?: H3Event; readOnly?: boolean }

@@ -2,7 +2,6 @@ import type { GuideDocument } from '@gcs-ssc/guided-help/contracts'
 import { assessmentGuide } from './assessment-guide'
 import { checklistGuide } from './checklist-guide'
 
-/** Published NCIA goal guide; the host supplies the selected agreement and actual task inventory. */
 export const riskAssessmentGuide: GuideDocument = {
   formatVersion: 1,
   title: { en: 'Conduct a risk assessment for your agreement', fr: 'Effectuer une évaluation du risque de votre entente' },

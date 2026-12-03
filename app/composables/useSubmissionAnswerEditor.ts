@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- The returned actions implement the editor lifecycle described below. */
 import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { z } from 'zod'
@@ -22,16 +21,6 @@ type AnswerReadEvidence = { status: AnswerReadStatus; error?: FetchError | null 
 const isDefinitiveReadError = (error?: FetchError | null) =>
   [401, 403, 404, 410].some(code => code === (error?.statusCode ?? error?.status ?? error?.response?.status))
 
-/**
- * Retains accepted role authority through transient reads, while requiring fresh
- * evidence and normal business prerequisites for each new editing operation.
- * @param options - Page-owned evidence and resource identities.
- * @param options.identity - Reactive owner identifiers.
- * @param options.profile - Current context request status, error and role.
- * @param options.record - Current overview request status, error and target containment.
- * @param options.eligible - Live page and business eligibility.
- * @returns Separate draft lifetime and write admission contexts.
- */
 export const useSubmissionAnswerContexts = (options: {
   identity: Parameters<typeof useActionContext>[0]['identity']
   profile: () => AnswerReadEvidence & { canUpdate: boolean }
@@ -77,25 +66,6 @@ const copyAnswer = (answer: AgreementCustomFieldPatch[string]): AgreementCustomF
 const copyAnswers = (answers: AgreementCustomFieldPatch): AgreementCustomFieldPatch =>
   Object.fromEntries(Object.entries(answers).map(([key, answer]) => [key, copyAnswer(answer)]))
 
-/**
- * Owns an inline answer draft and its single write through committed readback.
- * The page supplies authorization, transport and its authoritative read.
- * @param options - Answer resource and action bindings.
- * @param options.context - Page-owned action identity and authorization.
- * @param options.openingContext - Actor, security, record and role lifetime independent of read eligibility.
- * @param options.readAnswers - Last accepted answers for a new opening.
- * @param options.readSubmissionRevision - Last accepted linked Submission revision, or null for an unlinked financial record.
- * @param options.readComments - Saved comments for the current source revision.
- * @param options.readDefinitions - Pinned definitions for validation.
- * @param options.isBlocked - Other active operations that block editing.
- * @param options.persist - Writes changed keys and linked-review comments, and reports whether values changed.
- * @param options.readback - Refreshes the live page after acknowledgment.
- * @param options.onDenied - Reports an unavailable edit action.
- * @param options.isConflict - Identifies an outdated opening that must be reloaded.
- * @param options.onError - Reports a rejected save to its current editor.
- * @param options.onSaved - Reports a confirmed change after successful readback.
- * @returns Toggle, form session, save eligibility, and write state for the view.
- */
 export const useSubmissionAnswerEditor = (options: {
   context: ActionContext
   openingContext: ActionContext

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Typed read-only workflow evidence projection. */
 import type { Kysely } from 'kysely'
 import { z } from 'zod'
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
@@ -11,8 +10,6 @@ import type {
 import { readPublishedDataCollectionSetup } from './data-collection-setup-versioning'
 
 const PinnedWorkflowHeaderSchema = z.object({ nameEn: z.string(), nameFr: z.string() })
-// Approval-backed workflows and collections finish as approved; other positive
-// terminal outcomes finish as succeeded (system-runtime/workflow-runtime).
 const SUCCESSFUL_WORKFLOW_RUNTIME_STATES = ['succeeded', 'approved'] as const
 
 export class WorkflowSupplementaryInformationInvalidError extends Error {
@@ -35,8 +32,6 @@ export const getWorkflowSupplementaryInformation = async (
   entityType: Entity_Type,
   entityId: string
 ): Promise<WorkflowSupplementaryInformationResponse> => {
-  // Select the latest complete success before joining collections. A newer route with
-  // no collection must never reveal an older route's answers for the same setup.
   const rows = await db.with('Latest_Successful_Workflow', qb => qb.selectFrom('Common_Runtime')
     .select(['id', 'egcs_cn_sourcepublication', 'egcs_cn_sourcepublicationversion', 'egcs_cn_sourceversion',
       'egcs_cn_purpose', 'egcs_cn_completedat'])
@@ -117,7 +112,5 @@ export const getWorkflowSupplementaryInformation = async (
       responses
     })
   }
-  // Omit approval-only and other empty winners after selecting and validating the
-  // latest success, so hiding them cannot bring back an older run's answers.
   return { workflows: [...workflowByRuntimeId.values()].filter(workflow => workflow.collections.length > 0) }
 }

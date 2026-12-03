@@ -2,7 +2,6 @@
 import { useActionContext } from '~/composables/useActionContext'
 import { useResourceRequest } from '~/composables/useResourceRequest'
 import type { EntityAssignmentRoster } from '~/composables/useEntityAssignmentRoster'
-/* eslint-disable jsdoc/require-jsdoc -- local table presentation helpers are self-documenting */
 import { getPaginationRowModel } from '@tanstack/table-core'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { Ref } from 'vue'

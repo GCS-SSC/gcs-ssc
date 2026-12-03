@@ -1,7 +1,6 @@
 import { compareMoney, isPersistableMoney, subtractMoney, sumMoney, zeroMoney } from '~~/shared/utils/money'
 import { resolveAgreementCurrency, assertCurrencyMoneyValues } from './agreement-currency'
 import { assertAgreementCurrency } from '~~/server/utils/agreement-currency'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Correction domain contracts are documented in private architecture/corrections.md. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -132,7 +131,6 @@ export const createCorrection = async (event: H3Event, agreementId: string, inpu
   return await executeFreshAuthorizedAgreementWrite(event, event.context.$db, agreementId, initial, async (trx, context, auth) => {
     await assertCreationReadiness(event, trx, agreementId, input.egcs_fc_commitment)
     const sources = []
-    // All authorized extraction finishes before aggregate or assignment insertion.
     for (const paymentId of input.egcs_fc_payments) {
       const accounting = await readAgreementPaymentAccountingSource(event, trx, paymentId, { agreementId: context.agreementId, auth })
       const source = await trx.selectFrom('Funding_Case_Agreement_Payment as payment').select(agreementPaymentIsFinal('payment', { requireResolvedApproval: true }).as('final'))
@@ -194,15 +192,12 @@ export const createCorrection = async (event: H3Event, agreementId: string, inpu
         egcs_fc_adjustment: databaseMoneyValue(zeroMoney(currency))
       }).execute()
     }
-    // Capture an over-recorded basis so a negative adjustment can repair it.
-    // Proposed line and shared-pool limits are enforced on edits and Completion.
     return created
   }, { action: 'create', authorize: async (_trx, context, auth) => {
     if (!auth.userAbilities.authorize('correction', 'create', context.scope)) return await forbidden(event)
   } })
 }
 
-/** Engine-only integrity validation never grants or performs actor source API access. */
 export const validateCorrectionPostingBasis = async (
   trx: Kysely<Database>, id: string, options: { requireAdjustment: boolean } = { requireAdjustment: true }
 ) => {

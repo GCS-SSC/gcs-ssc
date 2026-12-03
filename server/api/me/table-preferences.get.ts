@@ -2,7 +2,6 @@ import { defineEventHandler, getHeader, setResponseHeader } from 'h3'
 import { forbidden, unauthorized } from '~~/server/utils/api-errors'
 import { requireAuthContext } from '~~/server/utils/authorize'
 
-/** Reads the current active account's saved table preferences. */
 export default defineEventHandler(async event => {
   const { userId } = await requireAuthContext(event)
   if (getHeader(event, 'X-GCS-Table-Preferences-User') !== userId) return await forbidden(event)

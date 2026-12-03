@@ -2,10 +2,6 @@ import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../shared/types/database'
 import { CATALOG_GROUPS } from '../../shared/utils/catalog-cache'
 
-/**
- * Restores revisions omitted by demo snapshots without replacing existing values.
- * @param db - Database after restoring Agency rows.
- */
 export const initializeCatalogCacheRevisions = async <DB>(db: Kysely<DB>): Promise<void> => {
   await sql`
     INSERT INTO "Agency_Catalog_Revision" (egcs_ay_agency, egcs_ay_cataloggroup, egcs_ay_revision)
@@ -16,10 +12,6 @@ export const initializeCatalogCacheRevisions = async <DB>(db: Kysely<DB>): Promi
   `.execute(db)
 }
 
-/**
- * Installs transactional revision generation and catalog ownership resolution.
- * @param db - Fresh database after all subject tables exist.
- */
 export const installCatalogCacheFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`
     DO $catalog$ BEGIN
@@ -30,7 +22,7 @@ export const installCatalogCacheFunctions = async (db: Kysely<Database>): Promis
       result text := '';
       position integer := 0;
     BEGIN
-      -- UUID version/variant bytes are excluded; every character has six independent random bits.
+
       WHILE length(result) < 21 LOOP
         IF position NOT IN (6, 8, 22, 24) THEN
           result := result || substr(alphabet, (get_byte(entropy, position) & 63) + 1, 1);
@@ -94,7 +86,7 @@ export const installCatalogCacheFunctions = async (db: Kysely<Database>): Promis
              OR egcs_ay_templateattachment_fr = (record->>'id')::bigint;
       END IF;
 
-      -- Older Program transfers can leave these supported links across Agency boundaries.
+
       IF table_name = 'Agency_Agreement_Type' THEN
         RETURN QUERY SELECT catalog_cache_stream_agency(egcs_tp_transferpaymentstream)
           FROM "Transfer_Payment_Agreement_Subtype" WHERE egcs_tp_agreementtype = (record->>'id')::bigint;
@@ -140,10 +132,6 @@ export const installCatalogCacheFunctions = async (db: Kysely<Database>): Promis
   `.execute(db)
 }
 
-/**
- * Covers supported catalog writes, including raw imports and relationship changes.
- * @param db - Fresh database with catalog revision functions installed.
- */
 export const installCatalogCacheTriggers = async (db: Kysely<Database>): Promise<void> => {
   await sql`
     DO $catalog$ BEGIN

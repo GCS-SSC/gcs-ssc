@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Request operations have explicit typed names and are described in the correspondence contract. */
 import { createHash } from 'node:crypto'
 import { getRouterParam, type H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
@@ -33,7 +32,6 @@ type EntryWriteOutcome = RequestReplay | { kind: 'inserted'; receipt: RequestRec
 type RequestConflictMessage = 'entry_locked' | 'entry_stale' | 'read_only' | 'request_conflict' | 'resolved'
 
 const editableEntryColumns = ['egcs_fc_body', 'egcs_fc_contactname', 'egcs_fc_contactemail'] as const
-// Keep database precision when hashing timestamps and reopening an edit.
 const exactCorrespondenceAt = sql<string>`to_char(egcs_fc_correspondenceat AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`
   .as('correspondenceAt')
 
@@ -64,7 +62,6 @@ const resolveProponentId = async (db: Kysely<Database>, agreementId: string, tar
 }
 
 const requestTargetEligibility = async (db: Kysely<Database>, target: RequestTarget) => {
-  // Withdrawal and cancellation share the workflow action. A later run supersedes the cancelled attempt.
   const runtime = await db.selectFrom('Common_Runtime')
     .select('egcs_cn_state')
     .where('egcs_cn_entityid', '=', target.entityId).where('egcs_cn_entitytype', '=', target.entityType)
@@ -191,7 +188,6 @@ const threadToUpdate = async (event: H3Event, db: Transaction<Database>, target:
 const findUnreferencedRequestUploads = async ({ db, agreementId }: PreparedRequest, uploads: StoredFileUpload[]) => {
   try {
     if (db.isTransaction) throw new Error('Upload verification requires a root database')
-    // Read attachment references after the previous writer releases the Agreement lock.
     return await db.transaction().setIsolationLevel('read committed').execute(async trx => {
       if (!await lockAgreementProfileForUpdate(trx, agreementId)) throw new Error('Agreement lock unavailable')
       const unreferenced: StoredFileUpload[] = []
@@ -316,7 +312,6 @@ export const saveAgreementRequest = async (event: H3Event, prepared: PreparedReq
           .values({ egcs_fc_entry: String(entry.id), egcs_fc_attachment: attachment.id }).execute()
       }
       const result = { threadId, entryId: String(entry.id) }
-      // Once the callback returns, a rejected transaction can still have committed.
       persistence.phase = 'commit-unconfirmed'
       return { kind: 'inserted', receipt: result }
     }, 'check-replay-first')

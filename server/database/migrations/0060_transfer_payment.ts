@@ -2,12 +2,7 @@ import { installMonetaryTableGuards } from '../schema/currency-money'
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-// Clean-cutover baseline: transfer payment. Edit this subject directly.
 
-/**
- * Installs the current up definitions for this subject on a fresh database.
- * @param db - Fresh database receiving this subject baseline.
- */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE SEQUENCE "Transfer_Payment_Agreement_Subtype_id_seq" AS bigint START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 CACHE 1 NO CYCLE;
@@ -524,10 +519,10 @@ ALTER SEQUENCE "Transfer_Payment_Stream_Review_Set_id_seq" OWNED BY "Transfer_Pa
 ALTER SEQUENCE "Transfer_Payment_Stream_Risk_Rating_id_seq" OWNED BY "Transfer_Payment_Stream_Risk_Rating"."id";
 
 ALTER SEQUENCE "Transfer_Payment_Stream_Workflow_id_seq" OWNED BY "Transfer_Payment_Stream_Workflow"."id";
--- Unfinished children remain readable through inactive, non-deleted configuration owners.
+
 CREATE INDEX tp_idx_profile_agency_live ON "Transfer_Payment_Profile" USING btree (egcs_tp_agency) WHERE (_deleted = false);
 CREATE INDEX tp_idx_stream_profile_live ON "Transfer_Payment_Stream" USING btree (egcs_tp_transferpaymentprofile) WHERE (_deleted = false);
--- Palette matching uses only this source's own identity fields.
+
 CREATE INDEX tp_profile_search_name_en_trgm ON "Transfer_Payment_Profile" USING gin (lower(coalesce(egcs_tp_name_en, '')) gin_trgm_ops) WHERE (_deleted = false AND egcs_tp_active = true);
 CREATE INDEX tp_profile_search_name_en_prefix ON "Transfer_Payment_Profile" USING btree (lower(coalesce(egcs_tp_name_en, '')) text_pattern_ops) WHERE (_deleted = false AND egcs_tp_active = true);
 CREATE INDEX tp_profile_search_name_fr_trgm ON "Transfer_Payment_Profile" USING gin (lower(coalesce(egcs_tp_name_fr, '')) gin_trgm_ops) WHERE (_deleted = false AND egcs_tp_active = true);
@@ -536,7 +531,7 @@ CREATE INDEX tp_profile_search_abbreviation_en_trgm ON "Transfer_Payment_Profile
 CREATE INDEX tp_profile_search_abbreviation_fr_trgm ON "Transfer_Payment_Profile" USING gin (lower(coalesce(egcs_tp_abbreviation_fr, '')) gin_trgm_ops) WHERE (_deleted = false AND egcs_tp_active = true);
 CREATE INDEX tp_profile_search_abbreviation_en_exact ON "Transfer_Payment_Profile" USING btree (lower(coalesce(egcs_tp_abbreviation_en, '')) text_pattern_ops) WHERE (_deleted = false AND egcs_tp_active = true);
 CREATE INDEX tp_profile_search_abbreviation_fr_exact ON "Transfer_Payment_Profile" USING btree (lower(coalesce(egcs_tp_abbreviation_fr, '')) text_pattern_ops) WHERE (_deleted = false AND egcs_tp_active = true);
--- Palette matching uses only this source's own identity fields.
+
 CREATE INDEX tp_stream_search_name_en_trgm ON "Transfer_Payment_Stream" USING gin (lower(coalesce(egcs_tp_name_en, '')) gin_trgm_ops) WHERE (_deleted = false AND egcs_tp_active = true);
 CREATE INDEX tp_stream_search_name_en_prefix ON "Transfer_Payment_Stream" USING btree (lower(coalesce(egcs_tp_name_en, '')) text_pattern_ops) WHERE (_deleted = false AND egcs_tp_active = true);
 CREATE INDEX tp_stream_search_name_fr_trgm ON "Transfer_Payment_Stream" USING gin (lower(coalesce(egcs_tp_name_fr, '')) gin_trgm_ops) WHERE (_deleted = false AND egcs_tp_active = true);
@@ -548,10 +543,6 @@ CREATE INDEX tp_stream_search_abbreviation_fr_exact ON "Transfer_Payment_Stream"
 END $baseline$`.execute(db)
 }
 
-/**
- * Installs the current installFunctions definitions for this subject on a fresh database.
- * @param db - Fresh database receiving this subject baseline.
- */
 export const installFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE FUNCTION guard_program_financial_id_agency()
@@ -935,15 +926,15 @@ AS $function$
               USING ERRCODE = '23514', CONSTRAINT = 'tp_chk_streamcataloglinkidentity';
           END IF;
         END IF;
-        -- Retirement must not prevent removal of a link already in use.
+
         IF NEW._deleted THEN RETURN NEW; END IF;
       END IF;
       SELECT stream.egcs_tp_transferpaymentprofile INTO stream_profile
       FROM "Transfer_Payment_Stream" stream
       WHERE stream.id = NEW.egcs_tp_transferpaymentstream AND stream._deleted = false;
       IF stream_profile IS NOT NULL THEN
-        -- Lock the Program before its Stream so a concurrent Agency transfer
-        -- cannot commit between owner validation and link creation.
+
+
         SELECT profile.egcs_tp_agency INTO stream_agency
         FROM "Transfer_Payment_Profile" profile
         WHERE profile.id = stream_profile AND profile._deleted = false
@@ -1238,10 +1229,6 @@ $function$;
 END $baseline$`.execute(db)
 }
 
-/**
- * Installs the current installForeignKeys definitions for this subject on a fresh database.
- * @param db - Fresh database receiving this subject baseline.
- */
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 ALTER TABLE "Transfer_Payment_Agreement_Subtype" ADD CONSTRAINT "tp_fk_agreement_subtype_stream" FOREIGN KEY (egcs_tp_transferpaymentstream) REFERENCES "Transfer_Payment_Stream"(id) ON DELETE RESTRICT;
@@ -1338,10 +1325,6 @@ ALTER TABLE "Transfer_Payment_Stream_Workflow" ADD CONSTRAINT "Transfer_Payment_
 END $baseline$`.execute(db)
 }
 
-/**
- * Installs the current installTriggers definitions for this subject on a fresh database.
- * @param db - Fresh database receiving this subject baseline.
- */
 export const installTriggers = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE TRIGGER guard_program_agency_immutable BEFORE UPDATE OF egcs_tp_agency ON "Transfer_Payment_Profile" FOR EACH ROW EXECUTE FUNCTION guard_program_agency_immutable();

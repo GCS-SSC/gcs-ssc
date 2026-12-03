@@ -40,10 +40,6 @@ const {
 
 const { t } = useI18n()
 const isImportOpen: Ref<boolean> = ref(false)
-/**
- * Replaces the editable definition while preserving metadata and the overall scoring matrix.
- * @param definition Validated schema definition.
- */
 const importDefinition = (definition: AssessmentDefinition) => {
   if (!canEditFields.value) return
   assessmentDefinitionState.value = normalizeAssessmentDefinitionEditorState(definition)

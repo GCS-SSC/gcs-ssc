@@ -21,11 +21,6 @@ const extensionKey = computed(() => String(route.params.id))
 const { data, status, refresh } = useResourceRequest<{ items: ExtensionAgencyWorkspaceListItem[] }>({
   identity: () => JSON.stringify([extensionKey.value, user.value?.id, permissionRevision.value]),
   failureData: 'clear',
-  /**
-   * Loads the authorized current workspace.
-   * @param signal - Owning request cancellation.
-   * @returns Current workspace evidence.
-   */
   load: async signal => {
     const response = await fetch(getClientRequestUrl('/api/extensions/workspaces'), { signal })
     if (!response.ok) throw new Error('Workspace list request failed')

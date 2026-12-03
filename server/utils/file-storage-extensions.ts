@@ -21,11 +21,6 @@ export interface LoadedFileStorageProvider {
 
 const FILE_STORAGE_ADAPTER_METHODS = ['writeObject', 'readObject', 'deleteObject'] as const
 
-/**
- * Loads and validates a registered provider's server-only modules.
- * @param extensionKey - Registered provider extension key.
- * @returns Loaded provider, or null when the extension has no storage contribution.
- */
 export const loadFileStorageProvider = async (
   extensionKey: string
 ): Promise<LoadedFileStorageProvider | null> => {
@@ -62,24 +57,12 @@ export const loadFileStorageProvider = async (
   return { extension, adapter, metadataValidator }
 }
 
-/**
- * Creates a server-only encrypted secret reader scoped to one provider and agency.
- * @param db - Existing business database or transaction.
- * @param extensionKey - Registered provider extension key.
- * @param agencyId - Verified owning agency.
- * @param rootKey - Runtime encryption key.
- * @returns Reader limited to the provider's agency secrets.
- */
 export const createFileStorageSecretReader = (
   db: Kysely<Database> | Transaction<Database>,
   extensionKey: string,
   agencyId: string,
   rootKey: string
 ): GcsFileStorageSecretReader => ({
-  /**
-   * @param key - Provider-owned secret key.
-   * @returns Decrypted provider secret when configured.
-   */
   get: async key => await getEncryptedExtensionSecret(db, {
     extensionKey,
     ownerType: 'agency',

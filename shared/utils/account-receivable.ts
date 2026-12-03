@@ -11,12 +11,6 @@ export type AccountReceivablePriority = {
   egcs_fc_lineid: string
 }
 
-/**
- * Canonical oldest-year, advance-first, establishment-date, source-period priority.
- * @param left - Left original AR source line.
- * @param right - Right original AR source line.
- * @returns Stable priority order.
- */
 export const compareAccountReceivablePriority = (left: AccountReceivablePriority, right: AccountReceivablePriority): number =>
   left.egcs_fc_fiscalyearorder - right.egcs_fc_fiscalyearorder
   || Number(!left.egcs_fc_advancepaymentrelated) - Number(!right.egcs_fc_advancepaymentrelated)
@@ -31,15 +25,6 @@ export type AccountReceivableCodingCapacity = {
   egcs_fc_capacity: Money
 }
 
-/**
- * Allocates exact signed principal minor units over retained coding, respecting every capacity.
- * Stable coding identity receives minor-unit remainders; saturated coding is removed and
- * the remainder redistributed using only the original eligible retained weights.
- * @param amount - Exact signed principal adjustment or positive settlement.
- * @param coding - Retained coding weights and positive eligible capacities.
- * @param currency - Owning denomination.
- * @returns Every coding allocation, including explicit zeroes to reset draft values.
- */
 export const allocateAccountReceivableCoding = (amount: Money, coding: readonly AccountReceivableCodingCapacity[], currency: string): Array<{ id: string; egcs_fc_amount: Money }> => {
   const zero = zeroMoney(currency)
   const negative = compareMoney(amount, zero) < 0

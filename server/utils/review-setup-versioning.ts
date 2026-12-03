@@ -1,5 +1,4 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
-/* eslint-disable jsdoc/require-jsdoc -- typed publication adapter */
 import type { Kysely, Selectable, Transaction } from 'kysely'
 import type { PublicationKind } from '~~/shared/constants/system-lifecycle'
 import type { Database, Entity_Type, JsonValue, Review_Type } from '~~/shared/types/database'
@@ -37,7 +36,6 @@ export type PublishedReviewSetupConfiguration = {
   description: { en: string, fr: string }
   order: number
   sequential: boolean
-  /** Missing only in immutable publications authored before direct-review eligibility. */
   directReview?: boolean
   finalApproval?: PublishedPublicationReference
   members: PublishedReviewSetupMember[]
@@ -166,7 +164,6 @@ export const buildReviewSetupPublication = async (
       description: { en: setup.egcs_cn_description_en, fr: setup.egcs_cn_description_fr },
       order: setup.egcs_cn_order,
       sequential: setup.egcs_cn_sequential,
-      // Historical seed migrations run before the column is introduced.
       directReview: setup.egcs_cn_directreview ?? true,
       ...(finalApproval ? { finalApproval } : {}),
       members: publishedMembers

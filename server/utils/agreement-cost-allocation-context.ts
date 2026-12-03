@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Bound host financial contract, with no financial source identities exposed. */
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Currency_Codes, Database } from '~~/shared/types/database'
 import { formatAccountingDimensions } from '~~/shared/utils/accounting-dimensions'

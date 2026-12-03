@@ -15,7 +15,6 @@ import {
 } from '~~/server/utils/applicant-recipient-auth'
 import { throwIfAgreementUniqueConstraintError } from '~~/server/utils/agreement-unique-constraint-errors'
 
-/** Signals that a concurrent Proponent move invalidated the selected Agency lock. */
 class SelectedLeadAgencyChanged extends Error {}
 
 export default defineEventHandler(async event => {
@@ -47,9 +46,6 @@ export default defineEventHandler(async event => {
         .executeTakeFirst()
       try {
         return await executeFreshAuthorizedAgreementWrite(event, db, agreementId, agreementContext, async (trx, _currentContext, authContext) => {
-          // Lock the Proponent's Agency before its profile. Agency deletion and
-          // lead-agency moves use the same order, so a completed deletion cannot
-          // leave a new Agreement relationship pointing at the removed owner.
           if (selectedAgencyHint?.egcs_ar_leadagency) {
             const selectedAgency = await trx.selectFrom('Agency_Profile')
               .where('id', '=', selectedAgencyHint.egcs_ar_leadagency)

@@ -20,17 +20,6 @@ export type EntityAssignmentRoster = {
   group?: { id: string | null, claimed_by: string | null, name_en: string, name_fr: string } | null
 }
 
-/**
- * Loads presentation state for an exact-entity assignment roster.
- *
- * Authorization remains enforced by the server. Consumers use this state only to present the
- * appropriate working or read-only controls without duplicating assignment policy in the UI.
- * @param entityType Exact entity type whose roster is displayed.
- * @param entityId Exact entity identifier whose roster is displayed.
- * @param options Optional request controls.
- * @param options.enabled Whether the roster request may run.
- * @returns Reactive roster presentation state and refresh controls.
- */
 export const useEntityAssignmentRoster = (
   entityType: MaybeRefOrGetter<AssignableEntityType>,
   entityId: MaybeRefOrGetter<string>,

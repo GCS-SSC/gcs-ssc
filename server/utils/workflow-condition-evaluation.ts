@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Pure evaluation of a pinned publication against captured values. */
 import { isWorkflowResultCondition, workflowConditionKey, workflowConditionsMatch } from '~~/shared/types/schemas/agreement-custom-fields'
 import type { PublishedWorkflowConfiguration } from './workflow-setup-versioning'
 import type { WorkflowRoutingDecisions, WorkflowRoutingSnapshot } from './workflow-routing-contract'

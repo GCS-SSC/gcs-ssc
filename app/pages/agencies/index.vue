@@ -63,11 +63,6 @@ const agencyContext = useActionContext({
   eligible: () => !selectedAgency.value?.id || agencies.value.some(agency => agency.id === selectedAgency.value?.id)
 })
 
-/**
- * Persists the selected agency from the create/update modal.
- *
- * @returns Save promise.
- */
 const saveAgency = async () => {
   const pageOperation = pageContext.capture()
   return saveAgencyProfile({
@@ -84,19 +79,11 @@ const saveAgency = async () => {
   })
 }
 
-/**
- * Initializes the agency state as empty and opens the creation modal.
- */
 const openCreateModal = () => {
   if (!isPageActive() || !canCreateAgency.value) return
   openAgencyCreate()
 }
 
-/**
- * Loads a specific agency's data into the state and opens the update modal.
- *
- * @param {AgencyProfileItem} agency - The agency record to be edited.
- */
 const openUpdateModal = (agency: AgencyProfileItem) => {
   if (!isPageActive() || !canUpdateAgency(agency)) return
   openAgencyUpdate(agency)
@@ -137,7 +124,6 @@ const canUpdateAgency = (agency: AgencyProfileItem) => can('agency', 'update', {
           @edit="openUpdateModal" />
       </div>
 
-      <!-- Agency Modal (Create/Update) -->
       <AgencyModal
         v-if="selectedAgency"
         v-model:open="isModalOpen"

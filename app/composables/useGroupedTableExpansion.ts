@@ -28,12 +28,6 @@ type GroupedTableExpansionOptions<Row> = {
   defaultExpanded?: boolean
 }
 
-/**
- * Creates shared TanStack grouped-table state and helpers for resource table group rows.
- *
- * @param options - Table rows, grouping columns, and optional placeholder handling.
- * @returns Grouping state, grouped row helpers, and expansion update handler.
- */
 export const useGroupedTableExpansion = <Row>(options: GroupedTableExpansionOptions<Row>) => {
   const defaultExpanded = options.defaultExpanded === false ? false : true
   const expandedRows: Ref<ExpandedState> = ref(defaultExpanded ? true : {})
@@ -74,12 +68,6 @@ export const useGroupedTableExpansion = <Row>(options: GroupedTableExpansionOpti
     isGroupedRow(row) && row.groupingColumnId === groupColumnId
   )
 
-  /**
-   * Returns visible leaf rows for aggregate counts and totals.
-   *
-   * @param row - TanStack grouped table row.
-   * @returns Leaf rows, excluding placeholders when configured.
-   */
   const getLeafRows = (row: GroupedTableRow<Row>) => {
     const leafRows = row.leafRows ?? row.subRows ?? []
 
@@ -92,11 +80,6 @@ export const useGroupedTableExpansion = <Row>(options: GroupedTableExpansionOpti
   const getGroupedRowCount = (row: GroupedTableRow<Row>) => getLeafRows(row).length
   const canExpandGroupedRow = (row: GroupedTableRow<Row>) => getGroupedRowCount(row) > 0
 
-  /**
-   * Applies TanStack's expansion update while retaining explicit state for collapsed groups.
-   *
-   * @param value - A replacement expansion state or TanStack updater callback.
-   */
   const updateExpandedRows = (value: Updater<ExpandedState>) => {
     const nextExpandedRows = typeof value === 'function' ? value(expandedRows.value) : value
 

@@ -13,13 +13,6 @@ const REVIEW_SETUP_MEMBER_CONSTRAINT_ERRORS: Record<string, ConstraintErrorMappi
   }
 }
 
-/**
- * Translates expected concurrent review-member conflicts without hiding unexpected database failures.
- *
- * @param event - Active request event.
- * @param error - Database error raised by the write.
- * @returns Never for thrown errors, or the framework's bad-request result in tests.
- */
 export const throwIfReviewSetupMemberConstraintError = async (
   event: H3Event,
   error: unknown

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local request helpers are self-documenting and not public APIs */
 import type { LocalizedToastText } from '~/composables/useLocalizedToast'
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
@@ -266,9 +265,6 @@ const postJson = async (url: string, body?: unknown) => {
   }
 }
 
-/**
- * Submits a manual runtime review-set creation request for the explicit entity target.
- */
 const createReviewSet = async () => {
   if (!selectedReviewSetSetupId.value || !guardCreate()) {
     return
@@ -293,11 +289,6 @@ const createReviewSet = async () => {
   }
 }
 
-/**
- * Cancels an in-progress runtime review set.
- *
- * @param reviewSetId - Runtime review-set identifier.
- */
 const cancelReviewSet = async (reviewSetId: string) => {
   const row = tableRows.value.find(candidate => candidate.reviewSetId === reviewSetId)
   if (!row?.canCancelRole || isTerminalRuntimeState(row.reviewSetRuntimeState)
@@ -325,11 +316,6 @@ const cancelReviewSet = async (reviewSetId: string) => {
   }
 }
 
-/**
- * Clones a denied review into a new draft review within the same runtime set.
- *
- * @param reviewId - Runtime review identifier to clone.
- */
 const cloneDeniedReview = async (reviewId: string) => {
   if (!tableRows.value.some(row => row.id === reviewId && row.canRetry)) return
   const generation = requestGeneration

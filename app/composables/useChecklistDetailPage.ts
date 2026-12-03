@@ -55,8 +55,6 @@ type ChecklistDetailResponse = {
   permissions?: { can_read: boolean; can_update?: boolean; can_copy_previous?: boolean }
 }
 
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-returns -- concise local state helpers are self-documenting */
-/** Coordinates checklist runtime loading, editing, and persistence. */
 export const useChecklistDetailPage = () => {
   const route = useRoute<'checklists-reviewId___en' | 'checklists-reviewId___fr'>()
   const returnRouter = useRouter()

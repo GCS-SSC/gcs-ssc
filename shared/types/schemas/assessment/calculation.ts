@@ -123,7 +123,6 @@ const RecursiveAssessmentCalculationExpressionSchema: z.ZodType<AssessmentCalcul
 ]))
 export const ASSESSMENT_CALCULATION_LIMITS = { calculations: 512, formulaNodes: 1024, formulaDepth: 32, arguments: 64 } as const
 
-// Check the raw tree before recursive parsing so excessive depth cannot exhaust the stack.
 const AssessmentCalculationExpressionSchema = z.unknown().superRefine((value, ctx) => {
   const pending = [{ value, depth: 1 }]
   let nodes = 0

@@ -5,46 +5,21 @@ import type { Component, ComponentPublicInstance } from 'vue'
 import { formFieldInjectionKey } from '@nuxt/ui/composables/useFormField'
 import { fieldLabelKey, fieldRequirementKey, formRequirementKey } from './form-requirement-context'
 
-/**
- * Converts an explicitly supplied Boolean attribute to its Vue Boolean value.
- * @param value Explicit attribute value.
- * @returns Whether the attribute enables its Boolean behavior.
- */
 export const booleanAttribute = (value: unknown): boolean => value === '' || value === true || value === 'true'
 
-/**
- * Decorates a Nuxt UI control while preserving its public props, slots and ref API.
- * Requirements flow through a separate context so lookup wrappers and date controls
- * receive the same contract without relying on Nuxt UI's visual-only label prop.
- * @param component Original Nuxt UI control.
- * @param kind Composite semantics needing adaptation at the interactive target.
- * @param options Additional deliberately exposed text-control capabilities.
- * @param options.bilingualText Register plain bilingual text controls with their owning form.
- * @returns A control preserving the original public type and behavior.
- */
 export const createRequiredControl = <T>(component: T, kind: 'standard' | 'select-menu' | 'segmented' | 'group' | 'range' | 'radio-group' = 'standard', options: { bilingualText?: boolean } = {}): T => defineComponent({
   name: 'RequiredControl',
   inheritAttrs: false,
   props: { required: { type: Boolean, default: undefined }, disabled: { type: Boolean, default: undefined }, readonly: { type: Boolean, default: undefined } },
-  /** Builds the reactive wrapper while preserving the original control API.
-   * @param props Explicit wrapper props.
-   * @param context Vue attrs, slots and public exposure.
-   * @param context.attrs Forwarded original-component attributes.
-   * @param context.slots Original component slots.
-   * @param context.expose Public instance exposure function.
-   * @returns The original component's render function.
-   */
   setup: (props, { attrs, slots, expose }) => {
     const labelId = inject(fieldLabelKey, undefined)
     const form = inject(formRequirementKey, undefined)
     const formField = inject(formFieldInjectionKey, undefined)
     const inherited = inject(fieldRequirementKey, undefined)
-    // Search inputs and option controls inside a composite must not inherit its requirement.
     provide(fieldRequirementKey, computed(() => false))
     const control = shallowRef<ComponentPublicInstance | null>(null)
     const isRequired = computed(() => props.required === undefined ? inherited?.value ?? false : booleanAttribute(props.required))
     const isEnabled = computed(() => !form?.disabled.value && !booleanAttribute(props.disabled) && !booleanAttribute(props.readonly))
-    // A rerender can replace the listener while the same field remains editable.
     const hasTextBinding = computed(() => {
       if (attrs.type !== undefined && attrs.type !== 'text') return false
       const handlers = attrs['onUpdate:modelValue']
@@ -56,17 +31,10 @@ export const createRequiredControl = <T>(component: T, kind: 'standard' | 'selec
       ? useBilingualFieldControl(
           () => typeof attrs.name === 'string' ? attrs.name : formField?.value.name,
           {
-            /** Reads either supported Vue template spelling of the live model value.
-             * @returns The current text, or an empty source for non-string values.
-             */
             getText: () => {
-              // Undeclared Vue attrs retain the template's camel/kebab spelling.
               const modelValue = attrs.modelValue ?? attrs['model-value']
               return typeof modelValue === 'string' ? modelValue : ''
             },
-            /** Checks model handlers and native disabled/read-only state without tracking the component ref.
-             * @returns Whether the actual text control accepts a draft update.
-             */
             isEditable: () => isEnabled.value && hasTextBinding.value
               && (!bilingualElement || (!bilingualElement.matches(':disabled') && !bilingualElement.hasAttribute('readonly'))),
             setText: value => {
@@ -76,17 +44,10 @@ export const createRequiredControl = <T>(component: T, kind: 'standard' | 'selec
           }
         )
       : undefined
-    /** Resolves an exposed element or Reka component instance.
-     * @param reference The original control's public DOM reference.
-     * @returns Its HTMLElement when mounted.
-     */
     const elementOf = (reference: unknown): HTMLElement | undefined => {
       const value = unref(reference) as { $el?: HTMLElement } | HTMLElement | undefined
       return value instanceof HTMLElement ? value : value?.$el instanceof HTMLElement ? value.$el : undefined
     }
-    /** Merges external group instructions with Nuxt UI's own field descriptions.
-     * @returns Current associated description IDs.
-     */
     const descriptionIds = () => {
       const explicit = typeof attrs['aria-describedby'] === 'string' ? attrs['aria-describedby'].split(/\s+/) : []
       const context = formField?.value
@@ -96,13 +57,7 @@ export const createRequiredControl = <T>(component: T, kind: 'standard' | 'selec
         : []
       return [...new Set([...explicit, ...generated])].filter(Boolean).join(' ')
     }
-    /** Keeps caller validation and field validation visible to assistive technology.
-     * @returns Whether either owning validation contract marks this control invalid.
-     */
     const isInvalid = () => booleanAttribute(attrs['aria-invalid']) || Boolean(formField?.value.error)
-    /** Applies accessibility where the original component's props cannot reach it.
-     * @returns Resolves after Vue has applied the original control's DOM updates.
-     */
     const updateAccessibility = async () => {
       await nextTick()
       const exposed = control.value as { inputsRef?: unknown[], inputRef?: unknown, textareaRef?: unknown, triggerRef?: unknown, $el?: unknown } | null
@@ -134,8 +89,6 @@ export const createRequiredControl = <T>(component: T, kind: 'standard' | 'selec
           : root?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, [role="combobox"], [role="radiogroup"], [role="checkbox"], [role="switch"]'))
         if (target) targets.push(target)
       }
-      // Nuxt UI spreads its own ariaAttrs after $attrs, which otherwise drops a
-      // bilingual/group instruction when a field error or help is present.
       bilingualElement = options.bilingualText ? targets[0] : undefined
       const descriptions = descriptionIds()
       for (const target of targets) {
@@ -144,7 +97,6 @@ export const createRequiredControl = <T>(component: T, kind: 'standard' | 'selec
         if (attrs['aria-invalid'] !== undefined || formField?.value) target.setAttribute('aria-invalid', String(isInvalid()))
       }
       const root = elementOf(exposed.$el) ?? targets[0]?.parentElement
-      // Reka caches radio label text; reference the live title instead.
       if (kind === 'radio-group' && root) {
         const labels = [...root.querySelectorAll<HTMLElement>('[data-slot="label"][for]')]
         for (const radio of root.querySelectorAll<HTMLElement>('[role="radio"][id]')) {

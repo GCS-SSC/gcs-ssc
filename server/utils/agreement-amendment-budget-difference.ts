@@ -11,14 +11,6 @@ export interface AgreementAmendmentBudgetDifference {
   currency: string
 }
 
-/**
- * Calculates each amendment snapshot total against the approved version it cloned.
- *
- * @param db - Agreement database connection or transaction.
- * @param agreementId - Parent agreement identifier.
- * @param amendmentIds - Amendment identifiers whose budget snapshots should be compared.
- * @returns Budget differences keyed by amendment identifier.
- */
 export const getAgreementAmendmentBudgetDifferences = async (
   db: Kysely<Database> | Transaction<Database>,
   agreementId: string,

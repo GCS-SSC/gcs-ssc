@@ -1,7 +1,6 @@
 import { classifyExtensionAuditInputs } from './audit-request'
 import { withAuditExecution } from './audit-context'
 import { lockSystemExtension } from './system-extension-enablement'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Temporary coverage while extension dispatch helpers receive complete documentation. */
 import { getRouterParam, type H3Event } from 'h3'
 import { getMethod, getQuery, isError } from 'h3'
 import {
@@ -94,7 +93,6 @@ const resolveExtensionRouteIdentifiers = (event: H3Event) => {
   }
 }
 
-/** Rejects extension routes when the targeted stream has not enabled the extension. */
 const assertExtensionStreamEnabled = async (
   event: H3Event,
   extensionKey: string,
@@ -145,7 +143,6 @@ const assertExtensionAgencyEnabled = async (
   }
 }
 
-/** Enforces a handler's declared stream, agency, entity, or ability RBAC contract. */
 const prepareExtensionRbacContext = async (
   event: H3Event,
   authContext: AuthContext,
@@ -288,7 +285,6 @@ const prepareExtensionRbacContext = async (
   }
 }
 
-/** Builds the ordered authorization phases for an extension-owned write transaction. */
 const createExtensionWriteAuthorization = (
   event: H3Event,
   extensionKey: string,
@@ -582,7 +578,6 @@ const createExtensionWriteAuthorization = (
   return writeAuthorization
 }
 
-/** Builds host-owned agreement visibility operations for extension routes. */
 const createExtensionAgreementAccess = (authContext: AuthContext): GcsExtensionAgreementAccess => ({
   listVisibleOptions: async (rawDb, input) => await listVisibleAgreementOptions(
     authContext,
@@ -638,7 +633,6 @@ const invokeExtensionHandler = async (
   }
 }
 
-/** Resolves, authorizes, and invokes an extension server route with isolated route parameters. */
 const runExtensionServerRoute = async (
   event: H3Event,
   authContext: AuthContext
@@ -711,7 +705,6 @@ const runExtensionServerRoute = async (
   return await invokeExtensionHandler(event, authContext, extensionKey, route, handler)
 }
 
-/** Localizes host dispatch failures without changing extension-owned errors or authorization. */
 export const dispatchExtensionServerRoute = async (event: H3Event, authContext: AuthContext) => {
   try {
     return await runExtensionServerRoute(event, authContext)

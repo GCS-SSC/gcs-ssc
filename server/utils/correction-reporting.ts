@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Scoped reporting shares the Correction collection contract. */
 import { sql, type Kysely } from 'kysely'
 import { z } from 'zod'
 import type { Database } from '~~/shared/types/database'

@@ -2,7 +2,6 @@ import type { AssignableEntityType } from './database'
 
 export type SearchRecordType = 'agreement' | 'proponent' | 'opportunity' | 'intake' | 'program' | 'stream' | 'agency'
 
-/** Minimal palette projection. Destinations are application-relative and unlocalized. */
 export interface SearchResult {
   id: string
   type: SearchRecordType | AssignableEntityType

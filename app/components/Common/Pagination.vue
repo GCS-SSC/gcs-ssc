@@ -9,7 +9,6 @@ const { page = 1, itemsPerPage = 10, total, cursor } = defineProps<{
 }>()
 const { t } = useI18n()
 const emit = defineEmits<{ 'update:page': [page: number] }>()
-// Cursor navigation exposes visited pages and the next page without claiming a total count.
 const navigationTotal = computed(() => cursor
   ? Math.max(cursor.availablePages, page + (cursor.hasNextPage ? 1 : 0)) * itemsPerPage
   : total ?? 0)

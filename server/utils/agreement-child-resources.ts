@@ -25,14 +25,6 @@ type AgreementLookup = {
 
 type AgreementLookupResult = AgreementLookup | Awaited<ReturnType<typeof notFound>>
 
-/**
- * Resolves an active agreement profile by id.
- *
- * @param event - The active H3 event.
- * @param agreementId - Funding case agreement id.
- * @param db - Database instance.
- * @returns The active agreement row.
- */
 export const assertAgreementExists = async (
   event: H3Event,
   agreementId: string,
@@ -52,15 +44,6 @@ export const assertAgreementExists = async (
   return agreement
 }
 
-/**
- * Resolves a child record scoped to an agreement and throws a localized not-found error when missing.
- *
- * @param event - The active H3 event.
- * @param query - Child lookup query promise.
- * @param code - Stable API error code.
- * @param key - Localized translation key.
- * @returns The resolved child row.
- */
 export const assertAgreementChildExists = async <T>(
   event: H3Event,
   query: Promise<T | undefined>,

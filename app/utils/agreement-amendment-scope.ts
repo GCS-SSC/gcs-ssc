@@ -1,11 +1,3 @@
-/**
- * Determines whether every amendment type that requires a subtype has a matching selected subtype.
- *
- * @param requiredTypeIds - Selected amendment type IDs that require subtypes.
- * @param selectedSubtypeIds - Currently selected amendment subtype IDs.
- * @param subtypeIdsByType - Active subtype IDs associated with each required type.
- * @returns Whether every required type is represented by at least one selected subtype.
- */
 export const hasRequiredAmendmentSubtypeSelections = (
   requiredTypeIds: readonly string[],
   selectedSubtypeIds: readonly string[],
@@ -22,14 +14,6 @@ export interface AmendmentScopeType {
   egcs_tp_amended: string
 }
 
-/**
- * Resolve selected type metadata beyond the first lookup page before warning about data loss.
- *
- * @param selectedIds - Proposed selected type identities.
- * @param knownTypes - Already loaded catalog entries and saved type metadata.
- * @param fetchPage - Loads one complete page of scoped type metadata.
- * @returns Resolved selected types; unknown identities remain subject to server validation.
- */
 export const resolveSelectedAmendmentScopeTypes = async (
   selectedIds: readonly string[],
   knownTypes: readonly AmendmentScopeType[],

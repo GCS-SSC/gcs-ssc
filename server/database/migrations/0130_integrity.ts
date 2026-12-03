@@ -20,7 +20,6 @@ type Subject = {
 
 const subjects: Subject[] = [rbac, agency, common, transfer_payment, applicant_recipient, funding_opportunity, funding_case_agreement, funding_case_intake, extensions, storage]
 
-/** Installs subject-owned relationships after every referenced table exists. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   for (const subject of subjects) {
     if (subject.installFunctions) await subject.installFunctions(db)

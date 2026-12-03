@@ -51,10 +51,6 @@ const financialNumberValue = computed(() => financialNumberPolicy?.value !== und
   ? financialNumberPolicy.value
   : model.value.egcs_fc_financialsystemnumber)
 
-/**
- * Preserves an explicit clear for PATCH and leaves provider-owned values to the host.
- * @param value - Financial number input text.
- */
 const setFinancialNumber = (value: string | null | undefined) => {
   if (!financialNumberReadOnly.value) {
     model.value = { ...model.value, egcs_fc_financialsystemnumber: value?.trim() ? value : null }
@@ -63,22 +59,12 @@ const setFinancialNumber = (value: string | null | undefined) => {
 
 const selectedProgramId: Ref<string | undefined> = ref(undefined)
 
-/**
- * Clears the dependent stream after an explicit program selection.
- *
- * @param programId - Selected program id.
- */
 const selectProgram = (programId: string | undefined) => {
   if (permissionAction === 'update' || selectedProgramId.value === programId) return
   selectedProgramId.value = programId
   model.value = { ...model.value, egcs_fc_transferpaymentstream: undefined }
 }
 
-/**
- * Restores the parent program from the saved stream lookup.
- *
- * @param items - Resolved selected stream records.
- */
 const resolveStreamProgram = (items: AdminCommonLookupResponseItem[]) => {
   const stream = items.find(item => String(item.id) === selectedStreamId.value)
   if (stream?.program_id && !selectedProgramId.value) {
@@ -98,12 +84,6 @@ type RiskManagementResponse = {
   workflow_managed: boolean
 }
 
-/**
- * Checks that the lookup authoritatively declares the Stream's risk-management mode.
- *
- * @param value - Parsed lookup response.
- * @returns Whether the response contains the required boolean decision.
- */
 const isRiskManagementResponse = (value: unknown): value is RiskManagementResponse => {
   return typeof value === 'object'
     && value !== null
@@ -120,13 +100,6 @@ const selectedStreamId = computed(() => {
   return String(model.value.egcs_fc_transferpaymentstream)
 })
 
-/**
- * Stores extension-owned agreement payloads inside the form body submitted by the main save action.
- *
- * @param extensionKey - Extension key that owns the payload.
- * @param payloadKey - Payload field name within the extension namespace.
- * @param value - Extension-owned payload value.
- */
 const setAgreementExtensionPayload = (extensionKey: string, payloadKey: string, value: unknown) => {
   const currentExtensions = model.value.extensions && typeof model.value.extensions === 'object'
     ? model.value.extensions
@@ -219,11 +192,6 @@ const subtypeRequest = useResourceRequest({
   identity: lookupIdentity,
   enabled: () => Boolean(selectedStreamId.value),
   failureData: 'clear',
-  /**
-   * Loads the selected Stream's subtype catalog.
-   * @param signal - Cancellation owned by the current lookup.
-   * @returns The authorized subtype records.
-   */
   load: async (signal): Promise<{ items: FundingCaseAgreementSubtypeLookupItem[] }> => {
     const response = await fetch(subtypeCatalogUrl.value, { signal })
     if (!response.ok) throw new Error('Agreement subtype lookup failed')
@@ -243,11 +211,6 @@ useCatalogCacheRefresh(subtypeCatalogUrl, change => {
 const riskRequest = useResourceRequest({
   identity: lookupIdentity,
   enabled: () => Boolean(selectedStreamId.value),
-  /**
-   * Loads the selected Stream's authoritative risk-management mode.
-   * @param signal - Cancellation owned by the current lookup.
-   * @returns The validated risk-management decision.
-   */
   load: async signal => {
     const requestUrl = getClientRequestUrl('/api/agreements/lookups/risk-ratings')
     requestUrl.searchParams.set('page', '1')
@@ -292,10 +255,6 @@ const selectedSubtype = computed(() => {
   return subtypeItems.value.find(item => String(item.id) === String(subtypeId)) ?? null
 })
 
-/**
- * Replaces the draft for an intentional subtype change, including another subtype of the same type.
- * @param subtypeId - The user-selected subtype identity.
- */
 const selectSubtype = (subtypeId: string | undefined) => {
   if (model.value.egcs_fc_agreementsubtype === subtypeId) return
   model.value = { ...model.value, egcs_fc_agreementsubtype: subtypeId }

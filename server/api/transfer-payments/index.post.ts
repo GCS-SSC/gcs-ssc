@@ -8,12 +8,6 @@ import {
   requireFreshAuthContext
 } from '~~/server/utils/authorize'
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const validated = await readValidatedBodyI18n(event, TransferPaymentProfileSchema)

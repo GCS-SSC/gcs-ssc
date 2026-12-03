@@ -71,10 +71,6 @@ const profileActionContext = useActionContext({
   eligible: () => Boolean(profile.value)
 })
 
-/**
- * Prepares the transfer payment profile data for editing and opens the update modal.
- * Formats start and end dates into a format compatible with date input fields.
- */
 const openUpdateProfile = () => {
   if (!profile.value || !canUpdateProfile.value || profileModal.isDisposed()) return
   selectedProfile.value = {
@@ -85,10 +81,6 @@ const openUpdateProfile = () => {
   isUpdateModalOpen.value = true
 }
 
-/**
- * Persists changes to the transfer payment profile via an API PATCH request.
- * Closes the modal, refreshes the profile data, and provides success feedback.
- */
 const updateProfile = async () => {
   const operation = profileActionContext.capture()
   const session = profileModal.captureSession()

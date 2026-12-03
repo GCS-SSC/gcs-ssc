@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { provideBilingualFieldScope } from '~/utils/bilingual-field-context'
-/* eslint-disable jsdoc/require-jsdoc -- local date handlers are self-documenting and not public APIs */
 import type { AdminCommonLookupResponseItem } from '~~/shared/types/admin-common-ui'
 import type { AgencyOptionItem } from '~~/shared/types/admin'
 import type { TransferPaymentProfile } from '~~/shared/types/schemas'

@@ -1,10 +1,6 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-/**
- * Installs the Credit Memo portion of the Agreement subject's clean baseline.
- * @param db Database being initialized.
- */
 export const installCreditMemoFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
     CREATE FUNCTION ar_validate_pool_credit_memo(previous jsonb, current_row jsonb, operation text)

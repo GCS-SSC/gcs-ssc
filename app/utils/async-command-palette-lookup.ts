@@ -11,15 +11,6 @@ interface BuildAsyncLookupItemsOptions {
   onSelect: (item: LookupItem) => Promise<void> | void
 }
 
-/**
- * Resolves a trimmed preferred-language value with alternate-language fallback.
- *
- * @param item Lookup record.
- * @param locale Active locale.
- * @param enKey English field key.
- * @param frKey French field key.
- * @returns Localized lookup text.
- */
 const getLocalizedLookupValue = (
   item: LookupItem,
   locale: string,
@@ -32,13 +23,6 @@ const getLocalizedLookupValue = (
   return preferred || String(item[alternateKey] ?? '').trim()
 }
 
-/**
- * Maps API lookup rows into Nuxt UI command palette items.
- *
- * @param items - Lookup rows returned by the API.
- * @param options - Mapping keys, locale, icon, and selection callback.
- * @returns Command palette item records.
- */
 export const buildAsyncCommandPaletteLookupItems = (
   items: LookupItem[],
   options: BuildAsyncLookupItemsOptions

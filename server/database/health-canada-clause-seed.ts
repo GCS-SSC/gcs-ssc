@@ -27,10 +27,6 @@ const clauses = [
   }
 ]
 
-/**
- * Publishes bilingual demo clauses for Health Canada and makes them available on its oral health Stream.
- * @param db The final demo seed transaction.
- */
 export const seedHealthCanadaClauses = async (db: Transaction<Database>): Promise<void> => {
   const actor = await db.selectFrom('Common_User').select('id')
     .where('egcs_cn_email', '=', 'root@example.com').where('_deleted', '=', false).executeTakeFirstOrThrow()

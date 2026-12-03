@@ -23,24 +23,14 @@ export interface AgreementFinancialBudgetViolationDetails {
   budget: Money
 }
 
-/** Domain failure mapped to a localized response by the owning write handler. */
 export class AgreementFinancialBudgetViolation extends Error {
-  /**
-   * Retains exact program-funding details for the owning response adapter.
-   * @param details - Exceeded annual pool.
-   */
   constructor(public readonly details: AgreementFinancialBudgetViolationDetails) {
     super('Agreement annual funding budget exceeded.')
     this.name = 'AgreementFinancialBudgetViolation'
   }
 }
 
-/** Keeps a forecast mismatch distinct from a Claim or reconciliation capacity failure. */
 export class AgreementForecastRevisionRequired extends AgreementFinancialBudgetViolation {
-  /**
-   * Preserves the affected year and exact current program amounts.
-   * @param details - Active Forecast exceeding its current annual program budget.
-   */
   constructor(details: AgreementFinancialBudgetViolationDetails) {
     super(details)
     this.name = 'AgreementForecastRevisionRequired'
@@ -54,11 +44,6 @@ interface FundingAmountRow {
 }
 
 const negativeStates = ['unsuccessful', 'denied', 'cancelled', 'failed']
-/**
- * Ignores target approval evidence superseded by a newer workflow attempt.
- * @param state - Latest Completion, workflow and target approval evidence.
- * @returns Whether the current outcome releases annual capacity.
- */
 const hasNegativeBudgetOutcome = (state: BusinessRecordStateFields | undefined): boolean => {
   if (!state) return false
   const approvalIsCurrent = !state.workflowRuntimeId || !state.approvalRuntimeId
@@ -68,13 +53,6 @@ const hasNegativeBudgetOutcome = (state: BusinessRecordStateFields | undefined):
     || Boolean(approvalIsCurrent && state.approvalRuntimeState && negativeStates.includes(state.approvalRuntimeState))
 }
 
-/**
- * Includes standard workflow evidence when a Claim failed before Completion.
- * @param db - Current snapshot or transaction.
- * @param entityType - Exact financial entity type.
- * @param ids - Records whose annual capacity participation is being resolved.
- * @returns Latest financial-record outcomes.
- */
 const getBudgetRecordStates = async (db: Db, entityType: Workflow_Target_Entity_Type, ids: string[]) => {
   const states = await getBusinessRecordStateProjections(db, entityType, ids)
   if (ids.length === 0) return states
@@ -95,15 +73,6 @@ const getBudgetRecordStates = async (db: Db, entityType: Workflow_Target_Entity_
   return states
 }
 
-/**
- * Checks the saved proposal against the live current annual budget in the same transaction.
- * Agreement writes must already hold the established Agreement lock before calling this helper.
- * @param db - Current request snapshot or locked write transaction.
- * @param agreementId - Owning Agreement.
- * @param target - Proposal; forecasts include their full live monthly breakdown.
- * @param usageBasis - Budget reductions also credit posted Claim AR collections.
- * @returns Exceeded annual program funding, otherwise null.
- */
 export const getAgreementFinancialBudgetViolation = async (
   db: Db,
   agreementId: string,
@@ -241,13 +210,6 @@ export const getAgreementFinancialBudgetViolation = async (
   return null
 }
 
-/**
- * Rejects a saved proposal that exceeds current annual program funding.
- * @param db - Locked Agreement write transaction.
- * @param agreementId - Owning Agreement.
- * @param target - Proposal being saved or completed.
- * @param usageBasis - Budget changes include actual collections independently of reduction plans.
- */
 export const assertAgreementFinancialBudgetControls = async (
   db: Db, agreementId: string, target: AgreementFinancialBudgetTarget,
   usageBasis: 'submission' | 'budget-reduction' = 'submission'
@@ -256,12 +218,6 @@ export const assertAgreementFinancialBudgetControls = async (
   if (violation) throw new AgreementFinancialBudgetViolation(violation)
 }
 
-/**
- * Resolves a Payment's hold from the active Forecast in its stable fiscal year.
- * @param db - Authorized snapshot or transaction holding the Agreement write lock.
- * @param paymentId - Payment whose approval or processing is being checked.
- * @returns Active Forecast discrepancy, or null when this year has no mismatch.
- */
 export const getAgreementPaymentForecastViolation = async (
   db: Db, paymentId: string
 ): Promise<AgreementFinancialBudgetViolationDetails | null> => {
@@ -288,21 +244,11 @@ export const getAgreementPaymentForecastViolation = async (
   return null
 }
 
-/**
- * Rechecks the Forecast hold before Payment approval or processing effects commit.
- * @param db - Transaction holding the established Agreement lock.
- * @param paymentId - Payment being submitted, approved or processed.
- */
 export const assertAgreementPaymentForecastCurrent = async (db: Db, paymentId: string): Promise<void> => {
   const violation = await getAgreementPaymentForecastViolation(db, paymentId)
   if (violation) throw new AgreementForecastRevisionRequired(violation)
 }
 
-/**
- * Prevents current-budget edits from reducing annual program funding below counted Claims or reconciliations.
- * @param db - Transaction already holding the Agreement write lock.
- * @param agreementId - Agreement whose current budget has just changed.
- */
 export const assertAgreementCurrentBudgetUsage = async (db: Db, agreementId: string): Promise<void> => {
   const [claims, reconciliations] = await Promise.all([
     db.selectFrom('Funding_Case_Agreement_Claim')

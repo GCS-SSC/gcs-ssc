@@ -58,7 +58,6 @@ const tabs = computed(() => [
 ])
 const { selectedTab } = useUrlTabState({ tabs, defaultTab: 'general' })
 const selectedExtensionTab = computed(() => getExtensionTabItem(selectedTab.value))
-// Retain the accepted owner scope when an admitted DELETE removes its own resource.
 const acceptedOwner = shallowRef<{ agencyId: string; programId: string } | null>(null)
 watch(profile, row => {
   if (row && String(row.id) === id) acceptedOwner.value = { agencyId: String(row.agency_id), programId: String(row.program_id) }
@@ -78,9 +77,6 @@ const actionIdentity = [() => String(route.params.id), () => acceptedOwner.value
 const updateContext = useActionContext({ identity: actionIdentity, authority: canEdit, eligible: isWritable })
 const captureCommitted = useCommittedSettlement({
   context: updateContext,
-  /** Reads canonical Opportunity evidence after an acknowledged write.
-   * @returns Explicit read availability from the actual request state.
-   */
   settle: async () => {
     await refresh()
     return error.value || status.value !== 'success' || String(profile.value?.id) !== id
@@ -91,9 +87,6 @@ const captureCommitted = useCommittedSettlement({
 const attachmentMutationPending = ref(false)
 const attachmentMutationLane = {
   pending: attachmentMutationPending,
-  /** Reserves the complete attachment list until transport and readback finish.
-   * @returns A release callback owned by this persistent page, or null without admission.
-   */
   acquire: (): (() => void) | null => {
     if (attachmentMutationPending.value || error.value || status.value !== 'success'
       || String(profile.value?.id) !== id || !updateContext.capture()?.canDispatch()) return null
@@ -126,9 +119,6 @@ if (isPageActive()) {
   }, { flush: 'sync' })
 }
 const form = ref<OpportunityForm>({ egcs_fo_transferpaymentstreams: [], egcs_fo_applicationschema: null })
-/**
- *
- */
 const edit = () => {
   if (!isPageActive() || !canEdit.value || !profile.value || pending.value || isDeleting.value) return
   if (!isWritable.value) {
@@ -149,9 +139,6 @@ const edit = () => {
   }
   modalOpen.value = true
 }
-/**
- *
- */
 const submit = async () => {
   if (!isPageActive() || pending.value || isDeleting.value || !profile.value || !canEdit.value || !modalOpen.value) return
   if (!isWritable.value) {
@@ -193,9 +180,6 @@ const submit = async () => {
     pending.value = false
   }
 }
-/**
- *
- */
 const remove = async () => {
   if (!isPageActive() || !canDelete.value || pending.value || isDeleting.value) return
   if (!isWritable.value) {

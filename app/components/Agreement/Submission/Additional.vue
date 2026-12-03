@@ -67,27 +67,12 @@ const previousAnswers = computed(() => {
   }))
 })
 
-/**
- * Reads the displayed title from a pinned field's section.
- * @param field - First field of the section.
- * @returns The localized section title, if configured.
- */
 const sectionTitle = (field?: AssignedAgencyCustomFieldDefinition) =>
   locale.value === 'fr' ? field?.section?.egcs_tp_name_fr : field?.section?.egcs_tp_name_en
 
-/**
- * Narrows a field answer for the structured row editor.
- * @param value - Saved or draft field answer.
- * @returns Rows, or an empty editor for an unanswered field.
- */
 const structuredAnswer = (value: AgreementCustomFieldPatch[string] | undefined) =>
   value && typeof value === 'object' && 'rows' in value ? value : null
 
-/**
- * Keeps a saved inactive choice available while it is selected in the draft.
- * @param field - Captured field definition.
- * @returns Choices for the current edit.
- */
 const editableOptions = (field: AssignedAgencyCustomFieldDefinition) => {
   if (field.egcs_ay_kind !== 'relational') return field.options
   const selectedIds = customFieldOptionIds(additionalInformationDraft.value?.egcs_fc_customfields[field.id])

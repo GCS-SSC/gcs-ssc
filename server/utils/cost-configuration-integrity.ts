@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Narrow guards are covered by focused unit and PostgreSQL tests. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -17,8 +16,6 @@ export const assertAgencyCostCategoryNotInUse = async (
     .select('id').where('egcs_ay_organizationcostcategory', '=', costCategoryId)
     .where('_deleted', '=', false).forUpdate().executeTakeFirst()
   if (reference) return await routeBadRequest(event, 'AGENCY_COST_CATEGORY_IN_USE', 'apiErrors.agency.cost_category_in_use')
-  // Availability retirement preserves the relation; only soft-deleted lines
-  // release it. The caller already holds the owning Agency/category locks.
   const calculationSource = await trx.selectFrom('Agency_Cost_Category_Line_Item')
     .select('id').where('egcs_ay_sourcecategory', '=', costCategoryId)
     .where('_deleted', '=', false).forUpdate().executeTakeFirst()
@@ -71,15 +68,6 @@ export const assertTransferPaymentCostCategoryLineItemNotInUse = async (
   if (reference) return await routeBadRequest(event, 'TRANSFER_PAYMENT_COST_CATEGORY_LINE_ITEM_IN_USE', 'apiErrors.transfer_payment.cost_category_line_item_in_use')
 }
 
-/** Resolves a budget definition while preserving a saved row's unchanged reference.
- * Call inside the existing Agency/Stream-locked Agreement write transaction.
- * @param db - Locked write transaction.
- * @param streamId - Agreement stream.
- * @param costCategoryId - Requested stream definition.
- * @param options - Existing row reference for retention.
- * @param options.retainedCostCategoryId - Stored reference, never supplied by the client.
- * @returns The permitted definition, or undefined when unavailable.
- */
 export const fetchAgreementBudgetCostCategory = async (
   db: Kysely<Database>,
   streamId: string,

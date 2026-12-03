@@ -111,12 +111,6 @@ export default defineEventHandler(async event => {
   const providers = new Map(registered.filter(item => item.fileStorageProvider).map(item => [item.key, item]))
   const uploadProvider = await resolveAgencyStorageProvider(db, resolved.agencyId)
   const recordedProviderResolutions = new Map<string, ReturnType<typeof resolveAgencyStorageProvider>>()
-  /**
-   * Reuses one provider/config resolution for every attachment recorded under the same provider.
-   *
-   * @param providerId - Permanent extension key recorded on the attachment.
-   * @returns The shared asynchronous provider resolution.
-   */
   const resolveRecordedProvider = (providerId: string): ReturnType<typeof resolveAgencyStorageProvider> => {
     const existingResolution = recordedProviderResolutions.get(providerId)
     if (existingResolution) return existingResolution

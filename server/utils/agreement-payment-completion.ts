@@ -2,7 +2,6 @@ import { zeroMoney, compareMoney } from '~~/shared/utils/money'
 import { assertAgreementPaymentCommitmentCurrent, getAgreementPaymentCommitmentViolation } from './agreement-payment-commitment-controls'
 import { assertPaymentRecoveryAllowed, withPaymentRecoveryErrors } from './payment-recovery-controls'
 import { rebuildAccountReceivablePaymentOffset } from './account-receivable-recovery'
-/* eslint-disable jsdoc/require-jsdoc -- Temporary coverage while payment completion helpers receive complete documentation. */
 import type { H3Event } from 'h3'
 import {
   badRequest,

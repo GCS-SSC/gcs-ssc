@@ -48,12 +48,6 @@ watch([
 const pending = useCrudModalPending(() => captureSession())
 const isSaving = pending.isPending
 
-/**
- * Handles the submission of the monitor type form.
- * Closes the modal and emits a 'saved' event upon successful completion.
- *
- * @param {FormSubmitEvent<z.infer<typeof schema>>} event - The form submission event containing validated data.
- */
 const onSubmit = async (event: FormSubmitEvent<z.infer<typeof schema>>) => {
   const body = event.data
   const operation = actionContext.capture()

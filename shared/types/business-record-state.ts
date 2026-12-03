@@ -2,7 +2,6 @@ import type { CompletionDisposition, RuntimeState } from '../constants/system-li
 
 export type BusinessLifecycleTerminus = 'not_completed' | 'orchestration_in_progress' | 'positive' | 'negative'
 
-/** Immutable completion and target-level approval evidence projected beside a business status. */
 export interface BusinessRecordStateFields {
   isCompleted: boolean
   completionDisposition: CompletionDisposition | null

@@ -5,7 +5,6 @@ import { useFormSession } from '~/composables/useFormSession'
 import type { ActionContext } from '~/composables/useActionContext'
 import type { CaptureCommittedSettlement } from '~/composables/useCommittedSettlement'
 import { useCrudModalPending } from '~/composables/useCrudModal'
-/* eslint-disable jsdoc/require-jsdoc -- request closure is local to the coordinated submit */
 import type { FormSubmitEvent } from '#ui/types'
 import { z } from 'zod'
 import { TransferPaymentStreamReviewSetupSchemaCreateSchema } from '~~/shared/types/schemas'
@@ -36,11 +35,6 @@ const pending = useCrudModalPending(modalSession.captureSession)
 const isSubmitting = pending.isPending
 const validate = createValidator(TransferPaymentStreamReviewSetupSchemaCreateSchema)
 
-/**
- * Creates and associates a draft review schema before opening its editor.
- *
- * @param event - Validated setup metadata selected by the administrator.
- */
 const onSubmit = async (event: FormSubmitEvent<z.infer<typeof TransferPaymentStreamReviewSetupSchemaCreateSchema>>) => {
   const session = modalSession.captureSession()
   const committed = captureCommitted?.()

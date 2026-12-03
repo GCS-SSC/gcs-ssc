@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 

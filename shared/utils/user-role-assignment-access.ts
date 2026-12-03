@@ -1,8 +1,6 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- exported helper types fully describe the compact predicate */
 import type { RoleOptionItem, UserRoleAssignmentAccess } from '../types/admin'
 import { getRoleScopeType } from './role-scope'
 
-/** Checks whether assignment access covers a structurally valid role scope. */
 export const canAssignUserRole = (
   role: RoleOptionItem,
   access: UserRoleAssignmentAccess

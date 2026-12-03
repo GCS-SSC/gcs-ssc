@@ -10,7 +10,6 @@ import { databaseMoneyText, parseDatabaseMoney } from '~~/server/utils/database-
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { readEffectiveAccountReceivableClaimRecoveries, getAgreementPaidAccountingProjection } from '~~/server/utils/agreement-accounting-projection'
 
-/** Agreement-wide financial view, using a single authorized read snapshot. */
 export default defineEventHandler(async event => {
   const agreementId = getRouterParam(event, 'id')
   if (!agreementId) return await badRequest(event, 'MISSING_ID', 'apiErrors.request.missing_id')

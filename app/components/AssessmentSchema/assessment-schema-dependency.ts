@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns */
 import { nanoid } from 'nanoid'
 
 type DependencyValueType = 'boolean' | 'number' | 'string'
@@ -57,7 +56,6 @@ type DependencySummaryLabels = {
 
 type FormatDependencyTarget = (value: DependencyTarget) => string
 
-/** Creates an empty dependency clause draft for UI editing. */
 export const createDependencyClauseUi = (): DependencyClauseUi => ({
   id: nanoid(),
   onType: 'helpers',
@@ -71,14 +69,12 @@ export const createDependencyClauseUi = (): DependencyClauseUi => ({
   stringValue: ''
 })
 
-/** Creates a dependency rule draft with one default clause. */
 export const createDependencyRuleUi = (): DependencyRuleUi => ({
   id: nanoid(),
   mode: 'single',
   clauses: [createDependencyClauseUi()]
 })
 
-/** Infers the editor value type from a serialized dependency value. */
 const getDependencyValueType = (value: unknown): DependencyValueType => {
   if (typeof value === 'boolean') {
     return 'boolean'
@@ -103,7 +99,6 @@ const isDependencyBaseModel = (value: unknown): value is DependencyBaseModel => 
     && typeof on.question === 'string'
 }
 
-/** Maps a serialized dependency clause into its UI editing shape. */
 const getDependencyClauseFromModel = (value: DependencyBaseModel): DependencyClauseUi => ({
   id: nanoid(),
   onType: value.on.type,
@@ -117,7 +112,6 @@ const getDependencyClauseFromModel = (value: DependencyBaseModel): DependencyCla
   stringValue: typeof value.value === 'string' ? value.value : ''
 })
 
-/** Normalizes a serialized dependency model into rule-based UI state. */
 export const getDependencyRulesFromModel = (value: unknown): DependencyRuleUi[] => {
   if (!Array.isArray(value)) {
     return []
@@ -152,7 +146,6 @@ export const getDependencyRulesFromModel = (value: unknown): DependencyRuleUi[] 
   })
 }
 
-/** Serializes a UI clause back into the persisted dependency model shape. */
 const getDependencyBaseModel = (clause: DependencyClauseUi): DependencyBaseModel => {
   const on: DependencyOnModel = clause.onType === 'helpers'
     ? {
@@ -175,7 +168,6 @@ const getDependencyBaseModel = (clause: DependencyClauseUi): DependencyBaseModel
   return { on, value }
 }
 
-/** Serializes dependency rules from UI state back into the stored model. */
 export const getDependencyModelFromRules = (rules: DependencyRuleUi[]) => {
   const normalized = rules
     .filter(rule => rule.clauses.length > 0)
@@ -188,7 +180,6 @@ export const getDependencyModelFromRules = (rules: DependencyRuleUi[]) => {
   return normalized.length > 0 ? normalized : undefined
 }
 
-/** Builds a serialized answer-path key from an answers dependency clause. */
 export const createAnswersDependencyValue = (clause: Pick<DependencyClauseUi, 'section' | 'subsection' | 'question'>) => {
   if (!clause.section || !clause.subsection || !clause.question) {
     return ''
@@ -197,7 +188,6 @@ export const createAnswersDependencyValue = (clause: Pick<DependencyClauseUi, 's
   return JSON.stringify([clause.section, clause.subsection, clause.question])
 }
 
-/** Applies a serialized answer-path key back onto an answers dependency clause. */
 export const applyAnswersDependencyValue = (
   clause: Pick<DependencyClauseUi, 'section' | 'subsection' | 'question'>,
   selectedValue: string
@@ -242,7 +232,6 @@ export const createDependencyTargetAnswerPathValue = (target: DependencyTarget):
   return JSON.stringify([section, subsection, question])
 }
 
-/** Parses a tree-selection value into an answers dependency target, retaining legacy pipe-delimited support. */
 export const parseDependencyTargetAnswerPathValue = (selectedValue: string): DependencyTarget => {
   let parsedValue: unknown
 
@@ -296,7 +285,6 @@ const getDependencySummaryTarget = (clause: DependencyClauseUi, formatTarget: Fo
   })
 }
 
-/** Builds table summary rows from dependency rules without mutating editor state. */
 export const buildDependencySummaryRows = (
   rules: DependencyRuleUi[],
   labels: DependencySummaryLabels,

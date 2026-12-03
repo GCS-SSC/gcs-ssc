@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import type { ApprovalTemplateItem } from '~~/shared/types/schemas'
 import type { ApprovalTemplateEditorTemplate } from '~~/app/types/approval-template-editor'
 import { createApprovalTemplateEditorStep } from '~~/app/utils/approval-template-editor-steps'

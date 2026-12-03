@@ -8,14 +8,6 @@ type EditorOpening = {
   closeSession: (session: number) => boolean
 }
 
-/**
- * Captures an editor opening and its live parent before a write. Acknowledgment
- * closes only the initiating opening, then refreshes the parent even if that
- * opening has been dismissed or replaced.
- *
- * @param opening - Owner of the current editable draft.
- * @returns Capture function for a specific action and its parent settlement.
- */
 export const useEditorSettlement = (opening: EditorOpening) => (
   context: ActionContext,
   captureCommitted: CaptureCommittedSettlement
@@ -31,7 +23,6 @@ export const useEditorSettlement = (opening: EditorOpening) => (
     action,
     isCurrent,
     canDispatch: () => opening.isCurrentSession(session) && action.canDispatch() && committed.canDispatch(),
-    /** @returns Whether refreshed evidence can be reported to the initiating opening. */
     acknowledge: async () => {
       const closed = isCurrent() && opening.closeSession(session)
       const result = await committed.settle()

@@ -7,10 +7,6 @@ const options = computed(() => [
   { value: 'mine', label: t(`${resource}.list_views.mine`) }
 ])
 
-/**
- * Clears a selected agency once the authorized lookup confirms it is unavailable.
- * @param values Confirmed unavailable option IDs.
- */
 const clearUnavailable = (values: string[]) => {
   if (values.includes(model.value)) model.value = 'all'
 }

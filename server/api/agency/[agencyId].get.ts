@@ -3,12 +3,6 @@ import { authorize, requireAuthContext } from '~~/server/utils/authorize'
 import { withActiveAgencyReadTransaction } from '~~/server/utils/agency-auth'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 export default defineEventHandler(async event => {
   await requireAuthContext(event)
   const id = getRouterParam(event, 'agencyId')

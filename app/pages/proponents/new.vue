@@ -40,9 +40,6 @@ const breadcrumbItems = computed(() => [
   { label: t('applicant_recipient.create_title') }
 ])
 
-/**
- * Creates a new applicant recipient profile and redirects to the edit page.
- */
 const submit = async () => {
   if (disposed || !canCreateProfile.value || !form.value || isSaving.value) {
     return
@@ -69,9 +66,6 @@ const submit = async () => {
   }
 }
 
-/**
- * Returns to the list page without saving a new profile.
- */
 const cancel = async () => {
   await navigateTo(localePath(appRouteLocations.proponents()))
 }

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Temporary coverage while extension runtime helpers receive complete documentation. */
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -84,7 +83,6 @@ const listAgencyEnabledExtensionConfigurations = async (
   return new Map(rows.map(row => [row.extension_key, (row.config ?? {}) as GcsExtensionJsonConfig]))
 }
 
-/** Lists extension runtime configuration enabled for both the agency and stream. */
 const listStreamRuntimeConfigurationRows = async (
   db: Kysely<Database>,
   streamId: string,
@@ -111,7 +109,6 @@ const listStreamRuntimeConfigurationRows = async (
   return rows as StreamConfigurationRow[]
 }
 
-/** Builds extension configuration enabled for an already-authorized agency context. */
 const resolveAgencyRuntimeResponse = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -172,7 +169,6 @@ const authorizeExtensionAgreementRuntime = async (
   })
 }
 
-/** Builds stream extension configuration after enforcing transfer payment access. */
 const resolveStreamRuntimeResponse = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -202,7 +198,6 @@ const resolveStreamRuntimeResponse = async (
   }
 }
 
-/** Resolves and authorizes exact Proponent runtime configuration. */
 const resolveProponentRuntimeResponse = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -244,7 +239,6 @@ const resolveProponentRuntimeResponse = async (
   return { slot: query.slot, items: [...grouped.values()] }
 }
 
-/** Authorizes explicitly scoped bilingual controls without borrowing Agreement authority. */
 const resolveBilingualFieldRuntimeResponse = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -277,7 +271,6 @@ const resolveBilingualFieldRuntimeResponse = async (
   return await resolveAgencyRuntimeResponse(event, db, query)
 }
 
-/** Delivers both configuration layers; the extension owns glossary composition. */
 const withBilingualAgencyConfiguration = async (
   db: Kysely<Database>,
   response: ExtensionRuntimeResponse,
@@ -295,7 +288,6 @@ const withBilingualAgencyConfiguration = async (
   }
 }
 
-/** Resolves retained Payment contributions using the exact Payment's Viewer boundary. */
 const resolvePaymentEvidenceRuntimeResponse = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -323,7 +315,6 @@ const resolvePaymentEvidenceRuntimeResponse = async (
   return { slot: query.slot, streamId: owner.streamId, items }
 }
 
-/** Resolves the enabled workflow viewer and its authorized task projection. */
 const resolveWorkflowFlowRuntimeResponse = async (
   event: H3Event,
   query: ExtensionRuntimeSlotQuery
@@ -347,7 +338,6 @@ const resolveWorkflowFlowRuntimeResponse = async (
   }, { authorization: 'snapshot' })
 }
 
-/** Dispatches runtime configuration loading for agency or stream routes. */
 export const resolveExtensionRuntimeResponse = async (
   event: H3Event,
   query: ExtensionRuntimeSlotQuery

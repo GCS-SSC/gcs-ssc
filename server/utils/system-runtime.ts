@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- typed signatures document canonical lifecycle helpers */
 import type { Insertable, Selectable, Transaction } from 'kysely'
 import {
   RUNTIME_TERMINAL_STATES,
@@ -21,7 +20,6 @@ export type RuntimeItemMetadata = RuntimeMetadata & {
   runtimeItemId: string
 }
 
-/** Maps a runtime persistence row to its stable API metadata. */
 const toRuntimeMetadata = (runtime: RuntimeRow): RuntimeMetadata => ({
   runtimeId: String(runtime.id),
   runtimeState: runtime.egcs_cn_state,
@@ -29,7 +27,6 @@ const toRuntimeMetadata = (runtime: RuntimeRow): RuntimeMetadata => ({
   previousRuntimeId: runtime.egcs_cn_previousruntime === null ? null : String(runtime.egcs_cn_previousruntime)
 })
 
-/** Materializes a new runtime attempt pinned to one source publication version. */
 export const createRuntime = async (
   trx: Transaction<Database>,
   input: {
@@ -60,7 +57,6 @@ export const createRuntime = async (
   return toRuntimeMetadata(runtime)
 }
 
-/** Materializes a pinned item within a canonical runtime. */
 export const createRuntimeItem = async (
   trx: Transaction<Database>,
   values: Omit<RuntimeItemInsert, 'id' | 'egcs_cn_state' | 'egcs_cn_createdat' | 'egcs_cn_startedat' | 'egcs_cn_updatedat' | 'egcs_cn_completedat' | '_deleted'>
@@ -69,7 +65,6 @@ export const createRuntimeItem = async (
   return String(item.id)
 }
 
-/** Applies a validated root transition by appending immutable transition evidence. */
 export const transitionRuntime = async (
   trx: Transaction<Database>,
   input: { runtimeId: string, from: RuntimeState, to: RuntimeState, actorId?: string | null, reason?: string | null }
@@ -86,7 +81,6 @@ export const transitionRuntime = async (
   return toRuntimeMetadata(runtime)
 }
 
-/** Applies a validated item transition by appending immutable transition evidence. */
 export const transitionRuntimeItem = async (
   trx: Transaction<Database>,
   input: { runtimeId: string, runtimeItemId: string, from: RuntimeState, to: RuntimeState, actorId?: string | null, reason?: string | null }
@@ -126,7 +120,6 @@ export const transitionRuntimeItem = async (
   }
 }
 
-/** Reduces terminal child outcomes using the canonical precedence rules. */
 export const reduceRuntimeState = (
   states: readonly RuntimeState[],
   options: { approvalBacked: boolean, configuredNegative: boolean }
@@ -139,7 +132,6 @@ export const reduceRuntimeState = (
   return options.approvalBacked ? 'approved' : 'succeeded'
 }
 
-/** Cancels every remaining nonterminal descendant and then its runtime root. */
 export const cancelRuntimeTree = async (
   trx: Transaction<Database>,
   input: { runtimeId: string, actorId: string, reason?: string }
@@ -175,7 +167,6 @@ export const cancelRuntimeTree = async (
   })
 }
 
-/** Creates a successor attempt that preserves every publication-version pin. */
 export const retryRuntime = async (
   trx: Transaction<Database>,
   input: { previousRuntimeId: string, initiatedBy: string, cloneItems?: boolean }

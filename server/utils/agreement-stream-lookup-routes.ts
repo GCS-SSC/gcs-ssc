@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { z } from 'zod'
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'

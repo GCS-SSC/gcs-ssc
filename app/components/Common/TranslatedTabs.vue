@@ -62,8 +62,6 @@ const translatedItems = computed(() =>
     label: item.label ?? t(item.key)
   }))
 )
-// Nuxt UI keys triggers by array index. Remount when ordered values change so
-// Reka's roving-focus collection stays paired with their visible triggers.
 const itemsIdentity = computed(() => translatedItems.value.map(item => item.value).join('\u0000'))
 
 type MobileNavigation =
@@ -79,9 +77,6 @@ const mobileTabs = ref<ComponentPublicInstance | null>(null)
 const desktopTabs = ref<ComponentPublicInstance | null>(null)
 const inlineTabs = ref<ComponentPublicInstance | null>(null)
 
-/** Associates content-free Nuxt tab triggers with the owner's rendered section.
- * @returns Resolves after Nuxt UI has rendered the triggers.
- */
 const associateExternalPanel = async () => {
   await nextTick()
   for (const tabs of [mobileTabs.value, desktopTabs.value, inlineTabs.value]) {
@@ -126,7 +121,6 @@ onBeforeUnmount(() => {
   mobileNavigation.value = { kind: 'disposed' }
 })
 
-/** Collapses the mobile list and restores focus after keyboard activation settles. */
 const closeMobileTabs = async () => {
   if (!mobileAutoCloseOnSelect || !isMobileExpanded.value) return
   const restoration: MobileNavigation = { kind: 'restoring-focus' }
@@ -138,21 +132,11 @@ const closeMobileTabs = async () => {
   mobileToggleContainer.value?.querySelector<HTMLButtonElement>('button')?.focus()
 }
 
-/**
- * Updates the selected tab from mobile list interactions.
- *
- * @param value Selected tab value emitted by UTabs.
- */
 const onMobileTabUpdate = async (value: string | number) => {
   modelValue.value = value.toString()
   await closeMobileTabs()
 }
 
-/**
- * Closes link-backed mobile tabs, which navigate without emitting a model update.
- *
- * @param event The click activation bubbling from a tab trigger.
- */
 const onMobilePanelClick = async (event: MouseEvent) => {
   const trigger = event.target instanceof HTMLElement ? event.target.closest('[role="tab"]') : null
   if (!trigger || trigger.matches('[disabled], [aria-disabled="true"], [aria-hidden="true"]')) return

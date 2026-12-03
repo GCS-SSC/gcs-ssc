@@ -29,7 +29,6 @@ export const FundingOpportunityBaseSchema = z.object({
   egcs_fo_applicationschema: jsonObject.nullable()
 })
 
-/** Full form validation also applies on edit, where every visible field remains required. */
 export const FundingOpportunityFormSchema = FundingOpportunityBaseSchema.refine(
   value => value.egcs_fo_dateend >= value.egcs_fo_datestart,
   { message: 'validation.date_range', path: ['egcs_fo_dateend'] }
@@ -55,7 +54,6 @@ export const FundingCaseIntakeBaseSchema = z.object({
   egcs_fi_fundingopportunity: PositivePostgresBigintIdSchema,
   egcs_fi_applicantrecipient: PositivePostgresBigintIdSchema
 })
-/** Manual creation records its application evidence internally; portal imports have a separate contract. */
 export const FundingCaseIntakeCreateSchema = FundingCaseIntakeBaseSchema.omit({
   egcs_fi_application: true,
   egcs_fi_applicationid: true

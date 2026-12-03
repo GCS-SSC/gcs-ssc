@@ -1,5 +1,4 @@
 import { compareMoney, subtractMoney, sumMoney, zeroMoney, type Money } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Live extraction is deliberately separate from retained AR reads. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely } from 'kysely'
 import type { Database, Currency_Codes, JsonValue } from '~~/shared/types/database'
@@ -103,7 +102,6 @@ export const requireAccountReceivableSourceRead = async (event: H3Event, db: Kys
   return context
 }
 
-/** Retains approved reconciled Claim amounts and actual paid source periods, never submitted expenses. */
 export const readAccountReceivableSources = async (db: Kysely<Database>, input: AccountReceivableSourceInput): Promise<CapturedAccountReceivableSource[]> => {
   if (input.claimRelated === input.advancePaymentRelated) throw new Error('AR_TYPE_FLAGS_INVALID')
   const cashRows = await db.selectFrom('Funding_Case_Agreement_Payment_Line as line')
@@ -168,7 +166,6 @@ export const readAccountReceivableSources = async (db: Kysely<Database>, input: 
       && String(row.codingFiscalYearId) === String(effect.agencyFiscalYearId)
     const debtors = new Set(rows.filter(eligible).map(row => row.egcs_fc_applicantrecipient))
     if (!debtors.has(input.applicantRecipientId)) continue
-    // A Correction without unequivocal paid-source attribution cannot create a debtor balance.
     if (debtors.size !== 1 || !applyPaidEffect(effect.amount, eligible)) return []
   }
   const effectiveRecoveries = recoveries.filter(row => row.currency === input.currency)
@@ -180,12 +177,10 @@ export const readAccountReceivableSources = async (db: Kysely<Database>, input: 
   for (const effect of effectiveRecoveries) {
     const debtor = recoveredDebtors.get(String(effect.receivableId))
     if (debtor && debtor !== input.applicantRecipientId) continue
-    // A Credit Memo retains catalog coding, not an exact source Payment or period.
     if (!debtor || !applyPaidEffect(effect.amount, row => String(row.egcs_fc_applicantrecipient) === debtor
       && String(row.chartId) === String(effect.agencyChartId)
       && String(row.codingFiscalYearId) === String(effect.agencyFiscalYearId))) return []
   }
-  // Ambiguous historical Payments cannot be silently assigned to any debtor.
   const debtorPaid = rows.filter(row => String(row.egcs_fc_applicantrecipient) === input.applicantRecipientId)
   const paid = debtorPaid.filter(row => String(row.paymentFiscalYearId) === input.agencyFiscalYearId)
   let claimQuery = db.selectFrom('Funding_Case_Agreement_Claim_Reconcile_Line_Item as line')
@@ -201,8 +196,6 @@ export const readAccountReceivableSources = async (db: Kysely<Database>, input: 
     .where('original.egcs_fc_currency', '=', input.currency)
     .where('line._deleted', '=', false).where('reconcile._deleted', '=', false).where('claim._deleted', '=', false)
     .where('original._deleted', '=', false)
-  // Claim debt may use any approved reconciliation; advance consumption retains
-  // the existing final-reconciliation basis for the debtor's fiscal balance.
   if (input.advancePaymentRelated) claimQuery = claimQuery.where('reconcile.egcs_fc_isfinal', '=', true)
   const claimRows = await claimQuery.orderBy('claim.egcs_fc_periodstart').orderBy('line.id').execute()
   const approvedClaims: typeof claimRows = []
@@ -229,8 +222,6 @@ export const readAccountReceivableSources = async (db: Kysely<Database>, input: 
     }
     return [...consolidated.values()]
   }
-  // Original coding capacity spans every source fiscal year sharing that chart axis.
-  // Source weights and unused advance entitlement remain in the selected Payment FY.
   const sharedCoding = codingFor(debtorPaid)
   const withSharedBasis = (items: CapturedAccountReceivableSource['coding']) => items.map(row => ({ ...row,
     egcs_fc_sharedpaidbasis: sharedCoding.find(pool => pool.egcs_fc_commitmentline === row.egcs_fc_commitmentline

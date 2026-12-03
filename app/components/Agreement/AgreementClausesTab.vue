@@ -43,11 +43,6 @@ type ClauseSelection = {
   }[]
 } & Record<string, unknown>
 
-/**
- * Maps the pinned selection to the shared table row shape.
- * @param selection The Agreement selection returned by the list endpoint.
- * @returns The group and its pinned bilingual clause rows.
- */
 const toGroup = (selection: ClauseSelection) => ({
   ...selection,
   egcs_ay_name_en: selection.nameEn,
@@ -66,13 +61,6 @@ const beforeOpen = (kind: 'create' | 'update', _item: unknown, current: () => bo
 const beforeSave = (_state: unknown, original: unknown, current: () => boolean) =>
   beforeOpen(original ? 'update' : 'create', original, current)
 
-/**
- * Rechecks Agreement access after the user confirms removal.
- * @param _id Selection identity captured by the resource table.
- * @param current Whether the table still owns this action.
- * @param row Saved selection captured by the resource table.
- * @returns Whether the table can dispatch removal.
- */
 const beforeDelete = async (_id: string, current: () => boolean, row: ClauseSelection) => {
   if (!await check('delete', 'clause', current)) return false
   const description = row.protected ? 'agreement.clauses.remove_protected_confirm' : 'agreement.clauses.remove_confirm'

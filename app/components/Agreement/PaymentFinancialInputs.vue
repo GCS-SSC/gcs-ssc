@@ -28,7 +28,6 @@ onBeforeUnmount(() => {
 const selection = computed(() => [props.agreementId, props.commitmentType, props.fiscalYear, props.periodStart, props.periodEnd] as const)
 const hasPeriod = computed(() => props.periodStart !== undefined && props.periodEnd !== undefined && props.periodStart <= props.periodEnd)
 
-/** Rejects stale financial responses when the payment selection changes. */
 const load = async () => {
   const version = ++requestVersion
   inputs.value = null

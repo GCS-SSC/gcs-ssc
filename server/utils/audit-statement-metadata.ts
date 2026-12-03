@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Internal statement metadata helpers. */
 import type { CompiledQuery } from 'kysely'
 import { captureAuditParameters, sanitizeAuditInput } from './audit-inputs'
 
@@ -21,7 +20,6 @@ export interface AuditStatementMetadata {
   primaryKey: string[]
 }
 
-/** Prepare bounded values and column provenance; the database snapshot decides what may be retained. */
 export const prepareAuditInputCandidate = (query: CompiledQuery, http?: unknown) => {
   const tables = new Set<string>()
   const provenance = new Map<unknown, Set<string>>()
@@ -72,8 +70,6 @@ export const prepareAuditInputCandidate = (query: CompiledQuery, http?: unknown)
     suppressHttp: suppressHttpForTable(table), truncated: query.parameters.length > 1000
   }
   const serialized = JSON.stringify(candidate)
-  // Sanitization can replace an oversized/deep value with a small marker. Keep
-  // the envelope's completeness flag consistent with that partial snapshot.
   candidate.truncated ||= serialized.includes('[TRUNCATED]')
   if (Buffer.byteLength(serialized) <= 24000) return candidate
   return { state: 'unavailable' as const, table, sql: [], http: { state: 'unavailable' }, truncated: true }

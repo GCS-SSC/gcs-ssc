@@ -1,5 +1,4 @@
 import { assertAgreementCurrency, assertCurrencyMoneyValues } from '~~/server/utils/agreement-currency'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Temporary coverage while agreement payment helpers receive complete documentation. */
 import { getRouterParam, type H3Event } from 'h3'
 import { sql } from 'kysely'
 import type { Kysely, Transaction } from 'kysely'
@@ -36,7 +35,6 @@ type AgreementPaymentPatchUpdateValues = Omit<FundingCaseAgreementPaymentPatch, 
   egcs_fc_fundingagreementcommitment?: string
 }
 
-/** Internal retry signal when a payment line changes parents before its row lock is acquired. */
 export class AgreementPaymentLineScopeChanged extends Error {}
 
 const hasKey = <TKey extends string>(
@@ -44,7 +42,6 @@ const hasKey = <TKey extends string>(
   key: TKey
 ): value is Record<TKey, unknown> => value !== null && typeof value === 'object' && key in value
 
-/** Validates the agreement route id, enforces scoped access, and returns its stream context. */
 export const prepareAgreementPaymentRoute = async (
   event: H3Event,
   action: 'create' | 'read' | 'update' | 'delete',
@@ -82,7 +79,6 @@ export type AgreementPaymentRuntimeContext = {
   agencyId: string
 }
 
-/** Loads a payment with the agreement and stream scope needed by runtime actions. */
 export const resolveAgreementPaymentRuntimeContext = async (
   db: DbClient,
   paymentId: string
@@ -138,7 +134,6 @@ export const resolveAgreementPaymentRuntimeContext = async (
   }
 }
 
-/** Loads an active payment scoped to the specified agreement. */
 export const getAgreementPayment = async (
   db: DbClient,
   agreementId: string,
@@ -180,7 +175,6 @@ export const getAgreementPayment = async (
     : undefined
 }
 
-/** Rejects changes to a payment once it has left the editable lifecycle state. */
 export const assertAgreementPaymentEditable = async (
   event: H3Event,
   db: DbClient,
@@ -202,7 +196,6 @@ export const assertAgreementPaymentEditable = async (
   return payment
 }
 
-/** Recomputes and persists whether a payment remains editable. */
 export const syncAgreementPaymentEditingStatus = async (
   db: Transaction<Database>,
   paymentId: string,
@@ -212,11 +205,9 @@ export const syncAgreementPaymentEditingStatus = async (
     offsetPlans?: import('./agreement-payment-offset-plan').PaymentOffsetCodingPlan[]
   }
 ) => {
-  // Ordinary payment edits preserve the Agency-configured business status.
   await withPaymentRecoveryErrors(context.event, () => rebuildAccountReceivablePaymentOffset(db, paymentId, { plans: context.offsetPlans }))
 }
 
-/** Maps a payment patch to database fields without overwriting omitted values. */
 export const buildAgreementPaymentPatchUpdateValues = (
   patchValues: FundingCaseAgreementPaymentPatch,
   nextCommitmentId?: string
@@ -243,7 +234,6 @@ export const buildAgreementPaymentPatchUpdateValues = (
   return updateValues
 }
 
-/** Detects whether a payment patch changes the commitment or fiscal-year line context. */
 export const agreementPaymentPatchChangesLineContext = (
   existingPayment: {
     egcs_fc_fundingagreementcommitment: string | number
@@ -262,7 +252,6 @@ export const agreementPaymentPatchChangesLineContext = (
   return changesCommitment || changesFiscalYear || changesCurrency
 }
 
-/** Resolves the patch's commitment reference, including type-based commitment lookup. */
 export const resolveAgreementPaymentPatchCommitmentId = async (
   event: H3Event,
   db: DbClient,
@@ -291,7 +280,6 @@ export const resolveAgreementPaymentPatchCommitmentId = async (
   return { nextCommitmentId: String(resolvedCommitment.id) }
 }
 
-/** Prevents changing a payment's commitment or fiscal year after lines have been added. */
 export const assertAgreementPaymentHasNoLinesForContextChange = async (
   event: H3Event,
   db: DbClient,
@@ -317,7 +305,6 @@ export const assertAgreementPaymentHasNoLinesForContextChange = async (
   return null
 }
 
-/** Validates commitment and fiscal-year changes before a payment patch is applied. */
 export const validateAgreementPaymentPatchContext = async (
   event: H3Event,
   db: DbClient,
@@ -358,12 +345,10 @@ export const validateAgreementPaymentPatchContext = async (
   return null
 }
 
-/** Projects payment editability and optional commitment changes into response fields. */
 export const normalizeAgreementPaymentEditingResponse = <T extends {
   egcs_fc_status: Database['Funding_Case_Agreement_Payment']['egcs_fc_status']
 }>(payment: T): T => payment
 
-/** Finds the active editable commitment of a requested type for the payment's stream. */
 export const resolveActiveAgreementPaymentCommitmentByType = async (
   event: H3Event,
   db: DbClient,
@@ -401,7 +386,6 @@ export const resolveActiveAgreementPaymentCommitmentByType = async (
   return commitment
 }
 
-/** Ensures the selected fiscal year belongs to the agreement's agency. */
 export const assertAgreementPaymentFiscalYear = async (
   event: H3Event,
   db: DbClient,
@@ -437,7 +421,6 @@ export const assertAgreementPaymentFiscalYear = async (
   return fiscalYear
 }
 
-/** Ensures a payment line references a commitment line in the payment's commitment. */
 export const assertAgreementPaymentCommitmentLine = async (
   event: H3Event,
   db: DbClient,
@@ -495,7 +478,6 @@ export const assertAgreementPaymentCommitmentLine = async (
   return { ...line, amount: parseDatabaseMoney(line.amount, payment.egcs_fc_currency) }
 }
 
-/** Rejects a payment line amount that exceeds the commitment line's unpaid balance. */
 export const assertPaymentLineWithinCommitmentBalance = async (
   event: H3Event,
   db: DbClient,
@@ -542,7 +524,6 @@ const readAgreementPaymentLinePatchBody = async (event: H3Event) => {
   return await readValidatedBodyI18n(event, FundingCaseAgreementPaymentLinePatchSchema)
 }
 
-/** Ensures the requested payment line belongs to the specified agreement. */
 export const assertAgreementPaymentLineForAgreement = async (
   event: H3Event,
   db: DbClient,
@@ -587,7 +568,6 @@ export const assertAgreementPaymentLineForAgreement = async (
   return { ...line, egcs_fc_amount: parseDatabaseMoney(line.egcs_fc_amount, line.currency) }
 }
 
-/** Locks all candidate payment parents in id order before locking their child payment line. */
 export const lockAgreementPaymentLineForMutation = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -625,7 +605,6 @@ export const lockAgreementPaymentLineForMutation = async (
   return lockedLine
 }
 
-/** Loads a payment line with its payment and agreement ownership identifiers. */
 const resolveAgreementPaymentLinePatchTarget = async (
   event: H3Event,
   db: DbClient,
@@ -672,7 +651,6 @@ const resolveAgreementPaymentLinePatchTarget = async (
   }
 }
 
-/** Ensures an updated payment amount remains within the commitment line balance. */
 const validateAgreementPaymentLinePatchBalance = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -716,7 +694,6 @@ const syncAgreementPaymentLinePatchStatuses = async (
   }
 }
 
-/** Patches a payment line after validating ownership and remaining commitment balance. */
 export const patchAgreementPaymentLine = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -841,7 +818,6 @@ export const patchAgreementPaymentLine = async (
   return await badRequest(event, 'AGREEMENT_PAYMENT_LINE_SCOPE_CHANGED', 'apiErrors.request.invalid_status')
 }
 
-/** Totals active line amounts for a payment. */
 export const getPaymentLineTotal = async (
   db: DbClient,
   paymentId: string
@@ -859,7 +835,6 @@ export const getPaymentLineTotal = async (
   return parseDatabaseMoney(row?.total ?? '0', currency)
 }
 
-/** Compares active payment-line totals to the payment amount exactly. */
 export const paymentLineTotalMatchesPaymentAmount = async (
   db: DbClient,
   paymentId: string

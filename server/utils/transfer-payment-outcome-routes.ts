@@ -16,14 +16,6 @@ export interface TransferPaymentOutcomeIndicatorRouteContext {
   scope: Scope
 }
 
-/**
- * Resolves a transfer payment outcome performance indicator mutation context.
- *
- * @param event - Active H3 event.
- * @param db - Database connection.
- * @param action - Mutation action whose exact canonical scope must be authorized.
- * @returns Route ids and authorization scope, or an API error response.
- */
 export const prepareTransferPaymentOutcomeIndicatorRoute = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -93,12 +85,6 @@ export const prepareTransferPaymentOutcomeIndicatorRoute = async (
   return routeContext
 }
 
-/**
- * Type guard for prepared performance indicator route context.
- *
- * @param value - Candidate route context.
- * @returns True when all ids and scope are available.
- */
 export const isTransferPaymentOutcomeIndicatorRouteContext = (
   value: unknown
 ): value is TransferPaymentOutcomeIndicatorRouteContext => {
@@ -111,15 +97,6 @@ export const isTransferPaymentOutcomeIndicatorRouteContext = (
     && 'scope' in value
 }
 
-/**
- * Executes an outcome-indicator mutation after fresh exact-scope authorization and locked ownership revalidation.
- *
- * @param event - Active request event.
- * @param action - Requested mutation action.
- * @param routeContext - Canonical profile/outcome/indicator route context.
- * @param callback - Mutation executed only after current ownership and authorization are proven.
- * @returns Callback result.
- */
 export const executeFreshAuthorizedTransferPaymentOutcomeIndicatorWrite = async <T>(
   event: H3Event,
   action: 'update' | 'delete',

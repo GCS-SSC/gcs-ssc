@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Transaction-bound capture of Agreement routing inputs; no condition evaluation. */
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { ReviewRuntimeEntityContext } from './review-runtime-access'
@@ -59,8 +58,6 @@ export const captureWorkflowRoutingSnapshot = async (
         profile.amendment_type = types.map(row => String(row.id))
       }
       if (profileConditions.some(condition => condition.source === 'amendment_subtype')) {
-        // Other Agreement-owned targets have no amendment selection. Do not infer
-        // one from an open/sibling amendment or its parent Agreement.
         const subtypes = context.entityType === 'fundingcaseamendment'
           ? await trx.selectFrom('Funding_Case_Agreement_Amendment_Subtype as selected')
               .innerJoin('Funding_Case_Agreement_Amendment as amendment', 'amendment.id', 'selected.egcs_fc_amendment')
@@ -114,8 +111,6 @@ export const captureWorkflowRoutingSnapshot = async (
     const fields = await readAssignedAgencyCustomFieldDefinitions(trx, agreement.egcs_fc_transferpaymentstream)
     for (const fieldId of referencedIds) {
       const field = fields.find(candidate => candidate.id === fieldId)
-      // A published condition can outlive a Stream assignment. Missing or
-      // inactive assignments evaluate false without invalidating the packet.
       if (!field?.egcs_tp_active || field.egcs_ay_kind !== 'relational') continue
       const saved = agreement.egcs_fc_customfields[fieldId]
       if (saved !== undefined && !Array.isArray(saved)) throw new WorkflowRouteValidationError('Relational custom-field values must be option-ID arrays')

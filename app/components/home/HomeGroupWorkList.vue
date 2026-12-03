@@ -12,22 +12,12 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const router = useRouter()
 const { getBilingualValue } = useBilingualValue()
-/**
- * Builds the group item's main line with its owning business identity.
- * @param item Group work item.
- * @returns Main line.
- */
 const itemTitle = (item: GroupItem): string => {
   if (item.kind === 'intake') return `${t('funding_case_intake.application_id')} ${item.name_en}`
   const parent = getBilingualValue(item, 'parent', '')
   const id = item.kind === 'additional_reviewer' ? item.entity_id : item.id
   return parent ? `#${id} (${parent})` : `#${id}`
 }
-/**
- * Builds the group item's localized work description.
- * @param item Group work item.
- * @returns Description line.
- */
 const itemDescription = (item: GroupItem): string => {
   let kind = t(`enums.review_type.${item.variant === 'checklist' ? 'checklist' : 'assessment'}`)
   if (item.kind === 'data_collection') kind = t('home_dashboard.work_labels.data_collection')
@@ -37,11 +27,6 @@ const itemDescription = (item: GroupItem): string => {
   const name = getBilingualValue(item, 'detail_name', '').trim()
   return name ? `${kind} - ${name}` : kind
 }
-/**
- * Builds the route for a group work item when one is available.
- * @param item - Group work item.
- * @returns Localized route or null.
- */
 const itemUrl = (item: GroupItem): string | null => {
   if (item.entity_type === 'fundingcaseaccountreceivablecreditmemo') {
     return item.proponent_id ? localePath(appRouteLocations.proponentCreditMemoDetail(item.proponent_id, item.entity_id)) : null

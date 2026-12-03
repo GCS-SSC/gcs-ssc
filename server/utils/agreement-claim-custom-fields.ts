@@ -22,13 +22,6 @@ import { resolveRequestLocale } from './request-locale'
 import { financialCustomFieldSectionKey } from '~~/shared/utils/financial-custom-field-sections'
 import { recordSubmissionEditComments } from './agreement-submission-edit-comments'
 
-/**
- * Parses stored live or pinned financial field definitions before use.
- * @param stored - Untrusted database projection or JSON pin.
- * @param event - Request when the caller already has it.
- * @param target - Financial target used for localized errors.
- * @returns Validated definitions in their saved order.
- */
 export const parsePersistedClaimCustomFieldDefinitions = async (stored: unknown, event?: H3Event, target: 'claim' | 'forecast' = 'claim') => {
   const parsed = PersistedClaimCustomFieldDefinitionsSchema.safeParse(stored)
   if (parsed.success) return parsed.data
@@ -38,7 +31,8 @@ export const parsePersistedClaimCustomFieldDefinitions = async (stored: unknown,
   if (!event) {
     try {
       event = useEvent()
-    } catch { /* Seed and other database operations can run outside HTTP. */ }
+    // eslint-disable-next-line no-empty
+    } catch {}
   }
   if (event) await throwApiError(event, { statusCode: 500, code, key })
   const label = target === 'claim' ? 'Claim' : 'Forecast'
@@ -46,12 +40,6 @@ export const parsePersistedClaimCustomFieldDefinitions = async (stored: unknown,
   throw createError({ statusCode: 500, message, data: { code, message, translation: { key } } })
 }
 
-/**
- * Rejects a new financial field capture if a required field cannot be answered.
- * @param definitions - Active definitions proposed for the immutable capture.
- * @param event - Localized request, when running on behalf of an HTTP caller.
- * @param target - Financial target used for localized errors.
- */
 export const assertClaimCustomFieldDefinitionsAnswerable = async (
   definitions: AssignedAgencyCustomFieldDefinition[], event?: H3Event, target: 'claim' | 'forecast' = 'claim'
 ): Promise<void> => {
@@ -83,19 +71,6 @@ export const assertClaimCustomFieldDefinitionsAnswerable = async (
   })
 }
 
-/**
- * Validates a financial answer write against the definitions captured at creation.
- * @param event - Localized request.
- * @param definitions - Pinned field definitions.
- * @param input - Answer write.
- * @param input.current - Existing answers when merging a partial write.
- * @param input.answers - Submitted answers.
- * @param input.requireAnswers - Whether required answers must be present.
- * @param input.path - Answer property in the request.
- * @param input.currency - Native denomination of the owning Agreement.
- * @param input.target - Financial target used for localized errors.
- * @returns Canonical answers.
- */
 export const validateClaimCustomFields = async (
   event: H3Event,
   definitions: unknown,
@@ -114,15 +89,6 @@ export const validateClaimCustomFields = async (
   return result[input.path] ?? {}
 }
 
-/** Builds the same answer validation for draft writes, readiness, and execution.
- * @param definitions - Validated pinned definitions.
- * @param input - Answer validation options.
- * @param input.current - Existing draft answers, when merging a write.
- * @param input.requireAnswers - Whether required answers must be present.
- * @param input.path - Answer property in the request.
- * @param input.currency - Agreement currency.
- * @returns The path-aware answer schema.
- */
 const claimCustomFieldAnswerSchema = (
   definitions: AssignedAgencyCustomFieldDefinition[],
   input: {
@@ -146,26 +112,11 @@ const claimCustomFieldAnswerSchema = (
   return z.object({ [input.path]: schema })
 }
 
-/**
- * Checks required custom fields before a financial record advances.
- * @param event - Localized request.
- * @param db - Locked write transaction.
- * @param id - Record being advanced.
- * @param target - Financial target used for lookup and localized errors.
- */
 export const assertClaimCustomFieldsComplete = async (event: H3Event, db: Kysely<Database>, id: string, target: 'claim' | 'forecast' = 'claim') => {
   const { schema, input } = await loadFinancialCustomFieldCompletionValidation(event, db, id, target)
   await parseI18n(event, schema, input)
 }
 
-/**
- * Presents any invalid or missing pinned financial answers in Completion readiness.
- * @param event - Localized request.
- * @param db - Authorized read snapshot.
- * @param id - Claim or Forecast ID.
- * @param target - Financial record kind.
- * @returns Validation details, or an empty list for complete answers.
- */
 export const getFinancialCustomFieldCompletionDetails = async (
   event: H3Event, db: Kysely<Database>, id: string, target: 'claim' | 'forecast'
 ) => {
@@ -174,14 +125,6 @@ export const getFinancialCustomFieldCompletionDetails = async (
   return result.success ? [] : await resolveValidationDetails(event, result.error)
 }
 
-/**
- * Loads the pinned definitions and current answers for both Completion paths.
- * @param event - Localized request.
- * @param db - Read or write transaction.
- * @param id - Claim or Forecast ID.
- * @param target - Financial record kind.
- * @returns The schema and stored answer payload.
- */
 const loadFinancialCustomFieldCompletionValidation = async (
   event: H3Event, db: Kysely<Database>, id: string, target: 'claim' | 'forecast'
 ) => {
@@ -198,17 +141,6 @@ const loadFinancialCustomFieldCompletionValidation = async (
   return { schema, input: { egcs_fc_customfields: claim.egcs_fc_customfields } }
 }
 
-/**
- * Captures Forecast questions at creation and validates answers supplied by an external receipt.
- * @param db - Authorized write transaction.
- * @param streamId - Forecast's funding stream.
- * @param receipt - Source receipt when creation is submission-linked.
- * @param receipt.event - Request that received the submission.
- * @param receipt.answers - Answers supplied by the source.
- * @param receipt.currency - Owning Agreement currency.
- * @param event - Request for native creation.
- * @returns Initial persisted Forecast definitions and answers.
- */
 export const captureForecastCustomFields = async (
   db: Kysely<Database>, streamId: string,
   receipt?: { event: H3Event; answers?: AgreementCustomFieldPatch; currency: string },
@@ -228,19 +160,6 @@ export const captureForecastCustomFields = async (
   }
 }
 
-/**
- * Computes the answer update under the owning Agreement and target locks.
- * @param event - Localized request.
- * @param db - Authorized write transaction.
- * @param input - Target, pinned definitions, and submitted answer changes.
- * @param input.target - Claim or Forecast.
- * @param input.id - Target record identifier.
- * @param input.agreementId - Owning Agreement identifier.
- * @param input.definitions - Immutable field definitions.
- * @param input.current - Current canonical answers.
- * @param input.patch - Changes and original values supplied by the editor.
- * @returns New answers when there is an effective change.
- */
 export const prepareFinancialCustomFieldPatch = async (
   event: H3Event, db: Transaction<Database>, input: {
     target: 'claim' | 'forecast'
@@ -290,7 +209,6 @@ export const prepareFinancialCustomFieldPatch = async (
     kind: 'custom-fields', sections, texts: patch.customFieldComments
   })
 
-  // Keep saved ordering for equivalent selections when other answers change.
   return Object.fromEntries(Object.entries(answers).map(([key, answer]) => {
     const previous = current[key]
     return [key, previous !== undefined && sameCustomFieldAnswer(previous, answer) ? previous : answer]

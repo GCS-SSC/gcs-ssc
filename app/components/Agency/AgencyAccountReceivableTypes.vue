@@ -27,11 +27,6 @@ const initialNewItem = {
   egcs_ay_name_en: '', egcs_ay_name_fr: '', egcs_ay_description_en: '', egcs_ay_description_fr: '',
   egcs_ay_monitorrequired: false, egcs_ay_advancepaymentrelated: false, egcs_ay_claimrelated: false
 }
-/**
- * Stores exactly one source family using the Agency type's two business flags.
- * @param state Active configuration draft.
- * @param value Selected source family, or undefined before a choice.
- */
 const selectSource = (state: Partial<AgencyAccountReceivableTypeItem>, value: string | undefined) => {
   if (state.is_in_use) return
   state.egcs_ay_advancepaymentrelated = value === 'advance'

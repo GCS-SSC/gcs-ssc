@@ -9,16 +9,6 @@ import type { TransferPaymentStreamPolymorphicWizard } from '~~/shared/types/sch
 
 type WizardRefreshHandler = () => Promise<boolean>
 
-/**
- * Manages transfer payment stream wizard submit state and side effects.
- *
- * @param programId - Parent transfer payment profile id.
- * @param refresh - Callback that refreshes upstream data and reports whether it loaded successfully.
- * @param ownership - Write authority and independent same-page collection ownership.
- * @param ownership.context - Actor, Program and update-role authority for the opening.
- * @param ownership.collectionContext - Actor and Program ownership for committed refresh.
- * @returns Wizard open state and submit handler.
- */
 export const useTransferPaymentStreamWizard = (
   programId: MaybeRefOrGetter<string>,
   refresh: WizardRefreshHandler,
@@ -46,11 +36,6 @@ export const useTransferPaymentStreamWizard = (
     !isDisposed() && generation === contextGeneration
   )
 
-  /**
-   * Submits the wizard data to the server and refreshes the parent program data.
-   *
-   * @param data - The wizard payload containing stream details and associations.
-   */
   const saveStreamWizard = async (data: TransferPaymentStreamPolymorphicWizard) => {
     const operation = ownership.context.capture()
     const collectionOperation = ownership.collectionContext.capture()

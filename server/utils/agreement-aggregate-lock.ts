@@ -7,15 +7,6 @@ export type AgreementAggregateLock = {
   id: string
 }
 
-/**
- * Locks an aggregate root so lifecycle changes and child writes serialize.
- *
- * @param trx - Active transaction.
- * @param aggregateType - Aggregate table selector.
- * @param aggregateId - Aggregate identifier.
- * @param agreementId - Optional owning agreement identifier.
- * @returns Whether the aggregate exists.
- */
 export const lockAgreementAggregate = async (
   trx: Transaction<Database>,
   aggregateType: AgreementAggregateType,
@@ -69,13 +60,6 @@ const AGGREGATE_LOCK_ORDER: Record<AgreementAggregateType, number> = {
   monitor: 4
 }
 
-/**
- * Compares decimal bigint identifiers without lexical or numeric precision loss.
- *
- * @param left - First bigint identifier.
- * @param right - Second bigint identifier.
- * @returns Negative, positive, or zero according to numeric order.
- */
 const compareBigintIds = (left: string, right: string): number => {
   const leftId = BigInt(left)
   const rightId = BigInt(right)
@@ -84,14 +68,6 @@ const compareBigintIds = (left: string, right: string): number => {
   return 0
 }
 
-/**
- * Locks aggregate roots in one deterministic order.
- *
- * @param trx - Active transaction.
- * @param locks - Aggregate identifiers to lock.
- * @param agreementId - Optional owning agreement identifier.
- * @returns Whether every aggregate exists.
- */
 export const lockAgreementAggregates = async (
   trx: Transaction<Database>,
   locks: AgreementAggregateLock[],

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Scenario inputs are local to this read-only authoring panel. */
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import AgencyWorkflowSimulationAssessment from './WorkflowSimulationAssessment.vue'
 import { useResourceRequest } from '~/composables/useResourceRequest'

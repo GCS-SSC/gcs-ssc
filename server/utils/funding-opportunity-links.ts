@@ -1,10 +1,8 @@
-/* eslint-disable jsdoc/require-param-description, jsdoc/require-returns, jsdoc/require-param -- internal setup reconciliation helpers */
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { sql } from 'kysely'
 import { resolveAgreementStreamScopeContext } from './agreement'
 
-/** All selected Streams must be available and owned by the same Program. */
 export const resolveFundingOpportunityStreams = async (db: Kysely<Database>, streamIds: string[]) => {
   if (!streamIds.length || streamIds.length > 100 || new Set(streamIds).size !== streamIds.length) return null
   const first = await resolveAgreementStreamScopeContext(streamIds[0]!, db, { requireAvailable: true })
@@ -18,7 +16,6 @@ export const resolveFundingOpportunityStreams = async (db: Kysely<Database>, str
     : null
 }
 
-/** Names may recur on disjoint Streams, but selected Streams cannot share a name. */
 export const isFundingOpportunityNameAvailable = async (
   db: Kysely<Database>, programId: string, streamIds: string[], nameEn: string, nameFr: string, excludeId?: string
 ): Promise<boolean> => {
@@ -39,14 +36,6 @@ export const isFundingOpportunityNameAvailable = async (
   return !await query.executeTakeFirst()
 }
 
-/**
- *
- * @param db
- * @param streamId
- * @param agencyId
- * @param reviewIds
- * @param workflowIds
- */
 export const validateFundingOpportunityLinks = async (
   db: Kysely<Database>, streamIds: string[], agencyId: string,
   reviewIds: string[], workflowIds: string[]
@@ -85,10 +74,6 @@ export const validateFundingOpportunityLinks = async (
     && new Set(workflows.map(row => String(row.id))).size === workflowIds.length
 }
 
-/** Existing setups must remain attached to at least one selected Stream after a Stream change.
- * Publication state is deliberately ignored here: an unpublished setup can remain linked,
- * while new links still require publication through validateFundingOpportunityLinks.
- */
 export const validateFundingOpportunityRetainedLinksForStreams = async (
   db: Kysely<Database>, streamIds: string[], reviewIds: string[], workflowIds: string[]
 ): Promise<boolean> => {
@@ -112,7 +97,6 @@ export const validateFundingOpportunityRetainedLinksForStreams = async (
     && new Set(workflows.map(row => String(row.egcs_tp_workflow))).size === workflowIds.length
 }
 
-/** Reconciles the selected Stream links while retaining soft-deleted history. */
 export const replaceFundingOpportunityStreams = async (
   db: Kysely<Database>, opportunityId: string, streamIds: string[]
 ): Promise<void> => {
@@ -130,7 +114,6 @@ export const replaceFundingOpportunityStreams = async (
   }))).execute()
 }
 
-/** Active Streams for an Opportunity, ordered with the anchor first. */
 export const listFundingOpportunityStreamIds = async (db: Kysely<Database>, opportunityId: string): Promise<string[]> => {
   const [opportunity, rows] = await Promise.all([
     db.selectFrom('Funding_Opportunity_Profile').select('egcs_fo_transferpaymentstream').where('id', '=', opportunityId).executeTakeFirstOrThrow(),
@@ -142,13 +125,6 @@ export const listFundingOpportunityStreamIds = async (db: Kysely<Database>, oppo
     .sort((a, b) => a === anchor ? -1 : b === anchor ? 1 : a.localeCompare(b, undefined, { numeric: true }))
 }
 
-/**
- * Reconciles active links while retaining soft-deleted history.
- * @param db
- * @param opportunityId
- * @param type
- * @param requestedIds
- */
 export const replaceFundingOpportunityLinks = async (
   db: Kysely<Database>, opportunityId: string,
   type: 'review' | 'workflow', requestedIds: string[]
@@ -185,7 +161,6 @@ export interface FundingOpportunityAttachmentTypeChoice {
   egcs_fo_isinternal: boolean
 }
 
-/** Validates that every selected type remains active in the Opportunity's Agency. */
 export const validateFundingOpportunityAttachmentTypes = async (
   db: Kysely<Database>, agencyId: string, choices: FundingOpportunityAttachmentTypeChoice[]
 ): Promise<boolean> => {
@@ -197,7 +172,6 @@ export const validateFundingOpportunityAttachmentTypes = async (
   return rows.length === choices.length
 }
 
-/** Replaces active type links, retaining soft-deleted history and updating visibility in place. */
 export const replaceFundingOpportunityAttachmentTypes = async (
   db: Kysely<Database>, opportunityId: string, choices: FundingOpportunityAttachmentTypeChoice[]
 ): Promise<void> => {

@@ -10,10 +10,6 @@ import {
 import { throwIfTransferPaymentUniqueConstraintError } from '~~/server/utils/transfer-payment-unique-constraint-errors'
 import { databaseMoneyValue } from '~~/server/utils/database-money'
 
-/**
- * Event handler for the Transfer Payment Wizard.
- * Creates a Transfer Payment Profile along with its outcomes, objectives, budgets, and performance indicators in a single transaction.
- */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const validated = await readValidatedBodyI18n(event, TransferPaymentWizardSchema)
@@ -62,7 +58,6 @@ export default defineEventHandler(async event => {
 
       const outcomeKey = (nameEn: string, nameFr: string) => JSON.stringify([nameEn.trim().toLowerCase(), nameFr.trim().toLowerCase()])
 
-      // 1. Create Transfer Payment Profile
       const profile = await trx
         .insertInto('Transfer_Payment_Profile')
         .values({
@@ -84,7 +79,6 @@ export default defineEventHandler(async event => {
         .returningAll()
         .executeTakeFirstOrThrow()
 
-      // 2. Create Outcomes and map tempId to real ID
       const outcomeIdMap = new Map<string, string>()
       if (validated.outcomes.length > 0) {
         const createdOutcomes = await trx
@@ -126,7 +120,6 @@ export default defineEventHandler(async event => {
         }
       }
 
-      // 3. Create Objectives
       if (validated.objectives.length > 0) {
         await trx
           .insertInto('Transfer_Payment_Objective')
@@ -140,7 +133,6 @@ export default defineEventHandler(async event => {
           .execute()
       }
 
-      // 4. Create Budgets
       if (validated.budgets.length > 0) {
         for (const budget of validated.budgets) await assertCurrencyMoneyValues(event, budget.egcs_tp_currency, [budget.egcs_tp_totalbudget])
         await trx
@@ -157,7 +149,6 @@ export default defineEventHandler(async event => {
           .execute()
       }
 
-      // 5. Create Performance Indicators linked to outcomes
       if (validated.performanceIndicators.length > 0) {
         const performanceIndicatorRows = validated.performanceIndicators.map(pi => {
           const outcomeId = outcomeIdMap.get(pi.tempOutcomeId)

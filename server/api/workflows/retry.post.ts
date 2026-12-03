@@ -23,12 +23,6 @@ export default defineEventHandler(async event => {
   if (!context) return await respondCompletionRuntimeEntityNotFound(event, body.entityType)
   if (extensionRuntime) await authorizeExtensionLifecycleRead(event, extensionRuntime)
   else await authorizeReviewRuntimeAction(event, 'save_assessment', context)
-  /** Retries the pinned Workflow in the caller's already-authorized transaction.
-   * @param trx - Open host transaction.
-   * @param currentContext - Freshly resolved target context.
-   * @param actorUserId - Common user initiating the retry.
-   * @returns The successor Workflow run, or null when retry is unavailable.
-   */
   const retryCurrent = async (trx: Parameters<typeof startWorkflow>[1], currentContext: typeof context, actorUserId: string) => {
     if (currentContext.isOpen === false && !isClosedFinancialWorkflowTarget(currentContext)) {
       return await throwApiError(event, {

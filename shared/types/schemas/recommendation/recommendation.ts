@@ -94,12 +94,6 @@ export const RecommendationResponsesSchema = z.array(RecommendationResponseSchem
 export const RecommendationResponseEnvelopeSchema = z.object({ responses: RecommendationResponsesSchema.default([]) })
 export const validateRecommendationResponses = validateQuestionnaireResponses
 
-/**
- * Derives the canonical outcome and selected option from a pinned schema definition.
- * @param definition Pinned recommendation definition.
- * @param responses Runtime responses to the pinned definition.
- * @returns Selected option and canonical outcome, or null when no valid result is selected.
- */
 export const deriveRecommendationOutcome = (
   definition: RecommendationDefinition,
   responses: RecommendationResponse[]

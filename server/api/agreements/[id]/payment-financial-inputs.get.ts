@@ -21,7 +21,6 @@ export const PaymentFinancialInputsQuerySchema = FundingCaseAgreementPaymentBase
   path: ['egcs_fc_periodend']
 })
 
-/** Publishes host financial inputs independently of extension configuration and calculations. */
 export default defineEventHandler(async event => {
   const agreementId = getRouterParam(event, 'id')
   if (!agreementId) return await badRequest(event, 'MISSING_ID', 'apiErrors.request.missing_id')

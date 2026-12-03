@@ -3,11 +3,6 @@ import PizZip from 'pizzip'
 const xmlText = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const paragraph = (text: string, numbered = false): string => `<w:p><w:pPr>${numbered ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : ''}<w:spacing w:after="120"/></w:pPr><w:r><w:t xml:space="preserve">${xmlText(text)}</w:t></w:r></w:p>`
 
-/**
- * Creates a sample whose two-year Agreement produces continuous numbering after exclusions.
- * @param language - Demo template language.
- * @returns A Word template containing all supported condition operators.
- */
 export const createDemoConditionTemplate = (language: 'en' | 'fr'): Buffer => {
   const french = language === 'fr'
   const clauses: Array<[string, string, string]> = [

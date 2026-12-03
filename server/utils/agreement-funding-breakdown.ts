@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Narrow funding helpers use descriptive signatures. */
 import type { Kysely, Transaction } from 'kysely'
 import type { H3Event } from 'h3'
 import type { Database } from '~~/shared/types/database'
@@ -17,7 +16,6 @@ type FundingTarget =
   | { kind: 'forecast', lineId: string }
   | { kind: 'claim', lineId: string }
 
-/** Reads the owning Stream configuration in the caller’s snapshot or locked transaction. */
 export const loadAgreementBudgetManagement = async (db: Kysely<Database>, agreementId: string) => await db
   .selectFrom('Funding_Case_Agreement_Profile')
   .innerJoin('Transfer_Payment_Stream', 'Transfer_Payment_Stream.id', 'Funding_Case_Agreement_Profile.egcs_fc_transferpaymentstream')
@@ -27,7 +25,6 @@ export const loadAgreementBudgetManagement = async (db: Kysely<Database>, agreem
 
 type FundingMode = Awaited<ReturnType<typeof loadAgreementBudgetManagement>>['egcs_tp_budgetfundingmode']
 
-/** Rejects funding fields managed by or unavailable in the selected Stream mode. */
 export const assertAgreementFundingModeInput = async (
   event: H3Event,
   mode: FundingMode,
@@ -41,7 +38,6 @@ export const assertAgreementFundingModeInput = async (
   }
 }
 
-/** Resolves the persisted total after a create or patch, preserving untouched manual totals. */
 export const resolveAgreementLineFundingTotal = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -69,7 +65,6 @@ export const resolveAgreementLineFundingTotal = async (
   return total
 }
 
-/** Retrieves funding amounts for an existing persisted line. */
 const loadAgreementLineSourceAmounts = async (db: Kysely<Database>, target: FundingTarget, currency: string) => {
   const sources = target.kind === 'forecast'
     ? await db.selectFrom('Funding_Case_Agreement_Forecast_Line_Item_Funding')
@@ -81,7 +76,6 @@ const loadAgreementLineSourceAmounts = async (db: Kysely<Database>, target: Fund
   return sources.map(source => parseDatabaseMoney(source.egcs_fc_amount, currency))
 }
 
-/** Applies the exact program plus other-source arithmetic for a collection of lines. */
 export const areLineFundingAmountsComplete = (
   lines: Array<{ id: string, egcs_fc_amount: string, egcs_fc_totalamount: string, egcs_fc_currency: string }>,
   sources: Array<{ lineId: string, egcs_fc_amount: string }>,
@@ -107,7 +101,6 @@ export const areLineFundingAmountsComplete = (
   })
 }
 
-/** Replaces the active other-source allocations for one editable financial line. */
 export const replaceAgreementLineFunding = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -213,7 +206,6 @@ export const replaceAgreementLineFunding = async (
   return null
 }
 
-/** Checks the current Stream requirement against every active line in a Forecast or Claim. */
 export const getAgreementLineFundingCompletionStatus = async (
   db: Kysely<Database> | Transaction<Database>,
   target: { kind: 'forecast' | 'claim', id: string }
@@ -281,7 +273,6 @@ export const getAgreementLineFundingCompletionStatus = async (
   return { required: true, complete }
 }
 
-/** Enforces a saved line's authored funding breakdown without blocking draft imports. */
 export const assertAgreementLineFundingBalance = async (
   event: H3Event,
   db: Kysely<Database> | Transaction<Database>,

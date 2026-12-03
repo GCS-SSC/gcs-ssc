@@ -2,10 +2,6 @@ type ReconcileAllResult =
   | { kind: 'saved'; changedCount: number }
   | { kind: 'confirmation-required'; overwriteCount: number; confirmation: string }
 
-/**
- * Requests confirmation only when the locked server calculation would replace saved amounts.
- * @returns A bulk reconciliation action bound to the caller's current identity.
- */
 export const useReconcileAllAmounts = () => {
   const { t } = useI18n()
 

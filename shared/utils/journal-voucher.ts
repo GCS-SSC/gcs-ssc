@@ -10,11 +10,7 @@ export interface JournalVoucherAccountingLine {
   egcs_fc_amount: Money
 }
 
-/** A structural accounting failure with a stable localized API code. */
 export class JournalVoucherAccountingError extends Error {
-  /**
-   * @param code Accounting invariant violated by the entry.
-   */
   constructor(readonly code: 'JV_LINES_REQUIRED' | 'JV_COMMITMENT_MISMATCH' | 'JV_UNBALANCED' | 'JV_NO_ADJUSTMENT' | 'JV_AMOUNT_RANGE') {
     super(code)
   }
@@ -25,15 +21,6 @@ const codingKey = (line: JournalVoucherAccountingLine): string => JSON.stringify
   line.egcs_fc_accountingdimensions.map(dimension => [dimension.label_en, dimension.label_fr, dimension.value])
 ])
 
-/**
- * Generates exact signed differences and validates each independently balanced commitment line.
- * @param original Retained source allocations.
- * @param corrected Proposed allocations.
- * @param options Completion versus Draft validation.
- * @param options.requireAdjustment Whether unchanged allocations must fail validation.
- * @param currency - Owning denomination.
- * @returns Nonzero, signed adjustment rows.
- */
 export const generateJournalVoucherAdjustments = (
   original: JournalVoucherAccountingLine[], corrected: JournalVoucherAccountingLine[],
   options: { requireAdjustment: boolean }, currency: string
@@ -65,13 +52,6 @@ export const generateJournalVoucherAdjustments = (
   return adjustments
 }
 
-/**
- * A reversal swaps the retained allocations, exactly negating the original adjustment rows.
- * @param original Retained source allocations of the correction.
- * @param corrected Retained corrected allocations of the correction.
- * @param currency - Owning denomination.
- * @returns Reversal allocations and their exact adjustments.
- */
 export const reverseJournalVoucherAllocations = (original: JournalVoucherAccountingLine[], corrected: JournalVoucherAccountingLine[], currency: string) => ({
   original: corrected.map(line => ({ ...line })),
   corrected: original.map(line => ({ ...line })),

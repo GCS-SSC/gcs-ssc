@@ -9,12 +9,6 @@ interface UseExtensionCreateActionsOptions {
   agreementId: string | Ref<string> | ComputedRef<string>
 }
 
-/**
- * Fetches extension create actions and identifies conflicting replacement actions.
- *
- * @param options - Extension operation and agreement identifier.
- * @returns Extension actions and their fetch state.
- */
 export const useExtensionCreateActions = (options: UseExtensionCreateActionsOptions) => {
   const { locale } = useI18n()
 
@@ -26,11 +20,6 @@ export const useExtensionCreateActions = (options: UseExtensionCreateActionsOpti
     '/api/extensions/create-actions',
     {
       query,
-      /**
-       * Builds the empty response used before the request completes.
-       *
-       * @returns Empty extension action response.
-       */
       default: (): ExtensionCreateActionsResponse => ({
         operation: options.operation,
         items: [],
@@ -48,12 +37,6 @@ export const useExtensionCreateActions = (options: UseExtensionCreateActionsOpti
   const hasReplacement = computed(() => Boolean(replacementAction.value))
   const hasConflict = computed(() => data.value?.conflict === true)
 
-  /**
-   * Returns the localized action label.
-   *
-   * @param item - Extension action to label.
-   * @returns Localized action label.
-   */
   const labelForAction = (item: ExtensionCreateActionItem): string => {
     if (locale.value === 'fr') {
       return item.label.fr

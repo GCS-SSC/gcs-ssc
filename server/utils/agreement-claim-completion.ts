@@ -1,6 +1,5 @@
 import { assertClaimCustomFieldsComplete, getFinancialCustomFieldCompletionDetails } from './agreement-claim-custom-fields'
 import { assertLinkedSubmissionActionAllowed } from './agreement-linked-submission-access'
-/* eslint-disable jsdoc/require-jsdoc -- Agreement Claim completion follows the shared completion runtime contract. */
 import type { H3Event } from 'h3'
 import { resolveCurrentCommonUser } from '~~/server/utils/additional-reviewer-runtime'
 import { resolveAgreementScopeContext } from '~~/server/utils/agreement'

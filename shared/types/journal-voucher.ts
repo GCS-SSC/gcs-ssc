@@ -13,7 +13,6 @@ export type JournalVoucherCodingChoice = {
   egcs_fc_agreementcodingmatched: boolean
 }
 
-/** Local allocation editor state; the header Save projects only the allocation request fields. */
 export type JournalVoucherAllocationDraft = {
   key: string
   egcs_fc_commitmentline: string

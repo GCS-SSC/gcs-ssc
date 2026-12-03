@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- typed helper registry declarations are self-describing */
 import type { Entity_Type, JsonValue } from '../types/database'
 import { getCoreEntityDefinition, isCoreEntityType } from '../constants/entity-registry'
 

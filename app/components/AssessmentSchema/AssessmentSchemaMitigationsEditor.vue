@@ -8,7 +8,6 @@ const state = defineModel<AssessmentDefinitionEditorState>({
   default: () => normalizeAssessmentDefinitionEditorState({})
 })
 
-/** Exposes the table create action to the page-level section header. */
 const tableRef: Ref<{ openCreateEditor: () => void } | null> = ref(null)
 
 const openCreateEditor = () => {

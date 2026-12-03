@@ -8,10 +8,6 @@ interface TemplateAsset {
   files: Record<'en' | 'fr', { filename: string, bytes: string, sha256: string }>
 }
 
-/**
- * Restores the historical bilingual template files through the selected storage SDK.
- * @param db - Fresh demo database or its restoration transaction.
- */
 export const restoreNciaTemplateObjects = async (db: Kysely<Database>): Promise<void> => {
   const { default: assets } = await import('./seeds/ncia-document-templates.json' as string) as { default: TemplateAsset[] }
   const attachments = await db.selectFrom('Common_Attachment as attachment')

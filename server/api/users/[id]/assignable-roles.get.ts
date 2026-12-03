@@ -6,7 +6,6 @@ import { getActiveStructuralRoles, selectActiveStructuralRoleIds } from '~~/serv
 import { escapeLikePattern } from '~~/server/utils/sql-like'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
-/** Lists the minimal role records the caller may assign to the selected user. */
 export default defineEventHandler(async event => {
   const id = getRouterParam(event, 'id')
   if (!id) return await badRequest(event, 'MISSING_ID', 'apiErrors.request.missing_id')

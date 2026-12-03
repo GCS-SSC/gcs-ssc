@@ -1,10 +1,8 @@
-/* eslint-disable jsdoc/require-jsdoc -- Submission attribution is checked against the active Agreement relationship. */
 import { expressionBuilder, sql, type Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 const expressions = expressionBuilder<never>()
-// ECMAScript WhiteSpace and LineTerminator characters used by String.prototype.trim().
 const trimCharacters = '\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
 
 export const submittingProponentDisplayName = (table: string, locale: 'en' | 'fr') => {

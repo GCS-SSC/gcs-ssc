@@ -1,6 +1,5 @@
 import { addMoney, compareMoney, minMoney, subtractMoney, sumMoney, zeroMoney, type Money } from '~~/shared/utils/money'
 import { applyAccountReceivableClaimReductions } from './account-receivable-claim-reductions'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Narrow engine-owned Payment controls, reservations and exact principal allocation. */
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Currency_Codes, Database, JsonValue } from '~~/shared/types/database'
 import { resolveAgreementScopeContext } from './agreement'
@@ -134,7 +133,6 @@ export const rebuildAccountReceivablePaymentOffset = async (trx: Transaction<Dat
   return await readAccountReceivablePaymentOffset(trx, paymentId)
 }
 
-/** Deliberately omits rationale, source data, sibling Agreement identity and debt navigation. */
 export const readAccountReceivablePaymentOffset = async (db: Kysely<Database>, paymentId: string, options: { liveMemoBalances?: boolean } = {}) => {
   const payment = await db.selectFrom('Funding_Case_Agreement_Payment').select(['egcs_fc_fundingagreement', 'egcs_fc_applicantrecipient', 'egcs_fc_currency', 'egcs_fc_aroverride'])
     .select(sql<boolean>`EXISTS (SELECT 1 FROM "Common_Status" status WHERE status.id = "Funding_Case_Agreement_Payment".egcs_fc_status AND status.egcs_cn_terminal AND NOT status._deleted)`.as('egcs_fc_isterminal'))

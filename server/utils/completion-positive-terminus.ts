@@ -5,12 +5,6 @@ import { assertAgreementCorrectionFinancialUnlocked } from './correction-lock'
 import { getAgreementCommitmentCodingTotals, validateAgreementCommitmentPriorPaidCoverage } from './agreement-commitment'
 import { assertAgreementFinancialBudgetControls } from './agreement-financial-budget-controls'
 
-/**
- * Applies domain effects only after Completion reaches a positive terminus.
- * @param trx - Open transaction holding the completed entity locks.
- * @param entityType - Exact completed entity type.
- * @param entityId - Exact completed entity identifier.
- */
 export const applyCompletionPositiveTerminusEffects = async (
   trx: Transaction<Database>,
   entityType: Entity_Type,

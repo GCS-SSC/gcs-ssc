@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- typed comparison and fiscal-duration helpers */
 import { parseDate } from '@internationalized/date'
 import { compareMoney, compareScaledMoney, divideMoney, getCurrencyMinorUnitFactor, isCanonicalMoney, moneyCalculator, moneyFromMinorUnits, multiplyMoney, parseCurrencyMoney, parseDecimalText } from './money'
 import type { Money } from './money'
@@ -57,14 +56,6 @@ export const findAssessmentHelperBand = <T extends { max: number }>(rows: T[], v
     return comparison !== undefined && comparison <= 0 && (!selected || row.max < selected.max) ? row : selected
   }, undefined)
 
-/**
- * Inclusive authorized dates prorated over the owning Agency's fiscal-year intervals.
- * @param total Current program funding in the Agreement currency.
- * @param startDate Authorized first calendar day.
- * @param endDate Authorized last calendar day, included in the duration.
- * @param fiscalYears Agency fiscal-year date ranges, including years without budget rows.
- * @returns Annual funding rounded once, or undefined without unambiguous full fiscal coverage.
- */
 export const averageAnnualAgreementValue = (
   total: Money,
   startDate: string,

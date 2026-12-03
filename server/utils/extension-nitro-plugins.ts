@@ -7,15 +7,8 @@ import { activateExtensionQueueHandlers } from './queue-registry'
 
 type NitroApp = ReturnType<typeof import('nitropack/runtime').useNitroApp>
 
-// Nitro keeps the app object across some development module reloads. Store activation
-// on that object so re-importing this host module cannot register duplicate hooks.
 const activationKey = Symbol.for('gcs-ssc.extension-nitro-plugin-activations')
 
-/**
- * Returns the per-app activation registry retained across module reloads.
- * @param app - Current Nitro application.
- * @returns Active plugin promises for this app.
- */
 const activationsFor = (app: NitroApp): Map<string, Promise<void>> => {
   const existing = Reflect.get(app, activationKey) as Map<string, Promise<void>> | undefined
   if (existing) return existing
@@ -24,12 +17,6 @@ const activationsFor = (app: NitroApp): Map<string, Promise<void>> => {
   return active
 }
 
-/**
- * Starts installed extension hooks only after their enabled Agency migrations have completed.
- * @param db - Migrated application database.
- * @param app - Current Nitro application receiving extension hooks.
- * @param extensions - Validated installed extension registry.
- */
 export const activateEnabledExtensionNitroPlugins = async (
   db: Kysely<Database>,
   app: NitroApp,

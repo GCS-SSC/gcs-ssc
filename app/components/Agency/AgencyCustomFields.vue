@@ -67,10 +67,6 @@ const canOpenOption = (fieldId: string, id?: string) =>
   status.value === 'success' && !fieldWrites.isPending(optionPath(fieldId, id))
 const canOpenField = (id: string) => canUpdate && status.value === 'success'
   && !fieldWrites.isPending(`${url.value}/${id}`)
-/**
- * Opens from the currently accepted catalog after any same-field write has settled.
- * @param id - Field identity in the accepted Agency catalog.
- */
 const openField = (id: string) => {
   if (!canOpenField(id)) return
   const field = data.value?.items.find(row => row.id === id)
@@ -86,7 +82,6 @@ const canCreateOption = () => {
   const fieldId = optionFieldId.value
   return Boolean(fieldId && canOpenOption(fieldId) && data.value?.items.some(field => field.id === fieldId))
 }
-/** @returns Whether the accepted option still admits a save. */
 const canUpdateOption = () => {
   const fieldId = optionFieldId.value
   const id = optionModal.selected.value?.id
@@ -124,10 +119,6 @@ const columnVisibility = { fieldGroup: false, categoryGroup: false }
 const multipleSelectionLocked = computed(() => Boolean(data.value?.items.find(field => field.id === fieldModal.selected.value?.id)?.egcs_ay_multiple))
 const label = (item: { egcs_ay_name_en: string, egcs_ay_name_fr: string }) => locale.value === 'fr' ? item.egcs_ay_name_fr : item.egcs_ay_name_en
 const typeLabel = (field: AgencyField) => t(`custom_fields.${field.egcs_ay_kind === 'text' ? field.egcs_ay_presentation : field.egcs_ay_kind === 'relational' ? (field.egcs_ay_presentation === 'checkboxes' ? 'checkboxes' : field.egcs_ay_multiple ? 'multiple_selection' : 'single_selection') : field.egcs_ay_kind}`)
-/**
- * @param item - A Table column or Repeating set child.
- * @returns The localized type displayed in the catalog.
- */
 const itemTypeLabel = (item: Column | ChildField) => {
   if (item.kind === 'relational') return t(`custom_fields.${item.presentation === 'checkboxes' ? 'checkboxes' : item.multiple ? 'multiple_selection' : 'single_selection'}`)
   if (item.kind === 'text' && 'presentation' in item && item.presentation === 'multiline') return t('custom_fields.multiline')
@@ -136,10 +127,6 @@ const itemTypeLabel = (item: Column | ChildField) => {
 const structureItems = (structure: CustomFieldStructure | null | undefined) =>
   structure?.kind === 'table' ? structure.columns : structure?.fields ?? []
 const choiceItems = (item: Column | ChildField) => item.kind === 'relational' ? item.options ?? [] : []
-/**
- * @param field - The catalog definition owning the child-field and option groups.
- * @returns Groupable rows for that field's columns or child questions and choices.
- */
 const structureRows = (field: AgencyField): FieldRow[] => structureItems(field.egcs_ay_structure).flatMap((item): FieldRow[] => {
   const categoryGroup = `field-item:${item.id}`
   const row = { id: `${field.id}:${categoryGroup}`, fieldGroup: field.id, categoryGroup, field, option: null, item }
@@ -176,7 +163,6 @@ const selectedFieldKind = computed(() => {
   const field = fieldModal.selected.value
   return field?.egcs_ay_presentation === 'checkboxes' ? 'checkboxes' : field?.egcs_ay_kind
 })
-/** @param kind - Selected field type, including the Checkboxes presentation shortcut. */
 const changeFieldKind = (kind: AgencyField['egcs_ay_kind'] | 'checkboxes') => {
   const field = fieldModal.selected.value
   if (!field || fieldPending.isPending.value) return
@@ -231,11 +217,6 @@ watch([url, () => user.value?.id, permissionRevision], () => {
   optionModal.close()
   optionFieldId.value = null
 }, { flush: 'sync' })
-/**
- * Opens a relational option editor for one Agency field.
- * @param fieldId - Parent field identity.
- * @param option - Existing option when editing.
- */
 const openOption = (fieldId: string, option?: AgencyOption) => {
   if (!canOpenOption(fieldId, option?.id)) return
   const field = data.value?.items.find(row => row.id === fieldId)
@@ -247,9 +228,6 @@ const openOption = (fieldId: string, option?: AgencyOption) => {
   else optionModal.openCreate()
 }
 
-/**
- * Saves an Agency field definition.
- */
 const saveField = async () => {
   const operation = fieldActionContext().capture()
   const committed = captureCommitted()
@@ -297,9 +275,6 @@ const saveField = async () => {
   }
 }
 
-/**
- * Saves a relational field option.
- */
 const saveOption = async () => {
   const operation = optionActionContext().capture()
   const committed = captureCommitted()
@@ -332,11 +307,6 @@ const saveOption = async () => {
   }
 }
 
-/**
- * Soft-deletes an Agency field or option after confirmation and refreshes the catalog.
- * @param fieldId - Accepted parent field identity.
- * @param optionId - Accepted option identity when deleting a child.
- */
 const remove = async (fieldId: string, optionId?: string) => {
   const operation = deleteActionContext.capture()
   if (!operation) return

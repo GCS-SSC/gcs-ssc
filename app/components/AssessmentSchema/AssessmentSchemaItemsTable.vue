@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc, jsdoc/require-param-description, jsdoc/require-returns -->
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
 import { useLocalRowEditor } from '~/composables/useLocalRowEditor'
@@ -95,20 +94,12 @@ const columns = computed<TableColumn<AssessmentItemTableRow>[]>(() => [
   }
 ])
 
-/**
- *
- * @param type
- */
 const openCreateEditor = (type: 'question' | 'calculation') => {
   rowEditor.openCreate(type === 'question'
     ? structuredClone(createAssessmentQuestionRow())
     : structuredClone(createAssessmentCalculationRow()))
 }
 
-/**
- *
- * @param index
- */
 const openEditEditor = (index: number) => {
   const currentItem = items.value[index]
   if (!currentItem) {
@@ -118,9 +109,6 @@ const openEditEditor = (index: number) => {
   rowEditor.openEdit(currentItem._key, structuredClone(toRaw(currentItem)))
 }
 
-/**
- *
- */
 const saveDraft = () => {
   if (!draftItem.value) {
     return

@@ -1,5 +1,4 @@
 import { withFormRequirements } from '~~/shared/utils/form-requirements'
-/* eslint-disable jsdoc/require-jsdoc -- Wizard helpers use typed contracts covered by focused composable tests. */
 import { nanoid } from 'nanoid'
 import type { MoneyInput } from '~~/shared/utils/money'
 import type { FormError } from '#ui/types'

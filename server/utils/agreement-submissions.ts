@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agreement Submission command boundary. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Selectable, type Transaction, type Updateable } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -161,7 +160,6 @@ const nextSubmissionRevision = (submission: Submission | undefined) => ({
   egcs_fc_updatedat: new Date()
 })
 
-// The caller admits the transition while holding the Agreement and Submission locks.
 const persistSubmissionTransition = async (
   trx: Transaction<Database>,
   submission: Submission,

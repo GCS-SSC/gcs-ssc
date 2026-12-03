@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Palette presentation and actions are local. */
 import { computed, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { nanoid } from 'nanoid'
@@ -55,7 +54,6 @@ const typeLabel = (type: string): string => {
   return t(te(workKey) ? workKey : `enums.entity_type.${type}`)
 }
 const resultDestination = (url: string): string => {
-  // Custom French paths require a registered route name, resolved from the API's English URL.
   const destination = router.resolve(localePath(router.resolve(url), 'en'))
   if (!destination.name) throw new Error('Search destination is not registered')
   return localePath(destination)

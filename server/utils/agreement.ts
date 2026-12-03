@@ -1,5 +1,4 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
-/* eslint-disable jsdoc/require-jsdoc -- Agreement authorization helpers expose typed contracts covered by focused tests. */
 import type { H3Event } from 'h3'
 import type { Insertable, Kysely, RawBuilder, Transaction } from 'kysely'
 import {
@@ -30,11 +29,6 @@ import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { dateOnlySql } from './database-date'
 import { setCatalogCacheAgencies } from './catalog-cache'
 
-/**
- * Converts bounded nonmonetary profile decimals at response and extension-hook boundaries.
- * @param row - Selected Agreement profile containing exact database decimals.
- * @returns Profile DTO with validated numeric holdback and risk score.
- */
 export const toAgreementProfileNumericDto = <T extends {
   egcs_fc_holdback: string | number
   egcs_fc_riskscore?: string | number | null
@@ -95,19 +89,6 @@ export interface AgreementVisibility {
   agreementIds: string[]
 }
 
-/**
- * Resolves and authorizes an agreement without exposing inaccessible resource existence.
- *
- * @param event - Active request event.
- * @param action - Requested agreement action.
- * @param agreementId - Agreement identifier from the route.
- * @param db - Database used for canonical ownership and exact-assignment resolution.
- * @param options - Explicit optional authorization sources for the resource.
- * @param options.assignmentTarget - Exact assigned item whose grant may authorize this resource.
- * @param options.freshAuth - Require fresh grants, rebuilding unless the transaction supplies its fresh context.
- * @param options.freshAuthContext - Fresh context handed off by the supplied read transaction, avoiding a second rebuild.
- * @returns Authorized canonical context, or null for an authorized missing resource.
- */
 export const authorizeAgreementResource = async (
   event: H3Event,
   action: AgreementAction,

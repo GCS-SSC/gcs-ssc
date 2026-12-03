@@ -16,13 +16,6 @@ export type CapturedCommittedSettlement = {
 
 export type CaptureCommittedSettlement = () => CapturedCommittedSettlement | null
 
-/**
- * Captures the parent resource before a child write, independently of its editor opening.
- * @param options - Parent action ownership and explicit committed readback evidence.
- * @param options.context - Stable setup-owned parent action context.
- * @param options.settle - Refreshes parent evidence and reports its actual read status.
- * @returns Capture factory required by mutation-owning children before dispatch.
- */
 export const useCommittedSettlement = (options: {
   context: ActionContext
   settle: () => Promise<CommittedReadbackResult>
@@ -32,7 +25,6 @@ export const useCommittedSettlement = (options: {
 
   return {
     canDispatch: operation.canDispatch,
-    /** @returns Readback evidence for the captured live parent. */
     settle: async () => {
       if (!operation.isCurrent()) return { kind: 'retired' }
       try {

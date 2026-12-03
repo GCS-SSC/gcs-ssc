@@ -1,5 +1,4 @@
 import { captureAuditRequestBody } from './audit-request'
-/* eslint-disable jsdoc/require-jsdoc -- Typed multipart primitives use descriptive names. */
 import { once } from 'node:events'
 import Busboy from '@fastify/busboy'
 import type { BusboyInstance } from '@fastify/busboy'
@@ -28,14 +27,6 @@ type BoundedMultipartOptions = {
   maxParts?: number
 }
 
-/**
- * Parses multipart data while bounding bytes during socket consumption, before
- * any complete request body can be buffered by H3.
- *
- * @param event - Incoming H3 request event.
- * @param options - Aggregate, part, and field limits enforced while streaming.
- * @returns Parsed multipart parts, or undefined when the request is not multipart.
- */
 export const readBoundedMultipartFormData = async (
   event: H3Event,
   options: BoundedMultipartOptions
@@ -105,7 +96,6 @@ export const readBoundedMultipartFormData = async (
   })
   let totalBytes = 0
   try {
-    // Returning a size error must leave the socket available for its HTTP response.
     for await (const rawChunk of event.node.req.iterator({ destroyOnReturn: false })) {
       const chunk = Buffer.isBuffer(rawChunk) ? rawChunk : Buffer.from(rawChunk)
       totalBytes += chunk.byteLength

@@ -23,10 +23,6 @@ watch([() => transferPaymentId, () => model.value.egcs_tp_transferpaymentbudget]
 const currency = computed(() => typeof resolvedBudget.value?.egcs_tp_currency === 'string'
   ? resolvedBudget.value.egcs_tp_currency
   : undefined)
-/**
- * Retains the selected Program budget denomination without adding it to the Stream payload.
- * @param items - Resolved selected Program budget records.
- */
 const resolveBudget = (items: AdminCommonLookupResponseItem[]) => {
   resolvedBudget.value = items.find(item => String(item.id) === String(model.value.egcs_tp_transferpaymentbudget)) ?? null
   emit('budget-resolved', { programId: transferPaymentId, items })

@@ -40,12 +40,6 @@ export default defineEventHandler(async event => {
   else await authorizeReviewRuntimeAction(event, 'save_assessment', context)
   let run: Awaited<ReturnType<typeof startWorkflow>> | null | undefined
   try {
-    /** Starts the selected Workflow in the caller's already-authorized transaction.
-     * @param trx - Open host transaction.
-     * @param currentContext - Freshly resolved target context.
-     * @param currentUserId - Common user initiating the Workflow.
-     * @returns The created Workflow run, or null when no setup applies.
-     */
     const startCurrent = async (trx: Parameters<typeof startWorkflow>[1], currentContext: typeof context, currentUserId: string) => {
       if (currentContext.isOpen === false && !isClosedFinancialWorkflowTarget(currentContext)) {
         return await throwApiError(event, {
@@ -79,8 +73,6 @@ export default defineEventHandler(async event => {
           return await startCurrent(trx, currentContext, currentUser.id)
         })
   } catch (error) {
-    // Defensive adapter mapping retained for mocked/legacy workflow implementations; the shared
-    // start helper performs the same mapping for every production caller.
     if (getDatabaseConstraintName(error) === 'cn_chk_runtimeitempublished') {
       return await throwApiError(event, {
         statusCode: 409,

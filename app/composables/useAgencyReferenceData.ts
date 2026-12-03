@@ -17,23 +17,6 @@ type AgencyReferenceSnapshot<T> =
 
 type AgencyReferenceState<T> = AgencyReferenceSnapshot<T> | { kind: 'disposed'; previous: AgencyReferenceSnapshot<T> }
 
-/**
- * Fetches agency-scoped reference data and refreshes when agency changes.
- *
- * @param options - Agency id source, URL builder, and optional query params.
- * @param options.agencyId - A reactive reference or static string for the agency ID.
- * @param options.buildUrl - Function that generates the API endpoint based on the agency ID.
- * @param options.query - Optional reactive query parameters for the fetch call.
- * @returns Reactive response data and refresh handler.
- *
- * @example
- * ```typescript
- * const { data } = await useAgencyReferenceData({
- *   agencyId,
- *   buildUrl: id => `/api/agency/${id}/fiscal-years`
- * })
- * ```
- */
 export const useAgencyReferenceData = <T>({ agencyId, buildUrl, query }: AgencyReferenceOptions) => {
   const agencyIdRef: Ref<string | null | undefined> = isRef(agencyId) ? agencyId : ref(agencyId)
   const state = shallowRef<AgencyReferenceState<T>>({ kind: 'idle', data: null, error: null })
@@ -41,7 +24,6 @@ export const useAgencyReferenceData = <T>({ agencyId, buildUrl, query }: AgencyR
   const data = computed(() => snapshot.value.data)
   const error = computed(() => snapshot.value.error)
 
-  /** Loads all pages for the current agency and rejects only current request failures. */
   const refresh = async (): Promise<void> => {
     if (state.value.kind === 'disposed') return
     if (state.value.kind === 'pending') state.value.controller.abort()

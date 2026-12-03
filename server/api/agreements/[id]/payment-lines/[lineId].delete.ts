@@ -62,11 +62,6 @@ export default defineEventHandler(async event => {
       }, {
         action: 'delete',
         paymentRecovery: true,
-        /**
-         * Resolves and locks the payment aggregate owning the requested line.
-         * @param trx Active protected-write transaction.
-         * @returns Exact payment target, or null when the line no longer exists.
-         */
         assignmentTarget: async trx => {
           const line = await trx.selectFrom('Funding_Case_Agreement_Payment_Line')
             .select('egcs_fc_fundingagreementpayment')

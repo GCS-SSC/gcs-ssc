@@ -1,11 +1,3 @@
-/**
- * Recognizes independent Agreement workspaces before loading the parent profile.
- *
- * @param route - Current localized Nuxt route identity.
- * @param route.name - Localized Nuxt route name.
- * @param route.params - Independent child identities.
- * @returns Whether the parent should render its child outlet only.
- */
 export const isAgreementChildRoute = (route: {
   name?: string | symbol | null
   params: Record<string, unknown>

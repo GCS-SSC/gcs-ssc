@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Modal sessions have focused regression coverage. */
 import { onScopeDispose, watch } from 'vue'
 import { useCrudModal, useCrudModalPending } from '~/composables/useCrudModal'
 import { useFormSession } from '~/composables/useFormSession'

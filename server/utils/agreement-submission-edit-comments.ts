@@ -8,16 +8,6 @@ import { forbidden } from './api-errors'
 import { requireAuthContext } from './authorize'
 import { parseI18n } from './api-validate'
 
-/**
- * Records a staff edit on an external submission inside its financial write transaction.
- * @param event - Authenticated staff request.
- * @param trx - Transaction holding the Agreement and financial target locks.
- * @param target - Authorized financial record.
- * @param target.kind - Financial record kind.
- * @param target.id - Financial record identifier.
- * @param comments - Comment input for the edited amounts or changed custom field sections.
- * @returns After the comments are recorded, or when the target has no submission.
- */
 export const recordSubmissionEditComments = async (
   event: H3Event,
   trx: Transaction<Database>,

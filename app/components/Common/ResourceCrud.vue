@@ -174,7 +174,6 @@ const {
   emitDeleted: () => emit('deleted')
 })
 
-/** Captures Add before opening, and confirms only after the modal is rendered. */
 const openGuidedCreate = async () => {
   helpModalVisit.value += 1
   const complete = beginGuidedHelpAction(guidedHelpActions, helpRoot.value, helpAddTarget, 'modal-open', helpContext.value)
@@ -187,7 +186,6 @@ const completeHelpModal = () => {
   helpCreateCompleted = null
 }
 
-/** Retains the submitted control identity when successful Save closes its modal. */
 const saveGuidedItem = async () => {
   if (isSaving.value) return
   const onSaved = beginGuidedHelpAction(guidedHelpActions, helpForm.value?.$el ?? null, helpSaveTarget, 'save-success', helpContext.value)
@@ -255,7 +253,6 @@ defineExpose({
       :embedded="embedded"
       @add="openGuidedCreate"
       @retry="retry">
-      <!-- Pass through all slots to Layout/Table -->
       <template v-for="name in forwardedSlotNames" #[name]="slotData">
         <slot :name="name" v-bind="slotData" />
       </template>

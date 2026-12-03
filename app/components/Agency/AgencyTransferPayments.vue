@@ -65,12 +65,6 @@ const {
     egcs_tp_active: false,
     egcs_tp_agency: agencyId
   }),
-  /**
-   * Transforms a transfer payment profile item into a form state.
-   *
-   * @param profile - The profile item to transform.
-   * @returns The prepared transfer payment profile form state.
-   */
   updateState: profile => ({
     ...profile,
     egcs_tp_datestart: toDateInput(profile.egcs_tp_datestart),
@@ -97,11 +91,6 @@ onScopeDispose(() => {
   profileContext = { kind: 'disposed' }
 })
 
-/**
- * Saves or updates a transfer payment profile.
- * Performs a POST if the profile has no ID (new), or a PATCH if it does (update).
- * Refreshes the dataset and provides user feedback via toasts on success or error.
- */
 const saveProfile = async () => {
   const operation = profileActionContext.capture()
   const context = profileContext

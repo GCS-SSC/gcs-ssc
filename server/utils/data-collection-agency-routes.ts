@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agency Data Collection route implementations. */
 import type { H3Event } from 'h3'
 import { getRouterParam } from 'h3'
 import { DataCollectionListQuerySchema, DataCollectionSetupCreateSchema, DataCollectionSetupPatchSchema } from '~~/shared/types/schemas/data-collection'

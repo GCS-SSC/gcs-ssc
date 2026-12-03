@@ -4,11 +4,6 @@ import type { MaybeRefOrGetter } from 'vue'
 import { getClientRequestUrl } from '~/utils/client-request-url'
 import { useResourceRequest } from '~/composables/useResourceRequest'
 
-/**
- * Reads the enabled Agency capability under the current actor and permission revision.
- * @param agencyId - Current Agency ID.
- * @returns Whether generation is enabled.
- */
 export const useAuthoringGenerationAvailability = (agencyId: MaybeRefOrGetter<string>) => {
   const { user, permissionRevision } = useAuth()
   const { data } = useResourceRequest({

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Ability validation helpers are covered by the shared ability unit suite. */
 import {
   AUTHORIZATION_SUBJECTS,
   isAuthorizationSubject,
@@ -248,20 +247,12 @@ export type { AuthorizationSubject, RoleAbility, RoleAbilitySubject }
 export type AbilitySubject<_A extends AbilityAction = AbilityAction> = AuthorizationSubject
 export type Ability = RoleAbility
 
-/** Checks whether a value is a supported action and subject pair. */
 export const isAbility = (
   ability: { action: unknown; subject: unknown }
 ): ability is Ability => {
   return isRoleAbility(ability)
 }
 
-/**
- * Retrieves the details for a specific ability action and subject.
- *
- * @param action - The action of the ability.
- * @param subject - The subject of the ability.
- * @returns The ability details object or undefined if not found.
- */
 export const getAbilityDetails = (action: string, subject: string) => {
   return ABILITIES.find(a => a.action === action && a.subject === subject)
 }

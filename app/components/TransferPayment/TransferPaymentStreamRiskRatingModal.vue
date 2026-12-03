@@ -60,11 +60,6 @@ watch([
 const pending = useCrudModalPending(() => captureSession())
 const isSaving = pending.isPending
 
-/**
- * Saves the current risk rating form as a create or update request.
- *
- * @param event - Validated risk rating form submission.
- */
 const onSubmit = async (event: FormSubmitEvent<z.infer<typeof schema>>) => {
   const body: Partial<z.infer<typeof schema>> = { ...event.data }
   if (isUpdate.value && body.egcs_tp_riskscore === editStartScore) {

@@ -10,11 +10,6 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const router = useRouter()
 const { getBilingualValue } = useBilingualValue()
-/**
- * Resolves work navigation through its independently owned localized route.
- * @param item Assigned work item and its explicit owner context.
- * @returns Localized detail route.
- */
 const itemUrl = (item: WorkItem) => {
   if (item.entity_type === 'fundingcaseaccountreceivablecreditmemo') {
     if (!item.proponent_id) throw new Error('Missing Proponent route context for Credit Memo')
@@ -23,11 +18,6 @@ const itemUrl = (item: WorkItem) => {
   return localePath(router.resolve(localePath(router.resolve(buildAssignedWorkRoute(item.entity_type, item.entity_id, item.agreement_id, item.variant)), 'en')))
 }
 const monthKeys = ['apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'jan', 'feb', 'mar'] as const
-/**
- * Builds the main line with its owning business identity.
- * @param item Assigned work item.
- * @returns Main line.
- */
 const itemTitle = (item: WorkItem): string => {
   const identifier = item.entity_type === 'applicantrecipient' || item.entity_type === 'fundingcaseagreement' || item.entity_type === 'fundingcasecorrection' || item.entity_type === 'fundingcaseaccountreceivable' || item.entity_type === 'fundingcaseaccountreceivableadjustment' || item.entity_type === 'fundingcaseaccountreceivablecreditmemo'
     ? getBilingualValue(item, 'identifier', item.entity_id)
@@ -36,11 +26,6 @@ const itemTitle = (item: WorkItem): string => {
   const parent = getBilingualValue(item, 'parent', '')
   return parent ? `${identifier} (${parent})` : identifier
 }
-/**
- * Builds a localized, entity-specific work description.
- * @param item Assigned work item.
- * @returns Description line.
- */
 const itemDescription = (item: WorkItem): string => {
   if (item.entity_type === 'applicantrecipient' || item.entity_type === 'fundingcaseagreement') {
     const secondary = getBilingualValue(item, 'secondary', '')

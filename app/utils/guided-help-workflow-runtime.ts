@@ -42,28 +42,12 @@ type NativeTaskAction = { kind: 'review', reviewId: string, reviewType: 'assessm
 const isSuccessful = (state: RuntimeState | undefined) => state === 'succeeded' || state === 'approved'
 const isTerminal = (state: RuntimeState | undefined) => SYSTEM_LIFECYCLE.runtime.terminalStates.some(item => item === state)
 
-/**
- * Projects workflow evidence into optional guidance without changing business state.
- * @param root0 - Projection inputs.
- * @param root0.runtime - Authorized runtime evidence.
- * @param root0.copy - Bilingual task explanations.
- * @returns Business task snapshot with exact native action references.
- */
 export const buildGuidedHelpWorkflowRuntime = ({ runtime, copy }: {
   runtime: GuidedHelpWorkflowRuntime | null
   copy: GuidedHelpWorkflowRuntimeCopy
 }) => {
   const tasks: GuideJourneyTask[] = []
   const state = runtime?.current?.runtimeState
-  /**
-   *
-   * @param id - Stable task identity.
-   * @param title - Bilingual task label.
-   * @param itemState - Business task state.
-   * @param canUpdate - Exact update capability.
-   * @param nativeAction - Existing native workflow action.
-   * @param approval - Whether this is an approval wait.
-   */
   const addTask = (id: string, title: BilingualText, itemState: RuntimeState | undefined, canUpdate: boolean, nativeAction: NativeTaskAction, approval = false) => {
     const entryTargets: GuideTargetRef[] = nativeAction.kind === 'review'
       ? [
@@ -92,12 +76,6 @@ export const buildGuidedHelpWorkflowRuntime = ({ runtime, copy }: {
               : !canUpdate ? copy.assignment : null
     tasks.push(blockingReason ? { ...base, status: 'blocked', blockingReason } : { ...base, status: 'available' })
   }
-  /**
-   * Adds each materialized review once.
-   * @returns Number of reviews added.
-   * @param stepId - Owning native workflow selection.
-   * @param sequence - Published stage sequence.
-   */
   const addReviews = (stepId: string, sequence?: number) => {
     const reviews = runtime?.reviews.filter(review => sequence === undefined || review.workflowMemberOrder === sequence) ?? []
     for (const review of reviews) addTask(`review:${review.id}`, { en: review.egcs_cn_name_en, fr: review.egcs_cn_name_fr }, review.runtimeState, review.canUpdate,
@@ -108,14 +86,6 @@ export const buildGuidedHelpWorkflowRuntime = ({ runtime, copy }: {
     addTask(`approval:${item?.runtimeItemId ?? stepId}`, name ? { en: name.nameEn, fr: name.nameFr } : copy.finalApproval,
       item?.runtimeState, false, { kind: 'workflow', stepId }, true)
   }
-  /**
-   * Adds one recommendation occurrence from its exact workflow stage.
-   * @param setupId - Published nested member identity.
-   * @param title - Bilingual recommendation label.
-   * @param stage - Owning stage identity and runtime sequence, absent for legacy plans.
-   * @param stage.memberId - Published workflow occurrence identity.
-   * @param stage.sequence - Canonical runtime member order.
-   */
   const addRecommendation = (setupId: string, title: BilingualText, stage?: { memberId: string, sequence: number }) => {
     const item = runtime?.recommendations.find(candidate => candidate.egcs_cn_recommendationsetup === setupId
       && (!stage || candidate.workflowMemberOrder === stage.sequence))

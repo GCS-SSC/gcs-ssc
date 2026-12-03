@@ -23,32 +23,15 @@ const fieldsBySnapshot = computed(() => new Map(snapshots.value.map(event => {
   })] as const
 })))
 const snapshotFields = (event?: SubmissionEventRow) => event && fieldsBySnapshot.value.get(event.id)
-/**
- * Hides the custom field IDs when the pinned labels are rendered separately.
- * @param event - Submission event selected for display.
- * @returns The part of the evidence rendered by the general snapshot view.
- */
 const snapshotPayload = (event?: SubmissionEventRow) => {
   const payload = event?.egcs_fc_payload
   if (!payload || !snapshotFields(event)?.length) return payload
   const { customFields: _customFields, ...snapshot } = payload
   return snapshot
 }
-/**
- * Supplies pinned labels for the two Claim snapshots.
- * @param beforeEvent - Previous event, when present.
- * @param afterEvent - Current event.
- * @returns Labels for Claim history only.
- */
 const claimReferences = (beforeEvent: SubmissionEventRow | undefined, afterEvent: SubmissionEventRow) => target === 'claim'
   ? { before: beforeEvent?.egcs_fc_claimreferences, after: afterEvent.egcs_fc_claimreferences ?? null }
   : undefined
-/**
- * Resolves a previous answer only when the underlying answer changed.
- * @param index - Index of the current snapshot.
- * @param field - Current field evidence.
- * @returns The prior display value, retaining an explicit blank.
- */
 const previousFieldAnswer = (index: number, field: ClaimCustomFieldSnapshot[number]) => {
   const previous = snapshots.value[index - 1]
   const priorField = snapshotFields(previous)?.find(item => item.key === field.key)
@@ -72,12 +55,6 @@ const timeline = computed(() => events.map(event => ({
   description: event.egcs_fc_description
 })))
 
-/**
- * Formats a version picker option from its immutable event.
- * @param event - Submission event with captured evidence.
- * @param index - Zero-based version position.
- * @returns Localized version label.
- */
 const snapshotLabel = (event: SubmissionEventRow, index: number) =>
   t('submission.snapshot', { version: index + 1, event: t(`submission.event.${event.egcs_fc_kind}`) })
 </script>

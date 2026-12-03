@@ -30,8 +30,6 @@ export default defineEventHandler(async event => {
   const assignmentOwner = coreTarget
     ? await resolveEntityAssignmentOwner(event.context.$db, coreTarget.entityType, coreTarget.entityId)
     : null
-  // Runtime artifact reads may use exact assignment or approval authority. The
-  // aggregate Supplementary Information projection always requires owner Viewer.
   if (!extensionRuntime && (!coreTarget || !assignmentOwner
     || !await canAccessEntityAssignmentOwner(authContext, assignmentOwner, 'read', event.context.$db)
     || !await canAccessCreditMemoTargetScopes(event.context.$db, authContext, coreTarget.entityType, coreTarget.entityId, 'read'))) {

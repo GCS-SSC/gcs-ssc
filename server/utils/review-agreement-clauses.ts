@@ -11,12 +11,6 @@ import { throwApiError } from './api-errors'
 import { resolveRequestLocale } from './request-locale'
 import { readPublishedReviewSchema } from './review-schema-versioning'
 
-/**
- * Applies an official Review result inside its Agreement-locked finalization transaction.
- * @param event Current action request.
- * @param trx Transaction holding the runtime owner locks.
- * @param reviewId Official Review.
- */
 export const applyOfficialReviewClauses = async (event: H3Event, trx: Transaction<Database>, reviewId: string) => {
   const review = await trx.selectFrom('Common_Review as review')
     .innerJoin('Common_Review_Set as reviewSet', 'reviewSet.id', 'review.egcs_cn_reviewset')
@@ -101,13 +95,6 @@ export const applyOfficialReviewClauses = async (event: H3Event, trx: Transactio
   }
 }
 
-/**
- * Blocks initial Agreement submission while a mapped Review result is outstanding.
- * @param event Current submission request.
- * @param trx Transaction holding the Agreement lock.
- * @param agreementId Agreement being submitted.
- * @returns Nothing when submission can proceed.
- */
 export const assertAgreementMappedReviewsComplete = async (
   event: H3Event,
   trx: Transaction<Database>,

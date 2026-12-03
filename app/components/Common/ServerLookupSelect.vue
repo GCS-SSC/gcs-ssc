@@ -121,11 +121,6 @@ const normalizeValues = (value: LookupModelValue): string[] => {
 }
 const model: WritableComputedRef<LookupModelValue> = computed({
   get: () => multiple ? valuesModel.value : singleModel.value,
-  /**
-   * Normalizes updates before forwarding them to the active single or multiple model.
-   *
-   * @param value - Updated lookup id value or values.
-   */
   set: value => {
     const normalized = normalizeValues(value)
     if (multiple) {
@@ -137,11 +132,6 @@ const model: WritableComputedRef<LookupModelValue> = computed({
 })
 const normalizedValues: ComputedRef<string[]> = computed(() => normalizeValues(model.value))
 
-/**
- * Propagates normalized select updates back to the parent model.
- *
- * @param value - Selected lookup id value or values.
- */
 const onModelUpdate = (value: LookupModelValue) => {
   if (isDisposed() || isInteractionDisabled.value || isCheckingCatalogVersions.value || catalogCheckFailed.value) return
   autoSelectionAvailable.value = false
@@ -205,12 +195,6 @@ const findLookupItemByValue = (items: AdminCommonLookupResponseItem[], value: st
 }
 const isPrependedValue = (value: string) => prependItems.some(item => String(item.value) === value)
 
-/**
- * Stores selected lookup records only when the response is not older than the saved record.
- *
- * @param items - Lookup records returned by collection or hydration requests.
- * @param requestSequence - Monotonic ordering token for the request.
- */
 const mergeSelectedItems = (
   items: AdminCommonLookupResponseItem[],
   requestSequence: number
@@ -231,19 +215,12 @@ const mergeSelectedItems = (
   selectedItemsByValue.value = nextItems
 }
 
-/**
- * Finds selected values whose labels need an authoritative request.
- * @returns Selected ids with absent or stale labels.
- */
 const unresolvedSelectedValues = () => normalizedValues.value.filter(value =>
   !isPrependedValue(value)
   && (staleSelectedValues.has(value)
     || (!selectedItemsByValue.value[value]
       && !findLookupItemByValue(currentResponseItems.value, value))))
 
-/**
- * Cancels current selected-item hydration and invalidates its results.
- */
 const cancelSelectedItemHydration = () => {
   const current = hydrationState.value
   if (current.kind === 'disposed') return
@@ -253,11 +230,6 @@ const cancelSelectedItemHydration = () => {
   }
 }
 
-/**
- * Checks whether the active hydration still owns the selected identity.
- * @param request - Hydration operation whose result is settling.
- * @returns Whether this request can update the selected labels.
- */
 const ownsHydration = (request: HydrationRequest) => {
   const current = hydrationState.value
   return (current.kind === 'pending' || current.kind === 'awaiting-collection')
@@ -265,7 +237,6 @@ const ownsHydration = (request: HydrationRequest) => {
     && request.signature === selectedHydrationSignature.value
 }
 
-/** Publishes a hydration failure only after the collection cannot resolve it. */
 const finalizeDeferredHydrationFailure = () => {
   const failure = hydrationState.value
   if (failure.kind !== 'awaiting-collection' || !ownsHydration(failure.request)) return
@@ -281,9 +252,6 @@ const finalizeDeferredHydrationFailure = () => {
   showError(failure.error)
 }
 
-/**
- * Reconciles selected values from the accepted collection page.
- */
 const reconcileSelectedItemsFromCollection = () => {
   const requestSequence = collectionSequenceByGeneration.get(queryGeneration.value) ?? 0
   mergeSelectedItems(currentResponseItems.value, requestSequence)
@@ -296,21 +264,11 @@ const reconcileSelectedItemsFromCollection = () => {
   }
 }
 
-/**
- * Reconciles the current successful collection synchronously with hydration settlement.
- */
 const reconcileCurrentSuccessfulCollection = () => {
   if (status.value !== 'success' || collectionEvidence.value.kind !== 'accepted' || collectionEvidence.value.generation !== queryGeneration.value) return
   reconcileSelectedItemsFromCollection()
 }
 
-/**
- * Fetches one bounded batch of selected lookup records.
- *
- * @param values - Selected ids to hydrate.
- * @param controller - Abort controller owned by the active hydration request.
- * @returns Matching lookup records.
- */
 const fetchHydrationChunk = async (
   values: string[],
   controller: AbortController
@@ -350,11 +308,6 @@ const fetchHydrationChunk = async (
   return responses.flatMap(item => item.items ?? [])
 }
 
-/**
- * Resolves off-page model values without allowing stale requests to replace them.
- *
- * @param values - Selected lookup values to resolve.
- */
 const hydrateSelectedItems = async (values: string[]) => {
   if (isDisposed()) return
   cancelSelectedItemHydration()
@@ -415,9 +368,6 @@ const hydrateSelectedItems = async (values: string[]) => {
   }
 }
 
-/**
- * Selects the sole authoritative result once for relationship fields that require a default.
- */
 const applyAutomaticSingleSelection = () => {
   if (
     !autoSelectSingle
@@ -434,9 +384,6 @@ const applyAutomaticSingleSelection = () => {
   model.value = multiple ? [value] : value
 }
 
-/**
- * Retries both the visible collection and any unresolved selected-id hydration.
- */
 const retryLookup = async () => {
   if (isDisposed()) return
   if (!await ensureCatalogVersions()) return
@@ -470,7 +417,6 @@ const { check: checkCatalogVersions } = useCatalogCacheRefresh(
       return
     }
     normalizedValues.value.forEach(value => staleSelectedValues.add(value))
-    // Keep historical selected labels until a fresh collection or hydration replaces them.
     return hydrateSelectedItems(normalizedValues.value)
   },
   error => {
@@ -479,10 +425,6 @@ const { check: checkCatalogVersions } = useCatalogCacheRefresh(
     showError(error)
   }
 )
-/**
- * Holds choices until the version check settles without changing selected values.
- * @returns Whether the current catalog versions are available.
- */
 const ensureCatalogVersions = async (): Promise<boolean> => {
   const request = Symbol('catalog-check')
   catalogVersionState.value = { kind: 'checking', request, failed: catalogCheckFailed.value }
@@ -628,10 +570,6 @@ const statusMessage = computed(() => {
   if (showEmptyState.value) return t('common.no_options')
   return t('common.selected_count', { count: normalizedValues.value.length })
 })
-/**
- * Removes a selected chip while its owning form permits editing.
- * @param value - Selected lookup ID to remove.
- */
 const removeSelectedValue = (value: string) => {
   if (isDisposed() || isInteractionDisabled.value) return
   autoSelectionAvailable.value = false

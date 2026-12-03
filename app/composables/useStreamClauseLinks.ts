@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Stream section adapter uses the shared resource and action owners. */
 import type { ComputedRef } from 'vue'
 import { computed, ref, watch } from 'vue'
 import type { StreamClauseLink } from '~~/shared/types/schemas/stream-clause'

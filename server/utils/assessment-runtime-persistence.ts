@@ -58,11 +58,6 @@ export type AssessmentMutationReview = {
   egcs_cn_version?: number
 }
 
-/**
- * Resolves and validates the immutable pinned schema-version envelope.
- * @param review - Runtime assessment and its pinned schema-version definition.
- * @returns Pinned assessment content, including explicit unauthored null/empty values.
- */
 const getPinnedAssessmentContent = (review: AssessmentMutationReview): ReviewSchemaContentSource => {
   const definition = readPublishedReviewSchema(review.egcs_cn_definition)
   if (!definition) throw new InvalidPersistedAssessmentDefinitionError([])
@@ -92,32 +87,12 @@ export type AssessmentPersistenceResult = {
   normalizedReviewAlignmentNarrative: string | null
 }
 
-/**
- * Normalizes persisted helper JSON into the record shape expected by assessment runtime helpers.
- *
- * @param value - Stored helper JSON from the review row.
- * @returns Helper record when the JSON is an object, otherwise `null`.
- */
 const getHelperRecord = (value: JsonValue | undefined): Record<string, unknown> | null => (
   value !== null && value !== undefined && typeof value === 'object' && !Array.isArray(value)
     ? value as Record<string, unknown>
     : null
 )
 
-/**
- * Normalizes and validates the current assessment payload against the active review schema.
- *
- * This helper is shared by both the save route and the completion route so that "save draft"
- * and "save + complete" follow exactly the same server-side rules. Completion simply turns on
- * the stricter `enforceCompletion` option before persistence.
- *
- * @param event - Active H3 event used for localized validation messages.
- * @param review - Loaded review row plus schema content and feature flags.
- * @param input - Current assessment response sent by the client.
- * @param options - Controls whether completion-level validation should be enforced.
- * @param options.enforceCompletion - Enables strict completion validation when true.
- * @returns Normalized runtime schema, runtime summary, and persistence-ready assessment state.
- */
 export const prepareAssessmentPersistence = async (
   event: H3Event,
   review: AssessmentMutationReview,
@@ -216,17 +191,6 @@ export const prepareAssessmentPersistence = async (
   }
 }
 
-/**
- * Persists the normalized assessment response and aligned review status updates.
- *
- * The review completion route reuses this helper inside its completion transaction so the
- * latest unsaved UI state is committed before the review is finalized.
- *
- * @param trx - Open transaction used to persist all assessment-side changes atomically.
- * @param review - Loaded review row for identifiers and current statuses.
- * @param prepared - Normalized assessment state returned by `prepareAssessmentPersistence`.
- * @returns Persisted custom outcomes including generated ids.
- */
 export const persistPreparedAssessment = async (
   trx: Transaction<Database>,
   review: AssessmentMutationReview,
@@ -346,13 +310,6 @@ export const persistPreparedAssessment = async (
   return persistedCustomOutcomes
 }
 
-/**
- * Loads the shared review + schema row shape needed by both save and completion mutations.
- *
- * @param db - Database connection.
- * @param reviewId - Runtime review id.
- * @returns Review row with active schema content, or null when not found.
- */
 export const getAssessmentMutationReview = async (
   db: Kysely<Database>,
   reviewId: string

@@ -25,10 +25,6 @@ const columns = computed<TableColumn<HelpVersion>[]>(() => [
 ])
 const label = (value: { en: string, fr: string }) => value[locale.value === 'fr' ? 'fr' : 'en']
 const publishedAt = (value?: string) => value ? new Date(value).toLocaleString(locale.value) : t('common.unknown')
-/**
- * Opens captured content without mixing it with the current working draft.
- * @param version Captured publication to inspect.
- */
 const inspect = (version: HelpVersion) => {
   history.value = { kind: 'inspecting', version }
 }

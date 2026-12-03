@@ -16,33 +16,15 @@ type AmendmentPrerequisites = {
   amendment_types: { egcs_tp_amended: string }[]
 }
 
-/**
- * Fresh domain prerequisites; transaction-only approval and financial locks remain server-owned.
- * @param target - Explicit assignable owner, omitted by legacy/static consumers.
- * @returns A fresh action prerequisite check guarded by the caller's current intent.
- */
 export const useAgreementChildActionPrerequisites = (target: MaybeRefOrGetter<AgreementChildActionTarget | undefined>) => {
   const toast = useLocalizedToast()
-  /**
-   * Explains the currently unmet assignment or business prerequisite.
-   * @param assigned - Whether the exact assignment is missing.
-   * @returns The localized prerequisite notice.
-   */
   const warn = (assigned = false) => toast.add({
     title: toast.localized('common.warning'),
     description: toast.localized(assigned ? 'assignments.read_only_description' : 'agreement.child_records.work_prerequisite'),
     color: 'warning'
   })
-  /**
-   * Checks fresh owner state without changing the caller's captured intent.
-   * @param action - The requested mutation's role ceiling.
-   * @param area - The owning Budget or Activity scope.
-   * @param shouldProceed - Whether the caller still owns its captured intent.
-   * @returns Whether current prerequisites permit the operation.
-   */
   const check = async (action: AgreementChildAction, area: AgreementChildArea, shouldProceed: () => boolean): Promise<boolean> => {
     const owner = toValue(target)
-    // Legacy and static consumers do not opt into live domain reads.
     if (!owner) return shouldProceed()
     const catalog = useStatusCatalog()
     try {

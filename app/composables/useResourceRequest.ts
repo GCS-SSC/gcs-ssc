@@ -10,19 +10,6 @@ type ResourceRequestSnapshot<T> =
 
 type ResourceRequestState<T> = ResourceRequestSnapshot<T> | { kind: 'disposed'; previous: ResourceRequestSnapshot<T> }
 
-/**
- * Owns accepted evidence, cancellation and settlement for one reactive subject.
- *
- * @param options - Subject, loader, and the caller's evidence retention policy.
- * @param options.identity - Identity whose changes discard prior evidence.
- * @param options.load - Loader capturing its domain-specific request context.
- * @param options.enabled - Whether this owner may request the subject.
- * @param options.initial - Whether the initial request waits one microtask.
- * @param options.trigger - Load automatically on identity changes or only explicit refresh.
- * @param options.refreshData - Whether same-subject refresh retains evidence.
- * @param options.failureData - Whether failure retains accepted evidence.
- * @returns Read-only request state, data, and a retry action.
- */
 export const useResourceRequest = <T>(options: {
   identity: MaybeRefOrGetter<string>
   load: (signal: AbortSignal) => Promise<T>
@@ -40,10 +27,6 @@ export const useResourceRequest = <T>(options: {
   const status = computed(() => snapshot.value.kind === 'queued' ? 'pending' : snapshot.value.kind)
   const error = computed(() => snapshot.value.kind === 'error' ? snapshot.value.error : null)
 
-  /**
-   * Replaces active work; only its owning controller may commit evidence.
-   * @returns Whether this request committed current evidence.
-   */
   const refresh = async (): Promise<boolean> => {
     if (state.value.kind === 'disposed' || !enabled()) return false
     if (state.value.kind === 'pending') state.value.controller.abort()
@@ -66,7 +49,6 @@ export const useResourceRequest = <T>(options: {
     }
   }
 
-  /** Invalidates active work and clears evidence without starting another request. */
   const reset = () => {
     if (state.value.kind === 'disposed') return
     if (state.value.kind === 'pending') state.value.controller.abort()

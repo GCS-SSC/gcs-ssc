@@ -28,23 +28,11 @@ const businessReferenceTitles = new Map([
   ['egcs_fc_fundingsubtype', 'agreement.funding_sources.subtype']
 ])
 
-/**
- * Identifies fields whose raw identifiers are hidden in History.
- * @param key - Saved field name.
- * @returns Whether the field stores a business or row-matching identifier.
- */
 export const isSubmissionIdField = (key: string) => key === 'id' || key === 'sourceLineId' || businessReferenceTitles.has(key)
 
 type ClaimAnswerDisplay = ClaimCustomFieldSnapshot[number]['value']
 type ClaimScalarAnswerDisplay = Exclude<ClaimAnswerDisplay, { rows: unknown }>
 
-/**
- * Formats pinned Claim custom-field answers without consulting the current catalog.
- * @param value - Captured answer with bilingual option labels.
- * @param locale - Current display locale.
- * @param format - Optional format recorded with a table cell.
- * @returns Localized answer, or null for a blank value.
- */
 export const claimCustomFieldAnswerLabel = (value: ClaimScalarAnswerDisplay, locale: string, format?: 'decimal') => {
   if (format === 'decimal' && typeof value === 'string') {
     const separator = new Intl.NumberFormat(locale).formatToParts(1.1).find(part => part.type === 'decimal')?.value ?? '.'
@@ -56,22 +44,12 @@ export const claimCustomFieldAnswerLabel = (value: ClaimScalarAnswerDisplay, loc
   return value
 }
 
-/**
- * Reads answer identities retained in Claim submission evidence.
- * @param payload - Saved submission snapshot.
- * @returns Parsed answers when present and valid.
- */
 export const claimCustomFieldEvidenceAnswers = (payload: unknown): AgreementCustomFieldPatch | undefined => {
   if (!isSubmissionObject(payload)) return undefined
   const result = AgreementCustomFieldValuesSchema.safeParse(payload.customFields)
   return result.success ? result.data : undefined
 }
 
-/**
- * Narrows a captured field value to its structured rows.
- * @param value - Value from a submission snapshot.
- * @returns Whether the captured value contains structured rows.
- */
 export const isSubmissionStructuredEvidence = (value: ClaimCustomFieldSnapshot[number]['value'] | undefined):
   value is Extract<ClaimCustomFieldSnapshot[number]['value'], { rows: unknown }> =>
   Boolean(value && typeof value === 'object' && 'rows' in value)
@@ -82,11 +60,6 @@ type ClaimAnswerEvidence = {
   answers?: AgreementCustomFieldPatch
 }
 
-/**
- * Uses visible answer content for historical comparisons, independent of display metadata.
- * @param displayed - Captured field answer.
- * @returns Comparable answer value.
- */
 const evidenceValue = (displayed: ClaimAnswerDisplay) => {
   if (Array.isArray(displayed)) return displayed.map(({ en, fr }) => JSON.stringify([en, fr]))
   if (displayed && typeof displayed === 'object') {
@@ -100,12 +73,6 @@ const evidenceValue = (displayed: ClaimAnswerDisplay) => {
   return displayed
 }
 
-/**
- * Compares stable choice IDs when both snapshots include them and pinned labels for older evidence.
- * @param before - Prior field evidence and any retained raw answers.
- * @param after - Current field evidence and any retained raw answers.
- * @returns Whether the answer is semantically unchanged.
- */
 export const sameClaimCustomFieldEvidence = (before: ClaimAnswerEvidence, after: ClaimAnswerEvidence) =>
   before.answers && after.answers
     ? sameCustomFieldAnswer(before.answers[before.key], after.answers[after.key])
@@ -114,19 +81,9 @@ export const sameClaimCustomFieldEvidence = (before: ClaimAnswerEvidence, after:
 const fiscalMonths = ['apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'jan', 'feb', 'mar'] as const
 export const fiscalMonthLabels = fiscalMonths.map(month => `agreement.claims.months.${month}`)
 
-/**
- * Recognizes a nested field group in a payload, leaving other values to the scalar viewer.
- * @param value Received JSON value.
- * @returns Whether it is a field group.
- */
 export const isSubmissionObject = (value: unknown): value is SubmissionObject =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-/**
- * Resolves the locale key used by both the editor and change history.
- * @param key A payload property.
- * @returns Its translation key.
- */
 export const submissionFieldKey = (key: string) => `submission.fields.${key}`
 
 export type ClaimReferenceComparison = {
@@ -139,15 +96,6 @@ const claimReferenceTitle = (key: string) => {
   if (key === 'fiscalYearId') return 'agreement.claims.fiscal_year'
 }
 
-/**
- * Reports saved business-reference changes when the snapshot has no captured label.
- * @param input - Saved field, reference values and localized placeholder.
- * @param input.key - Saved field name.
- * @param input.before - Previous reference ID.
- * @param input.after - Current reference ID.
- * @param input.unavailable - Display text for a missing captured label.
- * @returns The display values and change status for business references only.
- */
 export const compareUnlabeledSubmissionReference = (input: {
   key: string
   before: unknown
@@ -166,17 +114,6 @@ export const compareUnlabeledSubmissionReference = (input: {
   }
 }
 
-/**
- * Compares Claim references using IDs and projects their pinned business labels.
- * @param input - Comparison inputs.
- * @param input.key - Payload field key.
- * @param input.before - Previous reference ID.
- * @param input.after - Current reference ID.
- * @param input.evidence - Captured labels.
- * @param input.locale - Reader locale.
- * @param input.unavailable - Display text for a missing captured label.
- * @returns Display values and whether the reference changed, without exposing either ID.
- */
 export const compareClaimReference = (input: {
   key: string
   before: unknown
@@ -189,11 +126,6 @@ export const compareClaimReference = (input: {
   if (!title) return undefined
   const from = PositivePostgresBigintIdSchema.safeParse(input.before).data
   const to = PositivePostgresBigintIdSchema.safeParse(input.after).data
-  /**
-   * Resolves a label captured by the event.
-   * @param evidence - Pinned labels for one event.
-   * @returns The localized label, when known.
-   */
   const label = (evidence: ClaimSubmissionReferenceSnapshot | null | undefined) => {
     if (input.key === 'fiscalYearId') return evidence?.fiscalYearId
     const recipient = evidence?.applicantRecipientId
@@ -207,11 +139,6 @@ export const compareClaimReference = (input: {
   }
 }
 
-/**
- * Chooses a row identity from the supported payload shapes.
- * @param value Potential payload row.
- * @returns The stable key when the row declares one.
- */
 const rowIdentity = (value: unknown): string | undefined => {
   if (!isSubmissionObject(value)) return undefined
   if (typeof value.id === 'string') return value.id
@@ -221,11 +148,6 @@ const rowIdentity = (value: unknown): string | undefined => {
   return undefined
 }
 
-/**
- * Indexes repeated values by stable row identity when every row can be matched.
- * @param rows Values on one side of a comparison.
- * @returns Stable row map when the comparison can match by identity.
- */
 const keyedRows = (rows: unknown[]) => {
   const result = new Map<string, { value: unknown; index: number }>()
   for (const [index, value] of rows.entries()) {
@@ -236,12 +158,6 @@ const keyedRows = (rows: unknown[]) => {
   return result
 }
 
-/**
- * Pairs Claim history by the evidence that can identify a line across snapshots.
- * @param before - Previous Claim lines.
- * @param after - Current Claim lines.
- * @returns Pairs in current order, followed by removed lines.
- */
 const pairClaimLines = (before: SubmissionObject[], after: SubmissionObject[]) => {
   const matches = matchClaimSubmissionLines(before, after, 'history')
   const remaining = new Set(before.keys())
@@ -249,7 +165,6 @@ const pairClaimLines = (before: SubmissionObject[], after: SubmissionObject[]) =
   const pairs = after.map((value, index) => {
     let oldIndex = matches.get(index)
     if (oldIndex === undefined) {
-      // Identical evidence can be counted without inferring which duplicate changed.
       oldIndex = [...remaining].find(candidate => compareSubmissionValues(before[candidate], value).length === 0)
       if (oldIndex !== undefined) remaining.delete(oldIndex)
     }
@@ -258,14 +173,6 @@ const pairClaimLines = (before: SubmissionObject[], after: SubmissionObject[]) =
   return [...pairs, ...[...remaining].map(index => ({ before: before[index], after: undefined, index }))]
 }
 
-/**
- * Pairs snapshot rows by saved identity when possible, otherwise by position.
- * @param before - Previous rows.
- * @param after - Current rows.
- * @param field - Saved field containing these rows.
- * @param target - The financial target whose History contains these rows.
- * @returns Pairs in current order, followed by removed rows.
- */
 export const pairSubmissionRows = (
   before: unknown[], after: unknown[], field?: string, target?: AgreementSubmissionTarget
 ) => {
@@ -286,12 +193,6 @@ export const pairSubmissionRows = (
   }))
 }
 
-/**
- * Identifies the row using details preserved in the compared snapshots.
- * @param value - Row from either snapshot.
- * @param row - One-based position used when the row has no recognizable details.
- * @returns Row context independent of display language.
- */
 const describeRow = (value: unknown, row: number): RowReference => {
   if (!isSubmissionObject(value)) return { row }
   const description = [value.description, value.submittedLineItem, value.egcs_fc_description,
@@ -316,26 +217,10 @@ const describeRow = (value: unknown, row: number): RowReference => {
   }
 }
 
-/**
- * Compares paired array rows while retaining the newer row's identifying context.
- * @param before - Older row value.
- * @param after - Newer row value.
- * @param path - Parent field path.
- * @param index - Zero-based row position.
- * @returns Changes beneath the identified row.
- */
 const compareRows = (
   before: unknown, after: unknown, path: SubmissionPathPart[], index: number
 ): SubmissionChange[] => compareSubmissionValues(before, after, [...path, describeRow(after ?? before, index + 1)])
 
-/**
- * Compares two JSON values as field and row changes. Missing values indicate additions or removals.
- * @param before Older snapshot value.
- * @param after Newer snapshot value.
- * @param path Parent field path.
- * @param target - The financial target whose History is being compared.
- * @returns The changed values in display order.
- */
 export const compareSubmissionValues = (
   before: unknown, after: unknown, path: SubmissionPathPart[] = [],
   target?: AgreementSubmissionTarget

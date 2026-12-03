@@ -21,10 +21,6 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-/** Displays exact valid money while retaining invalid drafts for submit validation.
- * @param amount - Unchanged editable budget draft.
- * @returns Localized valid amount or the original invalid draft.
- */
 const formatBudgetAmount = (amount: MoneyInput): string => {
   try {
     if (amount && 'draft' in amount) return amount.draft
@@ -73,11 +69,6 @@ const {
   fixedAgencyId: () => fixedAgencyId
 })
 
-/**
- * Emits a validated wizard payload unless a save is already pending.
- *
- * @param event Validated form submission event.
- */
 const onSubmit = (event: FormSubmitEvent<TransferPaymentWizard>) => {
   if (pending) return
   clearErrors()

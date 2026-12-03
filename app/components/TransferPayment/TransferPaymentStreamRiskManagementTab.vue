@@ -32,7 +32,6 @@ const { createValidator } = useZodI18n()
 const validate = createValidator(TransferPaymentStreamRiskManagementSchema)
 const formOwner = useModalSession()
 formOwner.isOpen.value = true
-/** @returns The persisted controls from the Stream detail record. */
 const readSettings = (): TransferPaymentStreamRiskManagement => ({
   egcs_tp_agreementriskenabled: stream.egcs_tp_agreementriskenabled,
   egcs_tp_agreementriskworkflow: stream.egcs_tp_agreementriskworkflow,
@@ -63,7 +62,6 @@ watch(() => [
   draft.value = readSettings()
 })
 
-/** Saves the selected workflows and keeps the current draft available after a rejected request. */
 const save = async () => {
   const operation = actionContext.capture()
   const session = formOwner.captureSession()

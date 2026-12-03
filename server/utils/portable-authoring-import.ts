@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- import transaction and report formats are specified by their types. */
 import { createHash } from 'node:crypto'
 import type { H3Event } from 'h3'
 import { sql } from 'kysely'

@@ -22,11 +22,6 @@ export default defineEventHandler(async event => {
     if (!await supportsDirectReviewConfiguration(trx, body.egcs_cn_entitytype)) {
       return await badRequest(event, 'UNSUPPORTED_REVIEW_ENTITY_TYPE', 'apiErrors.request.invalid')
     }
-    /**
-   * Finds the first member whose approval template is invalid for the stream-scoped common review picker.
-   *
-   * @returns The first invalid member, or null when all member approval templates are valid.
-   */
     const findInvalidMemberApprovalTemplate = async () => {
       for (const member of members) {
         const approvalTemplateId = member.egcs_cn_approvaltemplate ? String(member.egcs_cn_approvaltemplate) : undefined
@@ -50,7 +45,6 @@ export default defineEventHandler(async event => {
 
     const reviewSchemaIds = members.map(member => String(member.egcs_cn_reviewschema))
     const uniqueReviewSchemaIds = Array.from(new Set(reviewSchemaIds))
-    // Coerce numeric and string order values into a single comparable form before checking uniqueness.
     const uniqueOrders = new Set(members.map(member => String(member.egcs_cn_order)))
 
     if (uniqueReviewSchemaIds.length !== reviewSchemaIds.length) {

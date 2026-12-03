@@ -28,12 +28,6 @@ const EntityTabQuerySchema = z.object({
   opportunityId: z.string().optional()
 })
 
-/**
- * Resolves the entity id query field for an extension tab target.
- *
- * @param query - Validated entity tab query.
- * @returns Matching entity id, or null when absent.
- */
 const entityIdForQuery = (query: z.infer<typeof EntityTabQuerySchema>): string | null => {
   if (query.target === 'agreement') return query.agreementId ?? null
   if (query.target === 'proponent') return query.applicantRecipientId ?? null
@@ -51,13 +45,6 @@ const emptyEntityTabsResponse = (target: EntityTabQuery['target']): ExtensionEnt
   items: []
 })
 
-/**
- * Resolves each Proponent tab once, with all eligible enabled agencies attached.
- * @param db - Database used to read agency enablement.
- * @param context - Authenticated actor and grants.
- * @param applicantRecipientId - App-wide Proponent identity.
- * @returns Visible tabs with their eligible agency contexts.
- */
 const collectProponentTabs = async (
   db: Kysely<Database>,
   context: AuthContext,
@@ -110,14 +97,6 @@ const collectProponentTabs = async (
   return items
 }
 
-/**
- * Authorizes access to the entity that owns extension tabs.
- *
- * @param event - Active request event.
- * @param db - Database connection.
- * @param entityContext - Resolved extension entity context.
- * @returns Authorization context for tab-level RBAC checks.
- */
 const authorizeExtensionEntityTabs = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -137,15 +116,6 @@ const authorizeExtensionEntityTabs = async (
   })
 }
 
-/**
- * Builds the extension tab items available for the entity and caller.
- *
- * @param db - Database connection.
- * @param authResult - Authorization context from the entity check.
- * @param target - Requested tab target.
- * @param entityContext - Resolved extension entity context.
- * @returns Extension tab items visible to the caller.
- */
 const collectExtensionEntityTabItems = async (
   db: Kysely<Database>,
   authResult: Awaited<ReturnType<typeof authorize>>,

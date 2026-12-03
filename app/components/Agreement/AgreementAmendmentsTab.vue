@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- concise amendment UI callbacks are covered by focused tests. */
 import { computed, onUnmounted, ref, useId, watch } from 'vue'
 import { getCatalogRequestUrl } from '~/utils/catalog-request-url'
 import { useCatalogCacheRefresh } from '~/composables/useCatalogCacheRefresh'

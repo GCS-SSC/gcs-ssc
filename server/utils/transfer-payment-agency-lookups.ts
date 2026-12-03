@@ -14,12 +14,6 @@ const AgencyLookupContextBaseSchema = z.object({
 })
 type AgencyLookupContext = z.infer<typeof AgencyLookupContextBaseSchema>
 
-/**
- * Requires the exact existing program when hydrating its immutable Agency field.
- *
- * @param query - Lookup purpose and optional program identifier.
- * @param context - Validation issue collector.
- */
 const requireUpdateTarget = (query: AgencyLookupContext, context: z.RefinementCtx) => {
   if (query.permission_action === 'update' && query.transfer_payment_id === undefined) {
     context.addIssue({ code: 'custom', path: ['transfer_payment_id'], message: 'validation.required' })
@@ -31,21 +25,12 @@ export const TransferPaymentAgencyLookupListQuerySchema = AgencyLookupContextBas
   .extend(PaginationSchema.shape)
   .superRefine(requireUpdateTarget)
 
-/**
- * Resolves permitted Agency labels from the form's existing Transfer Payment authority.
- *
- * @param event - Authenticated lookup request.
- * @param query - Validated purpose and program identifier.
- * @param selectedAgencyId - Exact selected Agency for create-mode hydration.
- * @returns Authorized Agency identifiers, or null for global creation authority.
- */
 export const resolveTransferPaymentAgencyLookupIds = async (
   event: H3Event,
   query: AgencyLookupContext,
   selectedAgencyId?: string
 ): Promise<string[] | null> => {
   if (query.permission_action === 'update') {
-    // The passed query schema requires this value; keep direct helper calls fail-closed.
     if (query.transfer_payment_id === undefined) return []
     const access = await authorizeTransferPaymentProfileResource(event, 'update', query.transfer_payment_id)
     if (!access) {
@@ -63,13 +48,6 @@ export const resolveTransferPaymentAgencyLookupIds = async (
   return access.hasGlobalAccess === true ? null : access.agencyIds ?? []
 }
 
-/**
- * Builds a label query, preserving non-deleted inactive Agencies accepted by program writes.
- *
- * @param db - Request or snapshot database.
- * @param agencyIds - Authorized Agency identifiers, or null for global access.
- * @returns The constrained Agency query.
- */
 export const transferPaymentAgencyLookupQuery = (db: Kysely<Database>, agencyIds: string[] | null) => {
   let query = db.selectFrom('Agency_Profile').where('_deleted', '=', false)
   if (agencyIds !== null) {
@@ -78,14 +56,6 @@ export const transferPaymentAgencyLookupQuery = (db: Kysely<Database>, agencyIds
   return query
 }
 
-/**
- * Reads a bounded label page and its count from the caller's snapshot.
- *
- * @param db - Shared snapshot database.
- * @param agencyIds - Authorized Agency identifiers, or null for global access.
- * @param queryInput - Validated pagination and search.
- * @returns Minimal labels and their filtered count.
- */
 const listTransferPaymentAgencyLookupsInSnapshot = async (
   db: Kysely<Database>,
   agencyIds: string[] | null,
@@ -109,14 +79,6 @@ const listTransferPaymentAgencyLookupsInSnapshot = async (
   return { items: items.map(item => ({ ...item, id: String(item.id) })), total: Number(count.total), page, limit }
 }
 
-/**
- * Keeps the bounded Agency label page and count on one read-only snapshot.
- *
- * @param db - Request database.
- * @param agencyIds - Authorized Agency identifiers, or null for global access.
- * @param query - Validated pagination and search.
- * @returns Minimal labels and their filtered count.
- */
 export const listTransferPaymentAgencyLookups = async (
   db: Kysely<Database>,
   agencyIds: string[] | null,

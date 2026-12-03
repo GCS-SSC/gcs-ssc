@@ -1,7 +1,6 @@
 import type { H3Event } from 'h3'
 import type { Selectable, Transaction } from 'kysely'
 import { sql } from 'kysely'
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Focused tests document this internal administration contract. */
 import type { CommonStatusTable, Database } from '~~/shared/types/database'
 import { authorize } from '~~/server/utils/authorize'
 import { notFound, throwApiError } from '~~/server/utils/api-errors'
@@ -24,7 +23,6 @@ const STATUS_CONSTRAINT_ERRORS = {
   fc_fk_agreement_correction_status_outcome: { code: 'STATUS_PUBLISHED_WORKFLOW_CONFLICT', key: 'apiErrors.status.published_workflow_conflict' }
 } as const
 
-/** A preparation Workflow cannot acquire a terminal output through mutable Agency status metadata. */
 const correctionPreparationOutputReference = (statusId: string) => sql<boolean>`(
   version.egcs_cn_definition ->> 'entityType' IN ('fundingcasecorrection','fundingcaseaccountreceivable', 'fundingcaseaccountreceivableadjustment','fundingcaseaccountreceivablecreditmemo')
   AND COALESCE(version.egcs_cn_definition ->> 'purpose', 'standard') <> 'approval_submission'
@@ -39,11 +37,9 @@ const correctionPreparationOutputReference = (statusId: string) => sql<boolean>`
   )
 )`
 
-/** Maps concurrent bilingual-name conflicts to the stable localized status API contract. */
 export const throwIfStatusConstraintError = async (event: H3Event, error: unknown): Promise<never> =>
   await throwIfMappedConstraintError(event, error, ['23503', '23505', '23514'], STATUS_CONSTRAINT_ERRORS)
 
-/** Resolves a status through its Agency authorization boundary. */
 export const authorizeStatusDefinition = async (
   event: H3Event,
   statusId: string,
@@ -66,7 +62,6 @@ export const authorizeStatusDefinition = async (
   return authorization.data!
 }
 
-/** Finds a live business or workflow configuration reference that blocks soft deletion. */
 export const findLiveStatusReference = async (
   trx: Transaction<Database>,
   statusId: string
@@ -210,7 +205,6 @@ export const findLiveStatusReference = async (
   return retryableRun ? 'Common_Workflow_Run' : null
 }
 
-/** Rejects soft deletion while a live record or editable configuration still uses the status. */
 export const assertStatusCanBeDeleted = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -224,7 +218,6 @@ export const assertStatusCanBeDeleted = async (
   })
 }
 
-/** Rejects a new terminal flag when it would invalidate an active published workflow graph. */
 export const assertTerminalStatusCompatibleWithPublishedWorkflows = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -389,7 +382,6 @@ export const assertTerminalStatusCompatibleWithPublishedWorkflows = async (
   })
 }
 
-/** Rejects restore when an active bilingual name was claimed while this status was deleted. */
 export const assertStatusCanBeRestored = async (
   event: H3Event,
   trx: Transaction<Database>,

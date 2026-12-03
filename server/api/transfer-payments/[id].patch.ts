@@ -23,12 +23,6 @@ const PatchSchema = TransferPaymentProfileBaseSchema.partial().extend({
   }
 })
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const id = getRouterParam(event, 'id')
@@ -49,11 +43,6 @@ export default defineEventHandler(async event => {
     return await badRequest(event, 'NO_UPDATABLE_FIELDS', 'apiErrors.request.no_updatable_fields')
   }
 
-  /**
-   * Applies the validated update while the owner and destination are locked.
-   * @param trx - Authorized transaction with Program owner lock.
-   * @returns Updated Program or an API error response.
-   */
   const update = async (trx: Transaction<Database>) => {
     const currentProfile = await trx
       .selectFrom('Transfer_Payment_Profile')

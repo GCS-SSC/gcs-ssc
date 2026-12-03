@@ -39,8 +39,6 @@ export default defineEventHandler(async event => {
     const items = await Promise.all(uses.map(async use => {
       const readable = await canAccessAgreement(auth, 'read', buildAgreementScope(
         String(use.agency_id), String(use.program_id), String(use.stream_id), String(use.id)), db)
-      // Proponent funding history already exposes minimal Agreement metadata for
-      // restricted uses; detail identity and navigation require Agreement read.
       return { id: readable ? String(use.id) : null, can_read: readable,
         egcs_fc_agreementnumber: use.egcs_fc_agreementnumber,
         egcs_fc_title_en: use.egcs_fc_title_en, egcs_fc_title_fr: use.egcs_fc_title_fr }

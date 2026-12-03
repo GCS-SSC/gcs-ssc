@@ -100,9 +100,6 @@ const orderedColumns = computed(() => {
   return defaultIds.value.map(id => reorderableIds.value.includes(id) ? order.next().value ?? id : id)
 })
 const visibility = computed({
-  /**
-   * @returns Caller visibility defaults with valid user overrides applied.
-   */
   get: () => {
     if (!preferencesActive.value) return columnVisibility.value
     return {
@@ -113,10 +110,6 @@ const visibility = computed({
       }))
     }
   },
-  /**
-   * Stores only visibility changes relative to current caller defaults.
-   * @param value The TanStack visibility model after a toggle.
-   */
   set: value => {
     if (preferencesActive.value) {
       if (value) {
@@ -133,11 +126,6 @@ const visibility = computed({
   }
 })
 
-/**
- * Moves a user-reorderable column one position in the chosen direction.
- * @param id Stable ID of the column being moved.
- * @param direction One position backward or forward.
- */
 const moveColumn = (id: string, direction: -1 | 1) => {
   const order = [...orderedIds.value]
   const index = order.indexOf(id)

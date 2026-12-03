@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Pure simulation of one explicit scenario against a draft workflow plan. */
 import type {
   WorkflowSimulation, WorkflowSimulationAssessmentHelperValue, WorkflowSimulationAssessmentScenario, WorkflowSimulationOutcome, WorkflowSimulationResultValue,
   WorkflowSimulationScenario, WorkflowSimulationStep
@@ -72,7 +71,6 @@ const availableResults = (
     const value = supplied?.results?.[nestedMemberId]
       ?? (source === 'assessment_score' && assessment ? calculateSimulatedAssessmentScore(input, assessment) : undefined)
     if (source === 'assessment_score' && typeof value === 'number' && isRepresentableByNumeric(value, 10, 2)) {
-      // Assessment results enter workflow routing only after NUMERIC(10,2) persistence.
       available[nestedMemberId] = Math.round(value * 100) / 100
     }
     if (source === 'recommendation_result' && typeof value === 'boolean') available[nestedMemberId] = value
@@ -101,8 +99,6 @@ const resolveOutcome = (
 ): WorkflowSimulationStep['outcome'] => {
   if (supplied?.state && supplied.state !== 'succeeded' && allowed.includes(supplied.state)) return supplied.state
 
-  // Sequential sets can finish early when a configured result stops a member.
-  // Parallel reviews must finish collecting results before the set can aggregate.
   const sequential = member.reviewPlan?.sequential ?? true
   let negative = false
   for (const input of inputs) {

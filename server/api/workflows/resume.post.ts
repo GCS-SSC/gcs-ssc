@@ -35,12 +35,6 @@ export default defineEventHandler(async event => {
   const actor = await resolveCurrentCommonUser(event)
   if (!actor) return await notFound(event, 'COMMON_USER_NOT_FOUND', 'apiErrors.admin_common.not_found')
   if (!await canAuthorizeWorkflowOwnerRecovery(event, context, extensionRuntime)) return await forbidden(event)
-  /**
-   * Revalidates the paused run and resumes it inside the selected fresh-authorization transaction.
-   * @param trx Locked fresh-authorization transaction.
-   * @param administrative Whether independent assignment-management authority selected the transaction.
-   * @returns Resumed workflow state or an API error response.
-  */
   const resume = async (trx: Transaction<Database>, administrative: boolean) => {
     const run = await trx.selectFrom('Common_Runtime')
       .innerJoin('Common_Workflow_Run', 'Common_Workflow_Run.id', 'Common_Runtime.id')

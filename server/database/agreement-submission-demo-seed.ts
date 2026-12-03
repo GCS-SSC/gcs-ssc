@@ -11,10 +11,6 @@ import { claimCustomFieldSnapshot } from '~~/shared/utils/claim-custom-field-sna
 import { readClaimSubmissionEvidence } from '../utils/agreement-submission-claim-evidence'
 import { readAssignedAgencyCustomFieldDefinitions } from './stream-custom-field-definitions'
 
-/**
- * Seeds repeatable review examples for the Aurora Community Centre Equipment Upgrade.
- * @param db - Transaction already restoring the demo snapshot.
- */
 export const seedAgreementSubmissionDemo = async (db: Transaction<Database>): Promise<void> => {
   const agreement = await db.selectFrom('Funding_Case_Agreement_Profile')
     .select(['id', 'egcs_fc_transferpaymentstream']).where('id', '=', '120').executeTakeFirstOrThrow()
@@ -190,22 +186,11 @@ export const seedAgreementSubmissionDemo = async (db: Transaction<Database>): Pr
   } satisfies Partial<Insertable<AgreementSubmissionTable>>
 
   await sql`SET CONSTRAINTS trg_enforce_fundingcaseagreementclaim_assignment_roster, trg_enforce_fundingcaseforecast_assignment_roster DEFERRED`.execute(db)
-  /**
-   * Assigns a seeded financial Draft to the reviewer.
-   * @param id - Draft identifier.
-   * @param entityType - Financial assignment root.
-   * @returns Insert result.
-   */
   const assignDraft = (id: string, entityType: 'fundingcaseagreementclaim' | 'fundingcaseforecast') => db
     .insertInto('Common_Entity_Assignment').values({
       egcs_cn_entitytype: entityType, egcs_cn_entityid: id, egcs_cn_user: actor,
       egcs_cn_createdby: actor, egcs_cn_isprimary: true
     }).execute()
-  /**
-   * Creates a native Draft Claim using the demo's active budget line.
-   * @param snapshot - Latest submitted Claim payload.
-   * @returns Draft Claim identifier.
-   */
   const createClaim = async (snapshot: Omit<typeof claim, 'lineItems'> & {
     lineItems: Array<(typeof claim.lineItems)[number] & { submittedCostCategory?: string; submittedCostSubsection?: string; sourceLineId?: string }>
   }) => {
@@ -233,12 +218,6 @@ export const seedAgreementSubmissionDemo = async (db: Transaction<Database>): Pr
     await assignDraft(draft.id, 'fundingcaseagreementclaim')
     return draft.id
   }
-  /**
-   * Creates the Draft Forecast with its current submitted amount.
-   * @param amount - Current amount in minor units.
-   * @param answers - Current pinned answers.
-   * @returns Draft Forecast identifier for the demo fiscal year.
-   */
   const createForecast = async (amount = '800000', answers: AgreementCustomFieldValues = forecast.customFields) => {
     const version = await db.selectFrom('Funding_Case_Agreement_Forecast')
       .select(eb => eb.fn.max('egcs_fc_version').as('version'))

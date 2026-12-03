@@ -47,11 +47,6 @@ watch(() => snapshots, (next, previous) => {
   }
 }, { immediate: true })
 
-/**
- * Updates one side of the comparison when the selector has a current version.
- * @param side - Version selection to update.
- * @param id - Captured version ID.
- */
 const selectVersion = (side: 'earlier' | 'later', id: string) => {
   if (comparison.value.kind === 'selected' && snapshots.some(snapshot => snapshot.id === id)) {
     comparison.value = { ...comparison.value, [side]: id }
@@ -59,11 +54,6 @@ const selectVersion = (side: 'earlier' | 'later', id: string) => {
 }
 
 const dateFormatter = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
-/**
- * Formats an event timestamp in the current reader's locale.
- * @param date - Captured event timestamp.
- * @returns Localized date and time.
- */
 const dateTime = (date: string) => dateFormatter.value.format(new Date(date))
 </script>
 

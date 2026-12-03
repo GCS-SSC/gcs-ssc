@@ -7,12 +7,6 @@ import { authorize } from '~~/server/utils/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { throwIfAgencyUniqueConstraintError } from '~~/server/utils/agency-unique-constraint-errors'
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 export default defineEventHandler(async event => {
   const id = getRouterParam(event, 'agencyId')
   if (!id) {
@@ -28,8 +22,6 @@ export default defineEventHandler(async event => {
   try {
     result = await withActiveAgencyMutationTransaction(event, id, async trx => {
       if (validated.egcs_ay_gwcoanumber !== undefined) {
-        // The parent helper already holds this Agency's row lock. An unchanged
-        // historical reference remains valid even after the GWCOA is retired.
         const current = await trx.selectFrom('Agency_Profile')
           .select('egcs_ay_gwcoanumber').where('id', '=', id).executeTakeFirstOrThrow()
         if (String(current.egcs_ay_gwcoanumber) !== validated.egcs_ay_gwcoanumber) {

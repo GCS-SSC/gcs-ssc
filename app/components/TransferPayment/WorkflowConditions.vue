@@ -36,10 +36,6 @@ const sources = computed<Source[]>(() => ['agreement_subtype', 'amendment_type',
 const sourceItems = computed(() => sources.value.filter(source => !model.value.some(condition => 'source' in condition && condition.source === source))
   .map(id => ({ id, name_en: t(`workflow.conditions.${id}`, {}, { locale: 'en' }), name_fr: t(`workflow.conditions.${id}`, {}, { locale: 'fr' }) })))
 const profileRows = computed(() => model.value.flatMap((condition, index) => 'source' in condition && !isWorkflowResultCondition(condition) ? [{ condition, index }] : []))
-/**
- * Start an explicit predicate with a valid boolean or an unselected required reference.
- * @param source - Selected Agreement field.
- */
 const addCondition = (source: Source | null) => {
   if (!source) return
   const condition: AgreementProfileCondition = source === 'further_distribution' || JV_WORKFLOW_BOOLEAN_SOURCES.includes(source as typeof JV_WORKFLOW_BOOLEAN_SOURCES[number])
@@ -60,11 +56,6 @@ const quantifierItems = computed(() => ['any', 'all'].map(id => ({ id,
   name_fr: t(`workflow.conditions.${id}`, {}, { locale: 'fr' })
 })))
 const pendingResult: Ref<string | null> = ref(null)
-/**
- * @param ids - Option identifiers.
- * @param key - Localization key for each option.
- * @returns Options with English and French labels.
- */
 const bilingualItems = (ids: readonly string[], key: (id: string) => string) => ids.map(id => ({
   id,
   name_en: t(key(id), {}, { locale: 'en' }),
@@ -93,10 +84,6 @@ const recommendationItems = computed(() => bilingualItems(['true', 'false'], id 
   ? 'recommendation.outcomes.recommended'
   : 'recommendation.outcomes.not_recommended'))
 const operatorItems = WORKFLOW_SCORE_OPERATORS.map(id => ({ id, name_en: workflowScoreOperators[id], name_fr: workflowScoreOperators[id] }))
-/**
- * @param condition - The assessment predicate being edited.
- * @returns Operators not used by another predicate for this source.
- */
 const scoreOperators = (condition: Extract<WorkflowResultCondition, { source: 'assessment_score' }>) => operatorItems.filter(item =>
   !model.value.some(other => other !== condition && 'source' in other && other.source === 'assessment_score'
     && other.workflowMemberId === condition.workflowMemberId && other.nestedMemberId === condition.nestedMemberId
@@ -104,7 +91,6 @@ const scoreOperators = (condition: Extract<WorkflowResultCondition, { source: 'a
   )
 )
 
-/** Add a predicate for the selected source. */
 const addResultCondition = () => {
   const result = resultOptions.value.find(option => option.id === pendingResult.value)
   if (!result) return

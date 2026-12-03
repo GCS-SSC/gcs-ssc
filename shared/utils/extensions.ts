@@ -18,23 +18,10 @@ export const EXTENSION_ENTITY_AUTHORIZATION_SUBJECTS = {
   payment: 'agreement'
 } as const satisfies Record<GcsExtensionEntityTabTarget, 'agreement' | 'applicant_recipient' | 'transfer_payment'>
 
-/**
- * Returns the authorization domain that owns an extension entity target.
- *
- * @param target - Extension entity target to resolve.
- * @returns Canonical authorization subject for the target.
- */
 export const getExtensionEntityAuthorizationSubject = (
   target: GcsExtensionEntityTabTarget
 ): 'agreement' | 'applicant_recipient' | 'transfer_payment' => EXTENSION_ENTITY_AUTHORIZATION_SUBJECTS[target]
 
-/**
- * Resolves declarative configuration access to the host's cumulative role action.
- * Only Manager includes delete; this check grants no deletion operation itself.
- *
- * @param extension - Validated extension metadata.
- * @returns The action required for enablement and configuration writes.
- */
 export const getExtensionConfigurationAction = (
   extension: Pick<GcsClientExtensionManifest, 'configurationAccess'>
 ): 'update' | 'delete' => extension.configurationAccess === 'manager' ? 'delete' : 'update'
@@ -52,10 +39,6 @@ export interface GcsRegisteredExtensionRuntime {
   id: string
 }
 
-/**
- * Build-generated server metadata. Filesystem paths and build-only
- * contributions deliberately never cross this runtime boundary.
- */
 export interface GcsRegisteredExtension extends Omit<GcsClientExtensionManifest, 'notificationProvider'> {
   auditOwnership?: GcsAuditTableOwnership[]
   agreementNumberProvider?: { id: string }

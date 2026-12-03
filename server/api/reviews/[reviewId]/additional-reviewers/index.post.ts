@@ -33,8 +33,6 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
-  // Creating a row is treated as executing more review work on the parent entity, so it follows
-  // the same update gate as saving the assessment instead of inventing a review-only permission.
   await authorizeReviewRuntimeAction(event, 'save_assessment', executableContext.runtimeEntity)
   const body = await readValidatedBodyI18n(event, AdditionalReviewerInputSchema)
   const result = await executeFreshAuthorizedReviewRuntimeWrite(
@@ -75,8 +73,6 @@ export default defineEventHandler(async event => {
         .values({
           egcs_cn_entitytype: 'commonreview',
           egcs_cn_entityid: reviewId,
-          // Comments belong to the reviewer after assignment, so create always starts blank even if
-          // a caller submits comment text in the payload.
           egcs_cn_comments: '',
           egcs_cn_user: body.egcs_cn_user ?? null,
           egcs_cn_group: body.egcs_cn_group ?? null,

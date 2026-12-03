@@ -69,12 +69,6 @@ const emit = defineEmits<{
   'jump-to-step': [value: string]
 }>()
 
-/**
- * Handles updates from the stepper component.
- * Verifies the incoming value is a string before emitting the updated step value to the parent component.
- *
- * @param {string | number | undefined} value - The next step identifier, which must be a string.
- */
 const onStepperUpdate = (value: string | number | undefined) => {
   if (pending || typeof value !== 'string') return
   emit('update:currentStep', value)
@@ -211,8 +205,6 @@ const onJumpToStep = (value: string) => {
 </template>
 
 <style scoped>
-/* Nuxt UI supplies a zero-based index to Reka's hardcoded live announcement.
-   Keep its interactive stepper and replace only that direct-child status. */
 .wizard-stepper :deep(> [role="status"]) {
   display: none;
 }

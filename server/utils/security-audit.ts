@@ -9,12 +9,6 @@ export interface SecurityAuditEventInput {
   metadata?: JsonValue
 }
 
-/**
- * Records a non-sensitive security event in the caller's mutation transaction.
- *
- * @param db - Transaction-bound database connection.
- * @param event - Actor, event category, target, and safe structural metadata.
- */
 export const recordSecurityAuditEvent = async (
   db: Kysely<Database>,
   event: SecurityAuditEventInput

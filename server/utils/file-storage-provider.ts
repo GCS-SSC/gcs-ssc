@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Provider facade helpers use explicit typed contracts. */
 import { nanoid } from 'nanoid'
 import type { Kysely, Transaction } from 'kysely'
 import {

@@ -2,7 +2,6 @@
 import { useModalSession } from '~/composables/useModalSession'
 import { useFormSession } from '~/composables/useFormSession'
 import type { ActionContext } from '~/composables/useActionContext'
-/* eslint-disable jsdoc/require-jsdoc -- local callbacks are clear from their names and types */
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
 /* eslint-disable @stylistic/comma-dangle -- generic Vue arrows need parser-disambiguating commas */
@@ -183,7 +182,6 @@ const canAssignRole = (role: RoleOptionItem): boolean => {
   return canAssignUserRole(role, roleAssignmentAccess)
 }
 
-/** Builds labels with scope context for otherwise duplicate role names. */
 const roleItems = computed<RoleOptionItem[]>(() => {
   const globalEn = getRoleLocaleLabel('en', ['role', 'scope', 'global'], 'Global')
   const globalFr = getRoleLocaleLabel('fr', ['role', 'scope', 'global'], 'Global')

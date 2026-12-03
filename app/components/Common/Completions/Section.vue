@@ -50,9 +50,7 @@ const {
   entityId: string
   helpCompleteTarget?: string
   helpContext?: GuideObservedContext
-  /** Optional role-only visibility; omission preserves legacy readiness-based presentation. */
   actionRoleAllowed?: boolean
-  /** Localized owning-page prerequisite, separate from role permission. */
   actionPrerequisiteWarning?: LocalizedToastText
   completePayload?: unknown
   labels?: GcsExtensionCompletionLabels
@@ -120,9 +118,6 @@ onScopeDispose(() => {
   completionRequestGeneration += 1
   completionSubmissionGeneration += 1
 })
-/**
- *
- */
 const refreshCompletion = async () => {
   const requestGeneration = ++completionRequestGeneration
   completionResponse.value = null
@@ -161,7 +156,6 @@ const canComplete = computed(() => status.value === 'success'
   && completionResponse.value?.can_complete === true
   && !isLocked)
 
-/** Persists the completion comment and finalizes the runtime entity. */
 const submitCompletion = async () => {
   if (isSubmitting.value || status.value === 'pending' || item.value || actionRoleAllowed === false) return
   if (actionRoleAllowed !== undefined) {

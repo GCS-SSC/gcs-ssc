@@ -11,17 +11,6 @@ type RouteTabMapOptions<Props extends Record<string, unknown>> = {
   historyMode?: 'replace' | 'push'
 }
 
-/**
- * Resolves route tab metadata, active component, and active props from a single tab map.
- *
- * @param options - Route tab map configuration.
- * @param options.tabMap - Single source of truth for route tabs.
- * @param options.defaultTabId - Internal map key for the default tab.
- * @param options.enabled - Whether this route tab map should synchronize with the current query string.
- * @param options.queryKey - Query-string key used to persist the active tab.
- * @param options.historyMode - Router navigation mode used when updating the tab query.
- * @returns Route-ready tabs plus the active tab component and props.
- */
 export const useRouteTabMap = <Props extends Record<string, unknown>>({
   tabMap,
   defaultTabId,

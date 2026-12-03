@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Amendment domain helpers are named for their route and lifecycle use. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import { agreementForecastYearsRetained } from './agreement-forecast-versions'

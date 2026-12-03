@@ -8,7 +8,6 @@ import { useFormSession } from '~/composables/useFormSession'
 import { useCommittedSettlement } from '~/composables/useCommittedSettlement'
 import type { CommittedReadbackResult } from '~/composables/useCommittedSettlement'
 import { useActionContext } from '~/composables/useActionContext'
-/* eslint-disable jsdoc/require-jsdoc -- Budget table callbacks are exercised by focused component tests. */
 import { computed, onUnmounted, ref, shallowReactive, useId, watch } from 'vue'
 import ActivityBilingualText from './ActivityBilingualText.vue'
 import CommonEitherLanguage from '~/components/Common/EitherLanguage.vue'
@@ -368,7 +367,6 @@ watch(proponents, items => {
     selectedLineItem.value.egcs_fc_applicantrecipient = items[0]?.id
   }
 })
-// Saved labels keep inactive references readable without adding them to new-line lookups.
 const retainedCostCategoryOptions = computed(() => {
   const current = selectedLineItem.value
   const saved = current?.id ? lineItems.value.find(item => item.id === current.id) : undefined
@@ -388,10 +386,6 @@ const automaticTotalPreview = computed(() => {
   const sources = state.id ? lineItems.value.find(row => row.id === state.id)?.egcs_fc_fundingsources ?? [] : []
   return sumMoney([program, ...sources.map(source => source.egcs_fc_amount)], program.currency)
 })
-/**
- * Captures the selected agency defaults for a new budget row.
- * @param items - Selected lookup records.
- */
 const hydrateCalculation = (items: Record<string, unknown>[]) => {
   const state = selectedLineItem.value
   if (!state || state.id) return
@@ -743,7 +737,6 @@ const openCreateLineItem = (fiscalYearId?: string, organizationCostCategoryId?: 
         return
       }
     }
-    // Absence of an existing line is not proof that a category is unavailable.
     if (items.some(item => item.egcs_fc_organizationcostcategory === organizationCostCategoryId && item.cost_category_available === false)) {
       toast.add({ title: toast.localized('common.warning'), description: toast.localized('apiErrors.agreement.invalid_cost_category_line_item'), color: 'warning' })
       return
@@ -1645,8 +1638,6 @@ const formatSignedBudgetDifference = (value: Money) => {
 </template>
 
 <style scoped>
-/* Grouping expands data rows, not detail slots. Nuxt UI's empty expanded rows
-   span hidden grouping columns too, creating phantom fixed-layout columns. */
 :deep(.agreement-budget-table tbody > tr:has(> td[colspan]:empty)) {
   display: none;
 }

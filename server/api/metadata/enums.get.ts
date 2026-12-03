@@ -24,12 +24,6 @@ const QuerySchema = z.object({
   name: z.string()
 })
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 // eslint-disable-next-line local/require-authorize -- intentionally public endpoint
 export default defineEventHandler(async event => {
   const query = await getValidatedQueryI18n(event, QuerySchema)
@@ -39,7 +33,6 @@ export default defineEventHandler(async event => {
     return ABILITIES
   }
 
-  // Fetch enum values for specified type
   const allowedEnums = [
     'agreement_applicant_recipient_type',
     'stream_assessment_checklist_type',
@@ -123,8 +116,6 @@ export default defineEventHandler(async event => {
   }
   const enumTypeName = enumTypeNameByKey[requestedEnum] ?? requestedEnum
 
-  // Resolve the exact public type installed by the current baseline.
-  // A structured catalog read is safe before authentication and remains audited.
   const enumQuery = db.withTables<{
     'pg_catalog.pg_type': { oid: number; typname: string; typnamespace: number }
     'pg_catalog.pg_namespace': { oid: number; nspname: string }

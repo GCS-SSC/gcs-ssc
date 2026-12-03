@@ -1,10 +1,6 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../shared/types/database'
 
-/**
- * Removes the persisted environment-variable copy while preserving bounded append-only expiry.
- * @param db Migration transaction.
- */
 export const installEnvironmentAuditRetention = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $migration$ BEGIN
     CREATE OR REPLACE FUNCTION audit.protect_event() RETURNS trigger LANGUAGE plpgsql AS $$

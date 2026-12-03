@@ -7,10 +7,6 @@ import { riskAssessmentGuide } from '../../shared/guided-help/risk-assessment-gu
 import { addressTypeGuide } from '../../shared/guided-help/address-type-guide'
 import { createPublication, publishDefinition } from '../utils/system-publication'
 
-/**
- * Adds the System example after the captured demo restores its publication sequences.
- * @param db - Owning final-seed transaction.
- */
 export const seedGuidedHelpExample = async (db: Transaction<Database>): Promise<void> => {
   const administrator = await db.selectFrom('user').select('id').where('email', '=', 'root@example.com').where('_deleted', '=', false).executeTakeFirstOrThrow()
   const publicationActor = await db.selectFrom('Common_User').select('id')

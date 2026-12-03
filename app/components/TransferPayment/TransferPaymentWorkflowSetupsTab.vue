@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useActionContext } from '~/composables/useActionContext'
 import { useFormSession } from '~/composables/useFormSession'
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { z } from 'zod'
 import type { TableColumnInput } from '~/composables/useTableColumns'

@@ -1,10 +1,3 @@
-/**
- * Resolves template data, treating unpopulated clause codes and related-proponent roles as empty lists.
- * @param scope - The current template scope.
- * @param path - The template's dot-separated path.
- * @param propertyAccess - The existing property lookup mode for this syntax.
- * @returns The resolved value, or undefined when the path is missing.
- */
 export const resolveDocumentPath = (
   scope: unknown, path: string, propertyAccess: 'own' | 'inherited'
 ): unknown => path.split('.').reduce<unknown>((current, segment, index, segments) => {

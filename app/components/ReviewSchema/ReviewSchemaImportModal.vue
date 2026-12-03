@@ -23,7 +23,6 @@ watch([() => open.value, () => state.value, () => schema, () => disabled], () =>
 }, { immediate: true, flush: 'sync' })
 let validated: { session: number; json: string; value: unknown } | null = null
 
-/** Validates pasted JSON with the existing definition contract and localizes its issues. */
 const validate = withFormRequirements(async (input: { json: string }) => {
   validated = null
   const session = modalSession.captureSession()
@@ -44,7 +43,6 @@ const validate = withFormRequirements(async (input: { json: string }) => {
   return errors.map(error => ({ name: 'json', message: error.name ? `${error.name}: ${error.message}` : error.message }))
 }, ImportInputSchema)
 
-/** Applies only validated data to the current editor; persistence remains its Save action. */
 const importDefinition = () => {
   if (!validated || disabled || !modalSession.isCurrentSession(validated.session) || state.value?.json !== validated.json) return
   const result = schema.safeParse(validated.value)

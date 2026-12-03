@@ -21,14 +21,6 @@ const fields = {
 
 const rowSchema = z.record(z.string(), z.unknown())
 
-/**
- * Leaves clearly marked draft placeholders for missing required catalog text.
- * @param kind - The selected catalog kind.
- * @param payload - Parsed provider proposal payload.
- * @param notices - Source findings accompanying the proposal.
- * @param locale - Language used for the report.
- * @returns The draft payload and bounded report notices.
- */
 export const flagMissingDraftText = (
   kind: PortableAuthoringKind,
   payload: Record<string, unknown>,
@@ -65,14 +57,6 @@ export const flagMissingDraftText = (
 
 type Assignee = { stepIndex: number; groupName: string }
 
-/**
- * Matches exact bilingual group names locally under current Agency scope.
- * @param db - Host database.
- * @param agencyId - Owning Agency.
- * @param payload - Proposal containing ordered approval steps.
- * @param assignees - Names transcribed from the source by OpenAI.
- * @returns The proposal with eligible, unambiguous group references.
- */
 export const resolveProposedApprovalGroups = async (
   db: Kysely<Database>,
   agencyId: string,

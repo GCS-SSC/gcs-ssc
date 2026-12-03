@@ -19,25 +19,12 @@ type TransferPaymentProfileDeleteContext = {
   streamIds: string[]
 }
 
-/** Signals that the profile's active deletion scope changed before all locks were held. */
 class TransferPaymentProfileDeleteScopeChanged extends Error {
-  /**
-   * Carries the newly observed profile and active-stream scope into the next lock attempt.
-   *
-   * @param context - Newly observed profile deletion context.
-   */
   constructor(readonly context: TransferPaymentProfileDeleteContext) {
     super('Transfer-payment profile deletion scope changed while acquiring locks.')
   }
 }
 
-/**
- * Resolves the active profile's agency and deterministically ordered active streams.
- *
- * @param db - Database or owning transaction used for the lookup.
- * @param profileId - Transfer-payment profile identifier.
- * @returns Active deletion context, or null when the profile is inactive.
- */
 const resolveDeleteContext = async (
   db: Kysely<Database> | Transaction<Database>,
   profileId: string
@@ -64,13 +51,6 @@ const resolveDeleteContext = async (
   }
 }
 
-/**
- * Compares two already ordered profile deletion contexts.
- *
- * @param expected - Context whose locks were acquired.
- * @param current - Context re-resolved after locking.
- * @returns Whether the agency and ordered streams are unchanged.
- */
 const contextsMatch = (
   expected: TransferPaymentProfileDeleteContext,
   current: TransferPaymentProfileDeleteContext
@@ -78,13 +58,6 @@ const contextsMatch = (
   && expected.streamIds.length === current.streamIds.length
   && expected.streamIds.every((streamId, index) => streamId === current.streamIds[index])
 
-/**
- * Builds the direct transfer-payment authorization scope for profile deletion.
- *
- * @param profileId - Transfer-payment profile identifier.
- * @param agencyId - Owning agency identifier.
- * @returns Entity scope used for authorization.
- */
 const deleteScope = (
   profileId: string,
   agencyId: string
@@ -94,7 +67,6 @@ const deleteScope = (
   path: [{ type: 'transfer_payment', id: profileId }]
 })
 
-/** Soft-deletes a transfer-payment profile after locking authorization, extension, profile, and stream scope. */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')
@@ -138,7 +110,6 @@ export default defineEventHandler(async event => {
           return await notFound(event, 'TRANSFER_PAYMENT_PROFILE_NOT_FOUND', 'apiErrors.transfer_payment.profile_not_found')
         }
 
-        // Match Stream writers: lock the Program before any of its Streams.
         await lockTransferPaymentStreams(trx, lockContext.streamIds)
 
         const currentContext = await resolveDeleteContext(trx, profileId)

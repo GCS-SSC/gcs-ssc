@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import { throwFetchResponseError } from '~/utils/fetch-error'
@@ -25,11 +24,6 @@ type ConfigurationDialogState<TRow> =
   | { kind: 'closed' }
   | { kind: 'editing' | 'confirming-discard' | 'saving'; session: ConfigurationSession<TRow> }
 
-/**
- * Shared modal and JSON editor state used by extension configuration tabs.
- *
- * @returns State and helpers for extension configuration modals.
- */
 export const useExtensionConfigurationState = <TRow extends ExtensionConfigurationRow>() => {
   const { t } = useI18n()
   const dialog: Ref<ConfigurationDialogState<TRow>> = shallowRef({ kind: 'closed' })

@@ -47,8 +47,6 @@ export default defineEventHandler(async event => {
     total: result.total,
     stats: {
       total: result.total,
-      // Agency-scoped assignee lookup only returns assignable, non-deleted Common_User rows,
-      // so every row in this runtime lookup is considered active by definition.
       active: result.total
     },
     page,

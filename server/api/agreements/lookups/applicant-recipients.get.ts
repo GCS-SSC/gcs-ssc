@@ -17,12 +17,6 @@ const ApplicantRecipientLookupQuerySchema = PaginationSchema.extend({
   ]).optional()
 })
 
-/**
- * Normalizes optional query ids into a trimmed id array.
- *
- * @param value - Raw id query value.
- * @returns Trimmed applicant-recipient ids.
- */
 const normalizeQueryIds = (value?: string | string[]) => {
   if (!value) {
     return []

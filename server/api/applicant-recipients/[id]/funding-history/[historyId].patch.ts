@@ -38,7 +38,6 @@ export default defineEventHandler(async event => {
       const context = await requireFreshAuthContext(event, trx)
       await assertFundingHistoryExistsForRecipient(event, historyId, applicantRecipientId, trx, true)
       const currentRecipientIds = await listFundingHistoryRecipientIds(historyId, trx)
-      // Serialize every recipient's exact-assignment check with roster changes.
       const recipientIdsToLock = [...new Set([...currentRecipientIds, ...(validated.recipientIds ?? [])])]
       await trx.selectFrom('Applicant_Recipient_Profile')
         .where('id', 'in', recipientIdsToLock)

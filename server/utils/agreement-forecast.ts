@@ -1,5 +1,4 @@
 import { assertLinkedSubmissionActionAllowed } from './agreement-linked-submission-access'
-/* eslint-disable jsdoc/require-jsdoc -- Existing exported forecast helpers are intentionally documented by their descriptive names. */
 import { getRouterParam, type H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { badRequest, throwApiError } from '~~/server/utils/api-errors'
@@ -193,7 +192,6 @@ export const executeAgreementForecastMutation = async <T>(
       }
     }
   ).catch(async (error: unknown) => {
-    // Map the backstop only after the transaction has rolled back.
     if (error && typeof error === 'object' && 'code' in error && error.code === '23505'
       && getDatabaseConstraintName(error) === 'fc_uq_forecast_line_cell_active') {
       return await throwForecastCellOccupied(event)
@@ -224,15 +222,6 @@ export const assertAgreementForecastBudgetLineItem = async (
   return lineItem
 }
 
-/**
- * Checks a monthly cell after fresh authorization and the Agreement write lock.
- * @param event Current request for localized conflict errors.
- * @param trx Authorized transaction holding the Agreement write lock.
- * @param forecastId Forecast containing the destination cell.
- * @param budgetLineItemId Physical budget line resolved to its stable identity.
- * @param month Destination month.
- * @param existingLineId Existing row excluded when editing its own cell.
- */
 export const assertAgreementForecastCellAvailable = async (
   event: H3Event,
   trx: Transaction<Database>,

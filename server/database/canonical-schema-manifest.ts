@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Exported manifest types are self-describing data contracts. */
 import { citext } from '@electric-sql/pglite/contrib/citext'
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm'
 import { Kysely, sql, type Migration } from 'kysely'
@@ -266,13 +265,6 @@ const foreignKeysForTable = (
   }))
   .sort(compareNames)
 
-/**
- * Extracts a deterministic PostgreSQL schema manifest from runtime catalogs.
- *
- * @param db - Connected PostgreSQL-compatible Kysely instance.
- * @param schemaName - Schema to inspect.
- * @returns Canonical manifest suitable for external reconciliation.
- */
 export const extractCanonicalSchemaManifest = async <DatabaseSchema>(
   db: Kysely<DatabaseSchema>,
   schemaName = 'public'
@@ -493,11 +485,6 @@ export const extractCanonicalSchemaManifest = async <DatabaseSchema>(
   return manifest
 }
 
-/**
- * Builds the canonical production-core manifest from a fresh in-memory PGlite database.
- *
- * @returns Runtime schema produced by the ordered production migrations.
- */
 export const createProductionCoreSchemaManifest = async (): Promise<CanonicalSchemaManifest> => {
   const pglite = await KyselyPGlite.create('memory://', { extensions: { citext, pg_trgm } })
   const db = new Kysely<Database>({ dialect: pglite.dialect })

@@ -133,10 +133,6 @@ const visiblePeriods = computed<SummaryPeriod[]>(() => QUARTERS.flatMap<SummaryP
     ? quarter.months.map(month => ({ id: `month:${month}`, quarter: quarter.key, months: [month], month }))
     : [{ id: `quarter:${quarter.key}`, quarter: quarter.key, months: quarter.months, month: null }]
 ))
-/**
- * Toggles one quarter without changing the other visible periods.
- * @param quarter - Fiscal quarter to expand or collapse.
- */
 const toggleQuarter = (quarter: QuarterKey) => {
   expandedQuarters.value = expandedQuarters.value.includes(quarter)
     ? expandedQuarters.value.filter(key => key !== quarter)
@@ -151,10 +147,6 @@ const linePeriodAmount = (line: FinancialLine, measure: Measure, period: Summary
   measure === 'budget' ? null : periodAmount(line[measure], period, line.currency)
 const visibleMeasures = computed(() => MEASURES.filter(measure => visibleRowTypes.value.includes(measure)))
 const showPayments = computed(() => visibleRowTypes.value.includes('payments'))
-/**
- * Isolates one measure from All, then toggles individual measures.
- * @param type - Measure to isolate or toggle.
- */
 const toggleRowType = (type: RowType) => {
   if (allMode.value) {
     allMode.value = false
@@ -210,15 +202,8 @@ const hasAmountsWithoutBudget = (progress: FinancialProgress, currency: string):
 )
 const hasPositiveForecastTotal = (progress: FinancialProgress, currency: string): boolean =>
   progress.annualForecast !== null && compareMoney(progress.annualForecast, zeroMoney(currency)) > 0
-/**
- * Caps a monetary amount at the visual budget scale without changing its displayed value.
- * @param amount - Exact amount to position.
- * @param budget - Exact annual budget used as the scale.
- * @returns A percentage from zero through one hundred.
- */
 const trackPercent = (amount: Money | null, budget: Money): number => {
   if (amount === null) return 0
-  // Only bounded presentation ratios become numbers; authoritative amounts stay exact.
   const comparison = compareMoney(amount, budget)
   const denominator = moneyToMinorUnits(budget)
   if (denominator <= BigInt(0)) return 0
@@ -226,12 +211,6 @@ const trackPercent = (amount: Money | null, budget: Money): number => {
   const clipped = minorUnits < BigInt(0) ? BigInt(0) : comparison > 0 ? denominator : minorUnits
   return Number(clipped * BigInt(10000) / denominator) / 100
 }
-/**
- * Formats a ratio as a localized percentage with one decimal place.
- * @param numerator - Exact numerator in owning-currency minor units.
- * @param denominator - Exact denominator in owning-currency minor units.
- * @returns Localized percentage, or null when no ratio exists.
- */
 const percentText = (numerator: bigint, denominator: bigint): string | null => {
   if (denominator <= BigInt(0)) return null
   const safeNumerator = numerator < BigInt(0) ? BigInt(0) : numerator
@@ -239,11 +218,6 @@ const percentText = (numerator: bigint, denominator: bigint): string | null => {
   const decimal = `${tenths / BigInt(10)}${locale.value === 'fr' ? ',' : '.'}${tenths % BigInt(10)}`
   return t('agreement.financial_summary.percentage', { value: decimal })
 }
-/**
- * Describes the annual forecast's exact relationship to budget.
- * @param progress - Currency-specific pacing values.
- * @returns Localized comparison, or null without an active forecast.
- */
 const budgetComparison = (progress: FinancialProgress): string | null => {
   if (progress.annualForecast === null) return null
   const comparison = compareMoney(progress.annualForecast, progress.annualBudget)
@@ -251,11 +225,6 @@ const budgetComparison = (progress: FinancialProgress): string | null => {
   if (comparison > 0) return t('agreement.financial_summary.pacing.forecast_above_budget', { amount: formatMoney(subtractMoney(progress.annualForecast, progress.annualBudget)) })
   return t('agreement.financial_summary.pacing.forecast_matches_budget')
 }
-/**
- * Describes reconciled spending against the active forecast at the cutoff month.
- * @param progress - Currency-specific pacing values.
- * @returns Localized comparison, or null without comparable values.
- */
 const reconciliationComparison = (progress: FinancialProgress): string | null => {
   if (progress.latestReconciledMonth === null || progress.forecastToReconciliation === null) return null
   const comparison = compareMoney(progress.reconciledTotal, progress.forecastToReconciliation)
@@ -268,12 +237,6 @@ const exceedsBudget = (progress: FinancialProgress, currency: string): boolean =
   compareMoney(progress.reconciledTotal, progress.annualBudget) > 0
   || (progress.forecastToReconciliation !== null && compareMoney(progress.forecastToReconciliation, progress.annualBudget) > 0)
 )
-/**
- * Finds the highest positive monthly forecast amount.
- * @param progress - Currency-specific pacing values.
- * @param currency - Owning currency for empty monthly values.
- * @returns Fiscal month index, or null when all months are nonpositive.
- */
 const peakMonth = (progress: FinancialProgress, currency: string): number | null => {
   if (!progress.monthlyForecast) return null
   let peakIndex: number | null = null
@@ -287,13 +250,6 @@ const peakMonth = (progress: FinancialProgress, currency: string): number | null
   }
   return peakIndex
 }
-/**
- * Scales one month against the peak positive forecast month for its mini-bar.
- * @param progress - Currency-specific pacing values.
- * @param month - Fiscal month index.
- * @param currency - Owning currency for empty monthly values.
- * @returns Bar height from zero through one hundred percent.
- */
 const distributionHeight = (progress: FinancialProgress, month: number, currency: string): number => {
   if (!progress.monthlyForecast) return 0
   const peakIndex = peakMonth(progress, currency)
@@ -303,12 +259,6 @@ const distributionHeight = (progress: FinancialProgress, month: number, currency
   if (peak <= BigInt(0) || minorUnits <= BigInt(0)) return 0
   return Number(minorUnits * BigInt(10000) / peak) / 100
 }
-/**
- * Positions an even monthly share on the same scale as the forecast mini-bars.
- * @param progress - Currency-specific pacing values.
- * @param currency - Owning currency for empty monthly values.
- * @returns Reference-line height from zero through one hundred percent.
- */
 const evenReferenceHeight = (progress: FinancialProgress, currency: string): number => {
   if (!progress.monthlyForecast || progress.annualForecast === null || !hasPositiveForecastTotal(progress, currency)) return 0
   const peakIndex = peakMonth(progress, currency)
@@ -318,12 +268,6 @@ const evenReferenceHeight = (progress: FinancialProgress, currency: string): num
   const scaled = moneyToMinorUnits(progress.annualForecast) * BigInt(10000) / (BigInt(12) * peak)
   return Number(scaled > BigInt(10000) ? BigInt(10000) : scaled) / 100
 }
-/**
- * Calculates the peak month's share of the annual active forecast.
- * @param progress - Currency-specific pacing values.
- * @param currency - Owning currency for empty monthly values.
- * @returns Localized percentage, or null without a positive annual forecast.
- */
 const peakShare = (progress: FinancialProgress, currency: string): string | null => {
   const peakIndex = peakMonth(progress, currency)
   if (peakIndex === null || !progress.monthlyForecast || progress.annualForecast === null) return null

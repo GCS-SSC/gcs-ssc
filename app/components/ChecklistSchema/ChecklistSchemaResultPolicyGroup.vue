@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local recursive editor mutations are self-describing */
 import { computed, ref } from 'vue'
 import type { Ref } from 'vue'
 import { nanoid } from 'nanoid'

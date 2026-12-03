@@ -2,10 +2,6 @@ import { nanoid } from 'nanoid'
 import type { AdditionalApprovalCertificationItem } from '~~/shared/types/schemas'
 import type { AdditionalApprovalCertificationEditor } from '~/types/approval-template-editor'
 
-/** Creates stable editor state for a template's user-added approval certification.
- * @param certification - Persisted certification values to copy into editor state.
- * @returns Certification editor state with a stable local key.
- */
 export const createAdditionalApprovalCertificationEditor = (
   certification?: Partial<AdditionalApprovalCertificationItem>
 ): AdditionalApprovalCertificationEditor => ({

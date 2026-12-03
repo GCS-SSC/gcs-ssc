@@ -1,5 +1,4 @@
 import { withAnonymousAudit } from './audit-context'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Temporary coverage while authorization APIs receive complete documentation. */
 import type { H3Event } from 'h3'
 import type { Kysely, Selectable } from 'kysely'
 import {
@@ -65,7 +64,6 @@ export interface AgencyAuthorizationAccess {
   hasGlobalAccess: boolean
 }
 
-/** Authorizes an active exact-item assignment through the central authorization boundary. */
 export const authorizeAssignedItem = async (
   event: H3Event,
   entityType: AssignableEntityType,
@@ -76,7 +74,6 @@ export const authorizeAssignedItem = async (
   return grant ? context : await forbidden(event)
 }
 
-/** Authorizes a caller-supplied exact target without interpreting route shape. */
 export const authorizeAssignedTarget = async (
   event: H3Event,
   target: ExactEntityTarget<AssignableEntityType>
@@ -90,7 +87,6 @@ export const authorizeAssignedTarget = async (
   return grant ? context : await forbidden(event)
 }
 
-/** Revalidates and locks an exact-item assignment inside a protected-write transaction. */
 export const authorizeFreshAssignedItem = async (
   event: H3Event,
   trx: Kysely<Database>,
@@ -150,7 +146,6 @@ export const authorizeFreshAssignedItem = async (
   }
 }
 
-/** Revalidates a caller-supplied exact target inside a protected-write transaction. */
 export const authorizeFreshAssignedTarget = async (
   event: H3Event,
   trx: Kysely<Database>,
@@ -196,15 +191,6 @@ const requireActiveUser = async (
   }
 }
 
-/**
- * Locks the authenticated and explicitly managed users' active grant graphs.
- *
- * All principals and every role assigned to any of them share ordered lock sets,
- * so concurrent management cannot invert user or role locks. The user-row
- * FOR UPDATE lock also serializes new assignment inserts: their user_id
- * foreign-key check requires a conflicting key-share lock, whereas locking
- * existing assignment rows would not prevent predicate phantoms.
- */
 const lockFreshAuthorizationRows = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -278,13 +264,6 @@ const lockFreshAuthorizationRows = async (
     .execute()
 }
 
-/**
- * Retrieves the authorization context for the current request.
- *
- * @param event - The H3 event.
- * @returns The authorization context containing user ID and abilities.
- * @throws UnauthorizedError if no session is found.
- */
 export const requireAuthContext = async (event: H3Event): Promise<AuthContext> => {
   if (event.context.$authContext) {
     return event.context.$authContext
@@ -304,12 +283,6 @@ export const requireAuthContext = async (event: H3Event): Promise<AuthContext> =
   return context
 }
 
-/**
- * Rebuilds an authorization context against a transaction database.
- *
- * The result is intentionally not stored on the request event: transaction
- * snapshots and locks must never replace the normal request-cached context.
- */
 export const requireFreshAuthContext = async (
   event: H3Event,
   db: Kysely<Database>,
@@ -330,11 +303,6 @@ export const requireFreshAuthContext = async (
   }
 }
 
-/**
- * Rebuilds read permissions and checks the active principal in the caller's snapshot.
- * Read projections do not reserve grant rows against concurrent management; protected
- * writes must continue to use requireFreshAuthContext and its ordered locks.
- */
 export const requireFreshReadAuthContext = async (
   event: H3Event,
   db: Kysely<Database>
@@ -347,9 +315,6 @@ export const requireFreshReadAuthContext = async (
   }
 }
 
-/**
- * Evaluates an authorization resolution with an explicitly supplied context.
- */
 const authorizeWithContext = async <A extends AbilityAction, T = undefined>(
   event: H3Event,
   context: AuthContext,
@@ -373,13 +338,6 @@ const authorizeWithContext = async <A extends AbilityAction, T = undefined>(
   return { ...context, ...authorized }
 }
 
-/**
- * Evaluates authorization with a context whose grant graph is already transaction-locked.
- *
- * This must be used after `requireFreshAuthContext` when later entity locks are
- * required. Calling `authorizeFresh` after entity or extension locks would
- * invert the protected-write lock order.
- */
 const authorizeWithFreshAuthContext = async <A extends AbilityAction, T = undefined>(
   event: H3Event,
   context: AuthContext,
@@ -395,16 +353,6 @@ const authorizeWithFreshAuthContext = async <A extends AbilityAction, T = undefi
 )
 export { authorizeWithFreshAuthContext }
 
-/**
- * Authorizes an action on a subject within a specific scope.
- *
- * @param event - The H3 event.
- * @param subject - The subject to authorize action on.
- * @param action - The action to perform.
- * @param scopeOrResolver - The scope or a resolver function that returns scope/resolution.
- * @returns The authorization result containing context and scope data.
- * @throws ForbiddenError if authorization fails.
- */
 const authorize = async <A extends AbilityAction, T = undefined>(
   event: H3Event,
   subject: AuthorizationSubject,
@@ -416,9 +364,6 @@ const authorize = async <A extends AbilityAction, T = undefined>(
 }
 export { authorize }
 
-/**
- * Authorizes with a freshly rebuilt, transaction-locked grant context.
- */
 const authorizeFresh = async <A extends AbilityAction, T = undefined>(
   event: H3Event,
   subject: AuthorizationSubject,
@@ -432,15 +377,6 @@ const authorizeFresh = async <A extends AbilityAction, T = undefined>(
 }
 export { authorizeFresh }
 
-/**
- * Resolves the agencies where an authorization context can perform an action.
- *
- * @param context - Authenticated user and resolved abilities.
- * @param subject - Resource subject to authorize.
- * @param action - Action to authorize.
- * @param db - Database used to resolve the caller's assigned agencies.
- * @returns Global access metadata or the authorized agency identifiers.
- */
 export const resolveAuthorizedAgencyAccess = async <A extends AbilityAction>(
   context: AuthContext,
   subject: AuthorizationSubject,
@@ -465,24 +401,12 @@ export const resolveAuthorizedAgencyAccess = async <A extends AbilityAction>(
   return { agencyIds, hasGlobalAccess: false }
 }
 
-/**
- * Creates an authorization resolver for any agency the user has access to.
- *
- * @param db - The database instance.
- * @returns An AuthorizeResolver.
- */
 export const resolveAnyAgency = (db: Kysely<Database>): AuthorizeResolver => {
   return async ({ context, subject, action }) => {
     return await resolveAuthorizedAgencyAccess(context, subject, action, db)
   }
 }
 
-/**
- * Creates an authorization resolver for transfer payment visibility.
- *
- * @param db - The database instance.
- * @returns An AuthorizeResolver with agency/program visibility data.
- */
 export const resolveTransferPaymentVisibility = (
   db: Kysely<Database>
 ): AuthorizeResolver<TransferPaymentVisibility> => {
@@ -563,13 +487,6 @@ export const resolveTransferPaymentVisibility = (
   }
 }
 
-/**
- * Creates an authorization resolver for a specific role scope.
- *
- * @param roleId - The ID of the role.
- * @param db - The database instance.
- * @returns An AuthorizeResolver.
- */
 export const resolveRoleScope = (roleId: string, db: Kysely<Database>): AuthorizeResolver<RoleRecord> => {
   return async ({ event, context, subject, action }) => {
     const role = await db
@@ -598,15 +515,6 @@ export const resolveRoleScope = (roleId: string, db: Kysely<Database>): Authoriz
   }
 }
 
-/**
- * Creates an authorization resolver for user-scoped access, optionally allowing self-reads.
- *
- * @param targetUserId - The ID of the user being accessed.
- * @param db - The database instance.
- * @param options - Configuration options for the resolver.
- * @param options.allowSelfRead - Whether to allow the user to read their own data regardless of RBAC.
- * @returns An AuthorizeResolver that evaluates access based on global or agency-specific roles.
- */
 export const resolveUserScopes = (
   targetUserId: string,
   db: Kysely<Database>,
@@ -627,7 +535,6 @@ export const resolveUserScopes = (
   }
 }
 
-/** Resolves the target's complete user-management footprint. */
 const resolveUserScopeAccess = async (
   targetUserId: string,
   db: Kysely<Database>,
@@ -652,15 +559,6 @@ const resolveUserScopeAccess = async (
   return { scopes }
 }
 
-/**
- * Checks an action against the same target scopes used by `resolveUserScopes`.
- *
- * @param targetUserId - User whose active structural role footprint is checked.
- * @param db - Database used to resolve target scopes.
- * @param context - Authenticated caller and abilities.
- * @param action - User action to authorize.
- * @returns Whether every resolved target scope is authorized, or global authority applies.
- */
 export const canAuthorizeUserScopes = async (
   targetUserId: string,
   db: Kysely<Database>,

@@ -30,10 +30,6 @@ export default defineEventHandler(async event => {
 
   await authorizeReviewRuntimeAction(event, 'action_review_approval', actionContext.runtimeEntity)
 
-  /**
-   * Repairs a previously persisted decision whose workflow advancement did not commit.
-   * @returns The repaired workflow projection.
-   */
   const repairAdvancement = async () => await advanceWorkflowAfterApprovalForRequest(
     event,
     body.approvalId,
@@ -48,7 +44,6 @@ export default defineEventHandler(async event => {
     if (!['approved', 'denied'].includes(decision.approvalRuntimeState)) await repairAdvancement()
     return decision
   } catch (error: unknown) {
-    // Repeated or partially persisted decisions still use the shared repair path.
     await repairAdvancement()
     throw error
   }

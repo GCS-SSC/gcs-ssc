@@ -69,7 +69,6 @@ const formSession = ref(0)
 const riskSelection = ref(0)
 let nextRiskSelection = 0
 
-/** Records an explicit rating selection, including a deliberate same-score save. */
 const recordRiskSelection = () => {
   riskSelection.value = ++nextRiskSelection
 }
@@ -83,7 +82,6 @@ const formBinding = useFormSession({
     isCurrentSession: session => session === formSession.value
   },
   action: { kind: 'remote', context: () => actionContext },
-  /** Submits the current rating selection and acknowledges only that selection. */
   submit: () => {
     const selection = riskSelection.value
     emit('submit', selection !== 0, () => {
@@ -96,21 +94,14 @@ const submissionOwner = computed<{ submit: typeof formBinding.value.onSubmit | u
   void formSession.value
   return { submit: undefined }
 })
-// Nuxt Form starts loading before native, exposed-submit and nested validation.
 watch(() => unref(form.value?.loading), loading => {
   submissionOwner.value.submit = loading ? formBinding.value.onSubmit : undefined
 }, { flush: 'sync' })
-// Authority changes retire validation without replacing the live dependent fields.
 const renderedFormBinding = computed(() => {
   const owner = submissionOwner.value
   return {
     ...formBinding.value,
     key: formSession.value,
-    /**
-     * Settles validation captured by this rendered Form.
-     * @param event - Validated native or exposed-submit event.
-     * @returns The initiating Form's guarded submission.
-     */
     onSubmit: (event: Event) => {
       const capturedSubmit = owner.submit
       owner.submit = undefined

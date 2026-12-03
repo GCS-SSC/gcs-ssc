@@ -20,11 +20,6 @@ const overrideReason = computed(() => {
   return typeof reason === 'string' ? reason : undefined
 })
 const text = (value: JsonValue | undefined) => typeof value === 'string' || typeof value === 'number' ? String(value) : t('common.none')
-/**
- * Validates captured minor-unit money against the retained Payment denomination.
- * @param value - Captured amount from the immutable packet.
- * @returns Currency-bearing exact money.
- */
 const capturedMoney = (value: JsonValue | undefined): Money => {
   const amount = parseMoney(value)
   if (typeof header.value.egcs_fc_currency !== 'string' || amount.currency !== header.value.egcs_fc_currency.toUpperCase()) throw new TypeError('Captured payment money currency does not match its retained owner.')

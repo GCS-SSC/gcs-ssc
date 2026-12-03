@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- schema declarations and local validators are self-describing */
 import { z } from 'zod'
 import { EnFrLabelSchema } from '../common'
 import { HelpSchema } from '../help'
@@ -91,7 +90,6 @@ const AdjustableWeightSchema = z.object({
   weights: z.record(z.string(), z.coerce.number())
 })
 
-/** Stores an initial weight multiplied by each matching dependency-controlled factor. */
 const AdjustableWeightArraySchema = z.tuple([z.coerce.number(), z.array(AdjustableWeightSchema)])
 
 const FixedWeightSchema = z.object({
@@ -148,7 +146,6 @@ const SubSectionSchema = z.object({
   name: LanguageIndependentCodeSchema,
   weight: AdjustableWeightSchema.or(FixedWeightSchema).or(AdjustableWeightArraySchema),
   label: EnFrLabelSchema,
-  // "questions" is retained for compatibility, but entries may be direct prompts or calculated values.
   questions: z.array(AssessmentQuestionItemSchema),
   depends: z.optional(z.array(DependencySchema))
 })

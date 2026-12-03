@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import Docxtemplater from 'docxtemplater'
 import { DocumentConditionError, evaluateDocumentCondition, resolveDocumentConditionPath } from './document-conditions'
 import { prepareWordConditionTags, type CompiledDocumentConditions } from './document-word-conditions'
@@ -79,7 +78,6 @@ const awaitWithinRenderBudget = async <T>(
   deadline: number,
   totalBudgetMs: number
 ): Promise<T> => {
-  // Dispatch has already started; observe rejection even if the budget check throws.
   void operation.catch(() => undefined)
   return await awaitWithTimeout(
     operation,

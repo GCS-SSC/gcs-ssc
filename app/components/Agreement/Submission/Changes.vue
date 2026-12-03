@@ -16,12 +16,6 @@ const { before, after, beforeFields = [], afterFields = [], beforeAnswers, after
   claimReferences?: ClaimReferenceComparison
 }>()
 const { t, te, locale } = useI18n()
-/**
- * Resolves a localized field or row path for a change.
- * @param path - Field keys and row details from the snapshots.
- * @param fieldTitle - Localized title for a business reference at the end of the path.
- * @returns A readable path.
- */
 const label = (path: SubmissionPathPart[], fieldTitle?: string) => path.map((part, index) => {
   if (fieldTitle && index === path.length - 1) return fieldTitle
   if (typeof part === 'string') return te(submissionFieldKey(part)) ? t(submissionFieldKey(part)) : part
@@ -31,11 +25,6 @@ const label = (path: SubmissionPathPart[], fieldTitle?: string) => path.map((par
   return context.filter(Boolean).join(' · ') || t('submission.row', { number: part.row })
 }).join(' / ')
 
-/**
- * Finds the last field key so the value renderer retains field-specific formatting.
- * @param path - Change path.
- * @returns The field key for scalar formatting.
- */
 const fieldName = (path: SubmissionPathPart[]) => {
   const field = path.at(-1)
   return typeof field === 'string' ? field : undefined

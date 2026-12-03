@@ -6,21 +6,9 @@ import { throwApiError } from './api-errors'
 import { MultipartLimitError, MultipartParseError, readBoundedMultipartFormData } from './bounded-multipart'
 import { isExtensionEnabledForAgency } from './extensions'
 
-/**
- * Checks whether the owning Agency enabled AI authoring.
- * @param event - Authorized host request.
- * @param agencyId - Owning Agency ID.
- * @returns Whether the extension is enabled.
- */
 export const isAuthoringGenerationEnabled = async (event: H3Event, agencyId: string) =>
   await isExtensionEnabledForAgency(event.context.$db, extensionKey, agencyId)
 
-/**
- * Resolves encrypted OpenAI credentials after confirming Agency enablement.
- * @param event - Authorized host request.
- * @param agencyId - Owning Agency ID.
- * @returns Server-side credentials for the active Agency.
- */
 export const getAuthoringCredentials = async (event: H3Event, agencyId: string) => {
   await assertActiveAgencyProfile(event, agencyId)
   if (!await isAuthoringGenerationEnabled(event, agencyId)) {
@@ -41,11 +29,6 @@ export const getAuthoringCredentials = async (event: H3Event, agencyId: string) 
 
 const maxFileBytes = 10 * 1024 * 1024
 
-/**
- * Reads the sole multipart file without interpreting its contents.
- * @param event - Authorized host request.
- * @returns Source filename, type and bytes.
- */
 export const readAuthoringFile = async (event: H3Event) => {
   event.context.auditRequestInputsRestricted = true
   try {
@@ -64,12 +47,6 @@ export const readAuthoringFile = async (event: H3Event) => {
   return await throwApiError(event, { statusCode: 400, code: 'AUTHORING_FILE_REQUIRED', key: 'authoring_generation.file_required' })
 }
 
-/**
- * Translates provider errors without exposing the provider response.
- * @param event - Authorized host request.
- * @param input - Provider request details.
- * @returns The decoded provider proposal for domain validation.
- */
 export const requestAuthoringResult = async (event: H3Event, input: Parameters<typeof requestProvider>[0]) => {
   try {
     return await requestProvider(input)

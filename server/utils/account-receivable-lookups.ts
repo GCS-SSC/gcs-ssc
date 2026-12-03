@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Lookup catalogs expose only independently authorized live sources or scoped retained AR evidence. */
 import type { H3Event } from 'h3'
 import { sql } from 'kysely'
 import { z } from 'zod'

@@ -11,15 +11,6 @@ import { assertAgreementFinancialBudgetControls } from './agreement-financial-bu
 import { databaseMoneyText, databaseMoneyValue, parseDatabaseMoney } from './database-money'
 import { assertAgreementFundingModeInput, loadAgreementBudgetManagement, replaceAgreementLineFunding, type AgreementFundingSourceInput } from './agreement-funding-breakdown'
 
-/**
- * Saves changed monthly cells under the caller's fresh Agreement/Forecast locks.
- * @param event - Request carrying the localized error context.
- * @param trx - Authorized transaction locking the owning Agreement and Forecast.
- * @param agreementId - Owning Agreement identifier.
- * @param forecastId - Exact assigned Forecast identifier.
- * @param changes - Validated changed cells and their last observed identities.
- * @returns Canonical persisted identities and exact amounts for the changed cells.
- */
 export const saveAgreementForecastBreakdown = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -162,7 +153,6 @@ export const saveAgreementForecastBreakdown = async (
       egcs_fc_totalamount: total
     })
   }
-  // Intermediate month totals may exceed the cap during an otherwise valid transfer.
   await assertAgreementFinancialBudgetControls(trx, agreementId, { kind: 'forecast', id: forecastId })
   return { cells: savedCells }
 }

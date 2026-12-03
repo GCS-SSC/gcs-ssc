@@ -1,13 +1,5 @@
 import type { GuideActionChannel, GuideObservedContext, GuideTargetRef } from '@gcs-ssc/guided-help/runtime'
 
-/** Captures the exact native control and loaded business context before asynchronous work.
- * @param channel App-owned action channel.
- * @param root Owning control scope.
- * @param key Registered control identity.
- * @param action Business success to report.
- * @param context Loaded business context before the operation.
- * @returns Once-only success callback, or a no-op without an eligible control.
- */
 export const beginGuidedHelpAction = (
   channel: GuideActionChannel,
   root: ParentNode | null,

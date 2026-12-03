@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agency Recommendation Set route implementations. */
 import { randomUUID } from 'node:crypto'
 import type { H3Event } from 'h3'
 import { getRouterParam } from 'h3'
@@ -259,9 +258,7 @@ export const deleteAgencyRecommendationMember = async (event: H3Event) => {
     if (!deleted) return await notFound(event, 'RECOMMENDATION_SETUP_MEMBER_NOT_FOUND', 'apiErrors.transfer_payment.recommendation_schema_not_found')
     const remaining = await trx.selectFrom('Common_Recommendation_Setup').select(['id', 'egcs_cn_order'])
       .where('egcs_cn_recommendationset', '=', setId).where('_deleted', '=', false).orderBy('egcs_cn_order', 'asc').forUpdate().execute()
-    // Large signed-order sets must end at SMALLINT max rather than overflow positive orders.
     const firstOrder = Math.min(1, 32768 - remaining.length)
-    // Move down from the start, then up from the end, so occupied orders are freed first.
     for (const [index, member] of remaining.entries()) {
       if (member.egcs_cn_order > index + firstOrder) await trx.updateTable('Common_Recommendation_Setup').set({ egcs_cn_order: index + firstOrder }).where('id', '=', String(member.id)).execute()
     }

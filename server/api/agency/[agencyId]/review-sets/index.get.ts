@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { PaginationSchema } from '~~/shared/types/schemas'
 import { EntityTypeIdentitySchema } from '~~/shared/types/schemas/common'
 import { REVIEW_TYPE_ENUM } from '~~/shared/constants/enums'
@@ -48,14 +47,6 @@ type ReviewSetupCountResult = {
 }
 type ReviewSetupBaseQuery = ReturnType<typeof createReviewSetupBaseQuery>
 
-/**
- * Applies chunked `IN` predicates to avoid oversized parameter lists.
- *
- * @param query - Query builder.
- * @param column - Column to filter.
- * @param values - Filter values.
- * @returns Updated query builder.
- */
 const applyChunkedInFilter = <TQuery>(
   query: TQuery,
   column: string,

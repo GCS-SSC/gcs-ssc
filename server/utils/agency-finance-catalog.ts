@@ -1,15 +1,6 @@
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 
-/**
- * Finds a chart that the Stream may link through a live fiscal-year budget.
- *
- * @param trx - Fresh authorized write transaction.
- * @param chartId - Agency chart definition ID.
- * @param agencyId - Stream owner's Agency ID.
- * @param streamId - Stream ID.
- * @returns Eligible chart row, if one exists.
- */
 export const findEligibleAgencyChart = async (
   trx: Transaction<Database>,
   chartId: string,
@@ -35,14 +26,6 @@ export const findEligibleAgencyChart = async (
     .executeTakeFirst()
 }
 
-/**
- * Finds a live Commitment Type definition owned by the Stream's Agency.
- *
- * @param trx - Fresh authorized write transaction.
- * @param typeId - Agency Commitment Type definition ID.
- * @param agencyId - Stream owner's Agency ID.
- * @returns Owned definition row, if one exists.
- */
 export const findAgencyCommitmentType = async (
   trx: Transaction<Database>,
   typeId: string,

@@ -11,7 +11,6 @@ const { showError } = useApiErrorToast()
 const pending = ref(false)
 const context = useActionContext({ identity: [() => endpoint, () => kind], authority: () => Boolean(endpoint) })
 
-/** Downloads the saved definition and leaves any in-progress editor changes local. */
 const download = async () => {
   const action = context.capture()
   if (!action?.canDispatch() || pending.value) return

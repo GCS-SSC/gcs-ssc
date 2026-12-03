@@ -7,7 +7,6 @@ export type AgreementSubmissionTransition = {
 
 export const agreementSubmissionAcceptance = { state: 'accepted', event: 'accepted' } as const satisfies AgreementSubmissionTransition
 
-// Target adapters still own authorization, command inputs, and decision evidence.
 export const agreementSubmissionReviewTransitions = {
   start: { from: 'submitted', state: 'reviewing', event: 'review_started' },
   save: { from: 'reviewing', state: 'reviewing', event: null },
@@ -16,11 +15,6 @@ export const agreementSubmissionReviewTransitions = {
   accept: { from: 'reviewing', ...agreementSubmissionAcceptance }
 } as const satisfies Record<AgreementSubmissionCommand['action'], AgreementSubmissionTransition & { from: AgreementSubmissionState }>
 
-/**
- * Resolves a new source revision after the adapter rules out a replay.
- * @param state - Current lifecycle state, or null for the first receipt.
- * @returns The admitted receipt transition, if any.
- */
 export const resolveAgreementSubmissionReceiptTransition = (state: AgreementSubmissionState | null) =>
   state === null || state === 'returned' || state === 'proponent_editing'
     ? { state: 'submitted', event: 'received' } as const satisfies AgreementSubmissionTransition

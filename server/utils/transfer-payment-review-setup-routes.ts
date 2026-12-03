@@ -1,6 +1,5 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
 import { validateReviewSetApprovalTemplateForAgency, validateReviewSetApprovalTemplatesForAgency } from './agency-review-set-dependencies'
-/* eslint-disable jsdoc/require-jsdoc */
 import type { H3Event } from 'h3'
 import type { Insertable, Kysely, Selectable } from 'kysely'
 import type { z } from 'zod'

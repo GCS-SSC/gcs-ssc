@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local table editor actions are self-describing */
 import type { TableColumn } from '@nuxt/ui'
 import { useLocalRowEditor } from '~/composables/useLocalRowEditor'
 import { nanoid } from 'nanoid'

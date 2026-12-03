@@ -1,10 +1,3 @@
-/**
- * Resolves catalog request filters identically for native and ofetch memory subscriptions.
- * @param request - The existing request URL.
- * @param query - Ofetch query parameters.
- * @param baseURL - An optional ofetch base URL.
- * @returns The complete request identity, including all filters.
- */
 export const getCatalogRequestUrl = (
   request: string,
   query: Record<string, unknown> = {},

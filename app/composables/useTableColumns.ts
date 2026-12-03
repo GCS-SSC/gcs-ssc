@@ -22,24 +22,10 @@ export type BilingualColumnConfig<T> = {
   header?: string
 }
 
-/**
- * Resolves the appropriate accessor key for a column based on the current locale.
- *
- * @param {BilingualColumnConfig<T>['accessorKey']} accessorKey - The bilingual mapping of accessor keys (en/fr).
- * @param {string} locale - The current active locale (e.g., 'en' or 'fr').
- * @returns {string} The resolved key for the current locale.
- */
 const resolveAccessorKey = <T>(accessorKey: BilingualColumnConfig<T>['accessorKey'], locale: string): string => {
   return locale === 'fr' ? accessorKey.fr : accessorKey.en
 }
 
-/**
- * Resolves localized table columns, including bilingual accessor switching.
- *
- * @param columns - Base table column definitions.
- * @param bilingualColumns - Optional bilingual accessor mapping config.
- * @returns Localized table columns.
- */
 export const useTableColumns = <T>(
   columns: MaybeRefOrGetter<TableColumnInput<T>[]>,
   bilingualColumns?: MaybeRefOrGetter<BilingualColumnConfig<T>[] | undefined>
@@ -59,7 +45,6 @@ export const useTableColumns = <T>(
       const header = column.header ?? (resolvedHeaderKey ? t(resolvedHeaderKey) : bilingual?.header)
       const accessorKey = bilingual ? resolveAccessorKey(bilingual.accessorKey, locale.value) : baseAccessorKey
 
-      // Nuxt UI TableColumn typing is strict; cast after resolving localized header/accessor keys.
       const resolvedColumn = {
         ...rest,
         header

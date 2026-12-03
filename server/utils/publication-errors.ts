@@ -46,11 +46,6 @@ const publicationFailurePatterns = [
   /entity type must be commonrecommendation/i
 ]
 
-/**
- * Identifies explicit Risk Rating source authoring errors for localized recovery.
- * @param error Publication failure.
- * @returns Whether the author must correct the selected source.
- */
 export const isRiskSourcePublicationFailure = (error: unknown): boolean =>
   error instanceof Error && [
     'Only Risk Rating workflows may select a risk assessment source',
@@ -59,11 +54,6 @@ export const isRiskSourcePublicationFailure = (error: unknown): boolean =>
     'Risk Rating source must select an assessment member from the published review set'
   ].includes(error.message)
 
-/**
- * Identifies workflow owner configuration errors that authors can correct.
- * @param error Publication failure.
- * @returns Whether the selected owner needs correction.
- */
 export const isWorkflowOwnerPublicationFailure = (error: unknown): boolean =>
   error instanceof Error && [
     'Workflow default owner must select either a user or a group',
@@ -71,23 +61,12 @@ export const isWorkflowOwnerPublicationFailure = (error: unknown): boolean =>
     'Workflow data collection accepts at most one matching owner mapping'
   ].includes(error.message)
 
-/**
- * Identifies approval-submission graphs whose final success status needs correction.
- * @param error Publication failure.
- * @returns Whether the author must choose a terminal final success status.
- */
 export const isWorkflowTerminalSuccessPublicationFailure = (error: unknown): boolean =>
   error instanceof Error && error.message === 'Workflow approval-submission success must produce a terminal status for this entity type'
 
 export const isExpectedPublicationFailure = (error: unknown): boolean =>
   isRiskSourcePublicationFailure(error) || isWorkflowOwnerPublicationFailure(error) || (error instanceof Error && publicationFailurePatterns.some(pattern => pattern.test(error.message)))
 
-/**
- * Maps canonical publication domain and selection conflicts to localized API responses.
- * @param event Active request used to localize the response.
- * @param error Domain or database conflict raised by publication.
- * @returns Never; throws either a localized conflict or the original error.
- */
 export const throwIfPublicationConflict = async (event: H3Event, error: unknown): Promise<never> => {
   if (error instanceof PublicationLifecycleConflictError) {
     return await throwApiError(event, {

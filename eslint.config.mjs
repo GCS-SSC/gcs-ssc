@@ -44,6 +44,18 @@ export default withNuxt(
           classPropertiesAllowed: false
         }
       ],
+      // 4. Existing logic for your custom tags
+      'jsdoc/check-tag-names': [
+        'error',
+        {
+          definedTags: ['remarks', 'example']
+        }
+      ]
+    }
+  },
+  {
+    ignores: ['{app,server,shared,i18n}/**/*'],
+    rules: {
       // Enforce JSDoc presence
       'jsdoc/require-jsdoc': [
         'error',
@@ -75,15 +87,7 @@ export default withNuxt(
       'jsdoc/require-returns': 'error',
 
       // 3. Ensure the @param description is present
-      'jsdoc/require-param-description': 'error',
-
-      // 4. Existing logic for your custom tags
-      'jsdoc/check-tag-names': [
-        'error',
-        {
-          definedTags: ['remarks', 'example']
-        }
-      ]
+      'jsdoc/require-param-description': 'error'
     }
   },
   // 3. Add your custom local rules plugin

@@ -11,11 +11,6 @@ import type { DatabaseLease } from '../utils/db'
 import { recoverStartup } from '../utils/startup-recovery'
 import { activateEnabledExtensionNitroPlugins } from '../utils/extension-nitro-plugins'
 
-/**
- * Runs core and enabled-extension migrations in canonical startup order.
- *
- * @param db - Database generation protected by the migration lease.
- */
 const runMigrations = async (db: DatabaseLease['database']): Promise<void> => {
   const migrator = await useMigrator()
 
@@ -71,8 +66,6 @@ export default defineNitroPlugin(async () => withSystemAudit(async () => {
       return
     }
 
-    // Defer execution until the complete startup promise has been registered.
-    // Reloaded/concurrent hooks must also wait for audit initialization.
     const migrationPromise = Promise.resolve().then(async () => {
       await recoverStartup(async () => {
         await runMigrations(dbLease.database)

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param -- Extension ownership is a validated data-only SDK contribution. */
 import { defineGcsAuditOwnership, type GcsAuditOwnershipRule, type GcsAuditTableOwnership } from '@gcs-ssc/extensions'
 import { sql, type Kysely } from 'kysely'
 import { AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from './audit-ownership-registry'
@@ -43,14 +42,12 @@ export const mergeExtensionAuditOwnership = (
   return Object.freeze(registry)
 }
 
-/** Publish only declarations whose extension schema has successfully migrated in this transaction. */
 export const publishExtensionAuditOwnership = async (
   db: Kysely<Database>,
   extension: { key: string; auditOwnership?: readonly GcsAuditTableOwnership[] }
 ): Promise<void> => {
   if (!db.isTransaction) throw new Error('Audit ownership publication requires the extension migration transaction')
   const installed = await sql<{ installed: string | null }>`SELECT to_regprocedure('audit.ownership_registry()')::text AS installed`.execute(db)
-  // The host can run pre-audit extension migrations during an incremental core upgrade.
   if (!installed.rows[0]?.installed) return
   await sql`SELECT pg_advisory_xact_lock(hashtextextended('gcs.audit.ownership.publication',0))`.execute(db)
   const metadata = await sql<{ installed: string | null }>`SELECT to_regprocedure('audit.installed_extension_ownership()')::text AS installed`.execute(db)

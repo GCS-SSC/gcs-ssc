@@ -13,7 +13,6 @@ export const CommitmentLineBalancesQuerySchema = FundingCaseAgreementPaymentBase
   egcs_fc_commitmenttype: FundingCaseAgreementPaymentCreateSchema.shape.egcs_fc_commitmenttype
 }).strict()
 
-/** Publishes selected-year coding balances before a Payment is created. */
 export default defineEventHandler(async event => {
   const agreementId = getRouterParam(event, 'id')
   if (!agreementId) return await badRequest(event, 'MISSING_ID', 'apiErrors.request.missing_id')

@@ -6,7 +6,6 @@ import { canAccessAgreementStream, resolveAgreementStreamScopeContext } from '~~
 import { resolveAgreementFinancialNumberPolicy } from '~~/server/utils/agreement-financial-number-provider'
 import { resolveAgreementNumberProvider } from '~~/server/utils/agreement-number-provider'
 
-/** Resolves numbering presentation without allocating a number or exposing configuration. */
 export default defineEventHandler(async event => {
   const { streamId } = await getValidatedQueryI18n(event, z.object({ streamId: PositivePostgresBigintIdSchema }))
   const db = event.context.$db

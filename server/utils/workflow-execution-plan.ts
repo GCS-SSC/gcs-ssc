@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Execution selects saved decisions, never live Agreement values. */
 import { isWorkflowResultCondition } from '~~/shared/types/schemas/agreement-custom-fields'
 import type { PublishedWorkflowConfiguration, PublishedWorkflowMember } from './workflow-setup-versioning'
 import { WorkflowRouteValidationError, type WorkflowRoutingDecisions, type WorkflowRoutingEvidence } from './workflow-routing-contract'
@@ -39,12 +38,6 @@ export const assertWorkflowRouteRequirements = (route: PublishedWorkflowConfigur
   }
 }
 
-/**
- * Resolves execution from saved decisions, preserving historical unconditional attempts.
- * @param definition - The attempt's pinned publication.
- * @param routing - Immutable routing evidence, absent for legacy unconditional attempts.
- * @returns The selected members in their original publication order.
- */
 export const resolveWorkflowExecutionPlan = (
   definition: PublishedWorkflowConfiguration, routing: WorkflowRoutingEvidence | null | undefined
 ): PublishedWorkflowConfiguration => {

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Internal transaction boundaries are exercised by assignment authorization tests. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { AuthorizationResourceOwner } from '@gcs-ssc/authorization'
@@ -30,7 +29,6 @@ export type EntityAssignmentTarget = { entityType: Entity_Type; entityId: string
 type CoreEntityAssignmentTarget = { entityType: AssignableEntityType; entityId: string }
 
 export type EntityAssignmentManagementOptions = {
-  /** Candidate that must still be an active member of the owning agency under transaction locks. */
   assigneeUserId?: string
 }
 
@@ -275,7 +273,6 @@ export const executeEntityAssignmentManagement = async <T>(
       lockUserIds: assigneeApplicationUserId ? [assigneeApplicationUserId] : [],
       missingOwner: 'identity_changed',
       work: async ({ trx, auth, runtime }) => {
-        // Preserve the canonical owner → runtime → artifact lock order for every ancestor.
         for (const ancestor of [...qualifiedSource.lineage].reverse()) {
           await lockReviewRuntimeTarget(trx, {
             entityType: qualifiedSource.entityType,
@@ -366,6 +363,5 @@ export const executeEntityAssignmentManagement = async <T>(
     })
   }
 
-  // Structural Agency and transfer-payment subjects have no independent rosters.
   return await throwApiError(event, { statusCode: 403, code: 'FORBIDDEN', key: 'apiErrors.auth.forbidden' })
 }

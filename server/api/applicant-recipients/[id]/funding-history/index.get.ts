@@ -35,11 +35,6 @@ export default defineEventHandler(async event => {
   const applicantRecipientId = getRouterParam(event, 'id')
   if (!isValidFundingHistoryId(applicantRecipientId)) return await badRequest(event, 'INVALID_ID', 'apiErrors.request.invalid_id')
 
-  /** Reads the composite history and permissions from one snapshot.
-   * @param db - Active repeatable-read transaction.
-   * @param authContext - Fresh authorization context loaded in the transaction.
-   * @returns Paginated funding-history response.
-   */
   const read = async (db: Transaction<Database>, authContext: AuthContext) => {
     await authorizeWithFreshAuthContext(event, authContext, 'applicant_recipient', 'read', async ({ context }) =>
       await resolveApplicantRecipientAuthorization(context, applicantRecipientId, 'read', db))

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Agency rule queries and route adapter. */
 import { useTranslation } from '@intlify/h3'
 import { getRouterParam, type H3Event } from 'h3'
 import { sql, type Kysely } from 'kysely'

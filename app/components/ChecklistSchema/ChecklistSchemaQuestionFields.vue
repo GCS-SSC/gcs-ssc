@@ -7,10 +7,6 @@ const question = defineModel<ChecklistEditorQuestion>('question', { required: tr
 
 const { t } = useI18n()
 const allowsNotApplicable = computed(() => question.value.options.some(option => option.value === 'not_applicable'))
-/**
- * Updates the offered answers and removes comment requirements for unavailable answers.
- * @param enabled Whether the question offers N/A.
- */
 const setAllowsNotApplicable = (enabled: boolean | 'indeterminate') => {
   if (enabled === true && !allowsNotApplicable.value) {
     question.value.options.push({

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Export names describe the duration validation contract. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import { badRequest } from '~~/server/utils/api-errors'
@@ -36,13 +35,6 @@ export const assertFiscalYearOverlapsDuration = async (
   )
 }
 
-/**
- * Resolves proposed amendment dates, falling back to the current Agreement duration for budget-only amendments.
- *
- * @param db - Database connection used to resolve the amendment and Agreement.
- * @param amendmentId - Amendment whose effective duration is required.
- * @returns Effective start and end dates for fiscal-year validation.
- */
 export const resolveAgreementAmendmentEffectiveDuration = async (
   db: Kysely<Database> | Transaction<Database>,
   amendmentId: string

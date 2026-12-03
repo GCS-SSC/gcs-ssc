@@ -36,11 +36,6 @@ const modalSession = useModalSession()
 const { isOpen: modalOpen } = modalSession
 const mutation = useCrudModalPending(modalSession.captureSession)
 const pending = mutation.isPending
-/**
- * Builds a complete, empty create form so every controlled text field has an initial value.
- *
- * @returns Empty Opportunity form values.
- */
 const emptyForm = (): OpportunityForm => ({
   egcs_fo_transferpaymentstreams: [],
   egcs_fo_name_en: '',
@@ -50,14 +45,12 @@ const emptyForm = (): OpportunityForm => ({
   egcs_fo_applicationschema: null
 })
 const form = ref<OpportunityForm>(emptyForm())
-/** Opens a fresh Opportunity create session. */
 const openCreate = () => {
   if (modalSession.isDisposed() || !canCreate.value) return
   modalOpen.value = false
   form.value = emptyForm()
   modalOpen.value = true
 }
-/** Opens the committed Opportunity from the create response. */
 const submit = async () => {
   const operation = actionContext.capture()
   if (!operation?.canDispatch()) return

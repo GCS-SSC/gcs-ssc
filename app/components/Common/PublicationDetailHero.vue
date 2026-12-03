@@ -33,7 +33,6 @@ const {
 const emit = defineEmits<{ publish: [], retire: [], import: [] }>()
 const { locale, t } = useI18n()
 const confirmRetire = useDeleteConfirm()
-/** Confirms the irreversible lifecycle action before notifying the resource adapter. */
 const requestRetirement = async () => {
   const operation = actionContext.capture()
   if (!operation?.canDispatch()) return

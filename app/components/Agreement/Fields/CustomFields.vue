@@ -37,9 +37,6 @@ type Catalog = { items: AssignedAgencyCustomFieldDefinition[]; sections: Agreeme
 const { data, status, error, refresh, reset } = useResourceRequest<Catalog>({
   identity,
   enabled: () => Boolean(user.value?.id),
-  /** @param signal - Cancellation for this catalog identity.
-   * @returns The current authorized field catalog.
-   */
   load: async signal => {
     const response = await fetch(getClientRequestUrl(catalogUrl.value), { signal })
     if (!response.ok) await throwFetchResponseError(response)
@@ -95,11 +92,6 @@ const sections = computed(() => {
   return grouped.filter(section => section.fields.length && (placement !== 'profile' || section.id === 'unsectioned'))
 })
 const sectionLabel = (value: { egcs_tp_name_en: string, egcs_tp_name_fr: string }) => locale.value === 'fr' ? value.egcs_tp_name_fr : value.egcs_tp_name_en
-/**
- * Retains missing selected labels as disabled history until the draft clears them.
- * @param field - Current field definition.
- * @returns Current choices and selected historical labels.
- */
 const options = (field: AssignedAgencyCustomFieldDefinition) => {
   const selectedIds = field.egcs_ay_kind === 'relational' ? customFieldOptionIds(model.value[field.id]) : []
   const liveOptions = field.options.filter(option => option.egcs_ay_active || selectedIds.includes(option.id))

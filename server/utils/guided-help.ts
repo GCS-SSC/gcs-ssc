@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- typed public operations describe the guided help boundary */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { GuideDocumentSchema } from '@gcs-ssc/guided-help/contracts'
@@ -87,7 +86,6 @@ const validateSettings = async (event: H3Event, db: Db, agencyId: string, input:
 
 export const listGuidedHelpContexts = async (event: H3Event) => {
   const auth = await requireAuthContext(event)
-  // Explicitly authorize through the subject; individual eligible agency scopes are filtered below.
   const agencies = await event.context.$db.selectFrom('Agency_Profile').select(['id', 'egcs_ay_name_en', 'egcs_ay_name_fr']).where('_deleted', '=', false).execute()
   const canSystem = auth.userAbilities.authorize('help', 'read', { type: 'global' })
   return { canSystem, items: agencies.filter(row => auth.userAbilities.authorize('help', 'read', { type: 'agency', agencyId: String(row.id) })).map(row => ({ id: String(row.id), name: { en: row.egcs_ay_name_en, fr: row.egcs_ay_name_fr } })) }
@@ -101,12 +99,6 @@ export const listGuidedHelpRoles = async (event: H3Event, agencyId: string) => {
   const rows = await event.context.$db.selectFrom('role').select(['id', 'name_en', 'name_fr']).where('id', 'in', ids).execute()
   return { items: rows.map(row => ({ id: String(row.id), name: { en: row.name_en, fr: row.name_fr } })) }
 }
-/**
- * Read attribution only, including historical sources; never load another owner's draft.
- * @returns Public owner identity without draft content.
- * @param db Authorized database connection.
- * @param guideId Published source identity.
- */
 const sourceAttribution = async (db: Db, guideId: string) => {
   const row = await db.selectFrom('Common_Guided_Help as Source').leftJoin('Agency_Profile as Agency', 'Agency.id', 'Source.egcs_cn_agency').select(['Source.id', 'Source.egcs_cn_ownertype', 'Source.egcs_cn_agency', 'Agency.egcs_ay_name_en', 'Agency.egcs_ay_name_fr']).where('Source.id', '=', guideId).executeTakeFirst()
   return row ? { guideId: String(row.id), ownerType: row.egcs_cn_ownertype, agencyId: row.egcs_cn_agency === null ? null : String(row.egcs_cn_agency), agencyName: { en: row.egcs_ay_name_en ?? '', fr: row.egcs_ay_name_fr ?? '' } } : null
@@ -312,7 +304,6 @@ const authorizeScreen = async (event: H3Event, agencyId: string, view: string, r
     await authorizeReviewRuntimeAction(event, 'read_assessment', context)
     return
   }
-  // Each supported view has a trusted host-owned authorization mapping. A ledger entry alone grants nothing.
   if (!['agency.general', 'agency.address-types', 'agency.agreement-types'].includes(view)) return fail(event, 'unavailable', 409)
   await authorize(event, 'agency', 'read', { type: 'agency', agencyId })
   await ensureAgency(event, event.context.$db, agencyId)

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Route target parsing is self-descriptive. */
 import { getRouterParam, type H3Event } from 'h3'
 import { AttachmentTargetSchema, type AttachmentTarget } from '~~/shared/types/schemas'
 import { parseI18n } from './api-validate'

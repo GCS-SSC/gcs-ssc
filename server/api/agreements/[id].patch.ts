@@ -17,7 +17,6 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'AGREEMENT_NOT_FOUND', 'apiErrors.agreement.not_found')
   }
 
-  // Authenticate at the route boundary; authorization is evaluated against the locked current scope.
   await authorize(event, 'agreement', 'update', async () => ({ bypass: true }))
 
   try {

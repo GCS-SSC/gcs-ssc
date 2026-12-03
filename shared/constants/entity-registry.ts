@@ -24,13 +24,6 @@ export type CoreEntityDefinition = {
   approvalSubmissionTerminalSuccess?: true
 }
 
-/**
- * Canonical code-side declaration for every built-in polymorphic entity type.
- *
- * A null transition mode is deliberate: structural configuration entities and
- * materialized Review/Recommendation evidence participate in polymorphic
- * identity without becoming business-transition roots.
- */
 export const CORE_ENTITY_REGISTRY = {
   fundingopportunity: {
     label: { en: 'Funding Opportunity', fr: 'Possibilité de financement' },
@@ -210,11 +203,6 @@ type CoreAssignableEntityType = CoreEntityTypeMatching<'assignmentMode', EntityA
 
 type NonEmptyReadonlyArray<Value extends string> = readonly [Value, ...Value[]]
 
-/**
- * Derives a frozen, non-empty entity-type list from the canonical registry.
- * @param predicate Capability predicate applied to each core declaration.
- * @returns Matching core entity types in canonical registry order.
- */
 const deriveCoreEntityTypes = <Value extends CoreEntityType>(
   predicate: (definition: CoreEntityDefinition) => boolean
 ): NonEmptyReadonlyArray<Value> => Object.freeze(
@@ -235,7 +223,6 @@ export const CORE_COMPLETION_WORKFLOW_ENTITY_TYPE_ENUM = deriveCoreEntityTypes<C
   definition => definition.completion === 'supported'
 )
 
-/** Reviews retain not_applicable Completion evidence without becoming business-transition roots. */
 export const CORE_COMPLETION_ENTITY_TYPE_ENUM = Object.freeze([
   'commonreview',
   ...CORE_COMPLETION_WORKFLOW_ENTITY_TYPE_ENUM
@@ -265,10 +252,5 @@ export const getCoreEntityDefinition = (entityType: CoreEntityType): CoreEntityD
 export const requiresApprovalSubmissionAtCompletion = (entityType: CoreEntityType): boolean =>
   getCoreEntityDefinition(entityType).approvalSubmissionRequired === true
 
-/**
- * Whether successful approval submission must leave this core entity terminal.
- * @param entityType - Core entity type whose lifecycle contract is being inspected.
- * @returns True when a successful approval-submission workflow must produce a terminal status.
- */
 export const requiresTerminalApprovalSubmissionSuccess = (entityType: CoreEntityType): boolean =>
   getCoreEntityDefinition(entityType).approvalSubmissionTerminalSuccess === true

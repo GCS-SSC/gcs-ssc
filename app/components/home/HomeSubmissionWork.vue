@@ -26,11 +26,6 @@ const identity = computed(() => JSON.stringify([user.value?.id, permissionRevisi
 const { data, status, error, refresh } = useResourceRequest({
   identity,
   enabled: () => !!user.value?.id,
-  /**
-   * Reads the current actor's page of open Submission tasks.
-   * @param signal - Cancellation for the initiating task page.
-   * @returns Rows and the availability of a next page.
-   */
   load: async signal => {
     const url = getClientRequestUrl('/api/submission-work')
     url.searchParams.set('page', String(page.value))

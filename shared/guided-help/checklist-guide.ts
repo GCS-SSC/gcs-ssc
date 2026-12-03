@@ -1,6 +1,5 @@
 import type { GuideDocument } from '@gcs-ssc/guided-help/contracts'
 
-/** Checklist instructions follow the selected business task without assuming its question count. */
 export const checklistGuide: GuideDocument = {
   formatVersion: 1,
   title: { en: 'Complete a workflow checklist', fr: 'Terminer une liste de contrôle du processus' },

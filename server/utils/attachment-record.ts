@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Attachment record helper has a narrow typed contract. */
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { AttachmentTarget } from '~~/shared/types/schemas'

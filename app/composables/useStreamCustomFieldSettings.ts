@@ -14,15 +14,6 @@ import { StreamSubmissionPolicySchema } from '~~/shared/types/schemas/stream-sub
 
 type StreamFieldCatalog = { items: AssignedAgencyCustomFieldDefinition[]; sections: AgreementCustomFieldSection[] }
 
-/**
- * Owns Stream configuration reads, acknowledged readback, and transport locks across section changes.
- * @param options - Stream settings scope.
- * @param options.baseUrl - Fixed Stream endpoint.
- * @param options.canUpdate - Capability for catalog writes.
- * @param options.canConfigurePolicy - Capability for policy writes.
- * @param options.selected - Currently selected Stream configuration section.
- * @returns Independent catalogs and the policy resource for the Stream detail tabs.
- */
 export const useStreamCustomFieldSettings = (options: {
   baseUrl: string
   canUpdate: MaybeRefOrGetter<boolean>
@@ -32,14 +23,6 @@ export const useStreamCustomFieldSettings = (options: {
   const { user, permissionRevision } = useAuth()
   const { confirmDeleteRequest } = useConfirmDeleteRequest()
 
-  /**
-   * Creates a lazy parent resource whose actor-specific reads outlive the section.
-   * @param endpoint - Fixed Stream setting endpoint.
-   * @param section - Section that activates the initial read.
-   * @param authority - Role capability for writes.
-   * @param decode - Decoder for the successful response.
-   * @returns The request, scope identity, transport locks, and committed readback.
-   */
   const openResource = <T>(
     endpoint: string,
     section: StreamFieldAssignmentTarget | 'policy',
@@ -51,10 +34,6 @@ export const useStreamCustomFieldSettings = (options: {
       identity,
       enabled: () => Boolean(user.value?.id),
       trigger: 'refresh',
-      /**
-       * @param signal - Cancellation for this authorized read.
-       * @returns The decoded Stream setting.
-       */
       load: async signal => {
         const response = await fetch(getClientRequestUrl(endpoint), { signal })
         if (!response.ok) await throwFetchResponseError(response)
@@ -80,22 +59,11 @@ export const useStreamCustomFieldSettings = (options: {
     return { request, identity, captureCommitted, context, writes }
   }
 
-  /**
-   * Creates a catalog with a parent-owned delete command.
-   * @param target - Product entity receiving the assigned fields.
-   * @returns Catalog evidence, write locks, and committed settlement.
-   */
   const fieldCatalog = (target: StreamFieldAssignmentTarget) => {
     const endpoint = `${options.baseUrl}/${target === 'agreement' ? 'custom-fields' : `${target}-custom-fields`}`
     const { request, identity, captureCommitted, context, writes } = openResource<StreamFieldCatalog>(
       endpoint, target, options.canUpdate, response => response.json()
     )
-    /**
-     * Confirms against the current opening and finishes readback in the Stream detail scope.
-     * @param path - Fixed deletion endpoint.
-     * @param target - Accepted row resolver with its captured identity.
-     * @param shouldProceed - Admission for the initiating child or action.
-     */
     const remove = async <Row>(path: string, target: DeleteTarget<Row>, shouldProceed: () => boolean) => {
       const operation = context.capture()
       const committed = captureCommitted()

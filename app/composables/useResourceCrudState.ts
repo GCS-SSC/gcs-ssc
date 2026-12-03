@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- generic CRUD helpers are documented by their option and return types */
 import type { z } from 'zod'
 import { computed, onBeforeUnmount, ref, shallowRef, watch, toValue, toRaw } from 'vue'
 import type { ComputedRef, MaybeRef, MaybeRefOrGetter, Ref } from 'vue'
@@ -38,7 +37,6 @@ interface UseResourceCrudStateOptions<T extends { id: string } & Record<string, 
   emitDeleted: () => void
 }
 
-/** Centralizes list, modal, save, and confirmed-delete state for generic resources. */
 export const useResourceCrudState = <T extends { id: string } & Record<string, unknown>>({
   action,
   deleteEligible = () => true,
@@ -222,7 +220,6 @@ export const useResourceCrudState = <T extends { id: string } & Record<string, u
       if (item) modal.openUpdate(item)
       else modal.openCreate()
     }
-    // Existing callers open synchronously; only explicit guards introduce an await.
     if (!beforeOpen) {
       apply()
       return
@@ -249,7 +246,6 @@ export const useResourceCrudState = <T extends { id: string } & Record<string, u
   const openCreate = () => open('create', null)
   const openUpdate = (item: T) => open('update', item)
 
-  /** Creates or updates the modal item, emits the matching event, and refreshes the list. */
   const saveItem = async ({ onSaved }: { onSaved?: () => void } = {}) => {
     const currentState = formState.value
     if (context.value.kind === 'disposed' || !currentState || !canSave.value) {
@@ -295,8 +291,6 @@ export const useResourceCrudState = <T extends { id: string } & Record<string, u
 
       if (!isCurrentTarget()) return
       if (!closeSession(session)) {
-        // Closing a modal does not undo an already committed write. Refresh
-        // its current collection without settling a replacement modal session.
         if (editing) emitUpdated()
         else emitAdded()
         await refreshCurrentTarget()
@@ -331,7 +325,6 @@ export const useResourceCrudState = <T extends { id: string } & Record<string, u
     await refreshCurrentTarget()
   }
 
-  /** Confirms deletion, scopes settlement to the resource identity, and refreshes after success. */
   const deleteItem = async (id: string) => {
     const operation = actionContext('delete')?.capture()
     if (!operation) return

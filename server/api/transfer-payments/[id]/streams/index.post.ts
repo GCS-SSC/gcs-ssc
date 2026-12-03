@@ -11,24 +11,12 @@ import { authorizeTransferPaymentProfileResource } from '~~/server/utils/transfe
 import { throwIfTransferPaymentUniqueConstraintError } from '~~/server/utils/transfer-payment-unique-constraint-errors'
 import { normalizeTextKey } from '~~/server/utils/transfer-payment-uniqueness'
 
-/** Signals that a profile's agency changed before stream-creation locks stabilized. */
 class TransferPaymentStreamCreateScopeChanged extends Error {
-  /**
-   * Records the agency observed after the profile row was locked.
-   *
-   * @param agencyId - Current owning agency identifier.
-   */
   constructor(readonly agencyId: string) {
     super('Transfer-payment stream creation scope changed while acquiring locks.')
   }
 }
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')

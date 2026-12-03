@@ -69,7 +69,6 @@ watch([listView, recentFirst, recentHeaders], () => {
 }, { flush: 'sync' })
 
 const acceptedActionRow = computed(() => agreements.value.find(row => String(row.id) === actionTarget.value?.agreementId))
-// Own deletion retains captured scope; a live ownership transfer retires the operation.
 const actionContext = useActionContext({
   identity: [
     () => actionTarget.value?.agreementId,
@@ -93,7 +92,6 @@ const openCreateAgreement = async () => {
   await navigateTo(localePath(appRouteLocations.agreementCreate()))
 }
 
-/** Invalidates pending actions when their captured context changes. */
 const invalidateAction = () => {
   actionGeneration += 1
   actionPending = false
@@ -110,11 +108,6 @@ watch([
 ], invalidateAction, { flush: 'sync' })
 onBeforeUnmount(invalidateAction)
 
-/**
- * Checks current Agreement prerequisites before edit or delete.
- * @param agreement Agreement selected for the action.
- * @param action Requested Agreement action.
- */
 const runAgreementAction = async (agreement: FundingCaseAgreementProfileRow, action: 'update' | 'delete') => {
   if (actionPending || !can('agreement', action, { type: 'program', agencyId: agreement.agency_id, transferPaymentId: agreement.program_id })) return
   actionPending = true

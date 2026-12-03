@@ -60,12 +60,6 @@ const {
   createState: () => ({
     egcs_tp_active: false
   }),
-  /**
-   * Transforms a transfer payment profile row into a form state.
-   *
-   * @param profile - The profile row to transform.
-   * @returns The prepared transfer payment profile form state.
-   */
   updateState: profile => ({
     ...profile,
     egcs_tp_datestart: toDateInput(profile.egcs_tp_datestart),
@@ -76,11 +70,6 @@ const {
 const profilePending = useCrudModalPending(captureProfileSession)
 const isSavingProfile = profilePending.isPending
 
-/**
- * Persists a transfer payment profile via the API.
- * Performs a PATCH if the profile has an ID (update), or a POST if it doesn't (new).
- * Closes the modal, refreshes the table data, and provides success feedback.
- */
 const saveProfile = async () => {
   const payload = selectedProfile.value
   const operation = profileContext.capture()
@@ -119,13 +108,6 @@ const saveProfile = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific transfer payment profile record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes the dataset and provides success feedback upon removal.
- *
- * @param {TransferPaymentProfileRow} profile - The profile record to be deleted.
- */
 const deleteProfile = async (profile: TransferPaymentProfileRow) => {
   const operation = deleteContext.capture()
   const profileId = profile.id
@@ -163,13 +145,6 @@ const canCreateProfile: ComputedRef<boolean> = computed(() =>
   canAny('transfer_payment', 'create', ['global', 'agency'])
 )
 
-/**
- * Determines whether the current user is authorized to update a specific transfer payment profile.
- * Performs a granular permission check based on the profile's agency and unique identifier.
- *
- * @param {TransferPaymentProfileRow} profile - The profile record to check update permissions for.
- * @returns {boolean} True if authorized.
- */
 const canUpdateProfile = (profile: Pick<TransferPaymentProfileForm, 'id' | 'egcs_tp_agency'>) => {
   return can('transfer_payment', 'update', {
     type: 'entity',
@@ -178,13 +153,6 @@ const canUpdateProfile = (profile: Pick<TransferPaymentProfileForm, 'id' | 'egcs
   })
 }
 
-/**
- * Determines whether the current user is authorized to delete a specific transfer payment profile.
- * Performs a granular permission check based on the profile's agency and unique identifier.
- *
- * @param {TransferPaymentProfileRow} profile - The profile record to check deletion permissions for.
- * @returns {boolean} True if authorized.
- */
 const canDeleteProfile = (profile: TransferPaymentProfileRow) => {
   return can('transfer_payment', 'delete', {
     type: 'entity',

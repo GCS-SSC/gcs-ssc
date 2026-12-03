@@ -70,10 +70,6 @@ type FormState = {
 const state: Ref<FormState | null> = ref(null)
 const savedState: Ref<string> = ref('')
 const dirty = computed(() => state.value !== null && JSON.stringify(state.value) !== savedState.value)
-/**
- * Restores the accepted accounting entry and its saved draft baseline.
- * @param current - Retained entry returned by the server.
- */
 const hydrate = (current: JournalVoucherDetail) => {
   state.value = {
     egcs_fc_requesteddate: current.egcs_fc_requesteddate.slice(0, 10),
@@ -104,10 +100,6 @@ const { selectedTab } = useUrlTabState({ tabs, defaultTab: 'entry' })
 const original = computed(() => voucher.value?.egcs_fc_lines.filter(line => line.egcs_fc_kind === 'original') ?? [])
 const canEditAllocations = computed(() => Boolean(voucher.value?.egcs_fc_canedit && !voucher.value.egcs_fc_reversalof) && !saving.value)
 const allocationModal = useCrudModal<JournalVoucherAllocationDraft, JournalVoucherAllocationDraft>({
-  /**
-   * Initializes a new split from the retained source allocation.
-   * @returns A separate allocation draft for the modal.
-   */
   createState: () => ({
     key: nanoid(), egcs_fc_commitmentline: original.value[0]!.egcs_fc_commitmentline,
     egcs_fc_chartofaccount: original.value[0]!.egcs_fc_chartofaccount, egcs_fc_amount: zeroMoney(voucher.value!.egcs_fc_currency),
@@ -118,11 +110,6 @@ const allocationModal = useCrudModal<JournalVoucherAllocationDraft, JournalVouch
 })
 const isEditingAllocation = computed(() => Boolean(state.value?.egcs_fc_allocations.some(line => line.key === allocationModal.selected.value?.key)))
 watch([voucher, selectedTab], () => allocationModal.close())
-/**
- * Keeps an invalid allocation draft unavailable without interpreting it as money.
- * @param amount Retained amount or the current allocation draft.
- * @returns Currency-formatted money or the unavailable label.
- */
 const formatAmount = (amount: MoneyInput) => {
   try {
     return formatMoneyText(parseMoney(amount), locale.value)
@@ -137,8 +124,8 @@ const balances = computed(() => [...new Set(original.value.map(line => line.egcs
   try {
     corrected = sumMoney((state.value?.egcs_fc_allocations ?? []).filter(line => line.egcs_fc_commitmentline === commitmentId)
       .map(line => JournalVoucherAllocationSchema.shape.egcs_fc_amount.parse(line.egcs_fc_amount)), voucher.value!.egcs_fc_currency)
+  // eslint-disable-next-line no-empty
   } catch {
-    // Keep invalid input visible without rounding.
   }
   return {
     id: commitmentId, number: rows[0]!.egcs_fc_commitmentlinenumber,
@@ -172,7 +159,6 @@ const accountingColumnDefinitions: TableColumnInput<AccountingRow>[] = [
   { id: 'actions', headerKey: 'common.actions', meta: { class: { th: 'text-right', td: originalRowAccent } } }
 ]
 const accountingColumns = useTableColumns(accountingColumnDefinitions)
-/** Confirms only the accepted voucher and settles through its captured delete owner. */
 const deleteDraft = async () => {
   const operation = deleteContext.capture()
   if (await confirmDeleteRequest(`/api/journal-vouchers/${id}`, {
@@ -190,9 +176,6 @@ const refreshPage = async () => {
   await refresh()
   refreshKey.value += 1
 }
-/**
- *
- */
 const save = async () => {
   const operation = updateContext.capture()
   if (!operation?.canDispatch() || !state.value || saving.value) return
@@ -212,10 +195,6 @@ const save = async () => {
     if (operation.isCurrent()) showError(failure)
   } finally { saving.value = false }
 }
-/**
- *
- * @param kind Linked correction operation.
- */
 const prepareLinked = async (kind: 'reversal' | 'replacement') => {
   const operation = (kind === 'reversal' ? reversalContext : replacementContext).capture()
   const sourceVoucher = currentVoucher()
@@ -232,10 +211,6 @@ const prepareLinked = async (kind: 'reversal' | 'replacement') => {
     if (operation.isCurrent()) showError(failure)
   } finally { saving.value = false }
 }
-/**
- * Applies a validated modal copy to the local entry, without persisting a temporarily unbalanced split.
- * @param line Allocation created or edited in the modal.
- */
 const applyAllocation = (line: JournalVoucherAllocationDraft) => {
   if (!isCurrentPage() || !state.value || !canEditAllocations.value) return
   const index = state.value.egcs_fc_allocations.findIndex(allocation => allocation.key === line.key)

@@ -45,7 +45,6 @@ watch(() => [
   draft.value = TransferPaymentStreamBudgetManagementSchema.parse(stream)
 })
 
-/** Saves the current settings and retains an editable draft when the server rejects them. */
 const save = async () => {
   const operation = actionContext.capture()
   const session = formOwner.captureSession()

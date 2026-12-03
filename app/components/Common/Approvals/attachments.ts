@@ -19,25 +19,11 @@ const approvalAttachmentsSchema = z.object({
 export type ApprovalAttachment = z.infer<typeof approvalAttachmentSchema>
 export type ApprovalAttachments = z.infer<typeof approvalAttachmentsSchema>
 
-/**
- * @param approvalId - Exact runtime approval ID.
- * @returns The step's attachment collection URL.
- */
 export const approvalAttachmentsUrl = (approvalId: string) => `/api/approvals/${encodeURIComponent(approvalId)}/attachments`
 
-/**
- * @param approvalId - Exact runtime approval ID.
- * @param attachmentId - File attached to that approval.
- * @returns The specific attachment URL within the step.
- */
 export const approvalAttachmentUrl = (approvalId: string, attachmentId: string) =>
   `${approvalAttachmentsUrl(approvalId)}/${encodeURIComponent(attachmentId)}`
 
-/**
- * @param approvalId - Exact runtime approval ID.
- * @param signal - Current read lifetime.
- * @returns The current authorized attachment collection.
- */
 export const loadApprovalAttachments = async (approvalId: string, signal: AbortSignal): Promise<ApprovalAttachments> => {
   const response = await fetch(getClientRequestUrl(approvalAttachmentsUrl(approvalId)), { signal })
   if (!response.ok) await throwFetchResponseError(response)

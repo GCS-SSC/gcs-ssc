@@ -206,14 +206,6 @@ const CONSTRAINT_ERROR_MAP: Record<string, ConstraintErrorMapping> = {
   }
 }
 
-/**
- * Throws a localized API 400 when a known agency constraint violation is detected.
- *
- * @param event - The current H3 event.
- * @param error - The caught database error.
- * @returns Never returns when a known constraint is matched.
- * @throws Error - Re-throws when the error is not a known agency constraint violation.
- */
 export const throwIfAgencyUniqueConstraintError = async (event: H3Event, error: unknown): Promise<never> => {
   return await throwIfMappedConstraintError(
     event,

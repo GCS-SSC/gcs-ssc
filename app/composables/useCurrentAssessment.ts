@@ -12,16 +12,6 @@ import {
   buildAssessmentRuntimeSummary
 } from '~~/shared/utils/assessment'
 
-/**
- * Derives runtime assessment state from the current assessment response and active schema.
- *
- * @param response - Mutable assessment answers and outcomes being edited on the page.
- * @param schema - Active assessment definition, or `null` until the review loads.
- * @param scoringMatrix - Active scoring matrix aligned to the selected assessment schema version.
- * @param helpers - Helper field values supplied by the review context.
- * @param reviewContext - Server-owned runtime activity context that augments the local assessment state.
- * @returns Computed runtime summary values used by the assessment UI.
- */
 export const useCurrentAssessment = (
   response: Ref<AssessmentResponse>,
   schema: Ref<AssessmentDefinition | null>,

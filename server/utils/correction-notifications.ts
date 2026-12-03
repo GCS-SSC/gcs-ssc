@@ -1,5 +1,4 @@
 import { useNitroApp } from 'nitropack/runtime'
-/* eslint-disable jsdoc/require-param -- Integration staging shares the locked outcome transaction and never delivers externally. */
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { GCS_EXTENSION_CORRECTION_OUTCOME_HOOK, type GcsExtensionCorrectionOutcomeContext } from '@gcs-ssc/extensions/server'
@@ -7,7 +6,6 @@ import { getExtensionConfigurationForEntity, getRegisteredExtensions } from './e
 import { resolveCorrectionRuntimeContext } from './correction-context'
 import { formatCorrectionReference } from '~~/shared/utils/correction'
 
-/** Enabled integrations may insert their durable delivery requests using this transaction; workers deliver after commit. */
 export const stageCorrectionOutcomeIntegrations = async (
   trx: Transaction<Database>, correctionId: string,
   notifications: Array<{ notificationId: string; commonUserId: string }>, runtimeId: string | null

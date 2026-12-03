@@ -82,9 +82,9 @@ This means documents you use today, whether on paper, in Word/Excel or in anothe
 |   |   |   |   |   |
 |   |   |   |   |   |
 
-## 2. Agency setup — every agency navigation section
+## 2. Agency setup
 
-Complete once per agency. The headings below follow all 24 agency sections. Each has its own collection table; do not treat any section as automatically populated. Write “Not applicable” or “Not yet defined” in a blank row when appropriate. Business references such as **HB1**, **CF1** or **RS1** are names you assign in this workbook, not system IDs.
+Complete once per agency. Use the tables below to collect agency setup information. Write “Not applicable” or “Not yet defined” in a blank row when appropriate. Business references such as **HB1**, **CF1** or **RS1** are names you assign in this workbook, not system IDs.
 
 **Define at agency level, then select at stream level:** agency definitions are shared within that agency. Creating a definition does not make it selected in every stream. Programs supply their own budgets and results; streams explicitly select the agency definitions and program budgets they need. Some agency definitions are used inside review/recommendation sets and workflows rather than selected directly on a stream.
 
@@ -516,7 +516,7 @@ Record status changes and risk-rating behavior for each step. Use statuses defin
 
 Step kinds include review set, recommendation set, data collection and approval. Each referenced definition must exist in this agency; targets and workflow purpose must be compatible. Technical staff will check and publish completed definitions before stream selection; stakeholders need only identify the intended process and source material.
 
-## 3. Program setup — every program navigation section
+## 3. Program setup
 
 Copy this section for each program listed in A18. Agency reference: ______  Program reference: ______. Use the same references across all tables. Program configuration has six sections; agency catalogs remain at agency level and are selected further down at stream level.
 

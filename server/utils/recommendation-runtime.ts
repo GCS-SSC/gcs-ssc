@@ -1,6 +1,5 @@
 import { isConfiguredNegativeRecommendation } from '~~/shared/utils/workflow-configured-outcome'
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
-/* eslint-disable jsdoc/require-jsdoc -- typed recommendation runtime helpers */
 import type { H3Event } from 'h3'
 import type { Kysely, Selectable, Transaction } from 'kysely'
 import { RUNTIME_TERMINAL_STATES } from '~~/shared/constants/system-lifecycle'
@@ -653,13 +652,6 @@ export const advanceRecommendationRuntimeAfterTerminalItem = async (
   return null
 }
 
-/**
- * Advances a Workflow after a Recommendation Set's optional final Approval reaches terminus.
- * @param db - Open Workflow transaction.
- * @param recommendationSetId - Recommendation Set whose final Approval terminated.
- * @param actorId - Common user responsible for the terminal action.
- * @returns The terminal Recommendation Set state, or null when it is not ready.
- */
 export const advanceRecommendationSetRuntimeAfterTerminalItem = async (
   db: Transaction<Database>,
   recommendationSetId: string,

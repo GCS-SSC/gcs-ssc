@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local packet presentation helpers are self-documenting. */
 import { computed } from 'vue'
 import type { JsonValue } from '~~/shared/types/database'
 import type { FundingCaseAgreementActivityRow, FundingCaseAgreementBudgetLineItemRow, FundingCaseAgreementBudgetOverviewRow } from '~~/shared/types/funding-case-agreement-ui'

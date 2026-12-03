@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { provideBilingualFieldScope } from '~/utils/bilingual-field-context'
-/* eslint-disable jsdoc/require-jsdoc -- local field helpers are self-documenting and not public APIs */
 import { computed, useId } from 'vue'
 import type { ApplicantRecipientProfileForm, ApplicantRecipientProfileRow } from '~~/shared/types/applicant-recipient-ui'
 import type { GcsProponentDescriptionsExtensionContext } from '~~/shared/utils/extensions'
@@ -38,13 +37,6 @@ const selectedProponentId = computed(() => {
   return String(model.value.id)
 })
 
-/**
- * Stores extension-owned proponent payloads inside the profile form submitted by the main save action.
- *
- * @param extensionKey - Extension key that owns the payload.
- * @param payloadKey - Payload field name within the extension namespace.
- * @param value - Extension-owned payload value.
- */
 const setApplicantRecipientExtensionPayload = (extensionKey: string, payloadKey: string, value: unknown) => {
   const currentExtensions = model.value.extensions && typeof model.value.extensions === 'object'
     ? model.value.extensions

@@ -1,6 +1,5 @@
 import { assertCurrencyMoneyValues } from './agreement-currency'
 import { compareMoney, negateMoney, sumMoney, zeroMoney } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc -- Coding lines inherit the AR's exact assignment and protected transaction. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'

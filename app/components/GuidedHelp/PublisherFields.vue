@@ -26,10 +26,6 @@ const templateOptions = computed(() => [{ value: 'generic', label: t('guided_hel
 const allowedViews = computed(() => registeredStage.value?.taskTemplates?.find(template => template.key === templateKey.value)?.allowedViews ?? registeredStage.value?.allowedViews)
 const views = computed(() => guidedHelpLedger.views.filter(view => !allowedViews.value || allowedViews.value.includes(view.key)).map(view => ({ label: label(view.label), value: view.key })))
 const hasBranches = computed(() => document.value.steps.some(item => item.flow))
-/**
- * Select a registered journey while preserving authored branching documents.
- * @param adapter Registered workflow adapter key.
- */
 const chooseJourney = (adapter: string) => {
   if (adapter === 'none') {
     const { journey: _journey, ...linear } = document.value
@@ -41,11 +37,6 @@ const chooseJourney = (adapter: string) => {
   if (!definition) return
   document.value = { ...document.value, journey: { adapter, stages: definition.stages.map((stage, index) => ({ id: stage.id, kind: stage.kind, guideStepIds: index === 0 ? document.value.steps.map(item => item.id) : [] })) } }
 }
-/**
- * Move a step and its reference together into the selected journey stage.
- * @param id Destination stage identity.
- * @param templateKey Registered task template or the generic fallback.
- */
 const chooseStage = (id: string, templateKey = '') => {
   if (!document.value.journey) return
   const registration = journeyDefinition.value?.stages.find(stage => stage.id === id)

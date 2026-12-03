@@ -4,12 +4,6 @@ import { PublishedAgencyClauseSchema } from '~~/shared/types/schemas/agency-clau
 import { readAssessmentClauseOutcomes } from './assessment-clause-outcomes'
 import { readPublishedReviewSchema } from '~~/server/utils/review-schema-versioning'
 
-/**
- * Finds current published versions of active Clauses owned by an Agency.
- * @param db Database or transaction used by the caller.
- * @param agencyId Owning Agency identity.
- * @returns Query over same-Agency Clause versions.
- */
 export const publishedAgencyClauses = (db: Kysely<Database>, agencyId: string) => db
   .selectFrom('Agency_Clause as clause')
   .innerJoin('Common_Publication as publication', 'publication.id', 'clause.id')
@@ -20,13 +14,6 @@ export const publishedAgencyClauses = (db: Kysely<Database>, agencyId: string) =
   .where('publication.egcs_cn_state', '=', 'published')
   .where('publication._deleted', '=', false)
 
-/**
- * Resolves the latest eligible versions for the Agreement's Stream.
- * @param db Database or transaction used by the caller.
- * @param streamId Current Stream identity.
- * @param agencyId Current owning Agency identity.
- * @returns Query over active, linked and published Clauses.
- */
 export const eligibleAgreementClauses = (db: Kysely<Database>, streamId: string, agencyId: string) =>
   publishedAgencyClauses(db, agencyId)
     .where(eb => eb.exists(eb.selectFrom('Transfer_Payment_Stream_Clause as link')
@@ -35,25 +22,12 @@ export const eligibleAgreementClauses = (db: Kysely<Database>, streamId: string,
       .where('link.egcs_tp_transferpaymentstream', '=', streamId)
       .where('link._deleted', '=', false)))
 
-/**
- * Builds the Agreement's selected version query independently of current eligibility.
- * @param db Database or transaction used by the caller.
- * @param agreementId Owning Agreement identity.
- * @returns Query over live selections and their immutable versions.
- */
 const selectedAgreementClauses = (db: Kysely<Database>, agreementId: string) => db
   .selectFrom('Funding_Case_Agreement_Clause as selection')
   .innerJoin('Common_Publication_Version as pinned', 'pinned.id', 'selection.egcs_fc_publicationversion')
   .where('selection.egcs_fc_fundingagreement', '=', agreementId)
   .where('selection._deleted', '=', false)
 
-/**
- * Reads a pinned publication and orders its wording for rendering.
- * @param row Pinned version identity and definition.
- * @param row.versionId Immutable publication version ID.
- * @param row.definition Stored definition to validate.
- * @returns Bilingual clause evidence in ascending display order.
- */
 const selectClauseEvidence = (row: { versionId: string; definition: unknown }) => {
   const { code, nameEn, nameFr, rows } = PublishedAgencyClauseSchema.parse(row.definition)
   return {
@@ -65,12 +39,6 @@ const selectClauseEvidence = (row: { versionId: string; definition: unknown }) =
   }
 }
 
-/**
- * Reads the immutable Clause versions selected on an Agreement.
- * @param db Database or transaction used by the caller.
- * @param agreementId Owning Agreement identity.
- * @returns Pinned bilingual wording for documents and evidence.
- */
 export const readAgreementSelectedClauses = async (db: Kysely<Database>, agreementId: string) => {
   const rows = await selectedAgreementClauses(db, agreementId)
     .select(['pinned.id as versionId', 'pinned.egcs_cn_definition as definition'])
@@ -79,14 +47,6 @@ export const readAgreementSelectedClauses = async (db: Kysely<Database>, agreeme
   return rows.map(selectClauseEvidence)
 }
 
-/**
- * Lists selections and compares each pin to its publication's latest version.
- * @param db Database or transaction used by the caller.
- * @param agreementId Owning Agreement identity.
- * @param streamId Current Stream identity.
- * @param agencyId Current owning Agency identity.
- * @returns Saved wording and current update availability.
- */
 export const listAgreementClauseSelections = async (db: Kysely<Database>, agreementId: string, streamId: string, agencyId: string) => {
   const published = publishedAgencyClauses(db, agencyId).select('clause.id').as('published')
   const eligible = eligibleAgreementClauses(db, streamId, agencyId).select('clause.id').as('eligible')

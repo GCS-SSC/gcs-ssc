@@ -7,7 +7,6 @@ import { syncCommonUser } from '~~/server/utils/common-user-sync'
 import { recordSecurityAuditEvent } from '~~/server/utils/security-audit'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
-/** Activates an unverified user under global user-management authority. */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   await requireAuthContext(event)

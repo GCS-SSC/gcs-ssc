@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Browser-tab authoring handoff, validated on both ends. */
 import { GuideDraftSchema } from '@gcs-ssc/guided-help/contracts'
 import type { GuideDraft } from '@gcs-ssc/guided-help/contracts'
 import type { HelpGuide } from './guided-help-client'

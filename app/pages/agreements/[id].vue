@@ -43,11 +43,6 @@ import { useUrlTabState } from '~/composables/useUrlTabState'
 import { changedCustomFieldAnswers } from '~~/shared/utils/agreement-custom-field-answers'
 
 definePageMeta({
-  /**
-   * Keeps extension record pages distinct while using the route path for other Agreement pages.
-   * @param route - Resolved Agreement page route.
-   * @returns The extension record identity or the route path.
-   */
   key: route => {
     const params: RouteParamsGeneric = route.params
     return ['extensionKey', 'tabId', 'recordId'].every(key => typeof params[key] === 'string')
@@ -122,11 +117,6 @@ const isChildDetailRoute = computed(() => isAgreementChildRoute(route))
 const { data: profile, error, status, state: profileRequestState, refresh: refreshProfile } = useResourceRequest<AgreementDetailProfile>({
   identity: () => JSON.stringify([id.value, currentActor.value?.id, permissionRevision.value]),
   enabled: computed(() => !isChildDetailRoute.value),
-  /**
-   * Reads the authorized Agreement while its page owns the request.
-   * @param signal - Request lifetime cancellation.
-   * @returns Current Agreement profile.
-   */
   load: async signal => {
     const response = await fetch(getClientRequestUrl(`/api/agreements/${id.value}`), { signal })
     if (!response.ok) await throwFetchResponseError(response)
@@ -187,7 +177,6 @@ watch([() => profile.value?.id, canUpdateFinancialChildRole, () => currentActor.
 onUnmounted(() => {
   profileActionGeneration += 1
 })
-/** Keeps a role-permitted Edit activation available while the profile is read-only. */
 const requestProfileEdit = async () => {
   if (profileOperation.value.kind !== 'idle' || !canUpdateFinancialChildRole.value) return
   const generation = profileActionGeneration
@@ -367,10 +356,6 @@ const breadcrumbItems = computed(() => [
   { label: getBilingualValue(profile.value, 'egcs_fc_title', id.value) }
 ])
 
-/**
- * @param value - Accepted Agreement profile.
- * @returns An independent snapshot in the form's input format.
- */
 const toProfileDraft = (value: AgreementDetailProfile): AgreementDetailForm => {
   const {
     financialNumberPolicy: _financialNumberPolicy,
@@ -385,18 +370,12 @@ const toProfileDraft = (value: AgreementDetailProfile): AgreementDetailForm => {
   }
 }
 
-/** @param value - Current accepted profile, or absent evidence. */
 const hydrateProfile = (value: AgreementDetailProfile | null) => {
   profileFormSession.value += 1
   profileBaseline = value ? toProfileDraft(value) : null
   selectedProfile.value = profileBaseline ? structuredClone(profileBaseline) : null
 }
 
-/**
- * @param baseline - Extension payloads already present in the comparison baseline.
- * @param draft - Extension payloads in the current draft.
- * @returns Changed payloads for the next write. Profile GET does not return extension commands.
- */
 const laterExtensionPayloads = (baseline: AgreementDetailForm['extensions'], draft: AgreementDetailForm['extensions']): AgreementDetailForm['extensions'] => {
   const changes = Object.entries(draft ?? {}).flatMap(([extension, payload]) => {
     const earlier = baseline?.[extension]
@@ -441,11 +420,6 @@ watch(profileRequestState, state => {
   }
 }, { immediate: true, flush: 'sync' })
 
-/**
- * Saves agreement changes from the inline edit view and refreshes the detail page.
- * @param riskSelectionChanged Whether staff explicitly selected or cleared a manual rating.
- * @param acknowledgeRiskSelection Settles the submitted rating selection without resetting newer edits.
- */
 const submit = async (riskSelectionChanged = false, acknowledgeRiskSelection?: () => void) => {
   const originalDraft = selectedProfile.value
   if (!originalDraft || profileOperation.value.kind !== 'idle' || profileReadbackRequired.value) return
@@ -510,9 +484,6 @@ const submit = async (riskSelectionChanged = false, acknowledgeRiskSelection?: (
   }
 }
 
-/**
- * Resets unsaved inline edits back to the last loaded agreement state.
- */
 const cancel = () => {
   if (isSaving.value) return
   hydrateProfile(profile.value)

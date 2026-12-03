@@ -1,10 +1,8 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- schema factories expose typed date contracts. */
 import type { z } from 'zod'
 import { FundingCaseAgreementActivityBaseSchema, FundingCaseAgreementActivityCreateSchema } from './funding-case-agreement'
 
 export type AgreementActivityDuration = { startDate: Date; endDate: Date }
 
-/** Adds inclusive Agreement duration checks to the existing required date fields. */
 const validateActivityDuration = (
   dates: { egcs_fc_startdate: Date; egcs_fc_enddate: Date },
   duration: AgreementActivityDuration,
@@ -18,7 +16,6 @@ const validateActivityDuration = (
   }
 }
 
-/** Validates effective persisted/patch date pairs against their owning duration. */
 export const createAgreementActivityDateRangeSchema = (duration: AgreementActivityDuration) =>
   FundingCaseAgreementActivityBaseSchema.pick({ egcs_fc_startdate: true, egcs_fc_enddate: true })
     .refine(dates => dates.egcs_fc_startdate <= dates.egcs_fc_enddate, {
@@ -26,6 +23,5 @@ export const createAgreementActivityDateRangeSchema = (duration: AgreementActivi
     })
     .superRefine((dates, ctx) => validateActivityDuration(dates, duration, ctx))
 
-/** Keeps activity form requirements and date bounds on the same schema. */
 export const createAgreementActivitySchema = (duration: AgreementActivityDuration) =>
   FundingCaseAgreementActivityCreateSchema.superRefine((dates, ctx) => validateActivityDuration(dates, duration, ctx))

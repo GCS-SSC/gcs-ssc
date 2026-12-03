@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Internal registry helpers have explicit typed contracts. */
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { sql, type Kysely } from 'kysely'
 import { installGcsQueueRegistrar, type GcsQueueContext, type GcsQueueHandler } from '@gcs-ssc/extensions/server'
@@ -33,7 +32,6 @@ type QueueRegistry = {
   registerHost: (handler: RegisteredQueueHandler) => () => void
 }
 
-/** Validates and snapshots subscriptions at the registration boundary. */
 const validateHandler = (handler: RegisteredQueueHandler): RegisteredQueueHandler => {
   if (!/^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/.test(handler.id) || handler.id.length > 240) {
     throw new Error(`Invalid queue handler identity: ${handler.id}`)
@@ -52,7 +50,6 @@ const validateHandler = (handler: RegisteredQueueHandler): RegisteredQueueHandle
   return Object.freeze({ ...handler })
 }
 
-/** Retains one registry on the application, independent of module reloads or other apps. */
 const registryFor = (app: object): QueueRegistry => {
   const existing = Object.hasOwn(app, registryKey) ? Reflect.get(app, registryKey) as QueueRegistry : undefined
   if (existing) return existing
@@ -62,7 +59,6 @@ const registryFor = (app: object): QueueRegistry => {
   const activationScope = new AsyncLocalStorage<QueueActivation>()
   const registry: QueueRegistry = {
     handlers, pending, extensionKeys, activationScope,
-    /** Replaces only native callbacks when their owning host plugin reloads. */
     registerHost: handler => {
       const validated = validateHandler(handler)
       if (validated.extensionKey || !validated.id.startsWith('host:')) {
@@ -82,7 +78,6 @@ const registryFor = (app: object): QueueRegistry => {
     }
   }
   installGcsQueueRegistrar(app, {
-    /** Publishes validated extension work or stages it during plugin activation. */
     register: handler => {
       const validated = validateHandler(handler)
       if ('executionScope' in validated && validated.executionScope !== 'cluster') {
@@ -111,7 +106,6 @@ const registryFor = (app: object): QueueRegistry => {
   return registry
 }
 
-/** Installs the host service before startup plugins and declares supported extension owners. */
 export const initializeQueueRegistry = (
   app: object, extensions: Pick<GcsRegisteredExtension, 'key' | 'requiredHostCapabilities'>[]
 ): void => {
@@ -121,17 +115,14 @@ export const initializeQueueRegistry = (
   }
 }
 
-/** Registers native work immediately; reloading a host plugin replaces its own callback. */
 export const registerQueueHandler = (handler: RegisteredQueueHandler, app: object): (() => void) =>
   registryFor(app).registerHost(handler)
 
-/** Reads retained registrations without calling plugins or registration hooks. */
 export const getRegisteredQueueHandlers = (app: object): RegisteredQueueHandler[] => {
   const registry = Object.hasOwn(app, registryKey) ? Reflect.get(app, registryKey) as QueueRegistry : undefined
   return registry ? [...registry.handlers.values()] : []
 }
 
-/** Commits a newly activated plugin's registrations only after its entire startup succeeds. */
 export const activateExtensionQueueHandlers = async (
   app: object, extensionKey: string, activate: () => Promise<void>
 ): Promise<void> => {
@@ -150,7 +141,6 @@ export const activateExtensionQueueHandlers = async (
   }
 }
 
-/** Resolves the active-Agency execution gate shared by the runner and read model. */
 export const getQueueEnabledExtensionKeys = async (db: Kysely<Database>): Promise<Set<string>> => {
   const enabled = await db.selectFrom('extensions.agency_enablement as enablement')
     .innerJoin('Agency_Profile as agency', 'agency.id', 'enablement.agency_id')
@@ -159,7 +149,6 @@ export const getQueueEnabledExtensionKeys = async (db: Kysely<Database>): Promis
   return new Set(enabled.map(row => row.extension_key))
 }
 
-/** Projects every catalog level and retained handler without changing runtime state. */
 export const readQueueSnapshot = async (db: Kysely<Database>, app: object): Promise<QueueSnapshot> => {
   const handlers = getRegisteredQueueHandlers(app)
   const [enabledKeys, schedules, executions, clock] = await Promise.all([

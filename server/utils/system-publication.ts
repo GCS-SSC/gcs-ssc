@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- typed signatures document canonical lifecycle helpers */
 import { createHash } from 'node:crypto'
 import type { Kysely, Transaction } from 'kysely'
 import type { PublicationKind, PublicationState } from '~~/shared/constants/system-lifecycle'
@@ -50,7 +49,6 @@ type PublicationWorkflowStatusReference = {
   order: number
 }
 
-/** Recursively orders object keys while preserving array order. */
 const canonicalize = (value: JsonValue): JsonValue => {
   if (Array.isArray(value)) return value.map(item => canonicalize(item))
   if (value !== null && typeof value === 'object') {
@@ -63,15 +61,12 @@ const canonicalize = (value: JsonValue): JsonValue => {
   return value
 }
 
-/** Produces the stable JSON representation stored in immutable versions. */
 export const canonicalizePublicationDefinition = (definition: JsonValue): JsonValue => canonicalize(definition)
 
-/** Computes the stable SHA-256 digest for a canonical publication definition. */
 export const hashPublicationDefinition = (definition: JsonValue): string => createHash('sha256')
   .update(JSON.stringify(canonicalizePublicationDefinition(definition)))
   .digest('hex')
 
-/** Creates the draft publication identity used as a subtype shared primary key. */
 export const createPublication = async (db: Transaction<Database>, kind: PublicationKind): Promise<string> => {
   const publication = await db.insertInto('Common_Publication')
     .values({ egcs_cn_kind: kind })
@@ -80,7 +75,6 @@ export const createPublication = async (db: Transaction<Database>, kind: Publica
   return String(publication.id)
 }
 
-/** Reads canonical lifecycle metadata and compares an optional working definition. */
 export const readPublicationMetadata = async (
   db: DbClient,
   publicationId: string,
@@ -108,7 +102,6 @@ export const readPublicationMetadata = async (
   }
 }
 
-/** Reads lifecycle metadata for a collection without issuing one publication query per item. */
 export const readPublicationMetadataBatch = async (
   db: DbClient,
   publications: ReadonlyArray<{ publicationId: string, workingDefinition?: JsonValue }>
@@ -141,7 +134,6 @@ export const readPublicationMetadataBatch = async (
   }))
 }
 
-/** Resolves the current immutable version for a selectable published resource. */
 export const readCurrentPublishedDefinition = async <T extends JsonValue = JsonValue>(
   db: DbClient,
   publicationId: string,
@@ -171,7 +163,6 @@ export const readCurrentPublishedDefinition = async <T extends JsonValue = JsonV
   }
 }
 
-/** Publishes a changed working definition and pins all referenced versions atomically. */
 export const publishDefinition = async (
   db: Transaction<Database>,
   input: {
@@ -280,7 +271,6 @@ export const publishDefinition = async (
   }
 }
 
-/** Permanently retires a published resource while preserving historical versions. */
 export const retirePublication = async (
   db: Transaction<Database>,
   input: { publicationId: string, kind: PublicationKind, actorId: string }

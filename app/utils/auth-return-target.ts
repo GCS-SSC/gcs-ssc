@@ -1,11 +1,3 @@
-/**
- * Returns a safe application-relative post-login target.
- *
- * @param value - Untrusted return value supplied by the route query.
- * @param fallback - Localized application route used when the value is unsafe.
- * @param loginPaths - Localized login paths that must not be used as return targets.
- * @returns The validated application-relative target or the supplied fallback.
- */
 export const resolveAuthReturnTarget = (
   value: unknown,
   fallback: string,

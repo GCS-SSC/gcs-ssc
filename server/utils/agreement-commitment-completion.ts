@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Existing helpers use descriptive names and narrow types. */
 import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
 import {

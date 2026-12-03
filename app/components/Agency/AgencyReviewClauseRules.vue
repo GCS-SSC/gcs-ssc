@@ -59,11 +59,6 @@ const initialRule = computed<Partial<AgencyReviewClauseRuleItem>>(() => ({
   ...(isAssessment.value ? { egcs_ay_result: null } : {})
 }))
 
-/**
- * Sends the schema-scoped mapping fields without the display names from the list.
- * @param state Current mapping form.
- * @returns Rule configuration.
- */
 const buildUpdatePayload = (state: Partial<AgencyReviewClauseRuleItem>) => ({
   ...initialRule.value,
   egcs_ay_clause: state.egcs_ay_clause,
@@ -73,20 +68,10 @@ const buildUpdatePayload = (state: Partial<AgencyReviewClauseRuleItem>) => ({
     : { egcs_ay_result: state.egcs_ay_result })
 })
 
-/**
- * Returns valid strategies for the draft's currently selected outcome.
- * @param outcomeId The published outcome identity.
- * @returns Bilingual strategy choices for the selected outcome.
- */
 const getStrategies = (outcomeId: string | null | undefined) =>
   (outcomes.value.find(outcome => outcome.id === outcomeId)?.strategies ?? [])
     .map(strategy => ({ id: strategy.value, name_en: strategy.label.en, name_fr: strategy.label.fr }))
 
-/**
- * Changes the selected outcome and clears a strategy owned by a previous outcome.
- * @param state Current mapping form.
- * @param outcomeId Next outcome identity.
- */
 const updateOutcome = (state: Partial<AgencyReviewClauseRuleItem>, outcomeId: string | null | undefined) => {
   if (outcomeId === state.egcs_ay_outcome) return
   state.egcs_ay_outcome = outcomeId ?? undefined

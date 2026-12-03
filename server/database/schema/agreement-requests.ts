@@ -1,10 +1,6 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-/**
- * Installs correspondence tables as part of the Agreement baseline.
- * @param db - Database executing the Agreement baseline.
- */
 export const installAgreementRequests = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $requests$ BEGIN
     CREATE TABLE "Funding_Case_Agreement_Request_Thread" (

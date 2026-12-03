@@ -4,12 +4,7 @@ import type { Database } from '~~/shared/types/database'
 const agencyId = '30021'
 const streamId = '30118'
 
-/**
- * Completes the Health Canada catalog and its Oral Health stream selections.
- * @param db The final demo seed transaction after restoring the snapshot.
- */
 export const seedHealthCanadaCatalogs = async (db: Transaction<Database>): Promise<void> => {
-  // The existing basis already calculates the final fiscal year and is selected on this stream.
   const finalYear = await db.updateTable('Agency_Holdback_Basis')
     .set({ egcs_ay_name_en: 'Final Year', egcs_ay_name_fr: 'Dernier exercice' })
     .where('egcs_ay_organizationagency', '=', agencyId)

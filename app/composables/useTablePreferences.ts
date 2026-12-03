@@ -26,14 +26,6 @@ export type TableFilterBinding = {
 
 export type TableFilterBindings = Record<string, TableFilterBinding>
 
-/**
- * Registers a structured filter with its default and optional current choice set.
- * @param model The existing control's reactive value.
- * @param defaultValue The caller's unfiltered value.
- * @param options A reactive source of selectable values that may finish loading later.
- * @param isSupported An optional parser check for literal values.
- * @returns Read and restoration operations for the mounted filter.
- */
 export const tableFilter = (
   model: Ref<FilterValue>,
   defaultValue: FilterValue,
@@ -41,11 +33,6 @@ export const tableFilter = (
   isSupported?: (value: string) => boolean
 ): TableFilterBinding => ({
   read: () => model.value ?? null,
-  /**
-   * Falls back immediately when the saved value is unavailable.
-   * @param value The persisted value at the table boundary.
-   * @returns The chosen value and an operation that reports whether it changed the model.
-   */
   resolve: value => {
     const validLiteral = typeof value === 'string' && isSupported?.(value) !== false
     const choices = toValue(options)
@@ -53,7 +40,6 @@ export const tableFilter = (
     const selected = validLiteral && available ? value : defaultValue
     return {
       selected,
-      /** @returns Whether the resolved filter changes the active control. */
       apply: () => {
         if (model.value === selected) return false
         model.value = selected
@@ -63,14 +49,6 @@ export const tableFilter = (
   }
 })
 
-/**
- * Connects one mounted table to the current account's app-wide preference store.
- * @param options Table identity, structured filters and page-reset callback.
- * @param options.tableId Stable ID shared across instances of this table.
- * @param options.filters The mounted table's structured filter bindings.
- * @param options.resetPage Returns the table to its first page.
- * @returns This table's preference projection and local update operations.
- */
 export const useTablePreferences = (options: {
   tableId: MaybeRefOrGetter<string | undefined>
   filters: MaybeRefOrGetter<TableFilterBindings | undefined>

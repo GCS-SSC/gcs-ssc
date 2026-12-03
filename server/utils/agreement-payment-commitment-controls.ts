@@ -5,21 +5,13 @@ import { parseDatabaseMoney } from './database-money'
 
 type Db = Kysely<Database> | Transaction<Database>
 
-/** A Payment requires its current Commitment and affordable combined active totals across all years. */
 export class AgreementCommitmentRevisionRequired extends Error {
-  /** Retains a distinct domain error for localized Payment hold responses. */
   constructor() {
     super('Select a current Commitment and keep combined active Commitments within total Agreement program funding.')
     this.name = 'AgreementCommitmentRevisionRequired'
   }
 }
 
-/**
- * Reads current Commitment eligibility without treating historical versions as capacity.
- * @param db - Authorized snapshot or transaction holding the Agreement lock.
- * @param paymentId - Payment being completed, approved or processed.
- * @returns Whether the Payment needs a current, budget-valid Commitment.
- */
 export const getAgreementPaymentCommitmentViolation = async (db: Db, paymentId: string): Promise<boolean> => {
   const result = (await sql<{ active: boolean, amount: string, budget: string, currency: string }>`
     SELECT payment.egcs_fc_currency AS currency, commitment.egcs_fc_active AND NOT commitment._deleted AS active,
@@ -51,11 +43,6 @@ export const getAgreementPaymentCommitmentViolation = async (db: Db, paymentId: 
   return Boolean(result && (!result.active || compareMoney(parseDatabaseMoney(result.amount, result.currency), parseDatabaseMoney(result.budget, result.currency)) > 0))
 }
 
-/**
- * Enforces Commitment eligibility inside the existing Agreement write lock.
- * @param db - Locked write transaction.
- * @param paymentId - Payment being completed, approved or processed.
- */
 export const assertAgreementPaymentCommitmentCurrent = async (db: Db, paymentId: string): Promise<void> => {
   if (await getAgreementPaymentCommitmentViolation(db, paymentId)) throw new AgreementCommitmentRevisionRequired()
 }

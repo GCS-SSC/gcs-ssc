@@ -1,9 +1,7 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../shared/types/database'
 
-// Clean-cutover baseline: funding case intake. Edit this subject directly.
 
-/** Installs the current up definitions for this subject on a fresh database. */
 export const up = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE TABLE "Funding_Case_Intake_Profile" (
@@ -30,13 +28,12 @@ CREATE UNIQUE INDEX fi_idx_external_source ON "Funding_Case_Intake_Profile" USIN
 CREATE UNIQUE INDEX fi_idx_profile_applicationid ON "Funding_Case_Intake_Profile" USING btree (egcs_fi_applicationid) WHERE (_deleted = false);
 
 CREATE INDEX fi_idx_profile_opportunity ON "Funding_Case_Intake_Profile" USING btree (egcs_fi_fundingopportunity) WHERE (_deleted = false);
--- Palette matching uses only this source's own identity fields.
+
 CREATE INDEX fi_profile_search_externalsourceid_trgm ON "Funding_Case_Intake_Profile" USING gin (lower(coalesce(egcs_fi_externalsourceid, '')) gin_trgm_ops) WHERE (_deleted = false);
 CREATE INDEX fi_profile_search_externalsourceid_exact ON "Funding_Case_Intake_Profile" USING btree (lower(coalesce(egcs_fi_externalsourceid, '')) text_pattern_ops) WHERE (_deleted = false);
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installFunctions definitions for this subject on a fresh database. */
 export const installFunctions = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE FUNCTION trg_fn_lock_intake_source()
@@ -97,7 +94,6 @@ AS $function$
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installForeignKeys definitions for this subject on a fresh database. */
 export const installForeignKeys = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 ALTER TABLE "Funding_Case_Intake_Profile" ADD CONSTRAINT "Funding_Case_Intake_Profile_egcs_fi_applicantrecipient_fkey" FOREIGN KEY (egcs_fi_applicantrecipient) REFERENCES "Applicant_Recipient_Profile"(id) ON DELETE RESTRICT;
@@ -114,7 +110,6 @@ ALTER TABLE "Funding_Case_Intake_Profile" ADD CONSTRAINT "Funding_Case_Intake_Pr
 END $baseline$`.execute(db)
 }
 
-/** Installs the current installTriggers definitions for this subject on a fresh database. */
 export const installTriggers = async (db: Kysely<Database>): Promise<void> => {
   await sql`DO $baseline$ BEGIN
 CREATE CONSTRAINT TRIGGER trg_enforce_fundingcaseintake_assignment_roster AFTER INSERT OR UPDATE OF _deleted ON "Funding_Case_Intake_Profile" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION trg_fn_enforce_assignable_entity_roster('fundingcaseintake');

@@ -9,7 +9,6 @@ import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { assertMonitorReceivableEligible, assertMonitorLinkedRecord, executeAgreementMonitorMutation, prepareAgreementMonitorRoute, syncAgreementMonitorFollowupStatus } from '~~/server/utils/agreement-monitor'
 
 export default defineEventHandler(async event => {
-  // Check the owning role before child existence; exact Monitor assignment follows.
   await authorize(event, 'agreement', 'update', async () => ({
     scope: (await resolveAgreementScopeContext(getRouterParam(event, 'id') ?? '', event.context.$db))?.scope
       ?? { type: 'global' as const }

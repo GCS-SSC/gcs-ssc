@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param -- page-local handlers are clear from their names and types */
 import { onScopeDispose } from 'vue'
 import { useActionContext } from '~/composables/useActionContext'
 import type { ComputedRef, Ref } from 'vue'
@@ -135,7 +134,6 @@ const openUpdateModal = (user: UserListItem) => {
   isModalOpen.value = true
 }
 
-/** Persists the canonical editable profile fields and refreshes row capabilities. */
 const saveUser = async () => {
   const item = selectedUser.value
   if (!isPageActive() || !item || isMutationPending.value) return
@@ -167,7 +165,6 @@ const saveUser = async () => {
   }
 }
 
-/** Deletes an authorized row and records success before refreshing the list. */
 const deleteUser = async (user: UserListItem) => {
   const userId = user.id
   if (!userId) return
@@ -216,7 +213,6 @@ const deleteUser = async (user: UserListItem) => {
   }
 }
 
-/** Opens password setup for an inactive, manually managed user. */
 const openActivationModal = (user: UserListItem) => {
   const userId = user.id
   if (!userId) return
@@ -227,7 +223,6 @@ const openActivationModal = (user: UserListItem) => {
   isActivationModalOpen.value = true
 }
 
-/** Creates credentials and activates the selected manually managed user. */
 const activateUser = async () => {
   const userId = activatingUserId.value
   const state = activationState.value

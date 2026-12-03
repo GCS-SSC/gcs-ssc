@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useAgreementRiskSource } from '~/composables/useAgreementRiskSource'
 import { agreementCalendarDate } from '~/utils/agreement-calendar-date'
-/* eslint-disable jsdoc/require-jsdoc -- local display helpers are self-documenting and not public APIs */
 import { computed } from 'vue'
 import { appRouteLocations } from '~/utils/route-locations'
 import type { FundingCaseAgreementProfileRow } from '~~/shared/types/funding-case-agreement-ui'

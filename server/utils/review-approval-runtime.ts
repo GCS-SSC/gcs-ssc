@@ -1,6 +1,5 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
 import { assertAgreementPaymentCommitmentCurrent } from './agreement-payment-commitment-controls'
-/* eslint-disable jsdoc/require-jsdoc -- Review approval helpers expose typed contracts covered by focused tests. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { RUNTIME_TERMINAL_STATES, type RuntimeState } from '~~/shared/constants/system-lifecycle'

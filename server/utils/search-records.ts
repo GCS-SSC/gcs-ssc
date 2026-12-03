@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Internal query builders have explicit typed contracts. */
 import { sql, type Kysely, type RawBuilder } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { SearchRecordType, SearchResult } from '~~/shared/types/search'
@@ -75,8 +74,6 @@ const scopedRead = (grants: ReadGrant[], agency: RawBuilder<unknown>, program?: 
       : sql`FALSE`
   }))
 
-// Push structural scope into the source's indexed foreign key before probing live owners.
-// Correlated owner checks alone would visit every common-name match in inaccessible agencies.
 const sourceScope = (source: SearchSource, grants: ReadGrant[]): RawBuilder<unknown> => {
   if (source.type === 'proponent' || grants.some(grant => grant.scope.type === 'global')) return sql`TRUE`
   if (source.type === 'agency') return scopedRead(grants, sql`src.id`)
@@ -111,14 +108,12 @@ const scopeOwnerRelation = (source: SearchSource, grants: ReadGrant[], streamIds
   return { field: source.stream, query: scopeStreams(grants) }
 }
 
-/** Resolves Intake's stream scope before looking up its immediate Opportunity owners. */
 export const buildSearchStreamScopeQuery = (source: SearchSource, auth: AuthContext): RawBuilder<{ id: string }> | null => {
   const grants = auth.userAbilities.getGrants().filter(grant => grant.action === 'read' && grant.subject === source.subject)
   if (source.type !== 'intake' || !grants.length || grants.some(grant => grant.scope.type === 'global')) return null
   return sql`SELECT owner.id::text id FROM (${scopeStreams(grants)}) owner LIMIT ${SEARCH_SOURCE_CANDIDATES + 1}`
 }
 
-/** Builds a bounded structural-scope lookup without reading names or business evidence. */
 export const buildSearchScopeQuery = (
   source: SearchSource, auth: AuthContext, streamIds?: readonly string[]
 ): RawBuilder<{ id: string }> | null => {
@@ -127,7 +122,6 @@ export const buildSearchScopeQuery = (
   return owners ? sql`SELECT owner.id::text id FROM (${owners.query}) owner LIMIT ${SEARCH_SOURCE_CANDIDATES + 1}` : null
 }
 
-/** Resolves small scopes completely; wide scopes retain relational filtering. */
 export const resolveSearchSourceScope = async (
   db: Kysely<Database>, source: SearchSource, auth: AuthContext
 ): Promise<SearchSourceScope | null> => {
@@ -219,7 +213,6 @@ const candidateProjection = (source: SearchSource, referenceOverride?: RawBuilde
     ${source.status ? sql`${sql.ref(`src.${source.status}`)}::text` : sql`'active'::text`} status`
 }
 
-/** Builds one unsorted, permission-filtered tier with a source-local candidate probe. */
 export const buildSearchSourceQuery = (
   source: SearchSource,
   auth: AuthContext,
@@ -249,8 +242,6 @@ export const buildSearchSourceQuery = (
     ${scope && !scope.hasMore ? sql`AND ${sql.ref(`src.${scope.field}`)} = ANY(${scope.ids}::bigint[])` : sql``}
     ${excludedIds.length ? sql`AND src.id NOT IN (${sql.join(excludedIds.map(id => sql`${id}::bigint`))})` : sql``}`
   if (source.type !== 'proponent' && !grants.some(grant => grant.scope.type === 'global')) {
-    // Keep liveness subplans outside the scope semijoin. Otherwise PostgreSQL can
-    // evaluate them against every inaccessible identity before resolving scope.
     return sql`SELECT ${candidateProjection(source)} FROM (
       SELECT ${sql.join(sourceIdentityColumns(source).map(field => sql.ref(`src.${field}`)))}
       FROM ${sql.table(source.table)} src WHERE ${matching} OFFSET 0
@@ -260,7 +251,6 @@ export const buildSearchSourceQuery = (
     WHERE ${matching} AND ${sourceLive(source, grants)} LIMIT ${limit}`
 }
 
-/** Registry matching starts at its normalized index, then resolves only live readable roots. */
 export const buildSearchRegistryQuery = (
   auth: AuthContext, search: string, tier: SearchTier, limit: number, excludedIds: readonly string[] = []
 ): RawBuilder<Omit<SearchCandidate, 'type' | 'tier'>> | null => {
@@ -272,8 +262,6 @@ export const buildSearchRegistryQuery = (
   const matches = tier === 'exact'
     ? sql`${field} = ${normalized}`
     : sql`${field} LIKE ${`${tier === 'substring' ? '%' : ''}${escapeLikePattern(normalized)}%`}`
-  // The lateral primary-key probe resolves registry matches without sorting or grouping them. Duplicate
-  // registries are removed by the bounded caller and subsequent probes exclude selected roots.
   return sql`SELECT ${candidateProjection(source, sql`registry.egcs_ar_number`)} FROM "Applicant_Recipient_Registry" registry
     CROSS JOIN LATERAL (SELECT * FROM "Applicant_Recipient_Profile" profile
       WHERE profile.id = registry.egcs_ar_applicantrecipient AND profile._deleted = false
@@ -296,7 +284,6 @@ const loadSourceCandidates = async (db: Kysely<Database>, auth: AuthContext, sea
       for (const row of result.rows) candidates.set(row.id, { ...row, type: source.type, tier: tierNumber })
     }
     if (source.type !== 'proponent') continue
-    // Refill after bounded duplicate registry hits, never counting/ranking the registry match set.
     while (candidates.size < probeLimit) {
       const registryQuery = buildSearchRegistryQuery(auth, search, tier, probeLimit - candidates.size, [...candidates.keys()])
       if (!registryQuery) break
@@ -358,8 +345,6 @@ const recordDestination = (type: SearchRecordType, id: string, programId: string
 
 export const searchRecords = async (db: Kysely<Database>, auth: AuthContext, search: string): Promise<{ items: SearchResult[]; hasMore: boolean }> => {
   if (!search.trim()) return { items: [], hasMore: false }
-  // A transaction shares one connection; standalone callers must also leave pool capacity
-  // for ordinary reads when several searches run together.
   const sources: Awaited<ReturnType<typeof loadSourceCandidates>>[] = []
   for (let index = 0; index < SEARCH_SOURCES.length; index += 3) {
     sources.push(...await Promise.all(SEARCH_SOURCES.slice(index, index + 3)

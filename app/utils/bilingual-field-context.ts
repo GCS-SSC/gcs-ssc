@@ -2,7 +2,6 @@ import { computed, inject, onBeforeUnmount, provide, shallowReactive, toValue, w
 import type { ComputedRef, InjectionKey, MaybeRefOrGetter } from 'vue'
 import type { GcsBilingualFieldExtensionContext } from '@gcs-ssc/extensions'
 
-/** Explicit owner supplied by the business editor, independent of URL shapes. */
 export type BilingualFieldScope = {
   subject: 'agency' | 'transfer_payment' | 'agreement' | 'applicant_recipient'
   agencyId?: string
@@ -20,25 +19,14 @@ type TextControl = {
 const scopeKey: InjectionKey<ComputedRef<BilingualFieldScope | null>> = Symbol('bilingual-field-scope')
 const controlsKey: InjectionKey<{ controls: Map<string, TextControl>; getIdentity: () => unknown }> = Symbol('bilingual-field-controls')
 
-/** Supplies the resolved business owner to descendant editable bilingual controls.
- * @param scope Explicit reactive business owner.
- */
 export const provideBilingualFieldScope = (scope: MaybeRefOrGetter<BilingualFieldScope | null>): void => {
   provide(scopeKey, computed(() => toValue(scope)))
 }
 
-/** Separates registration between forms, including nested and simultaneously open dialogs.
- * @param getIdentity Current form state object, replaced when another draft is loaded.
- */
 export const provideBilingualFieldControls = (getIdentity: () => unknown): void => {
   provide(controlsKey, { controls: shallowReactive(new Map<string, TextControl>()), getIdentity })
 }
 
-/** Registers a mounted text input and exposes only its corresponding mounted language partner.
- * @param path Live schema path of the text control.
- * @param control Live control accessors and model update event.
- * @returns Reactive paired context and explicit owning scope.
- */
 export const useBilingualFieldControl = (path: () => string | undefined, control: TextControl) => {
   const registry = inject(controlsKey, undefined)
   const controls = registry?.controls
@@ -72,11 +60,6 @@ export const useBilingualFieldControl = (path: () => string | undefined, control
       applicantRecipientId: owner.applicantRecipientId,
       source: { path: sourcePath, locale: sourceLocale, getText: control.getText, isEditable: control.isEditable },
       target: { path: targetPath, locale: targetLocale, getText: target.getText, isEditable: target.isEditable },
-      /** Applies a translation only while the captured form and both controls remain current.
-       * @param text Translated text.
-       * @param expected Source and target snapshots taken before translation.
-       * @returns Whether the host accepted the update.
-       */
       applyTranslation: (text, expected) => {
         if (registry?.getIdentity() !== formIdentity || JSON.stringify(scope?.value) !== identity || name.value !== sourcePath
           || controls.get(sourcePath) !== control || controls.get(targetPath) !== target

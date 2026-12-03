@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- orchestration contracts are documented in architecture/amendment-documents.md. */
 import { createHash } from 'node:crypto'
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
@@ -15,7 +14,6 @@ export const authorizeAmendmentDocumentResource = async (
   event: H3Event, db: Kysely<Database>, agreementId: string, amendmentId: string,
   action: 'read' | 'create' | 'delete'
 ) => {
-  // The generated packet includes parent business data; an exact child assignment does not grant parent reads.
   const parent = await authorizeAgreementResource(event, 'read', agreementId, db, { freshAuth: true })
   if (!parent) return await notFound(event, 'AGREEMENT_NOT_FOUND', 'apiErrors.agreement.not_found')
   const context = await authorizeAgreementResource(event, action, agreementId, db, {

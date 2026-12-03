@@ -1,7 +1,6 @@
 import { withFormRequirements } from '~~/shared/utils/form-requirements'
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
-/* eslint-disable jsdoc/require-jsdoc */
 import type { FormSubmitEvent } from '#ui/types'
 import type { z } from 'zod'
 import { computed, toValue, watch } from 'vue'

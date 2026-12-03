@@ -112,20 +112,17 @@ used for the fixed calculations are
    `deployment/demo-image.json` and `deployment/portal-demo-image.json`. CDK
    consumes these images without rebuilding them. The Portal image must contain
    `.output/aws-start.mjs` and `.output/rds-ca.pem`.
-   The private tooling submodule is needed only to run the local tests.
 
 From the repository root:
 
 ```bash
-git submodule update --init --recursive
 cd infra/aws
 bun install --frozen-lockfile
 bun run typecheck
-bun run test
 bun run synth --quiet
 ```
 
-Synthesis and the focused tests need no AWS credentials or Docker daemon.
+Synthesis needs no AWS credentials or Docker daemon. The optional local test suite requires the private tooling checkout.
 GitHub builds both application images; deployment does not require local Docker.
 
 ## Deploy
@@ -244,48 +241,6 @@ the same release.
 Direct ECS updates do not rewrite CloudFormation's deployed template; keep the
 manifest aligned before subsequent CDK deployments to avoid restoring an older image.
 Do not run concurrent GCS deployments or refresh commands.
-
-The earlier Commitment budget release was built from source
-`274dbb7edeb8dfe755a4b28c42e8e7c8ef3fdc53` by
-[image build 38753855922](https://github.com/GCS-SSC/gcs-ssc/actions/runs/38753855922).
-Both `latest` and the shared manifest resolve to
-`ghcr.io/gcs-ssc/gcs-ssc-demo@sha256:38e90328b31759f83c80d222fe83da202e63a2f9676939da7ec58045b1db587c`.
-`AWS_PROFILE=gcscience bun run aws:demo:refresh` deployed task definition
-`GcsSscDemoTask0D89BCB6:7` on 2026-10-15 with database reset disabled. ECS reached
-`COMPLETED`, one task runs the verified digest, and public health and authenticated
-browser reads passed at <https://dwqie6eqqoak.cloudfront.net/>. Only the pending
-hotfix migration ran. All fourteen Agreements and eight Payments, including
-Payments 168 and 172, match the before-deployment snapshot; attachment storage,
-Portal and Metabase were preserved.
-
-The current Claim recovery hotfix was built from source
-`da9ec0568c178358a4852abbdf77d30407566198` by
-[image build 38772040704](https://github.com/GCS-SSC/gcs-ssc/actions/runs/38772040704).
-Both `latest` and the shared manifest resolve to
-`ghcr.io/gcs-ssc/gcs-ssc-demo@sha256:2891db198dfafedbd0e2d284670d2ee605adf3d00e793079a86d4280a321201d`.
-`AWS_PROFILE=gcscience bun run aws:demo:refresh` deployed task definition
-`GcsSscDemoTask0D89BCB6:8` on 2026-10-15 with `Reset database: false`.
-ECS reached `COMPLETED`, with one running task and no pending tasks; the running
-image digest matches the verified release. Public health, authenticated API reads
-and Home passed; before/after snapshots match fourteen Agreements and eight Payments,
-including Payments 168/172. This code-only
-release adds no migrations and does not reset or replay the seed. It preserves
-attachment storage, Portal and Metabase. Amendment budget floors now account for
-posted Claim AR collections; original Claim AR submission requires a full-principal
-Claim reduction plan, while partial Credit Memos remain supported.
-
-If reset or deployment fails, inspect the printed task ARN and GCS CloudWatch
-logs. The helper does not automatically restart the old application after a reset;
-rollback is disabled during deployment to prevent an incompatible old baseline
-from starting. Recover by deploying the printed new task definition with desired
-count 1 after resolving the error. Once readiness is verified, restore the service's
-usual deployment circuit breaker (`enable: true`, `rollback: true`). The command
-requires a stable service with desired count 1 before another refresh attempt.
-If the initial AWS identity check detects expired SSO credentials, the helper
-runs `aws sso login` for the configured profile, inherits its browser/device-code
-prompt, and retries the identity check once. Complete authentication when prompted;
-no deployment changes occur before it succeeds. Other credential or permission
-errors are reported without starting sign-in.
 
 ## Updates, recovery, and storage
 

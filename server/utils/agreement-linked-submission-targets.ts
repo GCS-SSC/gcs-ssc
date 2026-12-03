@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { LinkedSubmissionOverviewReview } from '~~/shared/types/agreement-submission'
 import { parsePersistedClaimCustomFieldDefinitions, validateClaimCustomFields } from './agreement-claim-custom-fields'
-/* eslint-disable jsdoc/require-jsdoc -- Linked submissions use the domain's ordinary target checks. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { AgreementSubmissionPayload } from '~~/shared/types/agreement-submission-database'
@@ -242,7 +241,6 @@ type ClaimSourceLines = ReturnType<typeof schemas.claim.parse>['lineItems']
 
 const sameClaimSourceLines = (previous: ClaimSourceLines, revised: ClaimSourceLines) => {
   if (previous.length !== revised.length) return false
-  // The Claim schema already rejects duplicate source line IDs.
   if (previous.some(line => line.sourceLineId === undefined) || revised.some(line => line.sourceLineId === undefined)) {
     return JSON.stringify(previous) === JSON.stringify(revised)
   }

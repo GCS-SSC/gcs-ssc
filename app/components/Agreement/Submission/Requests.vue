@@ -21,12 +21,6 @@ const discardsOverview = (error: unknown) => error instanceof FetchError && [401
 const invalidatesOverview = (error: unknown) => discardsOverview(error)
   || (error instanceof FetchError && error.statusCode === 409 && error.data?.data?.code !== 'AGREEMENT_REQUEST_REPLAY_CONFLICT')
 
-/**
- * Maps a correspondence command to the existing Agreement request protocol.
- * @param base - Captured Agreement/financial target URL.
- * @param command - Validated editor or thread command.
- * @returns The receipt for the saved thread.
- */
 const write = (base: string, command: CorrespondenceCommand) => {
   if (command.kind === 'thread') {
     return requestFetch<{ threadId: string }>(`${base}/${command.threadId}`, { method: 'PATCH', body: command.input })

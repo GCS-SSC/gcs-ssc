@@ -28,21 +28,9 @@ export const ASSIGNABLE_ENGINE_OPEN_QUEUE_STATUSES = {
 
 export type RuntimeAssignableEntityType = keyof typeof ASSIGNABLE_ENGINE_OPEN_QUEUE_STATUSES
 
-/**
- * Identifies independently assigned artifacts whose authorization follows their runtime source.
- * @param entityType Registered entity type to inspect.
- * @returns Whether the entity resolves access through a runtime source.
- */
 export const isRuntimeAssignableEntityType = (entityType: string): entityType is RuntimeAssignableEntityType =>
   Object.hasOwn(ASSIGNABLE_ENGINE_OPEN_QUEUE_STATUSES, entityType)
 
-/**
- * Creates lifecycle metadata for entity types whose action, roster, and queue states coincide.
- * @param policy Entity ownership, scope, and storage policy.
- * @param agreementRouteSegment Nested Agreement route segment, when applicable.
- * @param searchLabels English and French labels used by assigned-work search.
- * @returns Complete assignment lifecycle metadata.
- */
 const createMetadata = (
   policy: Pick<AssignableEntityMetadata, 'subject' | 'ownerResolver' | 'ownerColumn' | 'creationParent' | 'allowedScopes' | 'table' | 'statusColumn'>,
   agreementRouteSegment: string | null,
@@ -82,14 +70,6 @@ export const ENTITY_AUTHORIZATION_POLICIES = {
 export const isAssignableEntityType = (value: string): value is AssignableEntityType =>
   ASSIGNABLE_ENTITY_TYPE_ENUM.includes(value as AssignableEntityType)
 
-/**
- * Builds the direct detail route for an assigned work item.
- * @param entityType Supported work-item type.
- * @param entityId Work-item identifier.
- * @param agreementId Owning Agreement identifier when its route is nested.
- * @param variant Optional runtime subtype used to select the correct detail surface.
- * @returns Direct localized-route-independent path.
- */
 export const buildAssignedWorkRoute = (
   entityType: AssignableEntityType,
   entityId: string,

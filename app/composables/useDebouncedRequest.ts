@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Request transitions are local to this composable. */
 import { computed, onBeforeUnmount, shallowRef } from 'vue'
 
 type DebouncedRequestState<T> =
@@ -9,14 +8,6 @@ type DebouncedRequestState<T> =
   | { kind: 'error'; data: T; error: unknown; controller: AbortController }
   | { kind: 'disposed'; data: T }
 
-/**
- * Owns cancellable debounce and request phases for remote palette queries.
- * @param options - Initial evidence and the query-specific request adapter.
- * @param options.initialData - Evidence restored when the owning query is cleared.
- * @param options.load - Captures request context before awaiting remote work.
- * @param options.failureEvidence - Whether a failed refresh preserves prior accepted evidence.
- * @returns Explicit phase, accepted evidence and constrained request transitions.
- */
 export const useDebouncedRequest = <T>(options: {
   initialData: T
   failureEvidence: 'retain' | 'clear'

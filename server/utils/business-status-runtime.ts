@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- central status lock/transition primitives */
 import type { Kysely, Transaction } from 'kysely'
 import type { H3Event } from 'h3'
 import type { Database } from '~~/shared/types/database'
@@ -42,7 +41,6 @@ export class BusinessStatusViolation extends Error {
   }
 }
 
-/** Explicit ownership/lock registry for every configurable business-status carrier. */
 type BusinessStatusRegistryEntry = {
   table: string
   authorizationRoot: 'self' | 'agreement'
@@ -137,7 +135,6 @@ const readCarrierStatus = async (
 
 export const resolveBusinessStatusId = readCarrierStatus
 
-/** Read-side projection for edit controls; authoritative writes must still call lockBusinessStatus. */
 export const resolveBusinessStatusProtection = async (
   db: DbClient,
   entityType: CoreLifecycleEntityType,
@@ -183,7 +180,6 @@ const resolveLineage = async (
   }
   if ((entityType === 'fundingcaseaccountreceivable' || entityType === 'fundingcaseaccountreceivableadjustment')) {
     const row = await db.selectFrom('Funding_Case_Agreement_Account_Receivable').select('egcs_fc_fundingagreement').where('id', '=', entityId).where('egcs_fc_entitytype', '=', entityType).where('_deleted', '=', false).executeTakeFirst()
-    // Retrospective debt collection remains workable on a closed Agreement.
     return row ? { agreementId: String(row.egcs_fc_fundingagreement), carriers: [{ entityType, entityId }] } : null
   }
   if (entityType === 'fundingcaseaccountreceivablecreditmemo') {
@@ -288,7 +284,6 @@ const lockStatusDefinition = async (trx: Transaction<Database>, agencyId: string
   return { id: String(status.id), readOnly: status.egcs_cn_readonly, terminal: status.egcs_cn_terminal, isDraft: status.egcs_cn_isdraft }
 }
 
-/** Read-side projection matching the authoritative write lock across the target and its ancestors. */
 export const isBusinessStatusLineageLocked = async (
   db: DbClient,
   entityType: CoreLifecycleEntityType,

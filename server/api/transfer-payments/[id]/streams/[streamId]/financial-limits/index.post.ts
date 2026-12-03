@@ -10,12 +10,6 @@ import { executeFreshAuthorizedTransferPaymentStreamWrite } from '~~/server/util
 import { sql } from 'kysely'
 import { databaseMoneyText } from '~~/server/utils/database-money'
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')
@@ -30,12 +24,10 @@ export default defineEventHandler(async event => {
 
   const validated = await readValidatedBodyI18n(event, TransferPaymentFinancialLimitsSchema)
 
-  // Enforce stream ID from URL for ownership consistency
   if (String(validated.egcs_tp_transferpaymentstream) !== streamId) {
     return await badRequest(event, 'STREAM_ID_MISMATCH', 'apiErrors.request.stream_id_mismatch')
   }
 
-  // Check if an active record already exists for this stream
   return await executeFreshAuthorizedTransferPaymentStreamWrite(
     event, db, profileId, streamContext.agencyId, streamId, 'create', async trx => {
       const existing = await trx.selectFrom('Transfer_Payment_Financial_Limits').select('id')

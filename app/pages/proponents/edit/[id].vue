@@ -84,10 +84,6 @@ const hasLoadError = computed(() => Boolean(error.value) || status.value === 'er
 const isLoadingProfile = computed(() => status.value === 'pending' && !profile.value)
 const isGeneralTab = computed(() => selectedTab.value === 'general')
 
-/**
- * Replaces the editable profile from accepted server evidence.
- * @param value - Current persisted profile, or absent evidence.
- */
 const hydrateProfile = (value: typeof profile.value) => {
   profileFormSession.value += 1
   if (!value) {
@@ -108,9 +104,6 @@ watch([() => user.value?.id, permissionRevision, () => String(route.params.id), 
 
 const warnPrerequisite = () => toast.add({ title: toast.localized('common.warning'), description: toast.localized('workflow.action_prerequisite_unavailable'), color: 'warning' })
 
-/**
- * Saves applicant recipient changes from the inline edit view and refreshes the detail page.
- */
 const submit = async () => {
   if (disposed || isChildDetailRoute.value || !selectedProfile.value || !profile.value?.can_update_role || isSaving.value) return
 
@@ -168,14 +161,10 @@ const submit = async () => {
   })
 }
 
-/**
- * Resets unsaved inline edits back to the last loaded profile state.
- */
 const cancel = () => {
   mutations.replaceSessionDraft(() => hydrateProfile(profile.value))
 }
 
-/** Retries the masked profile request after a route-level load failure. */
 const retryProfile = async () => {
   await refreshProfile()
 }

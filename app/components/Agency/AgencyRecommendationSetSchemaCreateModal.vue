@@ -5,7 +5,6 @@ import type { CaptureCommittedSettlement } from '~/composables/useCommittedSettl
 import { useModalSession } from '~/composables/useModalSession'
 import { useFormSession } from '~/composables/useFormSession'
 import { useCrudModalPending } from '~/composables/useCrudModal'
-/* eslint-disable jsdoc/require-jsdoc -- request closure is local to the coordinated submit */
 import type { FormSubmitEvent } from '#ui/types'
 import type { z } from 'zod'
 import { TransferPaymentStreamRecommendationSetupSchemaCreateSchema } from '~~/shared/types/schemas'
@@ -33,11 +32,6 @@ watch([() => open.value, () => state.value, () => agencyId, () => recommendation
 const pending = useCrudModalPending(modalSession.captureSession)
 const isSubmitting = pending.isPending
 const validate = createValidator(TransferPaymentStreamRecommendationSetupSchemaCreateSchema)
-/**
- * Creates and associates a recommendation before opening its schema editor.
- *
- * @param event - Validated member configuration for the new recommendation.
- */
 const onSubmit = async (event: FormSubmitEvent<z.infer<typeof TransferPaymentStreamRecommendationSetupSchemaCreateSchema>>) => {
   const committed = captureCommitted?.()
   if (!runMutation && !committed) return

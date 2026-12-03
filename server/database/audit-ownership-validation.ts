@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Validation reports explicit registry/schema mismatches. */
 import { AUDIT_ENTITY_TABLES, AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from './audit-ownership-registry'
 
 export type AuditOwnershipSchemaTable = {
@@ -7,7 +6,6 @@ export type AuditOwnershipSchemaTable = {
   columns: readonly { name: string }[]
 }
 
-/** Checks installed tables, including extensions; no wildcard allows a new table to bypass registration. */
 export const auditOwnershipRegistrationIssues = (
   tables: readonly AuditOwnershipSchemaTable[],
   registry: Readonly<Record<string, AuditOwnershipRule>> = AUDIT_TABLE_OWNERSHIP
@@ -51,7 +49,6 @@ export const auditOwnershipRegistrationIssues = (
       case 'entity':
         checkColumn(rule.idColumn)
         checkColumn(rule.typeColumn)
-        // Entity recursion depends on row values; the runtime resolver also detects cycles.
         for (const target of Object.values(AUDIT_ENTITY_TABLES)) {
           if (!registry[target]) issues.push(`${table}: unregistered typed owner ${target}`)
         }

@@ -43,14 +43,7 @@ import { createPrimaryEntityAssignment, resolveAssignmentCommonUserId } from '~~
 import { lockAgencyDraftStatus } from '~~/server/utils/business-status-runtime'
 import { isAgreementRiskRatingWorkflowManaged } from '~~/server/utils/agreement-risk-rating'
 
-/** Signals that agreement creation must restart with a newly observed agency scope. */
 class AgreementCreateScopeChanged extends Error {
-  /**
-   * Creates a retry signal carrying the current stream scope.
-   *
-   * @param context - Newly resolved stream scope.
-   * @returns The validated or generated result.
- */
   constructor(readonly context: NonNullable<Awaited<ReturnType<typeof resolveAgreementStreamScopeContext>>>) {
     super('Agreement stream scope changed while acquiring lifecycle locks.')
   }
@@ -190,16 +183,11 @@ export default defineEventHandler(async event => {
           const creatorId = await resolveAssignmentCommonUserId(trx, authContext.userId)
           if (!creatorId) return await badRequest(event, 'COMMON_USER_NOT_FOUND', 'apiErrors.admin_common.not_found')
 
-          /** Inserts one available number and preserves allocations across conflicts.
-           * @returns The created agreement.
-           */
           const createAgreement = async () => {
             for (let attempt = 0; attempt < 100; attempt += 1) {
               if (provider) {
                 const stream = await trx.selectFrom('Transfer_Payment_Stream').select(['egcs_tp_name_en', 'egcs_tp_name_fr', 'egcs_tp_abbreviation_en', 'egcs_tp_abbreviation_fr'])
                   .where('id', '=', streamId).executeTakeFirstOrThrow()
-                // Existing scope locks serialize creators and configuration changes. Candidate checks
-                // avoid aborting the transaction on ordinary pre-existing-number collisions.
 
                 validated.egcs_fc_agreementnumber = await generateAgreementNumber(event, trx, provider, {
                   agencyId: currentStreamContext.agencyId, programId: currentStreamContext.profileId, streamId,
@@ -244,8 +232,6 @@ export default defineEventHandler(async event => {
               ) as AgreementWriteValues
               values.egcs_fc_customfields = await mergeAgreementCustomFields(event, trx, streamId, {}, validated.egcs_fc_customfields ?? {}, completed.egcs_fc_currency)
               values.egcs_fc_status = await lockAgencyDraftStatus(trx, currentStreamContext.agencyId)
-              // Canonical Stream locks serialize supported number writers. A final
-              // uniqueness failure rolls back the entire aggregate and its counters.
               return await trx
                 .insertInto('Funding_Case_Agreement_Profile')
                 .values(values)

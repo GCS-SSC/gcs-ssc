@@ -7,14 +7,6 @@ import {
 
 export type TransferPaymentAgreementSubtypeScopeContext = TransferPaymentStreamScopeContext
 
-/**
- * Resolves the owning agency and authorization scope for a stream agreement subtype route.
- *
- * @param profileId - Transfer payment profile id.
- * @param streamId - Transfer payment stream id.
- * @param db - Database connection.
- * @returns Stream scope context when the stream exists; otherwise null.
- */
 export const resolveTransferPaymentAgreementSubtypeStreamScopeContext = async (
   profileId: string,
   streamId: string,

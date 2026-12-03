@@ -1,5 +1,4 @@
 import { sumMoney, zeroMoney } from '~~/shared/utils/money'
-/* eslint-disable jsdoc/require-jsdoc -- Proponent projections reuse existing financial scope grants in one fresh snapshot. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely } from 'kysely'
 import { z } from 'zod'
@@ -139,7 +138,6 @@ const readOffsetMemoRows = async (db: Kysely<Database>, id: string,
       return [{ ...application, egcs_fc_fundingagreement: String(payment.egcs_fc_fundingagreement),
         egcs_fc_agreementnumber: payment.egcs_fc_agreementnumber }]
     })
-    // Select the immutable first application before filtering; later readable Payments are never substituted for its origin.
     const originId = memo.egcs_fc_applications[0]?.id
     return {
       id: String(memo.id), egcs_fc_kind: 'automatic' as const, egcs_fc_status: null,

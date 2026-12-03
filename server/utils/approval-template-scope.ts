@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Approval-template authorization is exercised by route tests. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
@@ -39,13 +38,6 @@ export const resolveApprovalTemplateScopeContextFromTemplateId = async (
   return template ? { agencyId: String(template.agencyId) } : null
 }
 
-/**
- * Authorizes an Agency catalog without disclosing inaccessible Agencies.
- * @param event - Request event.
- * @param action - Catalog action.
- * @param agencyId - Owning Agency ID.
- * @returns Authorized Agency context.
- */
 export const authorizeApprovalTemplateScope = async (
   event: H3Event,
   action: ApprovalTemplateScopeAction,
@@ -62,14 +54,6 @@ export const authorizeApprovalTemplateScope = async (
   return authorization.data!
 }
 
-/**
- * Authorizes a template in the requested Agency without disclosing foreign rows.
- * @param event - Request event.
- * @param action - Catalog action.
- * @param agencyId - Agency ID from the route.
- * @param templateId - Approval Template ID from the route.
- * @returns Authorized Agency context.
- */
 export const authorizeApprovalTemplateById = async (
   event: H3Event,
   action: Exclude<ApprovalTemplateScopeAction, 'create'>,
@@ -88,14 +72,6 @@ export const authorizeApprovalTemplateById = async (
   return authorization.data!
 }
 
-/**
- * Executes an Agency catalog write with fresh authorization and a parent row lock.
- * @param event - Request event.
- * @param action - Catalog action.
- * @param scopeContext - Authorized Agency context.
- * @param callback - Aggregate mutation.
- * @returns Mutation result.
- */
 export const executeApprovalTemplateScopeWrite = async <T>(
   event: H3Event,
   action: Extract<ApprovalTemplateScopeAction, 'create' | 'update' | 'delete'>,

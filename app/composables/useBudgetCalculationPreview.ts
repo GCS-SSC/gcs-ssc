@@ -3,12 +3,6 @@ import type { FundingCaseAgreementBudgetLineItemForm, FundingCaseAgreementBudget
 import { calculateBudgetPercentages } from '~~/shared/utils/budget-percentage'
 import { parseMoney, zeroMoney } from '~~/shared/utils/money'
 
-/**
- * Shares the server's exact calculation using the complete budget and the draft row.
- * @param state - Current editor session.
- * @param rows - Complete budget overview.
- * @returns Reactive exact program funding preview.
- */
 export const useBudgetCalculationPreview = (
   state: Ref<FundingCaseAgreementBudgetLineItemForm | null>, rows: Ref<FundingCaseAgreementBudgetLineItemRow[]>
 ) => computed(() => {

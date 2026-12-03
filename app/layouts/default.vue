@@ -18,7 +18,6 @@ const canLoadAgencyWorkspaces = computed(() => permissionsReady.value && canAny(
 const route = useRoute()
 const agencyWorkspaces: Ref<ExtensionAgencyWorkspaceListItem[]> = ref([])
 let workspaceRequestSequence = 0
-/** Refreshes Portal-style main-menu entries after navigation or RBAC changes. */
 const loadAgencyWorkspaces = async () => {
   const sequence = ++workspaceRequestSequence
   agencyWorkspaces.value = []
@@ -43,11 +42,6 @@ const { data: sidebarModals, refresh: refreshSidebarModals } = useResourceReques
   enabled: computed(() => Boolean(user.value)),
   refreshData: 'clear',
   failureData: 'clear',
-  /**
-   * Discovers enabled system sidebar destinations for the signed-in account.
-   * @param signal - Cancels discovery when the current session or route changes.
-   * @returns Destinations for the active account.
-   */
   load: async signal => {
     const response = await fetch(getClientRequestUrl('/api/extensions/sidebar-modals'), { signal })
     if (!response.ok) throw new Error('Extension sidebar modal discovery failed')
@@ -76,7 +70,6 @@ const userDisplayEmail = computed(() => {
 })
 const isSigningOut: Ref<boolean> = ref(false)
 
-/** Invalidates the current session before navigating to the localized login page. */
 const handleLogout = async () => {
   if (isSigningOut.value) return
   try {

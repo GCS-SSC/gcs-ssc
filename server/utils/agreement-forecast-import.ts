@@ -18,18 +18,6 @@ import { assertAgreementFinancialBudgetControls } from './agreement-financial-bu
 import { loadAgreementBudgetManagement } from './agreement-funding-breakdown'
 import { isAgreementSubmittingProponentAvailable } from './agreement-submitting-proponent'
 
-/**
- * Creates one inactive Draft Forecast with all monthly lines in the authorized transaction.
- * @param trx - Freshly authorized transaction.
- * @param input - Forecast header and monthly lines.
- * @param agencyId - Owning Agency.
- * @param creatorId - Active Common User receiving the primary assignment.
- * @param receipt - Source answers when creating a linked Forecast.
- * @param receipt.event - Request that received the submission.
- * @param receipt.answers - Answers supplied by the source.
- * @param event - Interactive creation request used to localize configuration errors.
- * @returns Created Forecast and line identifiers, or an unavailable-domain outcome.
- */
 export const createAgreementForecastAggregate = async (
   trx: Transaction<Database>,
   input: GcsExtensionAgreementForecastCreateInput,

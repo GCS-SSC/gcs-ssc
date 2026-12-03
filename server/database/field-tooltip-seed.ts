@@ -53,10 +53,6 @@ const examples = [
   }
 ]
 
-/**
- * Adds enabled Agreement field help for the demo Agencies present in the database.
- * @param db - Owning demo-seed transaction.
- */
 export const seedFieldTooltipExamples = async (db: Transaction<Database>): Promise<void> => {
   const agencies = await db.selectFrom('Agency_Profile').select('id')
     .where('id', 'in', [...new Set(examples.map(example => example.agencyId))])

@@ -5,12 +5,6 @@ import type { UseResourceTableOptions, ResourceTableReturn, ResourceTableStatus 
 import type { ListResponse } from '~~/shared/types/admin'
 import type { FetchError } from 'ofetch'
 
-/**
- * Serializes query data with stable object-key ordering.
- *
- * @param value - Query data to serialize.
- * @returns Stable serialized value.
- */
 const stableSerialize = (value: unknown): string => {
   const serialized = JSON.stringify(value, (_key, currentValue: unknown) => {
     if (
@@ -30,12 +24,6 @@ const stableSerialize = (value: unknown): string => {
   return serialized === undefined ? '' : serialized
 }
 
-/**
- * Creates shared reactive table state and remote resource fetching behavior.
- *
- * @param options - Resource URL and table options.
- * @returns Standardized table state and fetch controls.
- */
 export const useResourceTable = <T>(options: UseResourceTableOptions): ResourceTableReturn<T> => {
   const fetchKey = `resource-table-${nanoid()}`
   const configuredStatusFilter = options.initialStatusFilter
@@ -182,7 +170,6 @@ export const useResourceTable = <T>(options: UseResourceTableOptions): ResourceT
     pagination.value.pageIndex = 0
   })
 
-  /** Refreshes the current request and commits only the newest matching result. */
   const refresh = async (): Promise<void> => {
     if (!isFetchable.value || requestOwner.kind === 'disposed') {
       return
@@ -210,8 +197,8 @@ export const useResourceTable = <T>(options: UseResourceTableOptions): ResourceT
     while (refreshTransport.kind === 'running') {
       try {
         await refreshTransport.request
+      // eslint-disable-next-line no-empty
       } catch {
-        // The request owner publishes the current error; queued refreshes only wait for isolation.
       }
 
       if (
@@ -256,12 +243,11 @@ export const useResourceTable = <T>(options: UseResourceTableOptions): ResourceT
     }
   }
 
-  /** Retries the exact currently rendered table request and leaves failures in durable table state. */
   const retry = async (): Promise<void> => {
     try {
       await refresh()
+    // eslint-disable-next-line no-empty
     } catch {
-      // The current request session publishes its error for the shared durable alert.
     }
   }
 

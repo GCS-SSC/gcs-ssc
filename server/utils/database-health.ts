@@ -20,12 +20,6 @@ interface DestroyablePostgresClient extends PoolClient {
   }
 }
 
-/**
- * Force-closes the transport for an over-budget checked-out client.
- *
- * @param client - Checked-out PostgreSQL pool client.
- * @param error - Deadline error associated with the forced close.
- */
 export const destroyUnderlyingConnection = (client: PoolClient, error: Error): void => {
   const destroyableClient = client as DestroyablePostgresClient
   const stream = destroyableClient.connection?.stream
@@ -37,17 +31,6 @@ export const destroyUnderlyingConnection = (client: PoolClient, error: Error): v
   stream.destroy(error)
 }
 
-/**
- * Executes a PostgreSQL readiness query within one absolute budget.
- *
- * The timer destroys the checked-out connection when active I/O does not
- * settle. The function continues awaiting that query rejection, so no database
- * work is abandoned in the background as it would be with a Promise race.
- *
- * @param pool - Dedicated one-connection health pool.
- * @param timeoutMs - Absolute connection-and-query budget.
- * @param executeQuery - Query executor; the production default is `SELECT 1`.
- */
 export const executeBoundedPostgresHealthQuery = async (
   pool: Pool,
   timeoutMs: number,
@@ -56,14 +39,8 @@ export const executeBoundedPostgresHealthQuery = async (
   const deadlineError = new Error('PostgreSQL health query exceeded its configured deadline')
   let state: HealthQueryState = { kind: 'acquiring' }
   const deadlineExpired = (): boolean => state.kind === 'acquisition_expired' || state.kind === 'query_expired'
-  /** Prevents a forced socket close from becoming an unhandled EventEmitter error. */
   const handleClientError = (): void => {}
 
-  /**
-   * Releases the checked-out client at most once.
-   *
-   * @param error - Optional error that removes the client from the pool.
-   */
   const release = (error?: Error): void => {
     const current = state
     state = { kind: 'released' }
@@ -96,8 +73,6 @@ export const executeBoundedPostgresHealthQuery = async (
     throw error
   } finally {
     clearTimeout(timer)
-    // Keep the client checked out until its forced-close error has settled;
-    // releasing it earlier attaches pg-pool's idle error listener to active I/O.
     release(deadlineExpired() ? deadlineError : undefined)
   }
 }

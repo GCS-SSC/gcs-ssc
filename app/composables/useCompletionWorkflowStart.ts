@@ -44,11 +44,6 @@ type CompletionWorkflowStartOptions = {
   onCompleted: () => void
 }
 
-/**
- * Shares completion readiness and submission state between report actions and notices.
- * @param options - Reactive target, completion options, and success callback.
- * @returns Shared readiness, notices, action, and activation controls.
- */
 export const useCompletionWorkflowStart = (options: CompletionWorkflowStartOptions) => {
   const { t, locale } = useI18n()
   const toast = useLocalizedToast()
@@ -81,7 +76,6 @@ export const useCompletionWorkflowStart = (options: CompletionWorkflowStartOptio
   const roleVisibleActions = computed(() => toValue(options.actionRoleAllowed) !== undefined)
   const canShowAction = computed(() => toValue(options.actionRoleAllowed) !== false)
 
-  /** Refreshes whether the target can be completed and whether completion already exists. */
   const refreshCompletion = async () => {
     if (readiness.value.kind === 'disposed') return
     const requestGeneration = ++completionRequestGeneration
@@ -135,10 +129,6 @@ export const useCompletionWorkflowStart = (options: CompletionWorkflowStartOptio
     }
   }, { immediate: true })
 
-  /** Captures the current blocker and bilingual content for a persistent warning.
-   * @param blocker Current server-provided blocker identity.
-   * @returns A renderer with captured domain context and reactive host messages.
-   */
   const snapshotBlockerMessage = (blocker: NonNullable<CompletionResponse['blocker']>): LocalizedToastText => {
     const key = `workflow.${mode.value === 'recommendation_submission' ? 'start_blockers' : 'completion_blockers'}.${blocker}`
     const params = completionResponse.value?.blockerParameters
@@ -150,7 +140,6 @@ export const useCompletionWorkflowStart = (options: CompletionWorkflowStartOptio
     }))
   }
 
-  /** Starts the explicit Completion or Agreement Recommendation submission action. */
   const startWorkflow = async () => {
     if (!isActive.value || isLoading.value || isSubmitting.value || item.value || !canShowAction.value) return
     if (roleVisibleActions.value) {

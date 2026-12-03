@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-param-description, jsdoc/require-returns -->
 <script setup lang="ts">
 import lucideIcons from '@iconify-json/lucide/icons.json'
 import { nanoid } from 'nanoid'
@@ -48,15 +47,8 @@ type SubSectionEntry = {
   sortOrder: number
 }
 
-/**
- *
- */
 const getSectionIndexByKey = (sectionKey: string) => state.value.sections.findIndex(section => section._key === sectionKey)
 
-/**
- *
- * @param sectionKey
- */
 const getSectionRenderId = (sectionKey: string) => {
   const existing = sectionRenderIdMap.value[sectionKey]
   if (existing) {
@@ -68,11 +60,6 @@ const getSectionRenderId = (sectionKey: string) => {
   return generated
 }
 
-/**
- *
- * @param section
- * @param fallbackIndex
- */
 const getSectionOrderValue = (section: SectionRow, fallbackIndex: number) => {
   const parsedOrder = Number.parseInt(section.number, 10)
   if (Number.isNaN(parsedOrder)) {
@@ -82,11 +69,6 @@ const getSectionOrderValue = (section: SectionRow, fallbackIndex: number) => {
   return parsedOrder
 }
 
-/**
- *
- * @param subSection
- * @param fallbackIndex
- */
 const getSubSectionOrderValue = (subSection: SubSectionRow, fallbackIndex: number) => {
   const parsedOrder = Number.parseInt(subSection.number, 10)
   if (Number.isNaN(parsedOrder)) {
@@ -129,11 +111,6 @@ const answerPathTree = computed(() => buildAssessmentAnswerPathTree(answerPathIt
 
 const getSubSectionCompositeKey = (sectionKey: string, subSectionKey: string) => `${sectionKey}|${subSectionKey}`
 
-/**
- *
- * @param sectionKey
- * @param subSectionKey
- */
 const getSubSectionRenderId = (sectionKey: string, subSectionKey: string) => {
   const compositeKey = getSubSectionCompositeKey(sectionKey, subSectionKey)
   const existing = subSectionRenderIdMap.value[compositeKey]
@@ -146,9 +123,6 @@ const getSubSectionRenderId = (sectionKey: string, subSectionKey: string) => {
   return generated
 }
 
-/**
- *
- */
 const addSection = () => {
   if (!Array.isArray(state.value.sections)) {
     state.value.sections = []
@@ -160,10 +134,6 @@ const addSection = () => {
   state.value.sections.push({ ...createAssessmentSectionRow(), number: String(nextOrder) })
 }
 
-/**
- *
- * @param sectionKey
- */
 const removeSection = (sectionKey: string) => {
   const sectionIndex = getSectionIndexByKey(sectionKey)
   if (sectionIndex < 0) {
@@ -173,10 +143,6 @@ const removeSection = (sectionKey: string) => {
   state.value.sections.splice(sectionIndex, 1)
 }
 
-/**
- *
- * @param sectionKey
- */
 const addSubSection = (sectionKey: string) => {
   const sectionIndex = getSectionIndexByKey(sectionKey)
   if (sectionIndex < 0) {
@@ -195,11 +161,6 @@ const addSubSection = (sectionKey: string) => {
 
 const getSubSectionIndexByKey = (section: SectionRow, subSectionKey: string) => section.subSections.findIndex(subSection => subSection._key === subSectionKey)
 
-/**
- *
- * @param sectionKey
- * @param subSectionKey
- */
 const removeSubSection = (sectionKey: string, subSectionKey: string) => {
   const sectionIndex = getSectionIndexByKey(sectionKey)
   if (sectionIndex < 0) {
@@ -219,10 +180,6 @@ const removeSubSection = (sectionKey: string, subSectionKey: string) => {
   section.subSections.splice(subSectionIndex, 1)
 }
 
-/**
- *
- * @param section
- */
 const getSectionTitle = (section: SectionRow, _fallbackOrder: number) => {
   const label = getAssessmentLocaleLabel(section.label, activeLocale.value, section.name)
   return label || t('transfer_payment.assessment_section')
@@ -234,10 +191,6 @@ const setIconSearch = (sectionRenderId: string, value: string) => {
   iconSearchBySection.value[sectionRenderId] = value
 }
 
-/**
- *
- * @param sectionRenderId
- */
 const getFilteredIcons = (sectionRenderId: string) => {
   const query = getIconSearch(sectionRenderId).trim().toLowerCase()
   if (!query) {
@@ -249,11 +202,6 @@ const getFilteredIcons = (sectionRenderId: string) => {
     .slice(0, 300)
 }
 
-/**
- *
- * @param sectionKey
- * @param iconName
- */
 const selectSectionIcon = (sectionKey: string, iconName: string) => {
   const sectionIndex = getSectionIndexByKey(sectionKey)
   if (sectionIndex < 0) {
@@ -268,11 +216,6 @@ const selectSectionIcon = (sectionKey: string, iconName: string) => {
   section.icon = iconName
 }
 
-/**
- *
- * @param section
- * @param sectionKey
- */
 const getSortedSubSectionEntries = (section: SectionRow, sectionKey: string): SubSectionEntry[] => section.subSections
   .map((subSection, sourceIndex) => ({
     subSectionKey: subSection._key,
@@ -283,7 +226,6 @@ const getSortedSubSectionEntries = (section: SectionRow, sectionKey: string): Su
   }))
   .sort((a, b) => a.sortOrder - b.sortOrder || a.sourceIndex - b.sourceIndex)
 
-// Subsection order is persisted by array position; number is only an editor draft.
 watch(
   () => state.value.sections.map(section => ({
     section,

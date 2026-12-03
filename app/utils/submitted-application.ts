@@ -1,4 +1,3 @@
-/** A presentation-only document, reusable by future read-only submission views. */
 export type SubmittedAnswer = {
   label: string
   text?: string
@@ -15,10 +14,6 @@ export const submissionRecord = (value: unknown): Data =>
 const records = (value: unknown): Data[] => Array.isArray(value) ? value.map(submissionRecord) : []
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
 const scalar = (value: unknown): string => value === null || value === undefined ? '' : String(value)
-/** Parse serialized answer collections while retaining malformed values as text.
- * @param value - Saved answer.
- * @returns Parsed collection or original scalar.
- */
 const decode = (value: unknown): unknown => {
   if (typeof value !== 'string' || !['[', '{'].includes(value.trim().charAt(0))) return value
   try {
@@ -27,25 +22,11 @@ const decode = (value: unknown): unknown => {
     return value
   }
 }
-/**
- * Resolve saved bilingual content without consulting a live form or reference catalog.
- * @param value - Saved value to present.
- * @param locale - Current interface language.
- * @param fallback - Label used when saved content is absent.
- * @returns Saved localized label.
- */
 export const submissionLabel = (value: unknown, locale: string, fallback = ''): string => {
   if (typeof value === 'string') return value
   const data = submissionRecord(value)
   return scalar(data[locale] || data.en || data.fr || fallback)
 }
-/**
- * Turn retained submission evidence into reading sections. Never evaluate current form logic.
- * @param snapshot - Retained submission evidence.
- * @param locale - Current interface language.
- * @param translate - Host interface message resolver.
- * @returns Read-only presentation document.
- */
 export const readSubmittedApplication = (
   snapshot: unknown, locale: string, translate: (key: string) => string
 ): SubmittedApplication => {
@@ -53,12 +34,6 @@ export const readSubmittedApplication = (
   const label = (value: unknown, fallback = '') => submissionLabel(value, locale, fallback)
   const word = (key: string) => translate(`submitted_application.${key}`)
   const humanKey = (key: string) => key.replace(/[_-]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')
-  /**
-   * Present unknown saved values without discarding data.
-   * @param name - Visible answer label.
-   * @param value - Saved value to present.
-   * @returns Structured answer.
-   */
   const generic = (name: string, value: unknown): SubmittedAnswer => {
     const parsed = decode(value)
     if (Array.isArray(parsed)) return { label: name, children: parsed.map((entry, index) => generic(`${word('entry')} ${index + 1}`, entry)) }
@@ -80,12 +55,6 @@ export const readSubmittedApplication = (
       const choice = records(options).find(option => scalar(option.value ?? option.id) === scalar(value))
       return choice ? label(choice.label, scalar(value)) : scalar(value)
     }
-    /**
-     * Present a saved question answer.
-     * @param questionId - Saved question identifier.
-     * @param path - Retained repeat instance identifiers.
-     * @returns Retained answer or null when never submitted.
-     */
     const answerFor = (questionId: string, path: string[]): SubmittedAnswer | null => {
       const key = [questionId, ...path].join('@')
       if (!Object.prototype.hasOwnProperty.call(answers, key)) return null
@@ -114,12 +83,6 @@ export const readSubmittedApplication = (
         if (Array.isArray(structured.rows)) {
           const references: Record<string, unknown> = { fiscalYearId: config.fiscalYears, costItemId: config.costItems, subtypeId: config.fundingSubtypes, outcomeIds: config.outcomes, responsiblePartyIds: config.responsibleParties }
           const names: Record<string, string> = { fiscalYearId: 'fiscal_year', costItemId: 'cost_item', subsection: 'subsection', description: 'description', currency: 'currency', totalCost: 'total_cost', programFunding: 'program_funding', percentage: 'percentage', otherFunding: 'other_funding', subtypeId: 'funding_source', amount: 'amount', name: 'name', expectedResults: 'expected_results', startDate: 'start_date', endDate: 'end_date', outcomeIds: 'outcomes', responsiblePartyIds: 'responsible_parties' }
-          /**
-           * Present an activity or funding row.
-           * @param row - Saved structured row.
-           * @param index - Zero-based row position.
-           * @returns Read-only row details.
-           */
           const rowAnswer = (row: Data, index: number): SubmittedAnswer => ({
             label: label(row.name, choiceLabel(config.costItems, row.costItemId) || `${word('entry')} ${index + 1}`),
             children: Object.entries(row).filter(([field]) => field !== 'id' && field !== 'name').map(([field, entry]) => {
@@ -148,12 +111,6 @@ export const readSubmittedApplication = (
       }
       return generic(name, value)
     }
-    /**
-     * Resolve nested repeats against saved instance paths.
-     * @param groups - Saved repeated group definitions.
-     * @param path - Retained repeat instance identifiers.
-     * @returns Retained answer or null when never submitted.
-     */
     const groupAnswers = (groups: unknown, path: string[]): SubmittedAnswer[] => records(groups).flatMap(group => {
       const repeatKey = [scalar(group.repeatFor), ...path].join('@')
       return records(decode(answers[repeatKey])).map((entry, index) => {
@@ -176,7 +133,6 @@ export const readSubmittedApplication = (
     if (remaining.length) sections.push({ title: word('additional_answers'), description: '', answers: remaining })
     if (sections.length || Object.keys(definition).length) forms.push({ title: label(definition.title, word('form')), description: label(definition.description), sections })
   }
-  // Older/manual evidence can lack a saved form definition; keep its data readable.
   if (!forms.length && Object.keys(source).length) {
     forms.push({ title: word('title'), description: '', sections: [{ title: word('answers'), description: '', answers: Object.entries(source).map(([key, value]) => generic(humanKey(key), value)) }] })
   }

@@ -16,12 +16,6 @@ const StreamBudgetListQuerySchema = PaginationSchema.extend({
   })
 })
 
-/**
- *  * Event handler for this server API route. Handles the incoming request payload, performs necessary business logic and authorization operations, and returns the expected endpoint response array or object.
- *  *
- *  * @param event - The active H3 event context encapsulating the request and response objects.
- *
- */
 // eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentStreamResource
 export default defineEventHandler(async event => {
   const profileId = getRouterParam(event, 'id')
@@ -61,9 +55,8 @@ export default defineEventHandler(async event => {
           const currencies = monetaryMatches.get(minorAmount) ?? []
           currencies.push(currency)
           monetaryMatches.set(minorAmount, currencies)
-        } catch {
-          // Text queries and fractional minor units are not monetary amount matches.
-        }
+        // eslint-disable-next-line no-empty
+        } catch {}
       }
       baseQuery = baseQuery.where(eb =>
         eb.or([

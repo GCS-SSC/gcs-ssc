@@ -104,11 +104,6 @@ onScopeDispose(() => {
   costCategoryModal.close()
 })
 
-/**
- * Saves the currently selected cost category line item record.
- * Performs a PATCH if the record has an ID (update), or a POST if it doesn't (new).
- * Closes the modal, refreshes the dataset, and provides success feedback.
- */
 const saveCostCategoryLine = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -149,13 +144,6 @@ const saveCostCategoryLine = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific cost category line item record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes the dataset and provides feedback on successful removal.
- *
- * @param {TransferPaymentCostCategoryLineRow} row - The record to be deleted.
- */
 const deleteCostCategoryLine = async (row: TransferPaymentCostCategoryLineRow) => {
   const operation = deleteActionContext.capture()
   if (!operation) return

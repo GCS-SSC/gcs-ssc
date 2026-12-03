@@ -48,15 +48,6 @@ export const APPLICANT_RECIPIENT_DETAIL_TAB_KEYS = {
   assignments: 'assignments.title'
 } as const
 
-/**
- * Builds proponent detail-page state, including tabs and breadcrumb metadata.
- *
- * @param id - Applicant recipient profile id.
- * @param options - Parent workspace request controls.
- * @param options.enabled - Whether the parent profile and tabs own the current route.
- * @param options.actorId - Signed-in actor owning this detail request.
- * @returns Fetched profile state plus tab metadata for the detail view.
- */
 export const useApplicantRecipientDetailState = (id: string, options: {
   enabled?: MaybeRefOrGetter<boolean>
   actorId?: MaybeRefOrGetter<string | undefined>
@@ -73,11 +64,6 @@ export const useApplicantRecipientDetailState = (id: string, options: {
     enabled: isEnabled,
     initial: 'deferred',
     failureData: 'clear',
-    /**
-     * Loads the authorized current profile.
-     * @param signal - Owning request cancellation.
-     * @returns Current profile.
-     */
     load: async signal => {
       const response = await fetch(getClientRequestUrl(`/api/applicant-recipients/${id}`), { signal })
       if (!response.ok) await throwFetchResponseError(response)
@@ -92,11 +78,6 @@ export const useApplicantRecipientDetailState = (id: string, options: {
     applicantRecipientId: computed(() => isEnabled.value ? id : undefined)
   })
 
-  /**
-   * Builds shared child-record tab props from the current profile permission payload.
-   *
-   * @returns Child tab props for create, update, and delete capabilities.
-   */
   const getChildRecordTabProps = () => ({
     applicantRecipientId: id,
     canCreate: Boolean(profile.value?.can_create_child_records),
@@ -104,11 +85,6 @@ export const useApplicantRecipientDetailState = (id: string, options: {
     canDelete: Boolean(profile.value?.can_delete_child_records)
   })
 
-  /**
-   * Builds Reviews tab props from the current profile permission payload.
-   *
-   * @returns Reviews tab props with applicantRecipientId and update capability.
-   */
   const getReviewsTabProps = () => ({
     applicantRecipientId: id,
     canUpdate: Boolean(profile.value?.can_update)
@@ -123,11 +99,6 @@ export const useApplicantRecipientDetailState = (id: string, options: {
     profile: profile.value
   })
 
-  /**
-   * Builds Funding History props from the current proponent and child-record permissions.
-   *
-   * @returns Funding History tab props.
-   */
   const getFundingHistoryTabProps = () => ({
     applicantRecipientId: id,
     applicantRecipientLabel: getBilingualValue(
@@ -166,7 +137,6 @@ export const useApplicantRecipientDetailState = (id: string, options: {
         key: APPLICANT_RECIPIENT_DETAIL_TAB_KEYS.relatedProponents,
         icon: 'i-lucide-link',
         component: ApplicantRecipientRelatedProponentsTab,
-        /** @returns The Proponent identity and relationship role capabilities. */
         getProps: () => ({
           applicantRecipientId: id,
           canCreateRole: profile.value?.can_create_child_records_role === true,

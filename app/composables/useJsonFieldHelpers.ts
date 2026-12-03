@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 export const useJsonFieldHelpers = () => {
   const toJsonTextareaValue = (value: unknown): string => {
     if (value === null || value === undefined) {

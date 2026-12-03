@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- local navigation helpers are self-documenting and not public APIs */
 import { getPaginationRowModel } from '@tanstack/table-core'
 import { computed, ref, watch } from 'vue'
 import type { ComputedRef } from 'vue'

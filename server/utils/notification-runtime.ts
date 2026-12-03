@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Durable notification operations use explicit transaction and provider boundaries. */
 import { nanoid } from 'nanoid'
 import type { Kysely, Selectable, Transaction, Updateable } from 'kysely'
 import { z } from 'zod'
@@ -84,7 +83,6 @@ const readRecipient = async (db: Db, target: NonNullable<Awaited<ReturnType<type
 export const enqueueApprovalNotification = async (
   trx: Transaction<Database>, runtimeItemId: string, activation = nanoid()
 ): Promise<void> => {
-  // A resumed or reassigned turn invalidates every unsent intent from its predecessor.
   await trx.updateTable('Common_Notification').set({
     egcs_cn_status: 'cancelled', egcs_cn_leaseowner: null, egcs_cn_leaseexpiry: null, egcs_cn_updated: new Date()
   }).where('egcs_cn_runtimeitem', '=', runtimeItemId).where('egcs_cn_activation', '!=', activation)
@@ -98,9 +96,8 @@ export const enqueueApprovalNotification = async (
   try {
     const provider = await loadNotificationProvider(selection.providerKey)
     if (!provider || !provider.adapter.resolveMapping({ agencyConfig: selection.agencyConfig, streamId: scope.streamId, streamConfig: selection.streamConfig, notifierId: 'approval.action_required' })) return
-  } catch {
-    // Preserve intent when a selected provider's configuration or module needs repair.
-  }
+  // eslint-disable-next-line no-empty
+  } catch {}
   const recipient = await readRecipient(trx, target)
   if (!recipient) return
   await trx.insertInto('Common_Notification').values({
@@ -248,7 +245,6 @@ export const processNotificationBatch = async (
       const preparedContext = await runBoundedExtensionOperation('notification:prepare', signal => provider.adapter.prepareDelivery({
         agencyId: provider.agencyId, agencyConfig: provider.agencyConfig, streamId: provider.streamId, streamConfig: provider.streamConfig, secrets: provider.secrets, signal
       }))
-      // Configuration and the durable send marker share one admission boundary.
       const admittedProvider = await db.transaction().execute(async trx => {
         await lockGcsExtensionLifecycleScope(trx as unknown as Transaction<unknown>, scope.providerKey, scope.agencyId, scope.streamId)
         const freshProvider = await resolveStreamNotificationProvider(trx, scope)
@@ -289,7 +285,6 @@ export const processNotificationBatch = async (
         const recipientEmail = z.email().safeParse(fields[recipientField.id])
         if (!recipientEmail.success) throw new Error('NOTIFICATION_RECIPIENT_EMAIL_INVALID')
         const personalisation = renderNotificationPersonalisation(job.egcs_cn_notifier, freshMapping, fields)
-        // A crash after this committed marker requires recovery before another send.
         const admitted = await trx.updateTable('Common_Notification').set({ egcs_cn_deliverycontext: preparedContext,
           egcs_cn_firstsendat: admittedAt, egcs_cn_payload: fields, egcs_cn_updated: admittedAt })
           .where('id', '=', String(job.id)).where('egcs_cn_status', '=', 'processing')
@@ -312,7 +307,6 @@ export const processNotificationBatch = async (
         await finish('completed')
         continue
       }
-      // A provider rejection proves no message was accepted and permits a corrected-config retry.
       acceptance = { kind: 'nonacceptance_proven' }
       throw new Error(result.retryable ? 'NOTIFICATION_PROVIDER_RETRYABLE_REJECTION' : 'NOTIFICATION_PROVIDER_REJECTED')
     } catch {

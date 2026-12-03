@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useActionContext } from '~/composables/useActionContext'
 import { provideBilingualFieldScope } from '~/utils/bilingual-field-context'
-/* eslint-disable jsdoc/require-jsdoc */
 import { computed, nextTick, onMounted, onScopeDispose, ref, useTemplateRef } from 'vue'
 import type { Ref } from 'vue'
 import { RecommendationDefinitionSchema } from '~~/shared/types/schemas/recommendation/recommendation'

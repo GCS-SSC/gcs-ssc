@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Request capture follows the existing reader without changing validation. */
 import { getQuery, getRouterParams, type H3Event } from 'h3'
 import { readGcsExtensionRequestBody } from '@gcs-ssc/extensions/server'
 import { getGcsExtensionByKey } from '#gcs-extensions/server-registry'
@@ -30,7 +29,6 @@ const freezeSnapshot = (value: unknown): unknown => {
 }
 
 const requestQuerySnapshot = (event: H3Event): unknown => {
-  // H3 getQuery parses event.path, independently of body capture and route params.
   const path = event.path
   const cached = querySnapshots.get(event)
   if (cached?.path === path) return cached.query
@@ -39,11 +37,6 @@ const requestQuerySnapshot = (event: H3Event): unknown => {
   return query
 }
 
-/** Restriction is sticky for the complete request, including later host queries.
- * @param event - Host request whose input snapshots need classification.
- * @param extension - Registered extension metadata.
- * @param extension.requiredHostCapabilities - Declared host capabilities, including secret storage.
- */
 export const classifyExtensionAuditInputs = (event: H3Event, extension: Pick<GcsRegisteredExtension, 'requiredHostCapabilities'>): void => {
   if (extension.requiredHostCapabilities?.includes('extension-secrets')) {
     restrictRequestInputs(event)
@@ -51,8 +44,6 @@ export const classifyExtensionAuditInputs = (event: H3Event, extension: Pick<Gcs
 }
 
 const requestInputsRestricted = (event: H3Event): boolean => {
-  // Authentication middleware queries run before extension dispatch. Resolve
-  // static capability metadata here without loading handlers or querying the DB.
   const extensionKey = /^\/api\/extensions\/([^/?]+)/.exec(event.path)?.[1]
   if (extensionKey) {
     let decodedKey: string
@@ -74,17 +65,12 @@ export const captureAuditRequestBody = (event: H3Event, body: unknown): void => 
   event.context.auditRequestBody = requestInputsRestricted(event) ? { state: 'restricted' } : sanitizeAuditInput(body)
 }
 
-/** Captures the bounded reader's exact JSON bytes after parsing has completed.
- * @param event - Request whose host or SDK reader has completed.
- * @param body - Parsed body used by existing validation.
- */
 export const captureParsedAuditRequestBody = async (event: H3Event, body: unknown): Promise<void> => {
   await readGcsExtensionRequestBody(event)
   captureAuditRequestBody(event, event.context.auditRequestBody ?? body)
 }
 
 export const auditRequestSnapshot = (event: H3Event) => {
-  // Authentication and secret administration must not rely on payload field names.
   if (requestInputsRestricted(event)) {
     return { method: event.method, state: 'restricted' }
   }

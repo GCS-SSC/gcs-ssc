@@ -3,7 +3,7 @@ import ReviewCopyPrevious from '~/components/Review/CopyPrevious.vue'
 import type { ReviewCopyResult } from '~~/shared/types/review-copy'
 import { useFieldTooltipProvider } from '~/composables/useFieldTooltipProvider'
 import { usePageResourceError } from '~/composables/usePageResourceError'
-/* eslint-disable jsdoc/require-jsdoc, vue/singleline-html-element-content-newline -- local presentation helpers and compact result labels are self-describing */
+/* eslint-disable vue/singleline-html-element-content-newline -- Keep compact result labels on one line. */
 import { computed, ref, watch } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
 import AssessmentAdditionalReviewersTab from '~/components/Assessment/AssessmentAdditionalReviewersTab.vue'

@@ -47,7 +47,6 @@ const { selectedTab } = useUrlTabState({
   tabs,
   defaultKey: tabs.value.find(tab => tab.value === String(route.query.tab ?? 'general'))?.key
 })
-// Retain the accepted owner scope when an admitted DELETE removes its own resource.
 const acceptedOwner = shallowRef<{ agencyId: string; programId: string } | null>(null)
 watch(profile, row => {
   if (row && String(row.id) === id) acceptedOwner.value = { agencyId: String(row.agency_id), programId: String(row.program_id) }
@@ -72,9 +71,6 @@ const deleteContext = useActionContext({
   eligible: () => profile.value?.id === id && isAssigned.value && !isLocked.value
 })
 const isDeleting = ref(false)
-/**
- *
- */
 const remove = async () => {
   if (isDeleting.value) return
   const operation = deleteContext.capture()

@@ -11,36 +11,15 @@ export type CorrectionFinancialLine = {
   egcs_fc_adjustment: Money
 }
 
-/**
- * Stable business reference shared by packets, displays, exports, and notification integrations.
- * @param correction - Retained Agreement number and immutable Correction sequence.
- * @param correction.egcs_fc_agreementnumber - Agreement business reference captured at creation.
- * @param correction.egcs_fc_number - Immutable Correction sequence within the Agreement.
- * @returns The canonical business reference.
- */
 export const formatCorrectionReference = (correction: { egcs_fc_agreementnumber: string; egcs_fc_number: number }): string =>
   `${correction.egcs_fc_agreementnumber}-COR-${correction.egcs_fc_number}`
 
-/** A stable bilingual API error code for a rejected signed accounting batch. */
 export class CorrectionAccountingError extends Error {
-  /**
-   * Retains the independently checked business invariant.
-   * @param code - Stable domain validation code.
-   */
   constructor(readonly code: string) {
     super(code)
   }
 }
 
-/**
- * Validates signed exact-line attribution and the complete shared coding batch.
- * @param lines - Retained exact-line paid components and proposed signed adjustments.
- * @param capacity - Complete Agreement coding pools, including incoming JV allocations.
- * @param options - Draft or Completion validation mode.
- * @param options.requireAdjustment - Whether at least one nonzero line is required.
- * @param currency - Owning denomination.
- * @returns Corrected amounts and remaining balances for every line.
- */
 export const validateCorrectionAdjustments = (
   lines: CorrectionFinancialLine[],
   capacity: Map<string, { committed: Money; paid: Money }>,

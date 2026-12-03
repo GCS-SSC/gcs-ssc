@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- exported route helpers are self-descriptive */
 import type { H3Event, MultiPartData } from 'h3'
 import { sql, type Insertable, type Kysely, type Updateable } from 'kysely'
 import type { z } from 'zod'

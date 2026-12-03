@@ -42,10 +42,6 @@ const deleteContext = useActionContext({
   identity: [() => agreementId, () => receivable.id],
   authority: () => canAny('account_receivable', 'delete')
 })
-/**
- * Deletes only the selected independently assigned draft Adjustment.
- * @param row - Selected independently assigned draft record.
- */
 const deleteAdjustment = async (row: AccountReceivableAdjustmentRow) => {
   if (!row.adjustment.egcs_fc_candeleterole || deletingId.value) return
   if (!row.adjustment.egcs_fc_candelete) {

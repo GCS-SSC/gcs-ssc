@@ -5,7 +5,6 @@ import { readAccountReceivableCreditMemoLines } from './account-receivable-credi
 import { allocateAgreementCoding, type AgreementCodingAllocation } from './agreement-coding-allocator'
 import { readAccountReceivablePoolBalance } from './account-receivable-pool-ledger'
 import { readAccountReceivableCashBalance } from './account-receivable-cash-balance'
-/* eslint-disable jsdoc/require-jsdoc -- Independently assigned repayment aggregate validates every included Agreement scope. */
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'
@@ -73,7 +72,6 @@ export const createAccountReceivableCreditMemo = async (event: H3Event, input: A
     await assertCurrencyMoneyValues(event, context.currency, [input.egcs_fc_totalamount])
     const creatorId = await resolveAssignmentCommonUserId(trx, auth.userId)
     if (!creatorId) return await forbidden(event)
-    // Different Proponents have different pool locks; serialize the Agency's memo sequence too.
     await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`gcs-cash-memo-sequence:${context.agencyId}`},0))`.execute(trx)
     const sequence = await trx.selectFrom('Funding_Case_Account_Receivable_Credit_Memo').select(eb => eb.fn.max<number>('egcs_fc_number').as('maximum'))
       .where('egcs_fc_agency', '=', context.agencyId).executeTakeFirstOrThrow()
@@ -137,7 +135,6 @@ const allocateCashCreditMemo = async (event: H3Event, trx: Transaction<Database>
     const lines = allocations.filter(line => line.receivableId === receivableId)
     return { receivableId, policy: lines[0]!.allocationPolicy ?? null, accounts: capturedAccounts(lines) }
   })
-  // Amount-only edits retain an AR's policy even when its current allocated amount falls to zero.
   const capturedReceivables = receivableIds.map(receivableId =>
     currentCaptures.find(entry => entry.receivableId === receivableId) ?? retainedByReceivable.get(receivableId))
     .filter(entry => entry !== undefined)

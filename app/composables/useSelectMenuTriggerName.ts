@@ -11,12 +11,6 @@ interface SelectMenuTriggerExpose {
 const readAttribute = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim().length > 0 ? value : undefined
 
-/**
- * Resolves the exposed select-menu trigger element.
- *
- * @param selectMenu - The select-menu component exposure.
- * @returns The trigger element when available.
- */
 const resolveTrigger = (selectMenu: SelectMenuTriggerExpose | null): HTMLElement | null => {
   const triggerReference = selectMenu?.triggerRef
   if (!triggerReference) return null
@@ -28,22 +22,11 @@ const resolveTrigger = (selectMenu: SelectMenuTriggerExpose | null): HTMLElement
   return triggerReference
 }
 
-/**
- * Applies project-owned accessible naming to Nuxt UI's focusable select-menu trigger.
- *
- * Nuxt UI forwards inherited attributes to the Reka combobox root, while Reka applies
- * its own generic aria-label to the nested trigger. Removing that label restores the
- * native UFormField label association; explicit standalone names are copied directly
- * to the focusable trigger.
- *
- * @returns A template ref for the select-menu component.
- */
 export const useSelectMenuTriggerName = (): Ref<SelectMenuTriggerExpose | null> => {
   const attrs = useAttrs()
   const fieldLabelId = inject(fieldLabelKey, undefined)
   const selectMenuRef: Ref<SelectMenuTriggerExpose | null> = ref(null)
 
-  /** Applies inherited accessible-name attributes to the focusable trigger. */
   const applyTriggerName = async (): Promise<void> => {
     await nextTick()
     const trigger = resolveTrigger(selectMenuRef.value)

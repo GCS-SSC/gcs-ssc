@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import type { H3Event } from 'h3'
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
 import { sql, type Kysely, type Selectable, type Transaction } from 'kysely'

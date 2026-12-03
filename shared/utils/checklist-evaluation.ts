@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- exported domain types and functions are self-describing */
 import type {
   ChecklistAnswer,
   ChecklistDefinition,

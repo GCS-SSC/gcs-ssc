@@ -3,12 +3,6 @@ import type { Database } from '~~/shared/types/database'
 import { resolveAgreementScopeContext } from './agreement'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
-/**
- * Resolves ownership without granting access to the referenced Agreement or Payment.
- * @param db Current database or transaction.
- * @param journalVoucherId Exact JV identity.
- * @returns JV ownership context, or null when unavailable.
- */
 export const resolveJournalVoucherRuntimeContext = async (db: Kysely<Database>, journalVoucherId: string) => {
   if (!isPositivePostgresBigintText(journalVoucherId)) return null
   const voucher = await db.selectFrom('Funding_Case_Agreement_Journal_Voucher')

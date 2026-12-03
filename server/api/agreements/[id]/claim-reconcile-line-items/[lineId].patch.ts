@@ -6,7 +6,6 @@ import { authorize } from '~~/server/utils/authorize'
 import { resolveAgreementScopeContext } from '~~/server/utils/agreement'
 
 export default defineEventHandler(async event => {
-  // Check the owning role before child existence; exact assignment is checked below.
   await authorize(event, 'agreement', 'update', async () => ({
     scope: (await resolveAgreementScopeContext(getRouterParam(event, 'id') ?? '', event.context.$db))?.scope
       ?? { type: 'global' as const }

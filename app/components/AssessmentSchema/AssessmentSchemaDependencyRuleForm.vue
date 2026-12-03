@@ -1,4 +1,3 @@
-<!-- eslint-disable jsdoc/require-jsdoc -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useAssessmentSchemaHelperDefinitions } from '~/composables/useAssessmentSchemaHelpers'

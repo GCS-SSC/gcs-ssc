@@ -79,11 +79,6 @@ const {
   programId: () => programId
 })
 
-/**
- * Emits a validated wizard payload unless a save is already pending.
- *
- * @param event Validated form submission event.
- */
 const onSubmit = (event: FormSubmitEvent<TransferPaymentStreamPolymorphicWizard>) => {
   if (pending) return
   clearErrors()

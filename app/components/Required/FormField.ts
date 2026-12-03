@@ -7,18 +7,10 @@ import FieldHelpTooltip from '~/components/FieldHelp/Tooltip.vue'
 import { fieldScopeKey, fieldTooltipKey } from '~/utils/field-tooltip-context'
 import { resolveUiFieldTargetKey } from '~~/shared/ui-targets/identity'
 
-/** Renders a localized requirement and shares it with the actual input control. */
 export default defineComponent({
   name: 'RequiredFormField',
   inheritAttrs: false,
   props: { name: String, required: { type: Boolean, default: undefined } },
-  /** Builds the reactive wrapper while preserving the original control API.
-   * @param props Explicit wrapper props.
-   * @param context Vue attrs, slots and public exposure.
-   * @param context.attrs Forwarded original-component attributes.
-   * @param context.slots Original component slots.
-   * @returns The original component's render function.
-   */
   setup: (props, { attrs, slots }) => {
     const labelId = `field-label-${useId()}`
     provide(fieldLabelKey, computed(() => attrs.label || slots.label ? labelId : undefined))
@@ -54,10 +46,6 @@ export default defineComponent({
         : {}),
       ...(attrs.label || slots.label
         ? {
-            /** Includes the requirement in the label used by composite groups.
-             * @param scope Original label-slot values.
-             * @returns The associated visible label content.
-             */
             label: (scope: Record<string, unknown>) => [
               h('span', { id: labelId }, [
                 slots.label ? slots.label(scope) : attrs.label as string,

@@ -8,15 +8,6 @@ import type { TransferPaymentWizard } from '~~/shared/types/schemas'
 
 type WizardRefreshHandler = () => Promise<unknown>
 
-/**
- * Manages transfer payment profile wizard submit state and side effects.
- *
- * @param refresh - Callback to refresh upstream data after successful save.
- * @param ownership - Captured write authority and independent collection settlement.
- * @param ownership.context - Actor and create-role ownership for the wizard.
- * @param ownership.collectionContext - Actor and collection identity for committed refresh.
- * @returns Wizard open state and submit handler.
- */
 export const useTransferPaymentWizard = (
   refresh: WizardRefreshHandler,
   ownership: { context: ActionContext, collectionContext: ActionContext }
@@ -36,11 +27,6 @@ export const useTransferPaymentWizard = (
     isWizardOpen.value = false
   }, { flush: 'sync' })
 
-  /**
-   * Submits the transfer payment wizard data to the server.
-   *
-   * @param data - The wizard payload containing profile and association data.
-   */
   const saveWizard = async (data: TransferPaymentWizard) => {
     const operation = ownership.context.capture()
     const collectionOperation = ownership.collectionContext.capture()

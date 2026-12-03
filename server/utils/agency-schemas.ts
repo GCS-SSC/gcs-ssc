@@ -17,19 +17,6 @@ type AgencySchemaListParams = {
   offset: number
 }
 
-/**
- * Fetches paginated agency-scoped schema rows with optional bilingual name search.
- *
- * @param params - Query parameters.
- * @param params.db - Kysely database instance.
- * @param params.reviewType - Review type used to scope schema rows.
- * @param params.agencyId - Agency id used to scope results.
- * @param params.search - Optional search term for bilingual names.
- * @param params.page - Current page number.
- * @param params.limit - Page size.
- * @param params.offset - Pagination offset.
- * @returns The paginated list response and active-row statistics.
- */
 const fetchAgencySchemasInSnapshot = async (params: AgencySchemaListParams) => {
   const {
     db,
@@ -91,11 +78,6 @@ const fetchAgencySchemasInSnapshot = async (params: AgencySchemaListParams) => {
   }
 }
 
-/**
- * Reads an Agency schema page, total, and statistics from one consistent snapshot.
- * @param params Agency schema query parameters.
- * @returns Consistent schema page response.
- */
 export const fetchAgencySchemas = async (params: AgencySchemaListParams) => (
   params.db.isTransaction || typeof (params.db as Kysely<Database>).transaction !== 'function'
 )

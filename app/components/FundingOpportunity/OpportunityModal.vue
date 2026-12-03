@@ -27,11 +27,6 @@ const { createValidator } = useZodI18n()
 const validate = createValidator(FundingOpportunityFormSchema)
 const selectedProgramId = ref<string | undefined>(undefined)
 
-/**
- * Clears selected Streams after a Program change.
- *
- * @param programId - The selected Program id, or undefined when cleared.
- */
 const selectProgram = (programId: string | undefined) => {
   if (state.value.id || selectedProgramId.value === programId) return
   selectedProgramId.value = programId

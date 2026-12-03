@@ -54,11 +54,6 @@ const { isOpen, selected, openCreate: createDraft, openUpdate: updateDraft, capt
   TransferPaymentFinancialLimitsRow,
   TransferPaymentFinancialLimitsForm
 >({
-  /**
-   * Factory function that creates a new financial limits form state with default values.
-   *
-   * @returns A partial transfer payment financial limits object.
-   */
   createState: () => ({
     egcs_tp_transferpaymentstream: streamId,
     egcs_tp_active: true,
@@ -66,11 +61,6 @@ const { isOpen, selected, openCreate: createDraft, openUpdate: updateDraft, capt
     egcs_tp_maxpercentofsupportavailableperrecipient: 0,
     egcs_tp_stackinglimit: 0
   }),
-  /**
-   * Hydrates only supported editable fields from the persisted read model.
-   * @param row Persisted financial-limit read model.
-   * @returns Supported financial-limit form fields.
-   */
   updateState: row => ({
     id: row.id,
     egcs_tp_transferpaymentstream: row.egcs_tp_transferpaymentstream,
@@ -113,24 +103,17 @@ onScopeDispose(() => {
   context.value = { kind: 'disposed' }
   close()
 })
-/** Opens a new local draft under the current role and resource. */
 const openCreate = () => {
   if (context.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = null
   createDraft()
 }
-/** @param row - Accepted record whose immutable ID owns the edit. */
 const openUpdate = (row: TransferPaymentFinancialLimitsRow) => {
   if (context.value.kind !== 'active' || !canUpdateChild) return
   editingTarget.value = String(row.id)
   updateDraft(row)
 }
 
-/**
- * Saves the currently selected financial limit record.
- * Performs a PATCH for an existing record, or a POST for a new record.
- * Closes the modal, refreshes the table data, and provides user feedback via toasts.
- */
 const saveFinancialLimit = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -165,13 +148,6 @@ const saveFinancialLimit = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific financial limit record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes the dataset if the deletion is confirmed and successful.
- *
- * @param {string} id - The unique identifier of the financial limit to be deleted.
- */
 const onDelete = async (id: string) => {
   const targetId = id
   if (context.value.kind === 'disposed' || !canDeleteChild) return

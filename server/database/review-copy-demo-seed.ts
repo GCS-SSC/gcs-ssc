@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- The private fixture helpers share the seed transaction. */
 import { sql, type Insertable, type Transaction } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'
 import { evaluateChecklist } from '~~/shared/utils/checklist-evaluation'

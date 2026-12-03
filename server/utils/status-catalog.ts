@@ -1,5 +1,4 @@
 import type { Kysely, Selectable } from 'kysely'
-/* eslint-disable jsdoc/require-jsdoc -- Public status service methods have descriptive names and focused contract tests. */
 import type { Database, CommonStatusTable } from '~~/shared/types/database'
 import type { StatusDefinition } from '~~/shared/types/status'
 

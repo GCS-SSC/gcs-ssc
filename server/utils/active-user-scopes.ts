@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- exported helper signatures fully describe canonical scope inputs and results */
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 
@@ -21,11 +20,9 @@ export type ActiveStructuralRole = {
 export type ActiveUserManagementScope = {
   userId: string
   agencyIds: string[]
-  /** Whether the user holds an active global role. */
   hasGlobalRole: boolean
 }
 
-/** Builds the SQL set of active roles whose parent links are structurally valid. */
 export const selectActiveStructuralRoleIds = (db: Kysely<Database>) => db
   .selectFrom('role')
   .leftJoin('Agency_Profile', join => join
@@ -57,7 +54,6 @@ export const selectActiveStructuralRoleIds = (db: Kysely<Database>) => db
   ]))
   .select('role.id')
 
-/** Resolves active roles and derives their scope from agency/program structure. */
 export const getActiveStructuralRoles = async (
   db: Kysely<Database>,
   roleIds?: string[]
@@ -124,7 +120,6 @@ export const getActiveStructuralRoles = async (
   return result
 }
 
-/** Resolves active role assignments with structurally derived role scopes. */
 export const getActiveStructuralRoleAssignments = async (
   db: Kysely<Database>,
   userIds: string[]
@@ -174,7 +169,6 @@ export const getActiveStructuralRoleAssignments = async (
   return result
 }
 
-/** Resolves the complete active target footprint used only for user administration. */
 export const getActiveUserManagementScopes = async (
   db: Kysely<Database>,
   userIds: string[]

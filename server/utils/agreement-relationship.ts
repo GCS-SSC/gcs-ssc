@@ -4,12 +4,6 @@ import type { Database } from '~~/shared/types/database'
 import { badRequest } from './api-errors'
 import { throwIfMappedConstraintError } from './database-constraint-errors'
 
-/**
- * Builds the bilateral list without granting access to the related Agreement itself.
- * @param db Database snapshot.
- * @param agreementId Authorized list owner.
- * @returns Bilateral relationship query.
- */
 export const agreementRelationshipQuery = (db: Kysely<Database> | Transaction<Database>, agreementId: string) => db
   .selectFrom('Funding_Case_Agreement_Relationship as relationship')
   .innerJoin('Funding_Case_Agreement_Profile as related', join => join.on(eb => eb.or([
@@ -22,14 +16,6 @@ export const agreementRelationshipQuery = (db: Kysely<Database> | Transaction<Da
   .where('relationship._deleted', '=', false)
   .where('related._deleted', '=', false)
 
-/**
- * Locks an active definition from the owning Agency before saving a link.
- * @param event Request event.
- * @param trx Authorized write transaction.
- * @param agencyId Owning Agency.
- * @param typeId Selected definition.
- * @returns Active owned definition.
- */
 export const assertAgreementRelationshipType = async (
   event: H3Event, trx: Transaction<Database>, agencyId: string, typeId: string
 ) => {
@@ -40,12 +26,6 @@ export const assertAgreementRelationshipType = async (
   return type
 }
 
-/**
- * Translates only the relationship constraints owned by this feature.
- * @param event Request event.
- * @param error Database failure.
- * @returns Throws a localized error or rethrows the original failure.
- */
 export const throwAgreementRelationshipError = async (event: H3Event, error: unknown): Promise<never> =>
   await throwIfMappedConstraintError(event, error, ['23505', '23514'], {
     fc_uq_agreement_relationship_pair: { code: 'DUPLICATE_AGREEMENT_RELATIONSHIP', key: 'apiErrors.agreement.duplicate_relationship' },

@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- authorization wrappers use descriptive exported names */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'

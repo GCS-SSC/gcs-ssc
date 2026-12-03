@@ -1,6 +1,5 @@
 import { resolveAssignedItemGrant } from './rbac'
 import { canAccessCreditMemoTargetScopes } from './credit-memo-scope-authority'
-/* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Review authorization helpers expose typed internal contracts covered by focused regression tests. */
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { canReadExactRuntimeItem, type ExactEntityTarget } from '@gcs-ssc/authorization'
@@ -73,33 +72,18 @@ export type ReviewRuntimeEntityContext = {
   isOpen?: boolean
 }
 
-/** Projects whether engine-owned runtime work is allowed by the complete current business-status lineage. */
 export const isReviewRuntimeEntityWorkable = async (
   db: Kysely<Database>,
   context: ReviewRuntimeEntityContext
 ): Promise<boolean> => !isBusinessStatusEntityType(context.entityType)
   || !await isBusinessStatusLineageLocked(db, context.entityType, context.entityId)
 
-/** Resolves the agency pinned by an existing review or qualified lifecycle context. */
 export const getReviewRuntimeOwnerAgencyId = (
   entityContext: ReviewRuntimeEntityContext
 ): string | null => entityContext.entityType === 'applicantrecipient'
   ? entityContext.proponentAgencyContextId ?? entityContext.schemaAgencyId
   : entityContext.schemaAgencyId
 
-/**
- * Resolves the exact entity and active stream scopes where a review setup may apply.
- *
- * Proponent stream scopes include active Agreement links across agencies.
- * Agreement-owned children inherit only their exact Agreement and current active stream. Write
- * callers lock the complete ownership graph so a concurrent relink cannot change applicability
- * between validation and review-set materialization.
- *
- * @param db - Database connection used to resolve the ownership graph.
- * @param entityContext - Fresh runtime entity context.
- * @param lockRows - Whether to lock every matched ownership row for a protected write.
- * @returns Exact setup scopes that are currently applicable to the runtime entity.
- */
 export const resolveReviewRuntimeSetupScopes = async (
   db: Kysely<Database>,
   entityContext: ReviewRuntimeEntityContext,
@@ -112,8 +96,6 @@ export const resolveReviewRuntimeSetupScopes = async (
         .where('id', '=', entityContext.entityId).where('_deleted', '=', false)
         .executeTakeFirst()
       if (!intake) return []
-      // Opportunity PATCH takes FOR UPDATE on this row before changing its Stream and
-      // setup links. Hold a compatible read lock through review/workflow materialization.
       const opportunity = await db.selectFrom('Funding_Opportunity_Profile').select('id')
         .where('id', '=', String(intake.egcs_fi_fundingopportunity)).where('_deleted', '=', false)
         .forShare().executeTakeFirst()
@@ -209,7 +191,6 @@ const reviewRuntimeActionAliases: Partial<Record<ReviewRuntimeAction, ReviewRunt
   manage_review_approval: 'save_assessment'
 }
 
-/** Reads the status code shape used by H3 errors without assuming a concrete error class. */
 const getErrorStatusCode = (error: unknown): number | null => {
   return typeof error === 'object' && error !== null && 'statusCode' in error
     ? Number((error as { statusCode?: unknown }).statusCode)
@@ -232,12 +213,6 @@ const agreementReviewRuntimeEntityTypes = new Set<Entity_Type>([
   'fundingclaimreconcile'
 ])
 
-/**
- * Resolves the approval entity used by direct approval actions.
- *
- * @param entityContext - Runtime entity context resolved for the route.
- * @returns The routing-slip entity target to check for assigned approval.
- */
 const getApprovalActionFallbackTarget = (
   entityContext: ReviewRuntimeEntityContext
 ): ApprovalTarget => ({
@@ -245,14 +220,6 @@ const getApprovalActionFallbackTarget = (
   entityType: entityContext.approvalEntityType ?? (entityContext.reviewId ? 'commonreview' : entityContext.entityType)
 })
 
-/**
- * Checks whether the authenticated user is the assigned approver on any runtime approval row for the review.
- *
- * @param event - Active H3 event.
- * @param entityId - Runtime entity identifier when the request is approval-scoped.
- * @param entityType - Runtime entity type attached to the approval routing slip.
- * @returns True when the current user is assigned to a review approval.
- */
 const hasAssignedApproval = async (
   db: Kysely<Database> | Transaction<Database>,
   currentCommonUserId: string,
@@ -301,13 +268,6 @@ const canReadAssignedApproval = async (
   ) !== null
 }
 
-/**
- * Authorizes direct approval actions for the assigned approver only.
- *
- * @param event - Active H3 event.
- * @param entityContext - Runtime entity context resolved for the route.
- * @returns The authenticated authorization context when the user is assigned.
- */
 const authorizeAssignedApprovalAction = async (
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext
@@ -321,14 +281,6 @@ const authorizeAssignedApprovalAction = async (
   return await forbidden(event)
 }
 
-/**
- * Applies applicant-recipient runtime review authorization rules.
- *
- * @param event - Active H3 event.
- * @param action - Normalized review runtime action.
- * @param entityContext - Runtime entity context resolved for the route.
- * @returns The authenticated authorization context when allowed.
- */
 const authorizeApplicantRecipientRuntimeAction = async (
   event: H3Event,
   action: ReviewRuntimeAction,
@@ -366,7 +318,6 @@ const authorizeApplicantRecipientRuntimeAction = async (
   })
 }
 
-/** Applies only the Proponent owner's role ceiling without requiring a parent assignment. */
 const authorizeApplicantRecipientOwnerRole = async (
   event: H3Event,
   action: ReviewRuntimeAction,
@@ -384,14 +335,6 @@ const authorizeApplicantRecipientOwnerRole = async (
       : { denied: true as const })
 }
 
-/**
- * Applies exact Agreement access to reviews owned by an Agreement-domain child.
- *
- * @param event - Active H3 event.
- * @param action - Normalized review runtime action.
- * @param entityContext - Runtime context carrying the owning Agreement id.
- * @returns The authenticated authorization context when allowed.
- */
 const authorizeAgreementRuntimeAction = async (
   event: H3Event,
   action: ReviewRuntimeAction,
@@ -428,14 +371,6 @@ const authorizeAgreementRuntimeAction = async (
   })
 }
 
-/**
- * Applies schema-agency read/update authorization for non-applicant runtime reviews.
- *
- * @param event - Active H3 event.
- * @param action - Normalized review runtime action.
- * @param entityContext - Runtime entity context resolved for the route.
- * @returns The authorization context when the schema-agency rule applies.
- */
 const authorizeSchemaAgencyRuntimeAction = async (
   event: H3Event,
   action: ReviewRuntimeAction,
@@ -455,7 +390,6 @@ const authorizeSchemaAgencyRuntimeAction = async (
   return null
 }
 
-/** Resolves the exact artifact whose approval assignment grants runtime read access. */
 const getReviewRuntimeReadTarget = (
   entityContext: ReviewRuntimeEntityContext
 ): ExactEntityTarget<Entity_Type> => {
@@ -471,7 +405,6 @@ const getReviewRuntimeReadTarget = (
   return { entityType: entityContext.entityType, entityId: entityContext.entityId }
 }
 
-/** Identifies Review and Recommendation work assigned independently from its Proponent parent. */
 const isIndependentProponentReviewTarget = (
   entityContext: ReviewRuntimeEntityContext,
   target: ExactEntityTarget<Entity_Type>
@@ -520,7 +453,6 @@ const authorizeExtensionOwnerAction = async (
   return allowed ? auth : await forbidden(event)
 }
 
-/** Applies the qualified business owner's role ceiling; exact artifacts authorize their own assignment separately. */
 const authorizeExtensionOwnerRole = async (
   event: H3Event,
   action: 'update' | 'delete',
@@ -539,7 +471,6 @@ const authorizeExtensionOwnerRole = async (
   return allowed ? auth : await forbidden(event)
 }
 
-/** Requires inherited Viewer access or approval-specific read authority before workflow eligibility is considered. */
 const authorizeReviewRuntimeReadAccess = async (
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
@@ -597,13 +528,11 @@ const authorizeReviewRuntimeReadAccess = async (
   return await forbidden(event)
 }
 
-/** General workflow projections require owner Viewer access, beyond an exact approval assignment. */
 export const authorizeWorkflowOwnerRead = async (
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext
 ): Promise<AuthContext> => await authorizeReviewRuntimeReadAccess(event, entityContext, 'read_assessment', 'owner')
 
-/** Identifies whether full workflow and approval history is readable through owner Viewer permission. */
 export const canAuthorizeWorkflowOwnerRead = async (
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext
@@ -635,14 +564,6 @@ const authorizeFreshReviewRuntimeReadAccess = async (
   }
 }
 
-/**
- * Runtime review routes are generic at the URL layer, but authorization still resolves through
- * the entity that owns the runtime artifact. This helper keeps that boundary explicit so future
- * activities can reuse the entity lookup pattern without hiding review-specific rules.
- *
- * @param entityType - Runtime entity type supplied to a generic review-set collection route.
- * @returns True when the direct `entityType + entityId` route surface is implemented for the entity.
- */
 export const isDirectReviewRuntimeEntitySupported = (entityType: Entity_Type): boolean =>
   isCoreEntityType(entityType) && getCoreEntityDefinition(entityType).supportsDirectReviews
 
@@ -695,23 +616,9 @@ const agreementRuntimeEntityResolvers = {
 
 type AgreementRuntimeEntityType = keyof typeof agreementRuntimeEntityResolvers
 
-/**
- * Checks whether a runtime entity type has a direct agreement-domain resolver.
- *
- * @param entityType - Candidate runtime entity type.
- * @returns True when the entity is backed by an agreement-domain resolver.
- */
 const isAgreementRuntimeEntityType = (entityType: Entity_Type): entityType is AgreementRuntimeEntityType =>
   entityType in agreementRuntimeEntityResolvers
 
-/**
- * Resolves the generic review runtime entity context for agreement-owned direct routes.
- *
- * @param db - Database connection used by the agreement-domain resolver.
- * @param entityType - Runtime entity type supplied by the route.
- * @param entityId - Runtime entity identifier supplied by the route.
- * @returns The normalized review runtime context, or null when unsupported or missing.
- */
 const resolveAgreementReviewRuntimeEntity = async (
   db: Kysely<Database>,
   entityType: Entity_Type,
@@ -743,17 +650,6 @@ const resolveAgreementReviewRuntimeEntity = async (
   }
 }
 
-/**
- * Loads the runtime entity context from direct entity route input.
- *
- * The generic review-set collection routes accept `entityType + entityId`. Proponents resolve
- * directly, while supported Agreement-domain children retain their exact parent Agreement.
- *
- * @param db - Database connection used to resolve the owning entity.
- * @param entityType - Runtime entity type from the route query/body.
- * @param entityId - Runtime entity identifier from the route query/body.
- * @returns The resolved owning entity context when the entity exists and is supported.
- */
 export const resolveReviewRuntimeEntityFromEntity = async (
   db: Kysely<Database>,
   entityType: Entity_Type,
@@ -820,17 +716,6 @@ export const resolveReviewRuntimeEntityFromEntity = async (
   }
 }
 
-/**
- * Loads the owning runtime entity from a review set id.
- *
- * Cancel routes resolve from the runtime artifact first so the route stays review-specific instead
- * of nesting under an entity folder. Applicant-recipient metadata is joined inline because its
- * policy is the only entity-aware rule in this first pass.
- *
- * @param db - Database connection used to resolve the owning entity from the runtime review set.
- * @param reviewSetId - Runtime review-set identifier.
- * @returns The resolved owning entity context when the review set and attached entity are valid.
- */
 export const resolveReviewRuntimeEntityFromReviewSet = async (
   db: Kysely<Database>,
   reviewSetId: string
@@ -895,7 +780,6 @@ export const resolveReviewRuntimeEntityFromReviewSet = async (
   }
 }
 
-/** Resolves the source owner's scope and exact assignment/approval target for one collection. */
 export const resolveReviewRuntimeEntityFromDataCollection = async (
   db: Kysely<Database>,
   dataCollectionId: string
@@ -920,7 +804,6 @@ export const resolveReviewRuntimeEntityFromDataCollection = async (
   }
 }
 
-/** Resolves the owning entity and exact assignment target for a runtime Recommendation. */
 export const resolveReviewRuntimeEntityFromRecommendation = async (
   db: Kysely<Database>,
   recommendationId: string
@@ -951,17 +834,6 @@ export const resolveReviewRuntimeEntityFromRecommendation = async (
   }
 }
 
-/**
- * Loads the owning runtime entity from a review id.
- *
- * Assessment detail/save and review clone routes are children of a review row, so they resolve
- * their entity context from the review and its parent set instead of relying on entity-specific
- * URLs. The schema agency remains the policy input for entity types without an exact entity rule.
- *
- * @param db - Database connection used to resolve the owning entity from the runtime review row.
- * @param reviewId - Runtime review identifier.
- * @returns The resolved owning entity context when the review and attached entity are valid.
- */
 export const resolveReviewRuntimeEntityFromReview = async (
   db: Kysely<Database>,
   reviewId: string
@@ -1033,16 +905,6 @@ export const resolveReviewRuntimeEntityFromReview = async (
   }
 }
 
-/**
- * Returns the existing applicant-recipient not-found response for review runtime routes.
- *
- * The public routes are now generic, but applicant recipient is still the first implemented
- * entity. Reusing the existing error keeps the runtime cutover predictable for callers.
- *
- * @param event - Active H3 event.
- * @param entityType - Runtime entity type that failed to resolve.
- * @returns The not-found response for the requested runtime entity.
- */
 export const respondReviewRuntimeEntityNotFound = async (
   event: H3Event,
   entityType: Entity_Type
@@ -1082,16 +944,6 @@ export const respondReviewRuntimeEntityNotFound = async (
   return await notFound(event, 'REVIEW_ENTITY_NOT_FOUND', 'apiErrors.admin_common.not_found')
 }
 
-/**
- * Rejects entity types that do not yet have a direct entity resolver for generic review-set routes.
- *
- * This keeps the route surface activity-specific and generic now, while making it obvious which
- * next step is required before another entity type can start using the same runtime endpoints.
- *
- * @param event - Active H3 event.
- * @param entityType - Runtime entity type requested by the caller.
- * @returns Undefined when supported, otherwise the bad-request response describing the unsupported type.
- */
 export const assertDirectReviewRuntimeEntitySupported = async (
   event: H3Event,
   entityType: Entity_Type
@@ -1104,7 +956,6 @@ export const assertDirectReviewRuntimeEntitySupported = async (
   return await badRequest(event, 'UNSUPPORTED_REVIEW_ENTITY_TYPE', 'apiErrors.request.invalid')
 }
 
-/** Applies the existing owner role ceiling without an artifact or source assignment grant. */
 const authorizeReviewRuntimeWorkOwnerRole = async (
   event: H3Event,
   action: ReviewRuntimeAction,
@@ -1136,7 +987,6 @@ const authorizeReviewRuntimeWorkOwnerRole = async (
   }
 }
 
-/** Projects the same role ceiling used for independently assigned Review mutations. */
 export const canAuthorizeReviewRuntimeWorkOwnerRole = async (
   event: H3Event,
   action: ReviewRuntimeAction,
@@ -1151,7 +1001,6 @@ export const canAuthorizeReviewRuntimeWorkOwnerRole = async (
   }
 }
 
-/** Projects presentation-only Add/Cancel role permission after the caller establishes source read access. */
 export const canAuthorizeReviewSetSourceRole = async (
   event: H3Event,
   action: 'create_review_set' | 'cancel_review_set',
@@ -1163,7 +1012,6 @@ export const canAuthorizeReviewSetSourceRole = async (
         await authorizeApplicantRecipientOwnerRole(event, action, entityContext)
         return true
       }
-      // Add describes at least one eligible owner; the selected setup still authorizes its pinned Agency.
       if (action === 'cancel_review_set') return false
       const auth = await requireAuthContext(event)
       const visibility = await resolveApplicantRecipientVisibility(auth, 'update', event.context.$db)
@@ -1183,23 +1031,6 @@ export const canAuthorizeReviewSetSourceRole = async (
   }
 }
 
-/**
- * Applies review-specific authorization against the resolved owning entity.
- *
- * Reviews intentionally do not use a one-size-fits-all activity policy. The current rules are:
- * - reads -> inherited owner Viewer access or approval assignment
- * - writes on assignable sources and artifacts -> Contributor/Manager plus exact assignment to the work target
- * - Proponent writes use the same role-ceiling-plus-assignment contract
- * - approval actions -> exact approval assignment; approval side effects do not grant item assignment
- *
- * Owner access is read-only for assignable work. Other non-applicant assessment routes continue
- * to use their schema-agency policy until they become assignable work targets.
- *
- * @param event - Active H3 event.
- * @param action - Review runtime action being authorized.
- * @param entityContext - Owning entity metadata resolved from the route input or runtime artifact.
- * @returns The authenticated authorization context when the action is allowed.
- */
 export const authorizeReviewRuntimeAction = async (
   event: H3Event,
   action: ReviewRuntimeAction,
@@ -1266,7 +1097,6 @@ const agreementRuntimeOwnerTables = {
   fundingclaimreconcile: 'Funding_Case_Agreement_Claim_Reconcile'
 } as const
 
-/** Locks the concrete runtime owner and its review artifacts after the root entity lock. */
 export const lockReviewRuntimeTarget = async (
   trx: Transaction<Database>,
   entityContext: ReviewRuntimeEntityContext
@@ -1384,7 +1214,6 @@ export const lockReviewRuntimeTarget = async (
   }
 }
 
-/** Resolves the same runtime target again after its lock has been acquired. */
 const resolveLockedReviewRuntimeTarget = async (
   trx: Transaction<Database>,
   entityContext: ReviewRuntimeEntityContext
@@ -1417,7 +1246,6 @@ const reviewRuntimeTargetMatches = (
   && (initial.approvalEntityType ?? null) === (current.approvalEntityType ?? null)
   && (initial.approvalEntityId ?? null) === (current.approvalEntityId ?? null)
 
-/** Locks the current Proponent owner before any independently assigned runtime artifact. */
 const lockApplicantRecipientRuntimeOwner = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -1439,7 +1267,6 @@ const lockApplicantRecipientRuntimeOwner = async (
   }
 }
 
-/** Locks and verifies the runtime target before the caller mutates review data. */
 const requireLockedReviewRuntimeTarget = async (
   event: H3Event,
   trx: Transaction<Database>,
@@ -1542,10 +1369,6 @@ const executeQualifiedRuntimeArtifactMutation = async <T>(
   return result as T
 }
 
-/**
- * Executes a review mutation under fresh grants and root/artifact locks.
- * Assignable work resolves to the exact artifact target; Proponents retain their owner model.
- */
 const executeFreshAuthorizedReviewRuntimeMutation = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
@@ -1611,9 +1434,6 @@ const executeFreshAuthorizedReviewRuntimeMutation = async <T>(
     })
   }
 
-  // Agreement-domain writes must always take the Agreement aggregate lock before
-  // locking an assignable child such as an Amendment. This prevents workflow
-  // start/retry/cancel from opposing the canonical Agreement -> child lock order.
   if (isAgreementRuntimeEntityType(entityContext.entityType) && entityContext.agreementId) {
     const agreementContext = await resolveAgreementScopeContext(entityContext.agreementId, db)
     if (!agreementContext) return await forbidden(event)
@@ -1678,7 +1498,6 @@ const executeFreshAuthorizedReviewRuntimeMutation = async <T>(
   })
 }
 
-/** Executes an owner-managed review write under fresh owning-entity update access. */
 export const executeFreshAuthorizedReviewRuntimeWrite = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
@@ -1720,7 +1539,6 @@ const canAuthorizeFreshAssignedWork = async (
   }
 }
 
-/** Executes approval-step insertion after freshly resolving manager-versus-actor authority under locks. */
 export const executeFreshAuthorizedApprovalAddStepWrite = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
@@ -1822,7 +1640,6 @@ export const executeFreshAuthorizedApprovalAddStepWrite = async <T>(
   })
 }
 
-/** Executes management-assisted recovery after ordinary exact-target work authorization. */
 export const executeFreshAuthorizedWorkflowOwnerRecovery = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
@@ -1883,11 +1700,6 @@ export const executeFreshAuthorizedWorkflowOwnerRecovery = async <T>(
   })
 }
 
-/**
- * Executes a compatibility workflow recommendation write against the exact current
- * Recommendation assignment. The source identifier is used only to locate the runtime item;
- * it never substitutes source or Agreement authority for Recommendation work authority.
- */
 export const executeFreshAuthorizedCurrentRecommendationWrite = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
@@ -1982,7 +1794,6 @@ export const executeFreshAuthorizedCurrentRecommendationWrite = async <T>(
   })
 }
 
-/** Executes an owner-managed review child deletion under fresh owning-entity delete access. */
 export const executeFreshAuthorizedReviewRuntimeDelete = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
@@ -2071,18 +1882,12 @@ const executeFreshAuthorizedReviewActorMutation = async <T>(
   })
 }
 
-/** Executes an assigned review approver's mutation under fresh assignment and artifact locks. */
 export const executeFreshAuthorizedReviewActorWrite = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
   callback: ReviewRuntimeWriteCallback<T>
 ): Promise<T> => await executeFreshAuthorizedReviewActorMutation(event, entityContext, 'review_approval', callback)
 
-/**
- * Executes an assigned approval actor write for either a review approval or a direct approval
- * target. Direct targets retain fresh owning-entity read authorization; review approvals retain
- * their established assignment-based review access.
- */
 export const executeFreshAuthorizedApprovalActorWrite = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
@@ -2172,22 +1977,12 @@ export const executeFreshAuthorizedApprovalActorWrite = async <T>(
   })
 }
 
-/** Executes an additional reviewer's own-row mutation without requiring an approval assignment. */
 export const executeFreshAuthorizedReviewAdditionalReviewerWrite = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,
   callback: ReviewRuntimeWriteCallback<T>
 ): Promise<T> => await executeFreshAuthorizedReviewActorMutation(event, entityContext, 'additional_reviewer', callback)
 
-/**
- * Boolean wrapper around `authorizeReviewRuntimeAction` for read paths that need to expose
- * capability flags in the payload without using exceptions as expected control flow.
- *
- * @param event - Active H3 event.
- * @param action - Review runtime action to probe.
- * @param entityContext - Resolved owning entity metadata for the runtime artifact.
- * @returns True when the action is allowed, false for authorization denials.
- */
 export const canAuthorizeReviewRuntimeAction = async (
   event: H3Event,
   action: ReviewRuntimeAction,
@@ -2205,7 +2000,6 @@ export const canAuthorizeReviewRuntimeAction = async (
   }
 }
 
-/** Recovery projections retain the same role and declared assignment ceiling as writes. */
 export const canAuthorizeWorkflowOwnerRecovery = async (
   event: H3Event,
   context: ReviewRuntimeEntityContext,
@@ -2228,8 +2022,6 @@ export const canAuthorizeWorkflowOwnerRecovery = async (
   return Boolean(await resolveAssignedItemGrant(auth.userId, target.entityType, target.entityId, event.context.$db))
 }
 
-/** Runs a group claim under canonical owner locks and fresh runtime Viewer access.
- * Claim callbacks additionally enforce Contributor eligibility and locked group membership. */
 export const executeFreshAuthorizedRuntimeGroupClaim = async <T>(
   event: H3Event,
   entityContext: ReviewRuntimeEntityContext,

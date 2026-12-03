@@ -1,7 +1,3 @@
-/**
- * Reset the page scroll container after a review section changes.
- * @param content - The active review content element.
- */
 export const scrollReviewPageToTop = (content: HTMLElement | null) => {
   if (!content) return
 

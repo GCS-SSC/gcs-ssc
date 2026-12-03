@@ -2,11 +2,6 @@ import { sql, type RawBuilder } from 'kysely'
 import { getRegisteredExtensions, loadExtensionLifecycleEntity } from './extensions'
 import { ENTITY_AUTHORIZATION_POLICIES } from '~~/shared/utils/entity-assignments'
 
-/**
- * Follows only the actor's exact assignment targets and their owning/source ancestors.
- * Every edge probes an identity through its primary key; an unassigned parent is still resolved.
- * @returns Recursive assignment-path projection.
- */
 export const buildAssignedWorkAssignmentLineage = (): RawBuilder<unknown> => {
   const agreementChildren = Object.entries(ENTITY_AUTHORIZATION_POLICIES)
     .filter(([, policy]) => policy.ownerResolver === 'agreement_parent')
@@ -58,10 +53,6 @@ export const buildAssignedWorkAssignmentLineage = (): RawBuilder<unknown> => {
   `
 }
 
-/**
- * Resolves only qualified sources present in the actor's required ancestor chain.
- * @returns Enabled, correctly typed qualified owner bindings.
- */
 export const buildAssignedWorkSearchQualifiedBindings = async (): Promise<RawBuilder<unknown>> => {
   const extensions = await getRegisteredExtensions()
   const definitions = await Promise.all(extensions.flatMap(extension =>
@@ -112,10 +103,6 @@ export const buildAssignedWorkSearchQualifiedBindings = async (): Promise<RawBui
     ))`
 }
 
-/**
- * Resolves identity and authorization fields for the finite set of required source rows.
- * @returns Identity-only source projections using primary-key lookups.
- */
 export const buildAssignedWorkSearchSourceFacts = (): RawBuilder<unknown> => {
   const agreementChildren = Object.entries(ENTITY_AUTHORIZATION_POLICIES)
     .filter(([, policy]) => policy.ownerResolver === 'agreement_parent')

@@ -23,9 +23,7 @@ const {
   mode?: WorkflowPreActionMode
   entityType: Entity_Type
   entityId: string
-  /** Optional role-only visibility; omission preserves legacy readiness-based presentation. */
   actionRoleAllowed?: boolean
-  /** Localized owning-page prerequisite, separate from role permission. */
   actionPrerequisiteWarning?: LocalizedToastText
   completePayload?: unknown
   completedSuccessKey: string

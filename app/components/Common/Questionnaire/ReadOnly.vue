@@ -9,20 +9,8 @@ const { definition, responses } = defineProps<{
 const { locale, t } = useI18n()
 const responsesByQuestion = computed(() => new Map(responses.map(response => [response.questionKey, response])))
 
-/**
- * Selects a label from the immutable questionnaire in the current interface language.
- * @param value Stored bilingual content.
- * @param value.en English content.
- * @param value.fr French content.
- * @returns Localized content.
- */
 const localized = (value: { en: string, fr: string }): string => locale.value === 'fr' ? value.fr : value.en
 
-/**
- * Resolves an answer using only the question's pinned options and saved response.
- * @param question Pinned questionnaire question.
- * @returns Verbatim text, the localized selected option, or an explicit empty value.
- */
 const answerFor = (question: QuestionnaireQuestion): string => {
   const value = responsesByQuestion.value.get(question.key)?.value
   if (value === undefined || value === '') return t('supplementary_information.no_answer')
@@ -31,11 +19,6 @@ const answerFor = (question: QuestionnaireQuestion): string => {
   return option ? localized(option.label) : value
 }
 
-/**
- * Gets supporting content for the selected pinned radio option.
- * @param question Pinned questionnaire question.
- * @returns The selected option's localized description, when present.
- */
 const selectedOptionDescription = (question: QuestionnaireQuestion): string => {
   if (question.type !== 'radio') return ''
   const value = responsesByQuestion.value.get(question.key)?.value

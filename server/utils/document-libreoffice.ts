@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc */
 import { spawn } from 'node:child_process'
 import { access, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { constants } from 'node:fs'
@@ -50,7 +49,8 @@ export const convertLibreOfficeDocument = async (bytes: Buffer, options: LibreOf
       await access(candidate, constants.X_OK)
       executable = candidate
       break
-    } catch { /* Try the next explicitly configured executable. */ }
+    // eslint-disable-next-line no-empty
+    } catch {}
   }
   if (!executable) throw new Error('Could not find soffice binary')
   const root = await mkdtemp(join(options.temporaryDirectory ?? tmpdir(), 'libreofficeConvert_'))
@@ -83,7 +83,6 @@ export const convertLibreOfficeDocument = async (bytes: Buffer, options: LibreOf
       child.once('close', (code, signal) => {
         clearTimeout(timer)
         void (async () => {
-          // A launcher can exit before its converter; the entire group belongs to this render.
           if (child.pid !== undefined) {
             stopGroup(child.pid)
             await awaitGroupTermination(child.pid)

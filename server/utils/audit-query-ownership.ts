@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-param, jsdoc/require-returns -- Conservative structured-query ownership inference. */
 import type { CompiledQuery, OperationNode } from 'kysely'
 import { AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from '../database/audit-ownership-registry'
 import { createAuditOwnershipResolver, type AuditOwnership, type AuditOwnershipRow, type AuditOwnershipSource } from './audit-ownership'
@@ -7,7 +6,6 @@ type Node = Record<string, unknown>
 const node = (value: unknown): Node | undefined => value && typeof value === 'object' && !Array.isArray(value) ? value as Node : undefined
 const text = (value: unknown): string | undefined => typeof value === 'string' ? value : undefined
 const identifier = (value: unknown) => text(node(value)?.name)
-/** Preserve schema identity when two sources share a table name. */
 const referenceQualifier = (reference: Node): string | undefined => {
   const table = node(node(reference.table)?.table)
   const name = identifier(table?.identifier)
@@ -18,7 +16,6 @@ const scalar = (value: unknown): string | undefined => typeof value === 'string'
   ? String(value)
   : typeof value === 'number' && Number.isSafeInteger(value) ? String(value) : undefined
 
-/** Carry structured write predicates into the business statement's own snapshot. */
 export const auditWritePredicate = (query: CompiledQuery): { table: string; rows?: AuditOwnershipRow[]; patches?: { column: string | undefined; literal: boolean; value: string | null }[]; reason?: string } | null => {
   const root = node(query.query)
   if (!root || !['UpdateQueryNode', 'DeleteQueryNode'].includes(String(root.kind))) return null
@@ -44,7 +41,6 @@ export const auditWritePredicate = (query: CompiledQuery): { table: string; rows
   return JSON.stringify(candidate).length <= 32768 ? candidate : { table, reason: 'ownership_predicate_limit' }
 }
 
-/** Extracts only mandatory equality predicates on the main table; OR and nested SELECTs never supply owners. */
 const equalities = (input: unknown, aliases: readonly string[]): Record<string, string> => {
   const current = node(input)
   if (!current) return {}
@@ -67,7 +63,6 @@ const equalities = (input: unknown, aliases: readonly string[]): Record<string, 
   return column && value !== undefined ? { [column]: value } : {}
 }
 
-/** A mandatory literal list bounds a row identity or ownership reference. */
 const ownershipList = (input: unknown, aliases: readonly string[]): { column: string; values: string[] } | undefined => {
   const current = node(input)
   if (!current) return undefined
@@ -85,7 +80,6 @@ const ownershipList = (input: unknown, aliases: readonly string[]): { column: st
   return column && ids.every((id): id is string => id !== undefined) ? { column, values: [...new Set(ids)] } : undefined
 }
 
-/** Combined SQL evidence can be shared only when every contributing row has the same audience. */
 export const combinedScope = (scopes: AuditOwnership[]): AuditOwnership => {
   if (!scopes.length) return { type: 'unresolved', reason: 'statement_returned_no_ownership' }
   const unresolved = scopes.find(scope => scope.type === 'unresolved')
@@ -97,7 +91,6 @@ export const combinedScope = (scopes: AuditOwnership[]): AuditOwnership => {
   return sameAudience ? first : { type: 'global', reason: 'Query spans distinct ownership audiences' }
 }
 
-/** Reads literal INSERT values from structured nodes, without evaluating SQL expressions. */
 const insertedRows = (root: Node): AuditOwnershipRow[] | undefined => {
   if ((root.onConflict && node(root.onConflict)?.doNothing !== true) || root.onDuplicateKey || !Array.isArray(root.columns)) return undefined
   const columns = root.columns.map(column => identifier(node(column)?.column))
@@ -117,7 +110,6 @@ const insertedRows = (root: Node): AuditOwnershipRow[] | undefined => {
   return rows.length ? rows : undefined
 }
 
-/** Expand mandatory alternatives with a small bound; each branch must independently resolve. */
 const predicateBranches = (input: unknown): unknown[] | undefined => {
   const current = node(input)
   if (!current) return [input]
@@ -131,14 +123,12 @@ const predicateBranches = (input: unknown): unknown[] | undefined => {
   return left.flatMap(leftBranch => right.map(rightBranch => ({ kind: 'AndNode', left: leftBranch, right: rightBranch })))
 }
 
-/** Literal constraints for every mandatory alternative, without looking up current rows. */
 export const auditPredicateRows = (where: unknown, aliases: readonly string[], options: { requireQualified?: boolean } = {}): AuditOwnershipRow[] | undefined => {
   const branches = predicateBranches(where)
   if (!branches) return undefined
   const rows: AuditOwnershipRow[] = []
   for (const branch of branches) {
     const constraints = new Map<string, Set<string>>()
-    /** Collect every literal in this conjunction without crossing OR alternatives. */
     const collect = (input: unknown): void => {
       const current = node(input)
       if (!current) return
@@ -167,8 +157,6 @@ export const auditPredicateRows = (where: unknown, aliases: readonly string[], o
       const values = entries.map(scalar)
       if (!values.length || values.some(entry => entry === undefined)) return
       const existing = constraints.get(column) ?? new Set<string>()
-      // Keep every attempted literal, including contradictory constraints. Intersecting
-      // them would erase attempted owners merely because the business result is empty.
       for (const entry of values) existing.add(entry!)
       constraints.set(column, existing)
     }
@@ -184,7 +172,6 @@ export const auditPredicateRows = (where: unknown, aliases: readonly string[], o
   return rows
 }
 
-/** Bind an optional source's mandatory keys to literals or preceding source rows. */
 export const auditJoinPredicateRows = (where: unknown, aliases: readonly string[], precedingAliases: readonly string[]): Record<string, OperationNode>[] | undefined => {
   const branches = predicateBranches(where)
   if (!branches) return undefined
@@ -193,7 +180,6 @@ export const auditJoinPredicateRows = (where: unknown, aliases: readonly string[
     const literals = auditPredicateRows(branch, aliases, { requireQualified: true })
     if (!literals) return undefined
     const references = new Map<string, OperationNode[]>()
-    /** Reference equality constrains only the optional side; never the preserved side. */
     const collect = (input: unknown): void => {
       const current = node(input)
       if (!current) return
@@ -234,7 +220,6 @@ export const auditJoinPredicateRows = (where: unknown, aliases: readonly string[
   return result
 }
 
-/** Columns on this row that can change its ownership, derived from the single registry. */
 const ownershipColumns = (rule: AuditOwnershipRule): string[] => {
   switch (rule.kind) {
     case 'agency': case 'parent': return [rule.column]
@@ -248,7 +233,6 @@ const ownershipColumns = (rule: AuditOwnershipRule): string[] => {
   }
 }
 
-/** Nested statements contribute their own evidence and cannot inherit the outer table's owner. */
 const hasNestedQuery = (value: unknown): boolean => {
   if (Array.isArray(value)) return value.some(hasNestedQuery)
   const current = node(value)
@@ -257,7 +241,6 @@ const hasNestedQuery = (value: unknown): boolean => {
   return Object.values(current).some(hasNestedQuery)
 }
 
-/** Joined-table inference accepts only qualified predicates, never ambiguous bare columns. */
 const qualifiedPredicates = (input: unknown): unknown => {
   const current = node(input)
   if (!current) return input
@@ -271,7 +254,6 @@ const qualifiedPredicates = (input: unknown): unknown => {
 
 export type AuditQueryOwnership = { table: string | null; scope: AuditOwnership }
 
-/** Resolves an owner before execution without replaying the query or using another connection. */
 export const resolveAuditQueryOwnership = async (query: CompiledQuery, source: AuditOwnershipSource): Promise<AuditQueryOwnership> => {
   const root = node(query.query)!
   if (Object.values(root).some(hasNestedQuery)) {
@@ -356,7 +338,6 @@ export const resolveAuditQueryOwnership = async (query: CompiledQuery, source: A
       : resolver.resolveRow(table, { ...values, [list.column]: value })))
     const scope = combinedScope(scopes)
     if (scope.type !== 'unresolved') return { table, scope }
-    // An unrelated list must not discard a separately established owner equality.
   }
   const scope = await resolver.resolveRow(table, values)
   return { table, scope }

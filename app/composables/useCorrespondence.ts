@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- The correspondence owner exposes named state transitions and projections. */
 import { computed, onScopeDispose, ref, shallowRef, toValue, watch } from 'vue'
 import type { MaybeRefOrGetter } from 'vue'
 import { useActionContext } from '~/composables/useActionContext'
@@ -90,19 +89,6 @@ const entryCommand = (target: Opening, fields: Draft): EntryCommand => {
   }
 }
 
-/**
- * Owns the live collection and exclusive write lane independently of the editor.
- * The adapter supplies the resource key, transport and error classification.
- * @param options - Target adapter and section inputs.
- * @param options.target - Stable key for the exact host record.
- * @param options.active - Whether the section is currently visible.
- * @param options.locale - Locale for thread search.
- * @param options.load - Read correspondence for the captured record.
- * @param options.write - Dispatch a validated command for the captured record.
- * @param options.discardsOverview - Whether a rejected read invalidates existing evidence.
- * @param options.invalidatesOverview - Whether a rejected write requires readback.
- * @returns The lifecycle projections and actions used by the correspondence workspace.
- */
 export const useCorrespondence = <Overview extends CorrespondenceOverview>(options: {
   target: MaybeRefOrGetter<string>
   active: MaybeRefOrGetter<boolean>

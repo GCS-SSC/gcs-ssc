@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Request file operations use explicit typed contracts. */
 import { create as contentDisposition } from 'content-disposition'
 import { setResponseHeader, type H3Event } from 'h3'
 import type { z } from 'zod'

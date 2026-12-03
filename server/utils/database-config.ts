@@ -65,13 +65,6 @@ const timeoutDefinitions = {
   }
 } as const satisfies Record<keyof PostgresTimeoutConfig, TimeoutDefinition>
 
-/**
- * Selects a nonblank direct environment value before its runtime fallback.
- *
- * @param environmentValue - Direct process environment value.
- * @param runtimeValue - Nuxt runtime-config fallback.
- * @returns Selected raw configuration value.
- */
 const configuredTimeoutValue = (environmentValue: string | undefined, runtimeValue: unknown): unknown => {
   if (environmentValue !== undefined && environmentValue.trim().length > 0) {
     return environmentValue.trim()
@@ -80,13 +73,6 @@ const configuredTimeoutValue = (environmentValue: string | undefined, runtimeVal
   return runtimeValue
 }
 
-/**
- * Parses one timeout value against its finite millisecond range.
- *
- * @param definition - Timeout name, default, and allowed range.
- * @param value - Raw configured value.
- * @returns Validated timeout in milliseconds.
- */
 const parseTimeout = (definition: TimeoutDefinition, value: unknown): number => {
   const resolvedValue = value ?? definition.defaultValue
   const parsed = typeof resolvedValue === 'number'
@@ -104,17 +90,6 @@ const parseTimeout = (definition: TimeoutDefinition, value: unknown): number => 
   return parsed
 }
 
-/**
- * Resolves and validates PostgreSQL server-side execution deadlines.
- *
- * Direct process variables take precedence over their Nuxt runtime-config
- * counterparts. The health maximum remains below the shortest deployment
- * probe deadline so a failed check can answer before its caller gives up.
- *
- * @param config - Nuxt runtime configuration.
- * @param env - Runtime process environment.
- * @returns Validated PostgreSQL timeout values in milliseconds.
- */
 export const resolvePostgresTimeoutConfig = (
   config: PostgresTimeoutRuntimeConfig,
   env: NodeJS.ProcessEnv = process.env
@@ -128,14 +103,6 @@ export const resolvePostgresTimeoutConfig = (
   ])
 ) as unknown as PostgresTimeoutConfig
 
-/**
- * Builds the application pool configuration without changing its established
- * size, idle-client retirement, or acquisition bounds.
- *
- * @param connectionString - PostgreSQL connection URL.
- * @param timeouts - Validated server-side execution deadlines.
- * @returns node-postgres pool configuration.
- */
 export const buildPostgresPoolConfig = (
   connectionString: string,
   timeouts: PostgresTimeoutConfig
@@ -149,14 +116,6 @@ export const buildPostgresPoolConfig = (
   idle_in_transaction_session_timeout: timeouts.idleInTransactionSessionTimeoutMs
 })
 
-/**
- * Builds the one-connection readiness pool configuration. Both connection
- * acquisition and server statement execution use the health budget.
- *
- * @param connectionString - PostgreSQL connection URL.
- * @param healthQueryTimeoutMs - Validated readiness budget.
- * @returns node-postgres health pool configuration.
- */
 export const buildPostgresHealthPoolConfig = (
   connectionString: string,
   healthQueryTimeoutMs: number

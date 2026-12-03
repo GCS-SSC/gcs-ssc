@@ -112,11 +112,6 @@ onBeforeUnmount(() => {
   recipientModal.close()
 })
 
-/**
- * Saves the currently selected eligible recipient record.
- * Performs a PATCH if the record has an ID (update), or a POST if it doesn't (new).
- * Closes the modal, refreshes the dataset, and provides success feedback.
- */
 const saveRecipient = async () => {
   const operation = writeContext.capture()
   if (!operation) return
@@ -157,13 +152,6 @@ const saveRecipient = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific eligible recipient record.
- * Displays a confirmation dialog before calling the deletion API.
- * Refreshes the dataset and provides feedback on successful removal.
- *
- * @param {TransferPaymentEligibleRecipientRow} row - The record to be deleted.
- */
 const deleteRecipient = async (row: TransferPaymentEligibleRecipientRow) => {
   const operation = deleteActionContext.capture()
   if (!operation) return
@@ -192,7 +180,6 @@ const { data: recipientResponse, error: recipientReferenceError, refresh: refres
   buildUrl: id => `/api/agency/${id}/applicant-recipient-subtypes`,
   query: { page: 1, limit: 100 }
 })
-// Preserve only the original saved selection; never pair an edited ID with old labels.
 const recipientOptions: ComputedRef<RecipientReferenceOption[]> = computed(() => {
   const options = recipientResponse.value?.items ?? []
   const original = persistedRecipient.value
@@ -207,7 +194,6 @@ const recipientOptions: ComputedRef<RecipientReferenceOption[]> = computed(() =>
   }, ...options]
 })
 
-/** Retries failed subtype options without changing the selected eligible recipient. */
 const retryRecipientReferences = async () => {
   if (disposed || isRetryingRecipientReferences.value) return
   const generation = contextGeneration

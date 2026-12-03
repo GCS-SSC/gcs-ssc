@@ -14,11 +14,6 @@ export interface PercentageBudgetRow {
   programFunding: Money
 }
 
-/**
- * Converts a validated percentage to exact hundredths of one percent.
- * @param percentage - Percentage with at most two decimal places.
- * @returns Integer hundredths of one percent.
- */
 export const percentageHundredths = (percentage: number | string): bigint => {
   if (!Number.isFinite(Number(percentage)) || !/^(?:\d+)(?:\.\d{1,2})?$/.test(String(percentage)) || Number(percentage) < 0 || Number(percentage) > 100) {
     throw new RangeError('Invalid budget percentage')
@@ -27,23 +22,11 @@ export const percentageHundredths = (percentage: number | string): bigint => {
   return BigInt(units) * BigInt(100) + BigInt(fraction.padEnd(2, '0'))
 }
 
-/**
- * Applies a percentage and rounds once to whole currency units, ties away from zero.
- * @param base - Exact sum of source program funding.
- * @param percentage - Configured percentage.
- * @param currency - Owning denomination.
- * @returns Canonical whole-unit money.
- */
 export const percentageProgramFunding = (base: Money, percentage: number | string, currency: string): Money => {
   percentageHundredths(percentage)
   return percentageMoney(sumMoney([base], currency), parseDecimalText(String(percentage)), { rounding: 'halfAwayFromZero', scale: 0 })
 }
 
-/**
- * Calculates independent version/year/currency groups, category charges before all-other charges.
- * @param rows - Active rows with their saved calculation settings.
- * @returns Persistable program funding by row identity.
- */
 export const calculateBudgetPercentages = (rows: readonly PercentageBudgetRow[]): Map<string, Money> => {
   const amounts = new Map(rows.map(row => [row.id, row.programFunding]))
   const groups = new Map<string, PercentageBudgetRow[]>()

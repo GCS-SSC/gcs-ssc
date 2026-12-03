@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- Local declarative branch editor. */
 import { computed, ref, watch } from 'vue'
 import type { GuideDraft } from '@gcs-ssc/guided-help/contracts'
 import { guidedHelpLedger } from '#ui-targets'

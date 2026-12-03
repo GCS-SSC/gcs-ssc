@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-jsdoc -- private handlers own one import modal session. */
 import { computed, ref, watch } from 'vue'
 import { z } from 'zod'
 import { ofetch } from 'ofetch'

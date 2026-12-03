@@ -1,5 +1,4 @@
 <script setup lang="ts">
-/* eslint-disable jsdoc/require-param-description, jsdoc/require-returns -- legacy approval helpers remain concise during request hardening */
 /* eslint-disable @stylistic/comma-dangle -- generic Vue arrows need parser-disambiguating commas */
 import { useActionContext } from '~/composables/useActionContext'
 import { useCrudModal, useCrudModalPending } from '~/composables/useCrudModal'
@@ -72,9 +71,6 @@ const runtimeQuery = computed(() => ({
 }))
 const historicalBehalfType: Ref<ApprovalLookupBehalfType | null> = ref(null)
 
-/**
- *
- */
 const emptyListResponse = <T,>(): ListResponse<T> => ({
   items: [],
   total: 0,
@@ -127,7 +123,6 @@ const { check: checkCatalogVersions, checking: checkingCatalog, failed: catalogC
   },
   showError
 )
-/** Checks the current versions and retries a failed initial choice load. */
 const checkBehalfTypes = async () => {
   if (await checkCatalogVersions() && behalfTypeStatus.value === 'error') await refreshBehalfTypes({ dedupe: 'cancel' })
 }
@@ -236,7 +231,6 @@ const addStepContext = useActionContext({
     () => currentAddStep.value?.runtimeItemId,
     () => selectedAddStepState.value?.position
   ],
-  // The server projection includes both business-work and assigned-approver authority.
   authority: () => selectedAddStepState.value?.position === 'before'
     ? currentAddStep.value?.can_add_before === true
     : currentAddStep.value?.can_add_after === true
@@ -409,10 +403,6 @@ const actionAttachmentsBlockDecision = computed(() => isWritingActionAttachments
     && (actionAttachmentStatus.value !== 'success' || actionAttachmentCollection.value?.canUpload !== true)))
 const { confirmDeleteRequest } = useConfirmDeleteRequest()
 
-/**
- * Keeps the pending write on the owning approval and settles readback on the live collection.
- * @param write
- */
 const writeActionAttachment = async (
   write: (approvalId: string, operation: NonNullable<ReturnType<typeof attachmentContext.capture>>) => Promise<boolean>
 ) => {
@@ -435,11 +425,6 @@ const writeActionAttachment = async (
   }
 }
 
-/**
- * @param input
- * @param input.file
- * @param input.attachmentTypeId
- */
 const uploadActionAttachment = (input: { file: File; attachmentTypeId: string }) => {
   if (!actionAttachmentCollection.value?.types.some(type => type.id === input.attachmentTypeId)) return
   void writeActionAttachment(async approvalId => {
@@ -452,7 +437,6 @@ const uploadActionAttachment = (input: { file: File; attachmentTypeId: string })
   })
 }
 
-/** @param attachmentId */
 const removeActionAttachment = (attachmentId: string) => {
   const target = actionAttachmentCollection.value?.items.find(item => item.id === attachmentId)
   if (!target) return
@@ -491,19 +475,11 @@ const filteredRows = computed(() => {
 const filteredTotalRecords = computed(() => new Set(filteredRows.value.map(row => row.routingSlipId)).size)
 
 const getRoutingSlipGroupRowId = (routingSlipId: string) => `${ROUTING_SLIP_GROUP_COLUMN_ID}:${routingSlipId}`
-/**
- *
- */
 const getExpandedRowRecord = () => (
   typeof expandedRows.value === 'object' && expandedRows.value !== null
     ? expandedRows.value
     : {}
 )
-/**
- *
- * @param value
- * @param baseExpandedRows
- */
 const buildExpandedRowsForRoutingSlips = (
   value: Array<{ id: string; is_current: boolean; runtimeState: ApprovalRoutingSlipItem['runtimeState'] }>,
   baseExpandedRows: Record<string, boolean>
@@ -519,9 +495,6 @@ const buildExpandedRowsForRoutingSlips = (
 
   return nextExpandedRows
 }
-/**
- *
- */
 const refreshApprovalsPreservingExpandedRows = async () => {
   const refreshedGeneration = entityGeneration
   const preservedExpandedRows = getExpandedRowRecord()
@@ -555,10 +528,6 @@ watch([canManage, approvalStatus], async ([value, currentStatus]) => {
   await refreshUserLookup()
 }, { immediate: true })
 
-/**
- *
- * @param row
- */
 const getStepStatus = (row: ApprovalTableRow) => row.stepRuntimeState
 
 const isActionedStep = (row: ApprovalTableRow) => row.egcs_cn_approvalvalue !== null
@@ -566,10 +535,6 @@ const getApprovalActorName = (row: ApprovalTableRow) => row.assigned_user_name |
 const hasApprovalDecisionDetails = (row: ApprovalTableRow) => row.egcs_cn_approvalvalue !== null && Boolean(row.egcs_cn_approvaldate)
 const claimantMatchesDefault = (row: ApprovalTableRow) => row.claimant_matches_default
   ?? (row.egcs_cn_defaultuser ? row.egcs_cn_assigneduser === row.egcs_cn_defaultuser : !row.egcs_cn_defaultgroup)
-/**
- *
- * @param row
- */
 const getApprovalDecisionActorLine = (row: ApprovalTableRow) => {
   if (row.egcs_cn_approvalvalue === null || !row.egcs_cn_approvaldate) {
     return ''
@@ -586,10 +551,6 @@ const getApprovalDecisionActorLine = (row: ApprovalTableRow) => {
   })
 }
 
-/**
- *
- * @param row
- */
 const getApprovalDecisionDateLine = (row: ApprovalTableRow) => {
   if (row.egcs_cn_approvalvalue === null || !row.egcs_cn_approvaldate) {
     return ''
@@ -616,10 +577,6 @@ const updateExpandedRows = (value: ExpandedState) => {
   expandedRows.value = value
 }
 
-/**
- * Copies an actionable approval step and its certification values into the decision modal.
- * @param row
- */
 const openActionModal = (row: ApprovalTableRow) => {
   if (row.rowKind !== 'step' || isSubmittingAction.value) {
     return
@@ -683,10 +640,6 @@ const openActionModal = (row: ApprovalTableRow) => {
   actionModal.openUpdate({ step, draft })
 }
 
-/**
- * Closes and clears the approval draft unless a submission is pending.
- * @param force Whether a completed submission may force the modal closed.
- */
 const closeActionModal = (force = false) => {
   if ((isSubmittingAction.value || isWritingActionAttachments.value) && !force) {
     return
@@ -695,10 +648,6 @@ const closeActionModal = (force = false) => {
   actionModal.close()
 }
 
-/**
- * Applies modal open-state requests without discarding a pending draft.
- * @param open Requested modal state.
- */
 const handleActionModalOpenUpdate = (open: boolean) => {
   if (!open) {
     if (isActionModalOpen.value) {
@@ -714,10 +663,6 @@ const handleActionModalOpenUpdate = (open: boolean) => {
   isActionModalOpen.value = true
 }
 
-/**
- * Copies an approval step's current assignee and on-behalf setting into the reassign modal.
- * @param row
- */
 const openReassignModal = (row: ApprovalTableRow) => {
   if (row.rowKind !== 'step') {
     return
@@ -767,19 +712,11 @@ const openReassignModal = (row: ApprovalTableRow) => {
   reassignModal.openUpdate({ step, draft })
 }
 
-/**
- * Closes the current reassignment unless its request is pending.
- * @param force Whether a completed request or identity reset may close the session.
- */
 const closeReassignModal = (force = false) => {
   if (isSubmittingReassign.value && !force) return
   reassignModal.close()
 }
 
-/** Opens a policy-prefilled additional approval draft at the selected anchor.
- * @param row
- * @param position
- */
 const openAddStepModal = (row: ApprovalTableRow, position: AddApprovalPosition) => {
   if (
     row.rowKind !== 'step'
@@ -843,9 +780,6 @@ const openAddStepModal = (row: ApprovalTableRow, position: AddApprovalPosition) 
   addStepModal.openUpdate({ step, draft, routingSlip })
 }
 
-/** Clears the additional approval draft unless submission is still pending.
- * @param force
- */
 const closeAddStepModal = (force = false) => {
   if (isSubmittingAddStep.value && !force) {
     return
@@ -870,7 +804,6 @@ onBeforeUnmount(() => {
   addStepModal.close()
 })
 
-/** Adds a blank bilingual certification to the additional approval draft. */
 const addAdditionalCertification = () => {
   if (!selectedAddStepState.value || isSubmittingAddStep.value) {
     return
@@ -889,9 +822,6 @@ const addAdditionalCertification = () => {
   })
 }
 
-/** Removes and renumbers a certification in the additional approval draft.
- * @param index
- */
 const removeAdditionalCertification = (index: number) => {
   if (!selectedAddStepState.value || isSubmittingAddStep.value) {
     return
@@ -903,10 +833,6 @@ const removeAdditionalCertification = (index: number) => {
   })
 }
 
-/** Moves and renumbers a certification in the additional approval draft.
- * @param index
- * @param direction
- */
 const moveAdditionalCertification = (index: number, direction: -1 | 1) => {
   if (!selectedAddStepState.value || isSubmittingAddStep.value) {
     return
@@ -927,7 +853,6 @@ const moveAdditionalCertification = (index: number, direction: -1 | 1) => {
   })
 }
 
-/** Persists a user-defined approval step and refreshes the shared runtime table. */
 const submitAddStep = async () => {
   const state = selectedAddStepState.value
   const routingSlip = selectedAddStepRoutingSlip.value
@@ -993,9 +918,6 @@ const submitAddStep = async () => {
   }
 }
 
-/** Builds the compact per-step additional approval action menu.
- * @param row
- */
 const getAddStepMenuItems = (row: ApprovalTableRow) => [
   ...(row.can_add_before
     ? [{
@@ -1070,10 +992,6 @@ const denyDisabled = computed(() => {
   return requiresActual.value && (!selectedActionState.value.egcs_cn_approvername.trim() || !selectedActionState.value.egcs_cn_approvalpositiontitle.trim() || !selectedActionState.value.egcs_cn_approvaldate)
 })
 
-/**
- * Submits an approval or denial with certifications, then preserves expanded routing-slip rows.
- * @param decision
- */
 const submitAction = async (decision: 'approve' | 'deny') => {
   if (!selectedActionState.value || !selectedActionStep.value || isSubmittingAction.value || actionAttachmentsBlockDecision.value) {
     return
@@ -1138,7 +1056,6 @@ const submitAction = async (decision: 'approve' | 'deny') => {
   }
 }
 
-/** Reassigns an approval step; the claimant supplies on-behalf evidence at decision time. */
 const submitReassign = async () => {
   if (!selectedReassignState.value || !selectedReassignStep.value || isSubmittingReassign.value) {
     return

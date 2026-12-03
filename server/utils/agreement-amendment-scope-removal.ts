@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Draft scope cleanup is called inside the authorized Agreement write transaction. */
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 
@@ -8,8 +7,6 @@ export const removeDraftAgreementAmendmentScope = async (
   amendmentId: string,
   scope: { removeBudget: boolean, removeActivities: boolean }
 ) => {
-  // Draft proposals have no approved lineage. Include already deleted draft rows
-  // so removing the scope leaves no amendment-owned work behind.
   if (scope.removeBudget) {
     const versions = await trx.selectFrom('Funding_Case_Agreement_Budget_Version').select('id')
       .where('egcs_fc_fundingagreement', '=', agreementId)

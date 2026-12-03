@@ -13,12 +13,6 @@ type RiskSourceMember = {
   egcs_cn_riskreviewsetup?: string | null
 }
 
-/**
- * Lists assessments from the selected review set's immutable published plan.
- * @param db Database connection in the caller's authorization transaction.
- * @param reviewSetId Selected review set.
- * @returns Bilingual assessment choices with review setup member IDs.
- */
 export const readPublishedRiskAssessmentMembers = async (db: DbClient, reviewSetId: string) => {
   const publication = await db.selectFrom('Common_Publication')
     .innerJoin('Common_Publication_Version', 'Common_Publication_Version.id', 'Common_Publication.egcs_cn_currentversion')
@@ -44,13 +38,6 @@ export const readPublishedRiskAssessmentMembers = async (db: DbClient, reviewSet
   })
 }
 
-/**
- * Validates the explicit risk source, including uniqueness within the locked workflow.
- * @param db Workflow mutation transaction.
- * @param setup Owning workflow identity and purpose.
- * @param member Proposed merged member values.
- * @returns Whether the risk source is valid for this workflow.
- */
 export const isValidWorkflowRiskSource = async (
   db: DbClient,
   setup: RiskSourceSetup,

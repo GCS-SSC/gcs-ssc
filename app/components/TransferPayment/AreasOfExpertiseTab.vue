@@ -6,7 +6,6 @@ import { useCrudModalPending } from '~/composables/useCrudModal'
 import { useBilingualValue } from '~/composables/useBilingualValue'
 import { throwFetchResponseError } from '~/utils/fetch-error'
 import { getClientRequestUrl } from '~/utils/client-request-url'
-/* eslint-disable jsdoc/require-param-description -- Legacy component callbacks omit redundant parameter prose. */
 import type { TableColumnInput } from '~/composables/useTableColumns'
 import type { TransferPaymentStreamAreaOfExpertiseItem } from '~~/shared/types/schemas'
 import { TransferPaymentStreamAreaOfExpertiseSchema } from '~~/shared/types/schemas'
@@ -82,11 +81,9 @@ const writeContext = useActionContext({
   eligible: () => (editingTarget.value === null || items.value.some(row => row.id === editingTarget.value))
 })
 
-/** Opens a new Area only while the caller can update the Stream. */
 const openCreate = () => {
   if (canUpdateChild) createArea()
 }
-/** @param row - Area selected for editing. */
 const openUpdate = (row: TransferPaymentStreamAreaOfExpertiseItem) => {
   if (canUpdateChild) updateArea(row)
 }
@@ -107,12 +104,6 @@ onBeforeUnmount(() => {
 const validate = createValidator(TransferPaymentStreamAreaOfExpertiseSchema)
 const pending = useCrudModalPending(captureSession)
 const isSaving = pending.isPending
-/**
- *
- * @param url
- * @param method
- * @param body
- */
 const sendJson = async (url: string, method: 'PATCH' | 'POST', body: unknown) => {
   const response = await fetch(getClientRequestUrl(url), {
     method,
@@ -126,11 +117,6 @@ const sendJson = async (url: string, method: 'PATCH' | 'POST', body: unknown) =>
   }
 }
 
-/**
- * Saves the current area of expertise item.
- * Performs a PATCH for updates or a POST for new entries.
- * Closes the modal, refreshes the table data, and provides success feedback.
- */
 const save = async () => {
   if (disposed || !selectedItem.value || !canUpdateChild) return
   const generation = contextGeneration
@@ -171,13 +157,6 @@ const save = async () => {
   }
 }
 
-/**
- * Initiates the deletion process for a specific area of expertise item.
- * Requests user confirmation before calling the deletion API.
- * Refreshes the list and provides feedback to the user on success.
- *
- * @param {TransferPaymentStreamAreaOfExpertiseItem} row - The expertise record to be deleted.
- */
 const deleteItem = async (row: TransferPaymentStreamAreaOfExpertiseItem) => {
   if (disposed || !canDeleteChild) return
   const operation = deleteContext.capture()

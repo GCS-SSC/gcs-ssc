@@ -1,4 +1,3 @@
-/* eslint-disable jsdoc/require-jsdoc -- Completion owns published approval submission for AR and received repayments. */
 import type { H3Event } from 'h3'
 import type { CompletionExecuteInput } from '~~/shared/types/schemas/completion'
 import type { CompletionHookPayload } from '~~/shared/types/completion'
