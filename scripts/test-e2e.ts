@@ -858,8 +858,8 @@ export const resolveBaseUrl = (
 ): string => baseUrlFromEnv || `http://${serverMode === 'development' ? '127.0.0.1' : 'localhost'}:${port}`
 
 /**
- * Uses a single-owner production process for every PGlite-backed managed suite.
- * PostgreSQL remains safe under Nitro development-worker turnover.
+ * Defaults to a single-owner production process so dev-server rebuilds cannot interrupt managed tests.
+ * PostgreSQL supports development mode for interactive debugging.
  *
  * @param suite - Managed test suite.
  * @param requestedMode - Optional explicit server mode override.
@@ -868,7 +868,7 @@ export const resolveBaseUrl = (
 export const resolveManagedE2eServerMode = (
   suite: E2eSuite,
   requestedMode: string | undefined
-): E2eScriptConfig['serverMode'] => suite === 'postgres' && requestedMode !== 'production'
+): E2eScriptConfig['serverMode'] => suite === 'postgres' && requestedMode === 'development'
   ? 'development'
   : 'production'
 
