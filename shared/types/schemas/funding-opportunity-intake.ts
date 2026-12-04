@@ -39,6 +39,10 @@ export const FundingOpportunityCreateSchema = FundingOpportunityBaseSchema.stric
 )
 export const FundingOpportunityPatchSchema = FundingOpportunityBaseSchema.extend({
   egcs_fo_status: PositivePostgresBigintIdSchema,
+  intakeAssignment: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('group'), id: PositivePostgresBigintIdSchema }).strict(),
+    z.object({ kind: z.literal('user'), id: PositivePostgresBigintIdSchema }).strict()
+  ]).nullable(),
   egcs_fo_reviewsetups: uniqueIds,
   egcs_fo_workflowsetups: uniqueIds,
   egcs_fo_attachmenttypes: attachmentTypes

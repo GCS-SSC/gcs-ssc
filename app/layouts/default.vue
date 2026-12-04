@@ -18,9 +18,9 @@ const canLoadAgencyWorkspaces = computed(() => permissionsReady.value && canAny(
 const route = useRoute()
 const agencyWorkspaces: Ref<ExtensionAgencyWorkspaceListItem[]> = ref([])
 let workspaceRequestSequence = 0
-const loadAgencyWorkspaces = async () => {
+const loadAgencyWorkspaces = async (accessChanged: boolean) => {
   const sequence = ++workspaceRequestSequence
-  agencyWorkspaces.value = []
+  if (accessChanged) agencyWorkspaces.value = []
   if (!canLoadAgencyWorkspaces.value) return
   try {
     const response = await fetch(getClientRequestUrl('/api/extensions/workspaces'))
@@ -34,13 +34,19 @@ const loadAgencyWorkspaces = async () => {
     agencyWorkspaces.value = []
   }
 }
-watch([() => route.fullPath, canLoadAgencyWorkspaces, permissionRevision], loadAgencyWorkspaces, { immediate: true })
+watch(
+  [() => route.fullPath, canLoadAgencyWorkspaces, permissionRevision, () => user.value?.id],
+  ([, canLoad, revision, userId], [, previousCanLoad, previousRevision, previousUserId]) => {
+    void loadAgencyWorkspaces(canLoad !== previousCanLoad || revision !== previousRevision || userId !== previousUserId)
+  },
+  { immediate: true }
+)
 
 const systemExtensionRevision = useState('system-extension-revision', () => 0)
 const { data: sidebarModals, refresh: refreshSidebarModals } = useResourceRequest<{ items: ExtensionSignedInSidebarItem[] }>({
-  identity: () => JSON.stringify([user.value?.id, permissionRevision.value, route.fullPath]),
+  identity: () => JSON.stringify([user.value?.id, permissionRevision.value, systemExtensionRevision.value]),
   enabled: computed(() => Boolean(user.value)),
-  refreshData: 'clear',
+  refreshData: 'retain',
   failureData: 'clear',
   load: async signal => {
     const response = await fetch(getClientRequestUrl('/api/extensions/sidebar-modals'), { signal })
@@ -48,7 +54,7 @@ const { data: sidebarModals, refresh: refreshSidebarModals } = useResourceReques
     return await response.json() as { items: ExtensionSignedInSidebarItem[] }
   }
 })
-watch(systemExtensionRevision, () => void refreshSidebarModals())
+watch(() => route.fullPath, () => void refreshSidebarModals())
 const extensionModals = computed(() => {
   const lang = locale.value === 'fr' ? 'fr' : 'en'
   return (sidebarModals.value?.items ?? []).flatMap(item => {

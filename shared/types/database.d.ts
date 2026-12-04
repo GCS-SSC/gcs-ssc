@@ -1406,6 +1406,8 @@ export interface FundingOpportunityProfileTable {
   egcs_fo_objective_fr: string
   egcs_fo_applicationschema: Record<string, JsonValue> | null
   egcs_fo_status: string
+  egcs_fo_intakegroup: Generated<string | null>
+  egcs_fo_intakeuser: Generated<string | null>
   _deleted: Generated<boolean>
 }
 

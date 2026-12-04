@@ -16,6 +16,8 @@ type Opportunity = OpportunityForm & {
   id: string; agency_id: string; program_id: string
   program_name_en: string; program_name_fr: string
   egcs_fo_status: string
+  egcs_fo_intakegroup: string | null
+  egcs_fo_intakeuser: string | null
   egcs_fo_name_en: string; egcs_fo_name_fr: string
   egcs_fo_objective_en: string; egcs_fo_objective_fr: string
   egcs_fo_reviewsetups: string[]
@@ -29,7 +31,7 @@ const route = useRoute()
 const id = String(route.params.id)
 const { t } = useI18n()
 const localePath = useLocalePath()
-const { can } = useCan()
+const { can, canManageAssignments } = useCan()
 const { getBilingualValue } = useBilingualValue()
 const { toDateInput } = useDateHelpers()
 const { getHeroCollapsed } = useDashboard()
@@ -72,6 +74,7 @@ const statusDefinition = computed(() => statusCatalog.getById(profile.value?.egc
 const isWritable = computed(() => Boolean(statusDefinition.value && !statusDefinition.value.deleted
   && !statusDefinition.value.readOnly && !statusDefinition.value.terminal))
 const canEdit = computed(() => Boolean(scope.value && can('transfer_payment', 'update', scope.value)))
+const canConfigureAssignment = computed(() => Boolean(scope.value && canManageAssignments('funding_case', scope.value)))
 const canDelete = computed(() => Boolean(scope.value && can('transfer_payment', 'delete', scope.value)))
 const actionIdentity = [() => String(route.params.id), () => acceptedOwner.value?.agencyId, () => acceptedOwner.value?.programId]
 const updateContext = useActionContext({ identity: actionIdentity, authority: canEdit, eligible: isWritable })
@@ -119,6 +122,11 @@ if (isPageActive()) {
   }, { flush: 'sync' })
 }
 const form = ref<OpportunityForm>({ egcs_fo_transferpaymentstreams: [], egcs_fo_applicationschema: null })
+const readAssignment = (row: Opportunity): OpportunityForm['intakeAssignment'] => {
+  if (row.egcs_fo_intakegroup) return { kind: 'group', id: String(row.egcs_fo_intakegroup) }
+  if (row.egcs_fo_intakeuser) return { kind: 'user', id: String(row.egcs_fo_intakeuser) }
+  return null
+}
 const edit = () => {
   if (!isPageActive() || !canEdit.value || !profile.value || pending.value || isDeleting.value) return
   if (!isWritable.value) {
@@ -127,6 +135,7 @@ const edit = () => {
   }
   form.value = {
     id: profile.value.id,
+    intakeAssignment: readAssignment(profile.value),
     program_id: profile.value.program_id,
     egcs_fo_transferpaymentstreams: profile.value.egcs_fo_transferpaymentstreams,
     egcs_fo_datestart: toDateInput(profile.value.egcs_fo_datestart),
@@ -151,7 +160,11 @@ const submit = async () => {
   const ownsEditor = () => operation.isCurrent() && isPageActive() && generation === editorGeneration
   pending.value = true
   try {
+    const savedAssignment = readAssignment(profile.value)
+    const assignment = form.value.intakeAssignment
+    const assignmentChanged = savedAssignment?.kind !== assignment?.kind || savedAssignment?.id !== assignment?.id
     const body = {
+      ...(canConfigureAssignment.value && assignmentChanged ? { intakeAssignment: assignment } : {}),
       egcs_fo_transferpaymentstreams: form.value.egcs_fo_transferpaymentstreams,
       egcs_fo_datestart: form.value.egcs_fo_datestart,
       egcs_fo_dateend: form.value.egcs_fo_dateend,
@@ -289,7 +302,7 @@ const breadcrumbs = computed(() => [
           <ExtensionEntityTabPanel v-else-if="selectedExtensionTab" :item="selectedExtensionTab" />
         </CommonDetailWorkspace>
       </div>
-      <FundingOpportunityModal v-model:open="modalOpen" v-model:state="form" :action-context="updateContext" :pending="pending" @submit="submit" />
+      <FundingOpportunityModal v-model:open="modalOpen" v-model:state="form" :action-context="updateContext" :pending="pending" :can-configure-assignment="canConfigureAssignment" @submit="submit" />
     </template>
   </CommonDetailPage>
 </template>

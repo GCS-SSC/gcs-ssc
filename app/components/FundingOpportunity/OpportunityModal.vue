@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { watch } from 'vue'
+import IntakeAssignmentField from './IntakeAssignmentField.vue'
 import { useModalSession } from '~/composables/useModalSession'
 import type { ActionContext } from '~/composables/useActionContext'
 import { useFormSession } from '~/composables/useFormSession'
@@ -8,6 +9,7 @@ import { FundingOpportunityFormSchema } from '~~/shared/types/schemas'
 export interface OpportunityForm {
   id?: string
   program_id?: string
+  intakeAssignment?: { kind: 'group' | 'user'; id: string } | null
   egcs_fo_transferpaymentstreams: string[]
   egcs_fo_datestart?: string
   egcs_fo_dateend?: string
@@ -18,7 +20,7 @@ export interface OpportunityForm {
   egcs_fo_applicationschema: Record<string, unknown> | null
 }
 
-const { pending = false, actionContext } = defineProps<{ pending?: boolean; actionContext: ActionContext }>()
+const { pending = false, actionContext, canConfigureAssignment = false } = defineProps<{ pending?: boolean; actionContext: ActionContext; canConfigureAssignment?: boolean }>()
 const open = defineModel<boolean>('open', { default: false })
 const state = defineModel<OpportunityForm>('state', { required: true })
 const emit = defineEmits<{ submit: [] }>()
@@ -80,6 +82,10 @@ const formSession = useFormSession({ owner: modalSession, action: { kind: 'remot
             </UFormField>
           </div>
         </CommonSection>
+        <IntakeAssignmentField
+          v-if="state.id && canConfigureAssignment" :key="state.id"
+          data-field-exclude="The assignment component declares the field target on its form field."
+          v-model="state.intakeAssignment" :opportunity-id="state.id" :pending="pending" />
         <div class="flex justify-end gap-2">
           <UButton :label="t('common.cancel')" color="neutral" variant="ghost" :disabled="pending" @click="open = false" />
           <CommonSaveButton :label="t(state.id ? 'common.update' : 'common.add')" :loading="pending" :disabled="pending" />

@@ -1,4 +1,5 @@
-import { defineEventHandler, getRouterParam } from 'h3'
+import { validateIntakeAssignment } from '~~/server/utils/funding-opportunity-intake-assignment'
+import { createError, defineEventHandler, getRouterParam } from 'h3'
 import { FundingOpportunityPatchSchema } from '~~/shared/types/schemas'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
@@ -95,11 +96,28 @@ export default defineEventHandler(async event => {
     if (attachmentTypes && !await validateFundingOpportunityAttachmentTypes(trx, scope.agencyId, attachmentTypes)) {
       return await badRequest(event, 'FUNDING_OPPORTUNITY_ATTACHMENT_TYPE_INVALID', 'apiErrors.request.invalid')
     }
-    const { egcs_fo_transferpaymentstreams: _streams, egcs_fo_reviewsetups: _reviewSetups,
+    const assignment = requested.intakeAssignment
+    const assignmentFields = assignment === undefined
+      ? {}
+      : {
+          egcs_fo_intakegroup: assignment?.kind === 'group' ? String(assignment.id) : null,
+          egcs_fo_intakeuser: assignment?.kind === 'user' ? String(assignment.id) : null
+        }
+    if (assignmentFields.egcs_fo_intakegroup !== undefined) {
+      if (!auth.userAbilities.canManageAssignments('funding_case', lockedScope.scope)) {
+        throw createError({ statusCode: 403, message: 'Intake assignment settings are forbidden.' })
+      }
+      if (!await validateIntakeAssignment(trx, lockedScope.agencyId, lockedScope.scope,
+        assignmentFields.egcs_fo_intakegroup, assignmentFields.egcs_fo_intakeuser ?? null)) {
+        return await badRequest(event, 'FUNDING_OPPORTUNITY_INTAKE_ASSIGNMENT_INVALID', 'apiErrors.request.invalid')
+      }
+    }
+    const { intakeAssignment: _intakeAssignment, egcs_fo_transferpaymentstreams: _streams, egcs_fo_reviewsetups: _reviewSetups,
       egcs_fo_workflowsetups: _workflowSetups, egcs_fo_attachmenttypes: _attachmentTypes, ...fields } = requested
-    const updated = Object.keys(fields).length || streamIds[0] !== String(current.egcs_fo_transferpaymentstream)
+    const updated = assignment !== undefined || Object.keys(fields).length || streamIds[0] !== String(current.egcs_fo_transferpaymentstream)
       ? await trx.updateTable('Funding_Opportunity_Profile').set({
           ...fields,
+          ...assignmentFields,
           egcs_fo_transferpaymentstream: streamIds[0]!,
           ...(fields.egcs_fo_datestart !== undefined
             ? { egcs_fo_datestart: sql<Date>`${fields.egcs_fo_datestart.toISOString().slice(0, 10)}::date` }

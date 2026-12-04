@@ -246,6 +246,12 @@
     "retry_normal_cycle": "Nouvel essai · Prochain cycle prévu"
   },
   "funding_opportunity": {
+    "intake_assignment": "Affectation par défaut pour les demandes du portail",
+    "intake_assignment_description": "Les nouvelles réceptions sont affectées à ce groupe ou à cette personne. Les réceptions existantes conservent leurs affectations.",
+    "intake_assignment_none": "Aucune affectation par défaut",
+    "intake_assignment_group": "Groupe · {name}",
+    "intake_assignment_user": "Utilisateur · {name}",
+    "intake_assignment_unavailable": "Affectation actuelle indisponible",
     "applications": "Demandes",
     "add_application": "Ajouter une demande",
     "applications_description": "Consultez et enregistrez les demandes pour cette possibilité de financement.",

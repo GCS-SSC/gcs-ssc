@@ -37,6 +37,9 @@ CREATE TABLE "Funding_Opportunity_Profile" (
   "egcs_fo_applicationschema" jsonb,
   "_deleted" boolean DEFAULT false NOT NULL,
   "egcs_fo_status" bigint NOT NULL,
+  "egcs_fo_intakegroup" bigint,
+  "egcs_fo_intakeuser" bigint,
+  CONSTRAINT fo_chk_intake_assignment CHECK (num_nonnulls(egcs_fo_intakegroup, egcs_fo_intakeuser) <= 1),
   CONSTRAINT "Funding_Opportunity_Profile_pkey" PRIMARY KEY (id),
   CONSTRAINT "fo_chk_application_schema" CHECK (((egcs_fo_applicationschema IS NULL) OR (jsonb_typeof(egcs_fo_applicationschema) = 'object'::text))),
   CONSTRAINT "fo_chk_dates" CHECK ((egcs_fo_dateend >= egcs_fo_datestart))
@@ -136,6 +139,8 @@ ALTER TABLE "Funding_Opportunity_Attachment_Type" ADD CONSTRAINT "fo_fk_attachme
 
 ALTER TABLE "Funding_Opportunity_Attachment_Type" ADD CONSTRAINT "Funding_Opportunity_Attachment_Type_egcs_fo_attachmenttype_fkey" FOREIGN KEY (egcs_fo_attachmenttype) REFERENCES "Common_Attachment_Types"(id) ON DELETE RESTRICT;
 
+ALTER TABLE "Funding_Opportunity_Profile" ADD CONSTRAINT "fo_fk_intake_group" FOREIGN KEY (egcs_fo_intakegroup) REFERENCES "Common_Group"(id) ON DELETE RESTRICT;
+ALTER TABLE "Funding_Opportunity_Profile" ADD CONSTRAINT "fo_fk_intake_user" FOREIGN KEY (egcs_fo_intakeuser) REFERENCES "Common_User"(id) ON DELETE RESTRICT;
 ALTER TABLE "Funding_Opportunity_Profile" ADD CONSTRAINT "fo_fk_status" FOREIGN KEY (egcs_fo_status) REFERENCES "Common_Status"(id) ON DELETE RESTRICT;
 
 ALTER TABLE "Funding_Opportunity_Profile" ADD CONSTRAINT "Funding_Opportunity_Profile_egcs_fo_transferpaymentstream_fkey" FOREIGN KEY (egcs_fo_transferpaymentstream) REFERENCES "Transfer_Payment_Stream"(id) ON DELETE RESTRICT;

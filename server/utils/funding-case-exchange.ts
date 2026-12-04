@@ -11,6 +11,8 @@ import { FundingCaseIntakeRevisionSchema } from '~~/shared/types/schemas/funding
 import { canAccessApplicantRecipient } from './applicant-recipient-auth'
 import { BusinessStatusViolation, lockAgencyDraftStatus } from './business-status-runtime'
 import { lockAssignableGroup } from './groups'
+import { createPrimaryEntityAssignment } from './entity-assignment'
+import { lockIntakeAssignee } from './funding-opportunity-intake-assignment'
 import { resolveFundingOpportunityScope } from './funding-case'
 import { getFundingOpportunityStatus, isFundingOpportunityIntakeEligible } from './funding-opportunity-status'
 
@@ -46,7 +48,6 @@ export const receiveFundingCaseIntake = async (
 ): Promise<GcsExtensionFundingCaseIntakeReceiptResult> => {
   const input = ReceiptInputSchema.parse(rawInput)
   if (input.opportunityId === null || input.applicantRecipientId === null) return { status: 'mapping_pending' }
-  if (input.groupId === null) return { status: 'group_pending' }
   const { revision, expectedRevision, ...mapping } = input
   const result = await createFundingCaseIntakeEvidence(trx, authority, {
     ...mapping, opportunityId: input.opportunityId, applicantRecipientId: input.applicantRecipientId, groupId: input.groupId
@@ -95,22 +96,23 @@ const createLegacyIntake = async (
   trx: Transaction<Database>, authority: ExchangeAuthority, input: ExternalFundingCaseIntakeInput,
   routeScope: ExchangeScope
 ): Promise<ExternalFundingCaseIntakeResult> => {
-  const result = await createFundingCaseIntakeEvidence(trx, authority, input, routeScope)
+  const result = await createFundingCaseIntakeEvidence(trx, authority, ExternalFundingCaseIntakeInputSchema.parse(input), routeScope)
   if (result.status === 'resubmitted' || result.status === 'revision_conflict' || result.status === 'submitted_status_unavailable') {
     throw new Error('Legacy Intake creation cannot process revisions.')
   }
   return result
 }
 
+type IntakeEvidenceInput = Omit<ExternalFundingCaseIntakeInput, 'groupId'> & { groupId: string | null }
+
 const createFundingCaseIntakeEvidence = async (
-  trx: Transaction<Database>, authority: ExchangeAuthority, rawInput: ExternalFundingCaseIntakeInput,
+  trx: Transaction<Database>, authority: ExchangeAuthority, input: IntakeEvidenceInput,
   routeScope: ExchangeScope, receipt?: ReceiptRevision
 ): Promise<ExchangeResult> => {
-  const input = ExternalFundingCaseIntakeInputSchema.parse(rawInput)
   const opportunityId = String(input.opportunityId)
   const intakeId = input.intakeId === undefined ? undefined : String(input.intakeId)
   const applicantRecipientId = String(input.applicantRecipientId)
-  const groupId = String(input.groupId)
+  const useOpportunityAssignment = receipt !== undefined && authority.kind === 'agency_service'
   const applicationId = String(input.applicationId)
   const scope = await resolveFundingOpportunityScope(trx, opportunityId)
   if (!scope || (authority.kind === 'agency_service' && authority.agencyId !== scope.agencyId)
@@ -120,7 +122,7 @@ const createFundingCaseIntakeEvidence = async (
   }
   if (authority.kind === 'actor' && !authority.auth.userAbilities.authorize('funding_case', 'create', scope.scope)) denied()
   const opportunity = await trx.selectFrom('Funding_Opportunity_Profile')
-    .select('egcs_fo_status')
+    .select(['egcs_fo_status', 'egcs_fo_intakegroup', 'egcs_fo_intakeuser'])
     .select(sql<boolean>`CURRENT_DATE BETWEEN egcs_fo_datestart AND egcs_fo_dateend`.as('in_window'))
     .where('id', '=', opportunityId).where('_deleted', '=', false)
     .forUpdate().executeTakeFirst()
@@ -133,12 +135,6 @@ const createFundingCaseIntakeEvidence = async (
   }
   if (authority.kind === 'actor' && !authority.auth.userAbilities.authorize('funding_case', 'create', lockedScope.scope)) denied()
 
-  const receiptSnapshot = receipt && {
-    application: input.application,
-    sourceExport: input.sourceExport,
-    groupId,
-    expectedRevision: receipt.expectedRevision ?? null
-  }
   await sql`SELECT pg_advisory_xact_lock(hashtextextended(${JSON.stringify([input.sourceSystem, input.sourceSubmissionId])}::text, 0))`.execute(trx)
   const intakeQuery = trx.selectFrom('Funding_Case_Intake_Profile')
     .select(['id', 'egcs_fi_applicationid', 'egcs_fi_fundingopportunity', 'egcs_fi_applicantrecipient', 'egcs_fi_status',
@@ -148,6 +144,20 @@ const createFundingCaseIntakeEvidence = async (
     ? intakeQuery.where('id', '=', intakeId)
     : intakeQuery.where('egcs_fi_sourcesystem', '=', input.sourceSystem)
         .where('egcs_fi_externalsourceid', '=', input.sourceSubmissionId)).forUpdate().executeTakeFirst()
+  const existingRevision = existing?.egcs_fi_submissionrevision
+  const savedAssignment = existingRevision == null
+    ? undefined
+    : z.object({ groupId: z.string().nullable() }).safeParse(existing?.egcs_fi_submissionhistory[String(existingRevision)])
+  const userId = useOpportunityAssignment && !existing ? opportunity.egcs_fo_intakeuser : null
+  const groupId = useOpportunityAssignment
+    ? existing ? savedAssignment?.data?.groupId ?? null : userId ? null : opportunity.egcs_fo_intakegroup ?? input.groupId
+    : input.groupId
+  const receiptSnapshot = receipt && {
+    application: input.application,
+    sourceExport: input.sourceExport,
+    groupId,
+    expectedRevision: receipt.expectedRevision ?? null
+  }
   const conflict = intakeId ? 'intake_id_conflict' : 'source_conflict'
   if (intakeId && !existing) return { status: 'intake_id_conflict' }
   if (existing) {
@@ -164,7 +174,7 @@ const createFundingCaseIntakeEvidence = async (
     const saved = existing.egcs_fi_submissionhistory[String(receipt.revision)]
     if (saved !== undefined) {
       const parsed = z.object({
-        application: object, sourceExport: object, groupId: z.string(),
+        application: object, sourceExport: object, groupId: z.string().nullable(),
         expectedRevision: FundingCaseIntakeRevisionSchema.nullable()
       }).parse(saved)
       return isDeepStrictEqual(parsed, receiptSnapshot)
@@ -217,7 +227,12 @@ const createFundingCaseIntakeEvidence = async (
       .where('egcs_fi_applicationid', '=', applicationId).where('_deleted', '=', false).executeTakeFirst()
     if (occupied) return { status: 'application_id_conflict' }
   }
-  if (!await lockAssignableGroup(trx, groupId, lockedScope.agencyId)) return { status: 'group_unavailable' }
+  if (!existing || !useOpportunityAssignment) {
+    const assignable = userId
+      ? await lockIntakeAssignee(trx, userId, lockedScope.scope)
+      : groupId !== null && await lockAssignableGroup(trx, groupId, lockedScope.agencyId)
+    if (!assignable) return { status: 'group_unavailable' }
+  }
   let statusId: string
   if (receipt) {
     const submitted = await trx.selectFrom('Common_Status').select('id')
@@ -267,6 +282,7 @@ const createFundingCaseIntakeEvidence = async (
     egcs_fi_externalsourceid: input.sourceSubmissionId,
     egcs_fi_sourceexport: input.sourceExport
   }).returning('id').executeTakeFirstOrThrow()
+  if (userId) await createPrimaryEntityAssignment(trx, 'fundingcaseintake', String(intake.id), userId)
   return { status: 'created', intakeId: String(intake.id), draftStatusId: statusId }
 }
 

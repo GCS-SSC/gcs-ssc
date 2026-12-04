@@ -246,6 +246,12 @@
     "retry_normal_cycle": "Retry · Next scheduled cycle"
   },
   "funding_opportunity": {
+    "intake_assignment": "Default assignment for Portal applications",
+    "intake_assignment_description": "New Intakes go to this group or user. Existing Intakes keep their assignments.",
+    "intake_assignment_none": "No default assignment",
+    "intake_assignment_group": "Group · {name}",
+    "intake_assignment_user": "User · {name}",
+    "intake_assignment_unavailable": "Current assignment unavailable",
     "applications": "Applications",
     "add_application": "Add application",
     "applications_description": "View and record applications for this funding opportunity.",

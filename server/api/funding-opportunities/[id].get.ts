@@ -18,7 +18,7 @@ export default defineEventHandler(async event => {
       sql<string>`to_char(egcs_fo_datestart, 'YYYY-MM-DD')`.as('egcs_fo_datestart'),
       sql<string>`to_char(egcs_fo_dateend, 'YYYY-MM-DD')`.as('egcs_fo_dateend'),
       'egcs_fo_name_en', 'egcs_fo_name_fr', 'egcs_fo_objective_en', 'egcs_fo_objective_fr',
-      'egcs_fo_applicationschema', 'egcs_fo_status', 'Funding_Opportunity_Profile._deleted'
+      'egcs_fo_applicationschema', 'egcs_fo_status', 'egcs_fo_intakegroup', 'egcs_fo_intakeuser', 'Funding_Opportunity_Profile._deleted'
     ])
     .select(['Transfer_Payment_Stream.egcs_tp_name_en as stream_name_en', 'Transfer_Payment_Stream.egcs_tp_name_fr as stream_name_fr'])
     .select(['Transfer_Payment_Profile.egcs_tp_name_en as program_name_en', 'Transfer_Payment_Profile.egcs_tp_name_fr as program_name_fr'])
