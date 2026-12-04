@@ -2,7 +2,6 @@ import { defineGcsAuditOwnership } from '@gcs-ssc/extensions'
 /* eslint-disable jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns -- Generated registry helpers require a temporary documentation migration window. */
 import { createHash } from 'node:crypto'
 import { access, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, stat } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createJiti } from 'jiti'
@@ -1761,7 +1760,8 @@ const configureExtensionNitro = (
         let assetDir = asset.dir
         if (!nuxt.options.dev && await containsProductionAssetSource(asset.dir)) {
           if (productionAssetStage === null) {
-            productionAssetStage = await mkdtemp(join(tmpdir(), 'gcs-extension-assets-'))
+            await mkdir(nuxt.options.buildDir, { recursive: true })
+            productionAssetStage = await mkdtemp(join(nuxt.options.buildDir, 'gcs-extension-assets-'))
           }
           assetDir = join(
             productionAssetStage,
