@@ -209,12 +209,19 @@ const readSourceRecords = async (db: Kysely<Database>, authority: ProjectionAuth
 
 type AdminBoundary = GcsPortalAgencyContextPageV1['admin']
 
-export const buildPortalAdminContextBatch = (records: GcsPortalAgencyRecordV1[], asOf: string) => {
+export const buildPortalAdminContextBatch = (records: GcsPortalAgencyRecordV1[], asOf: string, enforceSingleBatch = true) => {
   const contexts: GcsPortalAdminAgencySnapshotV1['contexts'] = []
   const candidates = records.filter(record => record.kind === 'agreement' || record.kind === 'opportunity')
-  if (candidates.length > MAX_ADMIN_CONTEXTS) return { kind: 'unsupported', reason: 'context-limit' } satisfies AdminBoundary
+  if (enforceSingleBatch && candidates.length > MAX_ADMIN_CONTEXTS) return { kind: 'unsupported', reason: 'context-limit' } satisfies AdminBoundary
   if (new Set(candidates.map(record => record.nativeId)).size !== candidates.length) {
     return { kind: 'unsupported', reason: 'unsupported-context' } satisfies AdminBoundary
+  }
+  const yearsByAgreement = new Map<string, Extract<GcsPortalAgencyRecordV1, { kind: 'budgetYear' }>[]>()
+  for (const record of records) {
+    if (record.kind !== 'budgetYear') continue
+    const years = yearsByAgreement.get(record.agreementId) ?? []
+    years.push(record)
+    yearsByAgreement.set(record.agreementId, years)
   }
   for (const record of candidates) {
     const context = record.context
@@ -234,7 +241,7 @@ export const buildPortalAdminContextBatch = (records: GcsPortalAgencyRecordV1[],
       contexts.push({ id: record.nativeId, context })
       continue
     }
-    const years = records.filter(year => year.kind === 'budgetYear').filter(year => year.agreementId === record.id)
+    const years = yearsByAgreement.get(record.id) ?? []
     const financial = years.flatMap(year => {
       const converted = toPortalAdminFinancialContext(year, asOf)
       return converted ? [converted] : []
@@ -245,7 +252,7 @@ export const buildPortalAdminContextBatch = (records: GcsPortalAgencyRecordV1[],
     }
     contexts.push({ id: record.nativeId, context: { ...context, financial } })
   }
-  if (Buffer.byteLength(JSON.stringify(contexts)) > MAX_ADMIN_CONTEXT_BYTES) {
+  if (enforceSingleBatch && Buffer.byteLength(JSON.stringify(contexts)) > MAX_ADMIN_CONTEXT_BYTES) {
     return { kind: 'unsupported', reason: 'body-limit' } satisfies AdminBoundary
   }
   return { kind: 'single-batch', contexts } as const
@@ -304,7 +311,7 @@ export async function projectPortalAgencyContextV1(
         }))).returningAll().executeTakeFirstOrThrow()
 
   const sourceRevision = head.source_revision
-  const batch = buildPortalAdminContextBatch(records, head.captured_at.toISOString())
+  const batch = buildPortalAdminContextBatch(records, head.captured_at.toISOString(), page !== undefined)
   if (page === undefined) {
     if (batch.kind === 'single-batch') return { agencyId, sourceRevision, contexts: batch.contexts }
     throw createGcsExtensionUserError({
