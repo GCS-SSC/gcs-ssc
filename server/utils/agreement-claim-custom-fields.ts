@@ -159,11 +159,14 @@ export const captureFinancialCustomFields = async (
   const definitions = (await parsePersistedClaimCustomFieldDefinitions(source, receipt?.event ?? event, target))
     .filter(field => field.egcs_tp_active)
   if (portalDefinitions === undefined) await assertClaimCustomFieldDefinitionsAnswerable(definitions, receipt?.event ?? event, target)
-  const answers = !receipt ? {} : portalDefinitions !== undefined ? trustedPortalFieldAnswers(receipt.answers)
-    : await validateClaimCustomFields(receipt.event, definitions, {
-        target, answers: receipt.answers ?? {}, requireAnswers: true, path: 'customFields',
-        currency: z.string().parse(currency)
-      })
+  const answers = !receipt
+    ? {}
+    : portalDefinitions !== undefined
+      ? trustedPortalFieldAnswers(receipt.answers)
+      : await validateClaimCustomFields(receipt.event, definitions, {
+          target, answers: receipt.answers ?? {}, requireAnswers: true, path: 'customFields',
+          currency: z.string().parse(currency)
+        })
   return {
     egcs_fc_customfielddefinitions: sql<AssignedAgencyCustomFieldDefinition[]>`${JSON.stringify(definitions)}::jsonb`,
     egcs_fc_customfields: answers

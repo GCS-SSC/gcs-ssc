@@ -277,10 +277,11 @@ export const applyLinkedSubmissionRevision = async (
     if (claim.egcs_fc_applicantrecipient !== revised.applicantRecipientId) {
       return await badRequest(event, 'SUBMISSION_PROPONENT_IMMUTABLE', 'apiErrors.agreement.submitting_proponent_immutable')
     }
-    const answers = input.trustPortalFields ? trustedPortalFieldAnswers(revised.customFields)
+    const answers = input.trustPortalFields
+      ? trustedPortalFieldAnswers(revised.customFields)
       : await validateClaimCustomFields(event, claim.egcs_fc_customfielddefinitions, {
-      answers: revised.customFields ?? {}, requireAnswers: true, path: 'customFields', currency
-    })
+          answers: revised.customFields ?? {}, requireAnswers: true, path: 'customFields', currency
+        })
     const reconcile = await trx.selectFrom('Funding_Case_Agreement_Claim_Reconcile').select('id')
       .where('egcs_fc_fundingagreementclaim', '=', targetId).where('_deleted', '=', false).executeTakeFirst()
     if (reconcile) throw new SubmissionTargetError('SUBMISSION_CLAIM_UNAVAILABLE', 'A Claim with reconciliation cannot be replaced by a corrected submission.')
@@ -401,10 +402,11 @@ export const applyLinkedSubmissionRevision = async (
       .where('egcs_fc_fundingagreement', '=', agreementId).where('egcs_fc_applicantrecipient', '=', revised.applicantRecipientId)
       .where('_deleted', '=', false).executeTakeFirst()
     if (!recipient) return await badRequest(event, 'AGREEMENT_FORECAST_PROPONENT_INVALID', 'apiErrors.agreement.invalid_forecast_proponent')
-    const answers = input.trustPortalFields ? trustedPortalFieldAnswers(revised.customFields)
+    const answers = input.trustPortalFields
+      ? trustedPortalFieldAnswers(revised.customFields)
       : await validateClaimCustomFields(event, forecast.egcs_fc_customfielddefinitions, {
-      target: 'forecast', answers: revised.customFields ?? {}, requireAnswers: true, path: 'customFields', currency
-    })
+          target: 'forecast', answers: revised.customFields ?? {}, requireAnswers: true, path: 'customFields', currency
+        })
     await trx.updateTable('Funding_Case_Agreement_Forecast').set({ egcs_fc_customfields: answers })
       .where('id', '=', targetId).executeTakeFirstOrThrow()
     await assertAgreementForecastBudgetFiscalYear(event, trx, agreementId, revised.fiscalYearId)

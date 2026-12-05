@@ -67,7 +67,7 @@ export const applyAgreementSubmissionTarget = async (trx: Transaction<Database>,
     streamId,
     lineItems: candidate.lineItems.map(line => ({ ...line, currency }))
   }, agencyId, primaryUserId, { event, answers: candidate.customFields,
-      portalDefinitions: input.trustPortalFields ? candidate.customFieldDefinitions ?? [] : undefined })
+    portalDefinitions: input.trustPortalFields ? candidate.customFieldDefinitions ?? [] : undefined })
   if (result.status === 'created') return { id: result.forecastId }
   if (result.status === 'fiscal_year_unavailable') {
     return await badRequest(event, 'INVALID_AGREEMENT_BUDGET_FISCAL_YEAR', 'apiErrors.agreement.invalid_budget_fiscal_year')
