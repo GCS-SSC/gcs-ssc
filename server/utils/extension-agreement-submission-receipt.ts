@@ -200,6 +200,7 @@ export const createExtensionAgreementSubmissionReceipt = (
 
       try {
         const row = await persistAgreementSubmissionReceipt(event, trx, current, receipt, {
+          trustPortalFields: true,
           previousSourceRevision: source.revision === 1 ? null : String(source.revision - 1),
           authorizePrimary: async commonUserId => await lockAndValidateAssignee(event, trx, commonUserId, {
             entityType: 'fundingcaseagreement',

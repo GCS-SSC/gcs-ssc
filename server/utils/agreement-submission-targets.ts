@@ -17,6 +17,7 @@ type TargetInput = {
   target: AgreementSubmissionTargetKind
   payload: AgreementSubmissionPayload
   primaryUserId: string
+  trustPortalFields?: boolean
 }
 
 export class SubmissionTargetError extends Error {
@@ -39,7 +40,8 @@ export const applyAgreementSubmissionTarget = async (trx: Transaction<Database>,
       receivedDate: new Date(`${candidate.receivedDate}T00:00:00Z`),
       submissionUuid: null,
       lineItems: candidate.lineItems.map(line => ({ ...line, currency }))
-    }, agencyId, primaryUserId, { event, answers: candidate.customFields })
+    }, agencyId, primaryUserId, { event, answers: candidate.customFields,
+      portalDefinitions: input.trustPortalFields ? candidate.customFieldDefinitions ?? [] : undefined })
     if (result.status === 'created') return { id: result.claimId }
     if (result.status === 'initial_approval_required') {
       return await throwApiError(event, { statusCode: 409, code: 'AGREEMENT_INITIAL_APPROVAL_REQUIRED', key: 'apiErrors.agreement.initial_approval_required' })
@@ -64,7 +66,8 @@ export const applyAgreementSubmissionTarget = async (trx: Transaction<Database>,
     agreementId,
     streamId,
     lineItems: candidate.lineItems.map(line => ({ ...line, currency }))
-  }, agencyId, primaryUserId, { event, answers: candidate.customFields })
+  }, agencyId, primaryUserId, { event, answers: candidate.customFields,
+      portalDefinitions: input.trustPortalFields ? candidate.customFieldDefinitions ?? [] : undefined })
   if (result.status === 'created') return { id: result.forecastId }
   if (result.status === 'fiscal_year_unavailable') {
     return await badRequest(event, 'INVALID_AGREEMENT_BUDGET_FISCAL_YEAR', 'apiErrors.agreement.invalid_budget_fiscal_year')

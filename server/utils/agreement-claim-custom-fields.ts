@@ -141,22 +141,32 @@ const loadFinancialCustomFieldCompletionValidation = async (
   return { schema, input: { egcs_fc_customfields: claim.egcs_fc_customfields } }
 }
 
-export const captureForecastCustomFields = async (
-  db: Kysely<Database>, streamId: string,
-  receipt?: { event: H3Event; answers?: AgreementCustomFieldPatch; currency: string },
-  event?: H3Event
+export type FinancialFieldReceipt = {
+  event: H3Event
+  answers?: AgreementCustomFieldPatch
+  portalDefinitions?: unknown[]
+}
+
+export const trustedPortalFieldAnswers = (answers: AgreementCustomFieldPatch = {}): AgreementCustomFieldValues =>
+  Object.fromEntries(Object.entries(answers).flatMap(([id, value]) => value === null ? [] : [[id, value]]))
+
+export const captureFinancialCustomFields = async (
+  db: Kysely<Database>, streamId: string, target: 'claim' | 'forecast', currency: string | undefined,
+  receipt?: FinancialFieldReceipt, event?: H3Event
 ) => {
-  const live = await readAssignedAgencyCustomFieldDefinitions(db, streamId, 'forecast')
-  const definitions = (await parsePersistedClaimCustomFieldDefinitions(live, receipt?.event ?? event, 'forecast'))
+  const portalDefinitions = receipt?.portalDefinitions
+  const source = portalDefinitions ?? await readAssignedAgencyCustomFieldDefinitions(db, streamId, target)
+  const definitions = (await parsePersistedClaimCustomFieldDefinitions(source, receipt?.event ?? event, target))
     .filter(field => field.egcs_tp_active)
-  await assertClaimCustomFieldDefinitionsAnswerable(definitions, receipt?.event ?? event, 'forecast')
+  if (portalDefinitions === undefined) await assertClaimCustomFieldDefinitionsAnswerable(definitions, receipt?.event ?? event, target)
+  const answers = !receipt ? {} : portalDefinitions !== undefined ? trustedPortalFieldAnswers(receipt.answers)
+    : await validateClaimCustomFields(receipt.event, definitions, {
+        target, answers: receipt.answers ?? {}, requireAnswers: true, path: 'customFields',
+        currency: z.string().parse(currency)
+      })
   return {
     egcs_fc_customfielddefinitions: sql<AssignedAgencyCustomFieldDefinition[]>`${JSON.stringify(definitions)}::jsonb`,
-    egcs_fc_customfields: receipt
-      ? await validateClaimCustomFields(receipt.event, definitions, {
-          target: 'forecast', answers: receipt.answers ?? {}, requireAnswers: true, path: 'customFields', currency: receipt.currency
-        })
-      : {}
+    egcs_fc_customfields: answers
   }
 }
 

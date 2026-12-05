@@ -51,9 +51,7 @@ import { isAgreementSubmittingProponentAvailable } from './agreement-submitting-
 import { assertAgreementLineFundingBalance, replaceAgreementLineFunding, resolveAgreementLineFundingTotal } from '~~/server/utils/agreement-funding-breakdown'
 import { assertAgreementFinancialBudgetControls } from '~~/server/utils/agreement-financial-budget-controls'
 import { hasSuccessfulInitialAgreementApproval } from '~~/server/utils/agreement-approval-submission'
-import { readAssignedAgencyCustomFieldDefinitions } from './agreement-custom-fields'
-import { assertClaimCustomFieldDefinitionsAnswerable, parsePersistedClaimCustomFieldDefinitions, prepareFinancialCustomFieldPatch, validateClaimCustomFields } from './agreement-claim-custom-fields'
-import type { AgreementCustomFieldPatch, AssignedAgencyCustomFieldDefinition } from '~~/shared/types/schemas/agreement-custom-fields'
+import { captureFinancialCustomFields, prepareFinancialCustomFieldPatch, type FinancialFieldReceipt } from './agreement-claim-custom-fields'
 
 type AgreementClaimAggregateCreateInput = Omit<GcsExtensionAgreementClaimCreateInput, 'lineItems'> & {
   lineItems: (GcsExtensionAgreementClaimCreateInput['lineItems'][number] & { sourceLineId?: string })[]
@@ -74,7 +72,7 @@ export const createAgreementClaimAggregate = async (
   input: AgreementClaimAggregateCreateInput,
   agencyId: string,
   creatorId: string,
-  receipt?: { event: H3Event; answers?: AgreementCustomFieldPatch },
+  receipt?: FinancialFieldReceipt,
   event?: H3Event
 ): Promise<AgreementClaimAggregateCreateResult> => {
   if (!await hasSuccessfulInitialAgreementApproval(trx, input.agreementId)) return { status: 'initial_approval_required' }
@@ -154,18 +152,8 @@ export const createAgreementClaimAggregate = async (
     }
   }
 
-  const liveDefinitions = await readAssignedAgencyCustomFieldDefinitions(trx, input.streamId, 'claim')
-  const definitions = (await parsePersistedClaimCustomFieldDefinitions(liveDefinitions, receipt?.event ?? event))
-    .filter(field => field.egcs_tp_active)
-  await assertClaimCustomFieldDefinitionsAnswerable(definitions, receipt?.event ?? event)
-  const answers = receipt
-    ? await validateClaimCustomFields(receipt.event, definitions, {
-        answers: receipt.answers ?? {}, requireAnswers: true, path: 'customFields', currency
-      })
-    : {}
   const claim = await trx.insertInto('Funding_Case_Agreement_Claim').values({
-    egcs_fc_customfielddefinitions: sql<AssignedAgencyCustomFieldDefinition[]>`${JSON.stringify(definitions)}::jsonb`,
-    egcs_fc_customfields: answers,
+    ...await captureFinancialCustomFields(trx, input.streamId, 'claim', currency, receipt, event),
     egcs_fc_fundingagreement: input.agreementId,
     egcs_fc_applicantrecipient: input.applicantRecipientId,
     egcs_fc_fiscalyear: input.fiscalYearId,

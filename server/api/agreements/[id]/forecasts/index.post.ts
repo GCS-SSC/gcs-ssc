@@ -1,4 +1,4 @@
-import { captureForecastCustomFields } from '~~/server/utils/agreement-claim-custom-fields'
+import { captureFinancialCustomFields } from '~~/server/utils/agreement-claim-custom-fields'
 import { defineEventHandler } from 'h3'
 import { nextAgreementForecastVersion, copyActiveAgreementForecastLines } from '~~/server/utils/agreement-forecast-versions'
 import { FundingCaseAgreementForecastCreateSchema } from '~~/shared/types/schemas'
@@ -66,7 +66,7 @@ export default defineEventHandler(async event => {
     const forecast = await trx
       .insertInto('Funding_Case_Agreement_Forecast')
       .values({
-        ...await captureForecastCustomFields(trx, current.streamId, undefined, event),
+        ...await captureFinancialCustomFields(trx, current.streamId, 'forecast', undefined, undefined, event),
         egcs_fc_fundingagreement: agreementId,
         egcs_fc_applicantrecipient: validated.egcs_fc_applicantrecipient,
         egcs_fc_fiscalyear: String(fiscalYear.id),

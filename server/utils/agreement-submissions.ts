@@ -396,6 +396,7 @@ export const persistAgreementSubmissionReceipt = async (
   input: AgreementSubmissionReceipt,
   options: {
     previousSourceRevision?: string | null
+    trustPortalFields?: boolean
     authorizePrimary?: (commonUserId: string) => Promise<void>
   } = {}
 ): Promise<Submission> => {
@@ -450,7 +451,7 @@ export const persistAgreementSubmissionReceipt = async (
       const revision = {
         event, agreementId, target: input.target, targetId: existing.egcs_fc_result,
         payload: input.payload, previousSourcePayload: previousReceipt.egcs_fc_payload,
-        returnedPayload: existing.egcs_fc_payload
+        returnedPayload: existing.egcs_fc_payload, trustPortalFields: options.trustPortalFields
       }
       await applyLinkedSubmissionRevision(trx, revision)
       return existing.egcs_fc_result
@@ -465,7 +466,7 @@ export const persistAgreementSubmissionReceipt = async (
       streamId: owner.streamId,
       target: input.target,
       payload: input.payload,
-      primaryUserId
+      primaryUserId, trustPortalFields: options.trustPortalFields
     })
     return target.id
   })

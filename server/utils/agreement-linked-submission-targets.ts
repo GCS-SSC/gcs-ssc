@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { LinkedSubmissionOverviewReview } from '~~/shared/types/agreement-submission'
-import { parsePersistedClaimCustomFieldDefinitions, validateClaimCustomFields } from './agreement-claim-custom-fields'
+import { parsePersistedClaimCustomFieldDefinitions, trustedPortalFieldAnswers, validateClaimCustomFields } from './agreement-claim-custom-fields'
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { AgreementSubmissionPayload } from '~~/shared/types/agreement-submission-database'
@@ -261,6 +261,7 @@ export const applyLinkedSubmissionRevision = async (
     payload: AgreementSubmissionPayload
     previousSourcePayload: AgreementSubmissionPayload
     returnedPayload?: AgreementSubmissionPayload
+    trustPortalFields?: boolean
   }
 ): Promise<void> => {
   const { event, agreementId, target, targetId, payload } = input
@@ -276,7 +277,8 @@ export const applyLinkedSubmissionRevision = async (
     if (claim.egcs_fc_applicantrecipient !== revised.applicantRecipientId) {
       return await badRequest(event, 'SUBMISSION_PROPONENT_IMMUTABLE', 'apiErrors.agreement.submitting_proponent_immutable')
     }
-    const answers = await validateClaimCustomFields(event, claim.egcs_fc_customfielddefinitions, {
+    const answers = input.trustPortalFields ? trustedPortalFieldAnswers(revised.customFields)
+      : await validateClaimCustomFields(event, claim.egcs_fc_customfielddefinitions, {
       answers: revised.customFields ?? {}, requireAnswers: true, path: 'customFields', currency
     })
     const reconcile = await trx.selectFrom('Funding_Case_Agreement_Claim_Reconcile').select('id')
@@ -399,7 +401,8 @@ export const applyLinkedSubmissionRevision = async (
       .where('egcs_fc_fundingagreement', '=', agreementId).where('egcs_fc_applicantrecipient', '=', revised.applicantRecipientId)
       .where('_deleted', '=', false).executeTakeFirst()
     if (!recipient) return await badRequest(event, 'AGREEMENT_FORECAST_PROPONENT_INVALID', 'apiErrors.agreement.invalid_forecast_proponent')
-    const answers = await validateClaimCustomFields(event, forecast.egcs_fc_customfielddefinitions, {
+    const answers = input.trustPortalFields ? trustedPortalFieldAnswers(revised.customFields)
+      : await validateClaimCustomFields(event, forecast.egcs_fc_customfielddefinitions, {
       target: 'forecast', answers: revised.customFields ?? {}, requireAnswers: true, path: 'customFields', currency
     })
     await trx.updateTable('Funding_Case_Agreement_Forecast').set({ egcs_fc_customfields: answers })

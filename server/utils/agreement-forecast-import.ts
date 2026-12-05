@@ -1,6 +1,5 @@
 import type { H3Event } from 'h3'
-import type { AgreementCustomFieldPatch } from '~~/shared/types/schemas/agreement-custom-fields'
-import { captureForecastCustomFields } from './agreement-claim-custom-fields'
+import { captureFinancialCustomFields, type FinancialFieldReceipt } from './agreement-claim-custom-fields'
 import { nextAgreementForecastVersion } from './agreement-forecast-versions'
 import { resolveAgreementCurrency } from './agreement-currency'
 import type { Transaction } from 'kysely'
@@ -23,7 +22,7 @@ export const createAgreementForecastAggregate = async (
   input: GcsExtensionAgreementForecastCreateInput,
   agencyId: string,
   creatorId: string,
-  receipt?: { event: H3Event; answers?: AgreementCustomFieldPatch },
+  receipt?: FinancialFieldReceipt,
   event?: H3Event
 ): Promise<GcsExtensionAgreementForecastCreateResult> => {
   const currency = await resolveAgreementCurrency(trx, input.agreementId)
@@ -110,7 +109,7 @@ export const createAgreementForecastAggregate = async (
 
   const forecast = await trx.insertInto('Funding_Case_Agreement_Forecast').values({
     egcs_fc_applicantrecipient: input.applicantRecipientId,
-    ...await captureForecastCustomFields(trx, input.streamId, receipt && { ...receipt, currency }, event),
+    ...await captureFinancialCustomFields(trx, input.streamId, 'forecast', currency, receipt, event),
     egcs_fc_fundingagreement: input.agreementId,
     egcs_fc_fiscalyear: input.fiscalYearId,
     egcs_fc_status: draftStatusId,

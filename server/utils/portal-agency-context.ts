@@ -115,6 +115,7 @@ const readSourceRecords = async (db: Kysely<Database>, authority: ProjectionAuth
         records.push({
           kind: 'streamField', id: `stream-field-${field.assignmentId}`, streamId: `stream-${stream.id}`, target,
           title: { en: field.egcs_ay_name_en, fr: field.egcs_ay_name_fr },
+          nativeDefinition: z.json().parse(JSON.parse(JSON.stringify(field))),
           definition: {
             fieldId: String(field.id), kind: field.egcs_ay_kind, required: field.egcs_tp_required,
             order: field.egcs_tp_displayorder, multiple: field.egcs_ay_multiple, presentation: field.egcs_ay_presentation,
@@ -223,6 +224,7 @@ export const buildPortalAdminContextBatch = (records: GcsPortalAgencyRecordV1[],
     years.push(record)
     yearsByAgreement.set(record.agreementId, years)
   }
+  const fieldsByStream = Map.groupBy(records.filter(record => record.kind === 'streamField'), record => record.streamId)
   for (const record of candidates) {
     const context = record.context
     if (!isPositivePostgresBigintText(record.nativeId)
@@ -250,7 +252,9 @@ export const buildPortalAdminContextBatch = (records: GcsPortalAgencyRecordV1[],
       || new Set(financial.map(year => year.balance.periodStart)).size !== years.length) {
       return { kind: 'unsupported', reason: 'unsupported-context' } satisfies AdminBoundary
     }
-    contexts.push({ id: record.nativeId, context: { ...context, financial } })
+    const financialFields = (fieldsByStream.get(`stream-${context.streamId}`) ?? []).flatMap(({ target, title, definition, nativeDefinition }) =>
+      target === 'agreement' || nativeDefinition === undefined ? [] : [{ target, title, definition, nativeDefinition }])
+    contexts.push({ id: record.nativeId, context: { ...context, financial, ...(financialFields.length ? { financialFields } : {}) } })
   }
   if (enforceSingleBatch && Buffer.byteLength(JSON.stringify(contexts)) > MAX_ADMIN_CONTEXT_BYTES) {
     return { kind: 'unsupported', reason: 'body-limit' } satisfies AdminBoundary

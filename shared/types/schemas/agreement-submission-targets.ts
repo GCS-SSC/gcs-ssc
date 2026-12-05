@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { PositivePostgresBigintIdSchema } from './common'
 import { NonNegativeMoneySchema } from './money'
-import { AgreementCustomFieldValuesSchema } from './agreement-custom-fields'
+import { AgreementCustomFieldValuesSchema, PersistedClaimCustomFieldDefinitionsSchema } from './agreement-custom-fields'
 
 const id = PositivePostgresBigintIdSchema
 const month = z.number().int().min(0).max(11)
@@ -13,6 +13,7 @@ const claim = z.object({
   isFinalForYear: z.boolean(),
   periodStart: month,
   periodEnd: month,
+  customFieldDefinitions: PersistedClaimCustomFieldDefinitionsSchema.optional(),
   customFields: AgreementCustomFieldValuesSchema.optional(),
   receivedDate: z.iso.date({ error: 'validation.invalid_claim_received_date' })
     .refine(value => !value.startsWith('0000-'), { error: 'validation.invalid_claim_received_date' }),
@@ -44,6 +45,7 @@ const claim = z.object({
 })
 
 const forecast = z.object({
+  customFieldDefinitions: PersistedClaimCustomFieldDefinitionsSchema.optional(),
   customFields: AgreementCustomFieldValuesSchema.optional(),
   applicantRecipientId: id,
   fiscalYearId: id,
