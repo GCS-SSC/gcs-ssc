@@ -28,7 +28,7 @@ export interface AgreementRequestEntryTable {
   egcs_fc_body: string
   egcs_fc_correspondenceat: Date
   egcs_fc_loggedat: Generated<Date>
-  egcs_fc_loggedby: string
+  egcs_fc_loggedby: string | null
   egcs_fc_contactname: string | null
   egcs_fc_contactemail: string | null
   egcs_fc_requestkey: string

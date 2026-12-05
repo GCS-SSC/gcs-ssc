@@ -13,7 +13,7 @@ export const AGREEMENT_SUBMISSION_STATES = ['submitted', 'reviewing', 'returned'
 export type AgreementSubmissionTarget = typeof AGREEMENT_SUBMISSION_TARGETS[number]
 export type AgreementSubmissionMode = typeof AGREEMENT_SUBMISSION_MODES[number]
 export type AgreementSubmissionState = typeof AGREEMENT_SUBMISSION_STATES[number]
-export type AgreementSubmissionEventKind = 'received' | 'review_started' | 'returned' | 'return_withdrawn' | 'accepted' | 'edited'
+export type AgreementSubmissionEventKind = 'received' | 'review_started' | 'returned' | 'return_withdrawn' | 'return_picked_up' | 'accepted' | 'edited'
 
 const postgresText = (value: string) => !value.includes('\0') && !/\p{Surrogate}/u.test(value)
 

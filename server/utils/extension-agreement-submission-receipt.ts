@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { IncomingMessage, ServerResponse } from 'node:http'
 import { Socket } from 'node:net'
 import { defineI18nMiddleware } from '@intlify/h3'
-import type { GcsExtensionPortalAgreementSubmissionsV1 } from '@gcs-ssc/extensions/server'
+import type { GcsExtensionPortalAgreementSubmissionsV1, GcsExtensionPortalFinancialFollowUpTargetV1 } from '@gcs-ssc/extensions/server'
 import { createEvent, type H3Event } from 'h3'
 import type { Transaction } from 'kysely'
 import { z } from 'zod'
@@ -11,6 +11,8 @@ import { agreementSubmissionTargetSchemas } from '~~/shared/types/schemas/agreem
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas/common'
 import type { Database } from '~~/shared/types/database'
 import { resolveAgreementScopeContext } from './agreement'
+import { applyAgreementSubmissionFollowUp } from './extension-agreement-submission-follow-ups'
+import { projectAgreementSubmissionFollowUps } from './extension-agreement-submission-follow-up-projection'
 import { persistAgreementSubmissionReceipt } from './agreement-submissions'
 import { lockAgreementProfileForUpdate } from './agreement-write-transaction'
 import { isAgreementSubmittingProponentAvailable } from './agreement-submitting-proponent'
@@ -60,10 +62,82 @@ type ReceiptAuthorization = {
   staff?: { event: H3Event; auth: AuthContext }
 }
 
+const followUpTargetSchema = z.object({
+  source: receiptScope.shape.source,
+  nativeId: PositivePostgresBigintIdSchema,
+  nativeSubmissionId: PositivePostgresBigintIdSchema
+})
+
+const findFinancialFollowUpSubmission = (
+  trx: Transaction<Database>, extensionKey: string, agencyId: string, target: GcsExtensionPortalFinancialFollowUpTargetV1, lock = false
+) => {
+  const query = trx.selectFrom('Funding_Case_Agreement_Submission').selectAll()
+    .where('id', '=', target.nativeSubmissionId).where('egcs_fc_result', '=', target.nativeId)
+    .where('egcs_fc_sourcesystem', '=', portalAgreementSubmissionSourceSystem(extensionKey, agencyId, target.source.connectionId, target.source.itemId))
+    .where('egcs_fc_sourceid', '=', target.source.submissionId)
+    .where('egcs_fc_sourcerevision', '=', String(target.source.revision)).where('_deleted', '=', false)
+  return (lock ? query.forUpdate() : query).executeTakeFirst()
+}
+
+const withFinancialFollowUpTarget = async <T>(
+  extensionKey: string, authorization: ReceiptAuthorization, target: GcsExtensionPortalFinancialFollowUpTargetV1,
+  action: 'read' | 'update', operation: (row: NonNullable<Awaited<ReturnType<typeof findFinancialFollowUpSubmission>>>, proponentId: string) => Promise<T>
+) => {
+  const { trx, agencyId, staff } = authorization
+  const parsed = followUpTargetSchema.safeParse(target)
+  if (!parsed.success) return
+  const event = staff?.event ?? await createBackgroundReceiptEvent(trx)
+  const initial = await findFinancialFollowUpSubmission(trx, extensionKey, agencyId, parsed.data)
+  if (!initial) return
+  const agreementId = initial.egcs_fc_fundingagreement
+  const scope = await resolveAgreementScopeContext(agreementId, trx)
+  if (scope?.agencyId !== agencyId) return
+  return await withAuditExecution({ type: 'agency', agencyId }, async () => {
+    await lockExtensionLifecycleScope(trx, extensionKey, agencyId, scope.streamId)
+    if (!(await lockTransferPaymentStreams(trx, [scope.streamId])).has(scope.streamId)) return
+    await lockRegisteredExtensionAgreementLifecycle(event, trx, {
+      agreementId, agencyId, currentStreamId: scope.streamId, targetStreamIds: [scope.streamId]
+    })
+    if (!await lockAgreementProfileForUpdate(trx, agreementId)) return
+    const current = await resolveAgreementScopeContext(agreementId, trx)
+    if (current?.agencyId !== agencyId || current.streamId !== scope.streamId) return
+    if (staff) {
+      await authorizeWithFreshAuthContext(event, staff.auth, 'agency', 'delete', { type: 'agency', agencyId })
+      await authorizeFreshAssignedItem(event, trx, staff.auth, 'fundingcaseagreement', agreementId, action)
+    }
+    const row = await findFinancialFollowUpSubmission(trx, extensionKey, agencyId, parsed.data, true)
+    if (row?.egcs_fc_fundingagreement !== agreementId) return
+    const targetTable = row.egcs_fc_target === 'claim' ? 'Funding_Case_Agreement_Claim' : 'Funding_Case_Agreement_Forecast'
+    const recipient = await trx.selectFrom(targetTable).select('egcs_fc_applicantrecipient')
+      .where('id', '=', parsed.data.nativeId).where('egcs_fc_fundingagreement', '=', agreementId)
+      .where('_deleted', '=', false).forShare().executeTakeFirst()
+    const receipt = await trx.selectFrom('Funding_Case_Agreement_Submission_Event')
+      .select('egcs_fc_payload').where('egcs_fc_submission', '=', row.id)
+      .where('egcs_fc_sourcerevision', '=', row.egcs_fc_sourcerevision)
+      .where('egcs_fc_kind', '=', 'received').where('_deleted', '=', false).executeTakeFirst()
+    const original = z.object({ applicantRecipientId: PositivePostgresBigintIdSchema }).safeParse(receipt?.egcs_fc_payload)
+    if (!recipient || !original.success || original.data.applicantRecipientId !== recipient.egcs_fc_applicantrecipient
+      || !await isAgreementSubmittingProponentAvailable(trx, agreementId, recipient.egcs_fc_applicantrecipient)) return
+    return await operation(row, recipient.egcs_fc_applicantrecipient)
+  })
+}
+
 export const createExtensionAgreementSubmissionReceipt = (
   extensionKey: string,
   authorize: (db: unknown) => Promise<ReceiptAuthorization>
-): GcsExtensionPortalAgreementSubmissionsV1 => ({
+): Required<GcsExtensionPortalAgreementSubmissionsV1> => ({
+  applyFollowUp: async (db, command) => {
+    const authorization = await authorize(db)
+    return await withFinancialFollowUpTarget(extensionKey, authorization, {
+      source: command.source, nativeId: command.evidence.nativeId, nativeSubmissionId: command.evidence.nativeSubmissionId
+    }, 'update', (row, proponentId) => applyAgreementSubmissionFollowUp(authorization.trx, row, proponentId, command))
+    ?? { status: 'blocked', reason: 'submission-scope-changed' }
+  },
+  projectFollowUps: async (db, target) => {
+    const authorization = await authorize(db)
+    return await withFinancialFollowUpTarget(extensionKey, authorization, target, 'read',
+      row => projectAgreementSubmissionFollowUps(authorization.trx, row)) ?? []
+  },
   receive: async (db, command) => {
     const { trx, agencyId, staff } = await authorize(db)
     const event = staff?.event ?? await createBackgroundReceiptEvent(trx)

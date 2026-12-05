@@ -151,7 +151,7 @@ export const listAgreementRequests = async (event: H3Event, prepared: PreparedRe
       .select([
         'entry.id', 'entry.egcs_fc_thread', 'entry.egcs_fc_kind', 'entry.egcs_fc_question', 'entry.egcs_fc_body',
         exactCorrespondenceAt, 'entry.egcs_fc_loggedat',
-        'entry.egcs_fc_contactname', 'entry.egcs_fc_contactemail', 'actor.egcs_cn_name as actorName'
+        'entry.egcs_fc_contactname', 'entry.egcs_fc_contactemail', 'entry.egcs_fc_loggedby', 'actor.egcs_cn_name as actorName'
       ])
       .orderBy('entry.egcs_fc_correspondenceat').orderBy('entry.id').execute(),
     requestFilesForTarget(db, target, owner.agencyId)
@@ -168,7 +168,7 @@ export const listAgreementRequests = async (event: H3Event, prepared: PreparedRe
       const entryId = String(entry.id)
       const fields = {
         id: entryId,
-        canEdit: entry === entries.at(-1) && !answered.has(entryId),
+        canEdit: entry.egcs_fc_loggedby !== null && entry === entries.at(-1) && !answered.has(entryId),
         editDigest: entryEditDigest(entry),
         body: entry.egcs_fc_body,
         loggedBy: entry.actorName,
@@ -448,7 +448,7 @@ export const updateAgreementRequestEntry = async (
     .where('egcs_fc_thread', '=', threadId).where('_deleted', '=', false)
   const correspondenceAt = sql<Date>`CAST(${input.correspondenceAt} AS timestamptz)`
   const entry = await entries.select([
-    'egcs_fc_kind', 'egcs_fc_question', ...editableEntryColumns, exactCorrespondenceAt,
+    'egcs_fc_kind', 'egcs_fc_question', 'egcs_fc_loggedby', ...editableEntryColumns, exactCorrespondenceAt,
     sql<boolean>`egcs_fc_correspondenceat = ${correspondenceAt}`.as('sameTime')
   ]).where('id', '=', entryId).executeTakeFirst()
   if (!entry) return await requestNotFound(event)
@@ -460,7 +460,7 @@ export const updateAgreementRequestEntry = async (
   const response = entry.egcs_fc_kind === 'question'
     ? await entries.select('id').where('egcs_fc_question', '=', entryId).executeTakeFirst()
     : undefined
-  if (String(latest?.id) !== entryId || response) {
+  if (entry.egcs_fc_loggedby === null || String(latest?.id) !== entryId || response) {
     return await requestConflict(event, 'AGREEMENT_REQUEST_ENTRY_LOCKED', 'entry_locked')
   }
   if (entryEditDigest(entry) !== input.editDigest) {

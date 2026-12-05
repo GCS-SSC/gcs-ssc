@@ -116,6 +116,12 @@ export const createScheduledExtensionWriteAuthorization = (
     }
     return trx
   }
+  const financialFollowUps = async () => {
+    const { createExtensionAgreementSubmissionReceipt } = await import('./extension-agreement-submission-receipt')
+    return createExtensionAgreementSubmissionReceipt(extensionKey, async rawDb => ({
+      trx: await requireCurrent(rawDb, 'receipt'), agencyId
+    }))
+  }
   const agencyService = { kind: 'agency_service', agencyId } as const
   return {
     projectPortalAgencyContextV1: project,
@@ -126,13 +132,9 @@ export const createScheduledExtensionWriteAuthorization = (
       return await projectPortalSubmissionStatusV1(trx, { extensionKey, agencyId }, input)
     },
     portalAgreementSubmissionsV1: {
-      receive: async (db, command) => {
-        const { createExtensionAgreementSubmissionReceipt } = await import('./extension-agreement-submission-receipt')
-        const capability = createExtensionAgreementSubmissionReceipt(extensionKey, async rawDb => ({
-          trx: await requireCurrent(rawDb, 'receipt'), agencyId
-        }))
-        return await capability.receive(db, command)
-      }
+      receive: async (db, command) => await (await financialFollowUps()).receive(db, command),
+      applyFollowUp: async (db, command) => await (await financialFollowUps()).applyFollowUp(db, command),
+      projectFollowUps: async (db, target) => await (await financialFollowUps()).projectFollowUps(db, target)
     },
     lockAuthState: async (rawDb) => {
       const trx = rawDb as Transaction<Database>

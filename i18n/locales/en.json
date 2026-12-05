@@ -703,6 +703,7 @@
       "received": "Submission received",
       "review_started": "Editing started",
       "returned": "Returned for changes",
+      "return_picked_up": "Return picked up",
       "return_withdrawn": "Return withdrawn",
       "accepted": "Accepted"
     },

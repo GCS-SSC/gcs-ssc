@@ -26,7 +26,7 @@ export const installAgreementRequests = async (db: Kysely<Database>): Promise<vo
       egcs_fc_body text NOT NULL CONSTRAINT fc_chk_request_entry_body CHECK (length(egcs_fc_body) <= 20000),
       egcs_fc_correspondenceat timestamptz NOT NULL,
       egcs_fc_loggedat timestamptz NOT NULL DEFAULT clock_timestamp(),
-      egcs_fc_loggedby bigint NOT NULL CONSTRAINT fc_fk_request_entry_actor REFERENCES "Common_User" (id) ON DELETE RESTRICT,
+      egcs_fc_loggedby bigint CONSTRAINT fc_fk_request_entry_actor REFERENCES "Common_User" (id) ON DELETE RESTRICT,
       egcs_fc_contactname varchar(255),
       egcs_fc_contactemail varchar(255),
       egcs_fc_requestkey uuid NOT NULL,
@@ -35,6 +35,7 @@ export const installAgreementRequests = async (db: Kysely<Database>): Promise<vo
       CONSTRAINT fc_uq_request_entry_question_target UNIQUE (id, egcs_fc_thread, egcs_fc_kind),
       CONSTRAINT fc_uq_request_entry_command UNIQUE (egcs_fc_thread, egcs_fc_requestkey),
       CONSTRAINT fc_fk_request_entry_question FOREIGN KEY (egcs_fc_question, egcs_fc_thread, egcs_fc_questionkind) REFERENCES "Funding_Case_Agreement_Request_Entry" (id, egcs_fc_thread, egcs_fc_kind) ON DELETE RESTRICT,
+      CONSTRAINT fc_chk_request_entry_external_actor CHECK (egcs_fc_loggedby IS NOT NULL OR egcs_fc_kind = 'reply'),
       CONSTRAINT fc_chk_request_entry_details CHECK (
         (egcs_fc_kind IN ('question', 'note') AND egcs_fc_question IS NULL AND length(btrim(egcs_fc_body)) > 0 AND egcs_fc_contactname IS NULL AND egcs_fc_contactemail IS NULL)
         OR (egcs_fc_kind = 'reply' AND egcs_fc_question IS NOT NULL AND egcs_fc_contactname IS NOT NULL AND length(btrim(egcs_fc_contactname)) > 0)

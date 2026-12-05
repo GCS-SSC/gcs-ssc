@@ -1378,7 +1378,7 @@ CREATE UNIQUE INDEX fc_uq_submission_financial_target ON "Funding_Case_Agreement
 CREATE TABLE "Funding_Case_Agreement_Submission_Event" (
   id bigserial PRIMARY KEY,
   egcs_fc_submission bigint NOT NULL,
-  egcs_fc_kind text NOT NULL CONSTRAINT fc_chk_submission_event_kind CHECK (egcs_fc_kind IN ('received', 'review_started', 'returned', 'return_withdrawn', 'accepted', 'edited')),
+  egcs_fc_kind text NOT NULL CONSTRAINT fc_chk_submission_event_kind CHECK (egcs_fc_kind IN ('received', 'review_started', 'returned', 'return_withdrawn', 'return_picked_up', 'accepted', 'edited')),
   egcs_fc_sourcerevision text NOT NULL CONSTRAINT fc_chk_submission_event_sourcerevision CHECK (length(btrim(egcs_fc_sourcerevision)) > 0),
   egcs_fc_formatversion integer NOT NULL CONSTRAINT fc_chk_submission_event_formatversion CHECK (egcs_fc_formatversion > 0),
   egcs_fc_payload jsonb CONSTRAINT fc_chk_submission_event_payload_object CHECK (jsonb_typeof(egcs_fc_payload) = 'object'),
@@ -1395,7 +1395,7 @@ CREATE TABLE "Funding_Case_Agreement_Submission_Event" (
   egcs_fc_actor bigint,
   egcs_fc_createdat timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
   _deleted boolean NOT NULL DEFAULT false,
-  CONSTRAINT fc_chk_submission_event_payload_required CHECK ((egcs_fc_kind IN ('review_started', 'return_withdrawn', 'edited')) = (egcs_fc_payload IS NULL)),
+  CONSTRAINT fc_chk_submission_event_payload_required CHECK ((egcs_fc_kind IN ('review_started', 'return_withdrawn', 'return_picked_up', 'edited')) = (egcs_fc_payload IS NULL)),
   CONSTRAINT fc_chk_submission_event_return_description CHECK (egcs_fc_kind NOT IN ('returned', 'edited') OR COALESCE(length(btrim(egcs_fc_description)) > 0, false))
 );
 
