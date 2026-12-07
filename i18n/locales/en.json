@@ -5418,6 +5418,7 @@
     "all_fiscal_years": "All Fiscal Years"
   },
   "account_receivable": {
+    "claim_action": "Receivable",
     "remove_coding_line": "Remove coding line",
     "move_coding": "Move coding",
     "move_coding_instruction": "Move the full current amount to another Receivable account while preserving the total debt.",

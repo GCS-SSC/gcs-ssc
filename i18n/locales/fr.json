@@ -5418,6 +5418,7 @@
     "all_fiscal_years": "Tous les exercices financiers"
   },
   "account_receivable": {
+    "claim_action": "Compte débiteur",
     "remove_coding_line": "Retirer la ligne comptable",
     "move_coding": "Transférer la ligne comptable",
     "move_coding_instruction": "Transférez le montant actuel intégral vers un autre compte débiteur tout en conservant la dette totale.",

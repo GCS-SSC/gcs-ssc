@@ -30,6 +30,9 @@ const title = computed(() => selectedItem.value?.label ?? (selectedItem.value ? 
       </div>
     </template>
     <CommonDetailSection :id="panelId" role="tabpanel" :aria-label="title" :title="title" :description="sectionDescription">
+      <template v-if="$slots['title-trailing']" #title-trailing>
+        <slot name="title-trailing" />
+      </template>
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
       </template>

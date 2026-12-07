@@ -6,6 +6,7 @@ import type { Kysely, Transaction } from 'kysely'
 import type { AgreementSubmissionPayload } from '~~/shared/types/agreement-submission-database'
 import type { Database, JsonValue } from '~~/shared/types/database'
 import { agreementSubmissionTargetSchemas as schemas } from '~~/shared/types/schemas/agreement-submission-targets'
+import { canAcceptAgreementSubmission } from '~~/shared/utils/agreement-submission-transitions'
 import { matchClaimSubmissionLines } from '~~/shared/utils/agreement-submission-claim-lines'
 import { addMoney, compareMoney, isPersistableMoney, maxMoney, subtractMoney, sumMoney, type Money } from '~~/shared/utils/money'
 import { lockAgreementAggregate } from './agreement-aggregate-lock'
@@ -231,7 +232,7 @@ export const readLinkedSubmissionOverviewReview = async (
   return {
     submissionId: submission.id,
     revision: submission.egcs_fc_revision,
-    decisionDigest: submission.egcs_fc_state === 'reviewing'
+    decisionDigest: canAcceptAgreementSubmission(input.target, submission.egcs_fc_state)
       ? linkedSubmissionDecisionDigest(await readLinkedSubmissionSnapshot(db, { ...input, sourcePayload: submission.egcs_fc_payload }))
       : null
   }

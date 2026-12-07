@@ -1,4 +1,4 @@
-import type { AgreementSubmissionCommand, AgreementSubmissionEventKind, AgreementSubmissionState } from '../types/agreement-submission'
+import type { AgreementSubmissionCommand, AgreementSubmissionEventKind, AgreementSubmissionState, AgreementSubmissionTarget } from '../types/agreement-submission'
 
 export type AgreementSubmissionTransition = {
   state: AgreementSubmissionState
@@ -14,6 +14,9 @@ export const agreementSubmissionReviewTransitions = {
   withdraw_return: { from: 'returned', state: 'reviewing', event: 'return_withdrawn' },
   accept: { from: 'reviewing', ...agreementSubmissionAcceptance }
 } as const satisfies Record<AgreementSubmissionCommand['action'], AgreementSubmissionTransition & { from: AgreementSubmissionState }>
+
+export const canAcceptAgreementSubmission = (target: AgreementSubmissionTarget, state: AgreementSubmissionState | undefined) =>
+  state === agreementSubmissionReviewTransitions.accept.from || (target === 'claim' && state === 'submitted')
 
 export const resolveAgreementSubmissionReceiptTransition = (state: AgreementSubmissionState | null) =>
   state === null || state === 'returned' || state === 'proponent_editing'

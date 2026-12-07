@@ -4,10 +4,12 @@ import { allowsLinkedSubmissionAction } from '~~/shared/utils/agreement-linked-s
 import { useActionContext } from '~/composables/useActionContext'
 import type { useLinkedAgreementSubmissionReview } from '~/composables/useLinkedAgreementSubmissionReview'
 
-const { review, busy = false, startInHero = false, noticeOnly = false } = defineProps<{
+const { review, busy = false, startInHero = false, acceptInHero = false, startLabel, noticeOnly = false } = defineProps<{
   review: ReturnType<typeof useLinkedAgreementSubmissionReview>
   busy?: boolean
   startInHero?: boolean
+  acceptInHero?: boolean
+  startLabel?: string
   noticeOnly?: boolean
 }>()
 const { t } = useI18n()
@@ -47,7 +49,7 @@ const execute = async (decision: Parameters<typeof review.run>[0] | { action: 'r
   <div v-if="!noticeOnly && detail && state" ref="summary" tabindex="-1" class="space-y-4 empty:hidden">
     <div v-if="state !== 'accepted'" class="flex flex-wrap justify-end gap-2 empty:hidden">
       <UButton v-if="!startInHero && state === 'submitted' && review.canReviewRole.value" icon="i-lucide-play" :loading="review.pending.value" :disabled="locked" @click="execute({ action: 'start' })">
-        {{ t('submission.start') }}
+        {{ startLabel ?? t('submission.start') }}
       </UButton>
       <template v-else-if="state === 'reviewing' && review.canReviewRole.value">
         <AgreementSubmissionReturnDialog
@@ -64,12 +66,12 @@ const execute = async (decision: Parameters<typeof review.run>[0] | { action: 'r
             <UTextarea v-model="returnEditor.draft.description" class="w-full" required :maxlength="500" :disabled="locked" />
           </UFormField>
         </AgreementSubmissionReturnDialog>
-        <UButton icon="i-lucide-check" :loading="review.pending.value" :disabled="locked" @click="execute({ action: 'accept' })">
-          {{ t('submission.accept') }}
-        </UButton>
       </template>
       <UButton v-else-if="allowsLinkedSubmissionAction(state, 'withdraw_return') && review.canReviewRole.value" color="warning" :loading="review.pending.value" :disabled="locked" @click="execute({ action: 'withdraw_return' })">
         {{ t('submission.withdraw_return') }}
+      </UButton>
+      <UButton v-if="!acceptInHero && review.canAccept.value && review.canReviewRole.value" icon="i-lucide-check" :loading="review.pending.value" :disabled="locked" @click="execute({ action: 'accept' })">
+        {{ t('submission.accept') }}
       </UButton>
     </div>
     <CommonNotice v-if="state === 'returned' || state === 'proponent_editing'" tone="warning" :title="t(state === 'returned' ? 'submission.waiting' : 'submission.proponent_editing')" :description="waiting?.egcs_fc_description ?? undefined" />

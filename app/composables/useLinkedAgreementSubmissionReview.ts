@@ -2,7 +2,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import type { $Fetch } from 'ofetch'
 import type { AgreementSubmissionDetail, AgreementSubmissionList, LinkedSubmissionOverviewReview } from '~~/shared/types/agreement-submission'
 import { allowsLinkedSubmissionAction } from '~~/shared/utils/agreement-linked-submission-policy'
-import { agreementSubmissionReviewTransitions } from '~~/shared/utils/agreement-submission-transitions'
+import { agreementSubmissionReviewTransitions, canAcceptAgreementSubmission } from '~~/shared/utils/agreement-submission-transitions'
 import { useResourceRequest } from './useResourceRequest'
 import { useActionContext } from './useActionContext'
 import { useSubmissionReturn } from './useSubmissionReturn'
@@ -57,6 +57,7 @@ export const useLinkedAgreementSubmissionReview = (agreementId: string, target: 
   const detail = computed(() => committed.value ?? (resource.data.value?.kind === 'linked' ? resource.data.value.detail : null))
   const state = computed(() => detail.value?.submission.egcs_fc_state)
   const nativeReview = computed(native.read)
+  const canAccept = computed(() => canAcceptAgreementSubmission(target, state.value))
   const mismatched = computed(() => {
     const overview = nativeReview.value
     if (resource.status.value !== 'success' || overview === undefined) return false
@@ -120,7 +121,7 @@ export const useLinkedAgreementSubmissionReview = (agreementId: string, target: 
 
   const canActivate = (action: ReviewAction) => {
     if (!detail.value || !canReviewRole.value || !actionReady.value) return false
-    if (state.value !== agreementSubmissionReviewTransitions[action].from) return false
+    if (action === 'accept' ? !canAccept.value : state.value !== agreementSubmissionReviewTransitions[action].from) return false
     const warning = !native.isAssigned()
       ? 'assignments.read_only_description'
       : action === 'return' && !detail.value.returnAllowed ? 'submission.errors.return_disabled' : undefined
@@ -214,7 +215,7 @@ export const useLinkedAgreementSubmissionReview = (agreementId: string, target: 
   const run = (command: Exclude<ReviewCommand, { action: 'return' }>) => execute(command)
 
   return {
-    detail, state, latestReceived, sectionComments, actionReady, canReviewRole, canEdit, canAdvanceLifecycle, pending, reloading, failed, stale, warning,
+    detail, state, latestReceived, sectionComments, actionReady, canReviewRole, canAccept, canEdit, canAdvanceLifecycle, pending, reloading, failed, stale, warning,
     status: resource.status, error: resource.error, refresh, run,
     returnEditor, openReturn, confirmReturn
   }

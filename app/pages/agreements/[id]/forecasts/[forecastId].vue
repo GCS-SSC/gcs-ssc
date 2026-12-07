@@ -552,25 +552,14 @@ const forecastHeroTitle = computed(() => activeForecast.value
 )
 const forecastHeroMetaItems = computed(() => [
   displayValue(profile.value?.egcs_fc_agreementnumber),
-  profile.value?.egcs_fc_currency?.toUpperCase() ?? '',
-  getBilingualValue(profile.value, 'egcs_fc_title', agreementId),
-  `${t('agreement.forecasts.submitting_proponent')}: ${getBilingualValue(activeForecast.value, 'submitting_proponent_name', t('common.unavailable'))}`
+  `${t('agreement.forecasts.fiscal_year')}: ${activeForecast.value?.fiscal_year_display ?? t('common.unavailable')}`
 ])
 const forecastHeroBadges = computed(() => [
-  ...(activeForecast.value?.egcs_fc_active ? [{ variant: 'code', label: t('agreement.forecasts.active') }] : []),
   { variant: 'code', label: String(activeForecast.value?.egcs_fc_version ?? ''), prefixLabel: t('agreement.forecasts.version') },
   {
     statusId: activeForecast.value?.egcs_fc_status,
-    isCompleted: activeForecast.value?.isCompleted ?? false,
-    prefixLabel: t('common.status')
-  },
-  ...(submissionReview.state.value
-    ? [{
-        variant: 'code',
-        label: t(`submission.state.${submissionReview.state.value}`),
-        prefixLabel: t('agreement.claims.submission_title')
-      }]
-    : [])
+    isCompleted: activeForecast.value?.isCompleted ?? false
+  }
 ])
 const breadcrumbItems = computed(() => [
   { label: t('agreement.title'), to: localePath(appRouteLocations.agreements()) },
@@ -1063,6 +1052,9 @@ useFieldTooltipProvider(() => activeForecast.value && String(activeForecast.valu
             :badges="forecastHeroBadges" />
 
           <CommonDetailWorkspace v-model="selectedTab" help-navigation-group-target="casework.forecasts.detail.section-navigation" data-field-container="Page navigation state, not a business input field." :items="tabs" :priority-values="['breakdown', 'additional', 'requests']" content-test-id="agreement-forecast-detail-content">
+            <template v-if="selectedTab === 'history' && submissionReview.state.value" #title-trailing>
+              <CommonStatusBadge variant="code" :label="t(`submission.state.${submissionReview.state.value}`)" />
+            </template>
             <template #navigation-leading>
               <div class="flex items-center gap-2 px-3 py-2 text-xs font-black uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
                 <UIcon name="i-lucide-file-input" class="size-4 shrink-0" aria-hidden="true" />

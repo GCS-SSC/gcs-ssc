@@ -534,13 +534,20 @@ const submissionReviewActionsBlocked = computed(() => submissionReviewBusy.value
 const claimHeroActions = computed(() => [
   ...(isClaimSubmissionSection.value && submissionReview.state.value === 'submitted' && canUpdateClaim.value
     ? [{
-        label: t('submission.start'), icon: 'i-lucide-play', loading: submissionReview.pending.value,
+        label: t('common.edit'), icon: 'i-lucide-pencil', loading: submissionReview.pending.value,
         disabled: submissionReviewActionsBlocked.value || !submissionReview.actionReady.value,
         onClick: () => submissionReview.run({ action: 'start' })
       }]
     : []),
   ...(receivableEntry.canCreate.value
-    ? [{ label: t('account_receivable.create'), icon: 'i-lucide-receipt-text', loading: receivableEntry.starting.value, onClick: receivableEntry.start }]
+    ? [{ label: t('account_receivable.claim_action'), icon: 'i-lucide-receipt-text', loading: receivableEntry.starting.value, onClick: receivableEntry.start }]
+    : []),
+  ...(isClaimSubmissionSection.value && submissionReview.canAccept.value && canUpdateClaim.value
+    ? [{
+        label: t('submission.accept'), icon: 'i-lucide-check', loading: submissionReview.pending.value,
+        disabled: submissionReviewActionsBlocked.value || !submissionReview.actionReady.value,
+        onClick: () => submissionReview.run({ action: 'accept' })
+      }]
     : [])
 ])
 
@@ -789,9 +796,6 @@ const activeClaimPeriodLabel = computed(() => activeClaim.value
 const claimHeroTitle = computed(() => activeClaim.value ? t('agreement.claims.claim_label', { id: activeClaim.value.id }) : '')
 const claimHeroMetaItems = computed(() => [
   displayValue(profile.value?.egcs_fc_agreementnumber),
-  profile.value?.egcs_fc_currency?.toUpperCase() ?? '',
-  getBilingualValue(profile.value, 'egcs_fc_title', agreementId),
-  `${t('agreement.claims.submitting_proponent')}: ${getBilingualValue(activeClaim.value, 'submitting_proponent_name', t('common.unavailable'))}`,
   `${t('agreement.claims.fiscal_year')}: ${activeClaimFiscalYearLabel.value}`,
   `${t('agreement.claims.period')}: ${activeClaimPeriodLabel.value}`
 ])
@@ -800,13 +804,6 @@ const claimHeroBadges = computed(() => [
     ? [{
         statusId: activeClaim.value.egcs_fc_status,
         isCompleted: activeClaim.value.isCompleted
-      }]
-    : []),
-  ...(submissionReview.state.value
-    ? [{
-        variant: 'code',
-        label: t(`submission.state.${submissionReview.state.value}`),
-        prefixLabel: t('agreement.claims.submission_title')
       }]
     : [])
 ])
@@ -1440,6 +1437,9 @@ useFieldTooltipProvider(() => activeClaim.value && String(activeClaim.value.id) 
             :badges="claimHeroBadges" />
 
           <CommonDetailWorkspace v-model="selectedClaimTab" help-navigation-group-target="casework.claims.detail.section-navigation" data-field-container="Page navigation state, not a business input field." :items="claimTabs" :priority-values="['submission', 'additional', 'requests']" content-test-id="agreement-claim-detail-content">
+            <template v-if="selectedClaimTab === 'history' && submissionReview.state.value" #title-trailing>
+              <CommonStatusBadge variant="code" :label="t(`submission.state.${submissionReview.state.value}`)" />
+            </template>
             <template #navigation-leading>
               <div class="flex items-center gap-2 px-3 py-2 text-xs font-black uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
                 <UIcon name="i-lucide-file-input" class="size-4 shrink-0" aria-hidden="true" />
@@ -1450,7 +1450,9 @@ useFieldTooltipProvider(() => activeClaim.value && String(activeClaim.value.id) 
               <AgreementSubmissionLinkedReview
                 :review="submissionReview"
                 :busy="submissionReviewActionsBlocked"
-                :start-in-hero="!isHeroCollapsed" />
+                :start-in-hero="!isHeroCollapsed"
+                :accept-in-hero="!isHeroCollapsed"
+                :start-label="t('common.edit')" />
             </template>
             <template v-else-if="selectedClaimTab === 'reconciliation' || selectedClaimTab === 'workflows'" #notices>
               <AgreementSubmissionLinkedReview :review="submissionReview" :busy="submissionReviewActionsBlocked" notice-only />

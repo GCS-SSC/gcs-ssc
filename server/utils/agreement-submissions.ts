@@ -16,6 +16,7 @@ import type { ClaimCustomFieldSnapshot } from '~~/shared/types/schemas/agreement
 import { agreementSubmissionTargetSchemas } from '~~/shared/types/schemas/agreement-submission-targets'
 import {
   agreementSubmissionReviewTransitions,
+  canAcceptAgreementSubmission,
   resolveAgreementSubmissionReceiptTransition,
   type AgreementSubmissionTransition
 } from '~~/shared/utils/agreement-submission-transitions'
@@ -305,7 +306,10 @@ export const commandAgreementSubmission = async (
     const submission = await readSubmission(event, trx, agreementId, submissionId, true)
     if (submission.egcs_fc_revision !== command.revision) return await conflict(event, 'SUBMISSION_STALE', 'submission.errors.stale')
     const transition = agreementSubmissionReviewTransitions[command.action]
-    if (command.action !== 'withdraw_return' && submission.egcs_fc_state !== transition.from) {
+    const canTransition = command.action === 'accept'
+      ? canAcceptAgreementSubmission(linked.target, submission.egcs_fc_state)
+      : submission.egcs_fc_state === transition.from
+    if (command.action !== 'withdraw_return' && !canTransition) {
       return await conflict(event, 'SUBMISSION_STATE', 'submission.errors.state')
     }
     const actor = await resolveAssignmentCommonUserId(trx, auth.userId)
