@@ -47,7 +47,7 @@ RUN set -eux; \
     git -C "$destination" checkout --detach FETCH_HEAD; \
     rm -rf "$destination/.git"; \
   }; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-packages.git packages/gcs-packages bb8915c221fb6ee1da8b6e146fede05da3fe0dfb; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-packages.git packages/gcs-packages d9d46f88338089c574a1a738456b2d1af959bff9; \
   fetch_workspace https://github.com/GCS-SSC/gcs-ssc-extensions.git packages/gcs-ssc-extensions c0b4206f6296a74b3cbf2a6548c58cf749976fd5; \
   fetch_workspace https://github.com/GCS-SSC/gcs-agreement-number.git extensions/gcs-agreement-number e38b1441bc58fae25121d2fe0d0b4e114e843e50; \
   fetch_workspace https://github.com/GCS-SSC/gcs-automated-payments.git extensions/gcs-automated-payments 442ae57a94abafda7b52697c29fc5e126ed10b18; \

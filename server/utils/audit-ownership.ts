@@ -1,10 +1,7 @@
 import { AUDIT_ENTITY_TABLES, AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from '../database/audit-ownership-registry'
+import type { AuditOwnership, AuditOwnershipRow } from '@gcs-ssc-portal-portail/audit/kysely'
 
-export type AuditOwnershipRow = Readonly<Record<string, unknown>>
-export type AuditOwnership =
-  | { type: 'agency'; agencyIds: string[] }
-  | { type: 'global'; reason: string }
-  | { type: 'unresolved'; reason: string }
+export type { AuditOwnership, AuditOwnershipRow } from '@gcs-ssc-portal-portail/audit/kysely'
 
 export type AuditOwnershipSource = {
   maintenance?: boolean

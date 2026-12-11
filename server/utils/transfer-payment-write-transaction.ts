@@ -1,4 +1,4 @@
-import { withAuditExecution } from './audit-context'
+import { withAuditExecution } from '@gcs-ssc-portal-portail/audit/kysely'
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { notFound, throwApiError } from '~~/server/utils/api-errors'

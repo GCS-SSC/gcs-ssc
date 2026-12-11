@@ -1,4 +1,4 @@
-import { withSystemAudit } from '../utils/audit-context'
+import { withSystemAudit } from '@gcs-ssc-portal-portail/audit/kysely'
 import { nanoid } from 'nanoid'
 import { acquireDatabaseLease, environmentDatabaseRuntimeConfig, type DatabaseLease } from '../database/runtime'
 import { assertAgencyAuditReady, auditControls, initializeAuditRuntime } from '../utils/audit-runtime'

@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3'
-import { withAuditCreationOwner } from '~~/server/utils/audit-context'
+import { withAuditCreationOwner } from '@gcs-ssc-portal-portail/audit/kysely'
 import { authorizeAttachmentTarget, executeFreshAuthorizedAttachmentWrite } from '~~/server/utils/attachment-target'
 import { getAttachmentRouteTarget } from '~~/server/utils/attachment-route'
 import { readAttachmentUpload } from '~~/server/utils/attachment-upload'

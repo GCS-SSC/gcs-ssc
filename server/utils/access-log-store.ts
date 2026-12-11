@@ -2,7 +2,7 @@ import { Kysely, PostgresDialect, sql, type DatabaseConnection, type Dialect } f
 import { KyselyPGlite } from 'kysely-pglite'
 import pg from 'pg'
 import type { Database } from '../../shared/types/database'
-import type { AccessEvidence } from './access-log-queue'
+import type { AccessEvidence } from '@gcs-ssc-portal-portail/audit/kysely'
 import { initializeAccessLogStore } from '../database/access-log-schema'
 import { destroyUnderlyingConnection } from './database-health'
 

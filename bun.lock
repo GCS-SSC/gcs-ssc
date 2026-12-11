@@ -9,6 +9,7 @@
         "@electric-sql/pglite": "0.3.16",
         "@fastify/busboy": "^3.2.2",
         "@gcs-ssc-portal-portail/api-errors": "workspace:*",
+        "@gcs-ssc-portal-portail/audit": "workspace:*",
         "@gcs-ssc/authorization": "workspace:*",
         "@gcs-ssc/diagrams": "workspace:*",
         "@gcs-ssc/extensions": "workspace:*",
@@ -428,6 +429,15 @@
         "h3",
       ],
     },
+    "packages/gcs-packages/audit": {
+      "name": "@gcs-ssc-portal-portail/audit",
+      "dependencies": {
+        "pg": "8.18.0",
+      },
+      "peerDependencies": {
+        "kysely": "^0.28.11",
+      },
+    },
     "packages/gcs-ssc-authorization": {
       "name": "@gcs-ssc/authorization",
       "version": "0.1.0",
@@ -773,6 +783,8 @@
     "@floating-ui/vue": ["@floating-ui/vue@2.0.1", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@floating-ui/utils": "^0.2.12" }, "peerDependencies": { "vue": ">=3.3.0" } }, "sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA=="],
 
     "@gcs-ssc-portal-portail/api-errors": ["@gcs-ssc-portal-portail/api-errors@workspace:packages/gcs-packages/api-errors"],
+
+    "@gcs-ssc-portal-portail/audit": ["@gcs-ssc-portal-portail/audit@workspace:packages/gcs-packages/audit"],
 
     "@gcs-ssc/authorization": ["@gcs-ssc/authorization@workspace:packages/gcs-ssc-authorization"],
 

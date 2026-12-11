@@ -1,12 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import type { Kysely, QueryResult, RawBuilder } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import type { AccessEvidence } from './access-log-queue'
+import type { AccessEvidence } from '@gcs-ssc-portal-portail/audit/kysely'
 import { auditControls } from './audit-runtime'
-import { auditScope } from './audit-context'
-import { redactAuditSql } from './audit-driver'
+import { auditScope, redactAuditSql, finalizeAuditInputs, prepareAuditInputCandidate } from '@gcs-ssc-portal-portail/audit/kysely'
 import { getAccessLogDatabase } from './access-log-storage'
-import { finalizeAuditInputs, prepareAuditInputCandidate } from './audit-statement-metadata'
 
 export const executeAccessLogRead = async <R>(business: Kysely<Database>, query: RawBuilder<R>): Promise<QueryResult<R>> => {
   const control = auditControls.get(business)

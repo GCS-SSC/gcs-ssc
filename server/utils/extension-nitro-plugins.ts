@@ -2,7 +2,7 @@ import type { Kysely } from 'kysely'
 import { loadGcsExtensionModule } from '#gcs-extensions/server-registry'
 import type { Database } from '~~/shared/types/database'
 import type { GcsRegisteredExtension } from '~~/shared/utils/extensions'
-import { withoutAccessLogCapture } from './audit-context'
+import { withoutAccessLogCapture } from '@gcs-ssc-portal-portail/audit/kysely'
 import { activateExtensionQueueHandlers } from './queue-registry'
 
 type NitroApp = ReturnType<typeof import('nitropack/runtime').useNitroApp>

@@ -8,7 +8,8 @@
     "packages/gcs-ssc-diagrams",
     "packages/gcs-ssc-extensions",
     "packages/gcs-ssc-guided-help",
-    "packages/gcs-packages/api-errors"
+    "packages/gcs-packages/api-errors",
+    "packages/gcs-packages/audit"
   ],
   "scripts": {
     "build": "bun run build:extension-sdk && bun run build:app",
@@ -125,6 +126,7 @@
     "@electric-sql/pglite": "0.3.16",
     "@fastify/busboy": "^3.2.2",
     "@gcs-ssc-portal-portail/api-errors": "workspace:*",
+    "@gcs-ssc-portal-portail/audit": "workspace:*",
     "@gcs-ssc/authorization": "workspace:*",
     "@gcs-ssc/diagrams": "workspace:*",
     "@gcs-ssc/extensions": "workspace:*",

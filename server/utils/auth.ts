@@ -1,5 +1,5 @@
 import { useRuntimeConfig } from 'nitropack/runtime'
-import { auditScope } from './audit-context'
+import { auditScope } from '@gcs-ssc-portal-portail/audit/kysely'
 import { betterAuth } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { kyselyAdapter } from '@better-auth/kysely-adapter'

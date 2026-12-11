@@ -1,10 +1,16 @@
 import nodeProcess from 'node:process'
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import type { AuditControl } from './audit-driver'
-import { withoutAuditCapture } from './audit-context'
+import { withoutAuditCapture, type AuditControl as DriverAuditControl } from '@gcs-ssc-portal-portail/audit/kysely'
+import type { AuditOwnershipRule } from '../database/audit-ownership-registry'
 import { auditOwnershipRegistrationIssues } from '../database/audit-ownership-validation'
 import { AUDIT_EFFECTIVE_REGISTRY_SQL } from './audit-ownership-source'
+
+export interface AuditControl extends DriverAuditControl {
+  ownershipRegistry?: Readonly<Record<string, AuditOwnershipRule>>
+  accessDatabase?: () => Promise<Kysely<Database>>
+  expireAccess?: (days: number) => Promise<number>
+}
 
 const runtimeState = nodeProcess as NodeJS.Process & {
   __gcsAuditControls?: WeakMap<Kysely<Database>, AuditControl>

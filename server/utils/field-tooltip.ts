@@ -8,7 +8,7 @@ import { authorize, authorizeWithFreshAuthContext, requireAuthContext, requireFr
 import { throwApiError } from './api-errors'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { getDatabaseConstraintName } from './database-constraint-errors'
-import { withAuditExecution } from './audit-context'
+import { withAuditExecution } from '@gcs-ssc-portal-portail/audit/kysely'
 import { isExtensionEnabledForAgency } from './extensions'
 import { authorizeAgreementResource, canAccessAgreementStream, resolveAgreementStreamScopeContext } from './agreement'
 import { resolveFundingOpportunityScope } from './funding-case'

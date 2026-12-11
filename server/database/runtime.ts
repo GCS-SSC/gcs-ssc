@@ -1,6 +1,5 @@
-import { createAuditDialect, type AuditControl } from '../utils/audit-driver'
-import { auditScope, withoutAuditCapture } from '../utils/audit-context'
-import { registerAuditControl, resolveAccessLogEnabled, resolveAuditRetention } from '../utils/audit-runtime'
+import { auditScope, createAuditDialect, withoutAuditCapture } from '@gcs-ssc-portal-portail/audit/kysely'
+import { registerAuditControl, resolveAccessLogEnabled, resolveAuditRetention, type AuditControl } from '../utils/audit-runtime'
 import nodeProcess from 'node:process'
 import { Kysely, PostgresDialect, sql } from 'kysely'
 import { KyselyPGlite } from 'kysely-pglite'

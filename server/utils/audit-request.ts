@@ -2,7 +2,7 @@ import { getQuery, getRouterParams, type H3Event } from 'h3'
 import { readGcsExtensionRequestBody } from '@gcs-ssc/extensions/server'
 import { getGcsExtensionByKey } from '#gcs-extensions/server-registry'
 import type { GcsRegisteredExtension } from '../../shared/utils/extensions'
-import { sanitizeAuditInput } from './audit-inputs'
+import { sanitizeAuditInput } from '@gcs-ssc-portal-portail/audit/kysely'
 
 const querySnapshots = new WeakMap<H3Event, { path: string; query: unknown }>()
 const agreementRequestsPath = /^\/api\/agreements\/[^/?]+\/requests\/[^/?]+\/[^/?]+(?:\/[^/?]+\/entries(?:\/([^/?]+))?)?\/?(?:\?|$)/
