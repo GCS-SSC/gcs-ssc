@@ -1,6 +1,5 @@
 import { h } from 'vue'
-import type { ApiErrorTranslation } from '~~/shared/types/schemas/api-error'
-import { ApiErrorTranslationSchema } from '~~/shared/types/schemas/api-error'
+import { ApiErrorTranslationSchema, readApiError, type ApiErrorTranslation } from '@gcs-ssc-portal-portail/api-errors'
 import { localizeBilingualIssueParams } from '~~/shared/utils/zod-i18n'
 
 export const resolveApiErrorDescription = (error: unknown, fallback: string): string => {
@@ -18,7 +17,7 @@ export const resolveApiErrorDescription = (error: unknown, fallback: string): st
     ? data.data as Record<string, unknown>
     : {}
   const directMessage = typeof data.message === 'string' ? data.message : undefined
-  const nestedMessage = typeof nestedData.message === 'string' ? nestedData.message : undefined
+  const nestedMessage = readApiError(error).data?.message ?? (typeof nestedData.message === 'string' ? nestedData.message : undefined)
 
   return directMessage || nestedMessage || (typeof err.message === 'string' ? err.message : fallback)
 }
@@ -33,9 +32,10 @@ export const resolveApiErrorDetails = (error: unknown, translate?: (metadata: Ap
   const nestedData = data.data && typeof data.data === 'object'
     ? data.data as Record<string, unknown>
     : data
-  if (!Array.isArray(nestedData.details)) return []
+  const details = readApiError(error).data?.details ?? nestedData.details
+  if (!Array.isArray(details)) return []
 
-  return nestedData.details.flatMap((detail) => {
+  return details.flatMap((detail) => {
     if (!detail || typeof detail !== 'object') return []
     const message = (detail as Record<string, unknown>).message
     if (typeof message !== 'string' || message.trim().length === 0) return []

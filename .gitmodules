@@ -68,3 +68,7 @@
 	path = extensions/gcs-portal-connector
 	url = https://github.com/GCS-SSC/gcs-portal-connector.git
 	branch = main
+[submodule "packages/gcs-packages"]
+	path = packages/gcs-packages
+	url = https://github.com/GCS-SSC/gcs-packages.git
+	branch = main

@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import { ApiErrorTranslationSchema, type ApiErrorTranslation } from '../types/schemas/api-error'
+import { ApiErrorTranslationSchema, type ApiErrorTranslation } from '@gcs-ssc-portal-portail/api-errors'
 
 export type ZodTranslateFn = (key: string, params?: Record<string, unknown>) => string
 

@@ -4,7 +4,11 @@
   "type": "module",
   "workspaces": [
     "extensions/*",
-    "packages/*"
+    "packages/gcs-ssc-authorization",
+    "packages/gcs-ssc-diagrams",
+    "packages/gcs-ssc-extensions",
+    "packages/gcs-ssc-guided-help",
+    "packages/gcs-packages/api-errors"
   ],
   "scripts": {
     "build": "bun run build:extension-sdk && bun run build:app",
@@ -120,6 +124,7 @@
     "@better-auth/kysely-adapter": "^1.5.0-beta.9",
     "@electric-sql/pglite": "0.3.16",
     "@fastify/busboy": "^3.2.2",
+    "@gcs-ssc-portal-portail/api-errors": "workspace:*",
     "@gcs-ssc/authorization": "workspace:*",
     "@gcs-ssc/diagrams": "workspace:*",
     "@gcs-ssc/extensions": "workspace:*",

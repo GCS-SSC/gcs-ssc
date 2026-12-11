@@ -24,7 +24,7 @@ const run = (command: string, args: string[], cwd?: string) => {
 }
 
 /**
- * Reads extension and SDK submodule paths from `.gitmodules`.
+ * Reads public workspace submodule paths from `.gitmodules`.
  *
  * @returns Workspace submodule paths initialized by setup.
  */
@@ -39,7 +39,7 @@ const getWorkspaceSubmodulePaths = (): string[] => {
   return result.stdout
     .split('\n')
     .map(line => line.trim().split(/\s+/)[1])
-    .filter((path): path is string => Boolean(path) && (path.startsWith('extensions/') || path === 'packages/gcs-ssc-extensions'))
+    .filter((path): path is string => Boolean(path) && (path.startsWith('extensions/') || path.startsWith('packages/')))
 }
 
 run('bun', ['run', 'tooling:setup'])

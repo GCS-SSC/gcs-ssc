@@ -2,23 +2,8 @@ import { createError, type H3Event } from 'h3'
 import { useTranslation } from '@intlify/h3'
 import type { ZodError } from 'zod'
 import { resolveZodIssuePresentation, localizeBilingualIssueParams } from '../../shared/utils/zod-i18n'
-import { ApiErrorTranslationSchema, type ApiErrorTranslation } from '../../shared/types/schemas/api-error'
+import { ApiErrorTranslationSchema, type ApiErrorData, type ApiErrorDetail } from '@gcs-ssc-portal-portail/api-errors'
 import { resolveRequestLocale } from './request-locale'
-
-export interface ApiErrorDetail {
-  translation?: ApiErrorTranslation
-  path: string
-  message: string
-  code?: string
-}
-
-export interface ApiErrorData {
-  translation?: ApiErrorTranslation
-  message: string
-  code: string
-  details?: ApiErrorDetail[]
-  warnings?: unknown[]
-}
 
 interface ThrowApiErrorOptions {
   statusCode: number

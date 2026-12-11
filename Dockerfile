@@ -33,10 +33,12 @@ COPY packages/gcs-ssc-guided-help ./packages/gcs-ssc-guided-help
 # Prefer complete source checkouts, including private extension repositories.
 # Remote contexts without submodule contents fall back to the pinned commits.
 COPY packages/gcs-ssc-extensions/ ./packages/gcs-ssc-extensions/
+COPY packages/gcs-packages/ ./packages/gcs-packages/
 COPY extensions/ ./extensions/
 RUN set -eux; \
   fetch_workspace() { \
     repository="$1"; destination="$2"; commit="$3"; \
+    if [ -f "$destination/api-errors/package.json" ]; then return; fi; \
     if [ -f "$destination/package.json" ] && { [ -f "$destination/extension.config.ts" ] || [ -f "$destination/src/index.ts" ]; }; then return; fi; \
     mkdir -p "$destination"; \
     git -C "$destination" init; \
@@ -45,6 +47,7 @@ RUN set -eux; \
     git -C "$destination" checkout --detach FETCH_HEAD; \
     rm -rf "$destination/.git"; \
   }; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-packages.git packages/gcs-packages bb8915c221fb6ee1da8b6e146fede05da3fe0dfb; \
   fetch_workspace https://github.com/GCS-SSC/gcs-ssc-extensions.git packages/gcs-ssc-extensions f7e20767524759e6d8048767c329a2078b57b3ad; \
   fetch_workspace https://github.com/GCS-SSC/gcs-agreement-number.git extensions/gcs-agreement-number e38b1441bc58fae25121d2fe0d0b4e114e843e50; \
   fetch_workspace https://github.com/GCS-SSC/gcs-automated-payments.git extensions/gcs-automated-payments 442ae57a94abafda7b52697c29fc5e126ed10b18; \
