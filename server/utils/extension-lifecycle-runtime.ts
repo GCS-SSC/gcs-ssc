@@ -4,7 +4,7 @@ import type { Database, Entity_Type } from '~~/shared/types/database'
 import type { CompletionExecuteInput } from '~~/shared/types/schemas/completion'
 import { forbidden, throwApiError } from './api-errors'
 import { resolveCurrentCommonUser } from './additional-reviewer-runtime'
-import { requireAuthContext } from './authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { canAccessAgreement, resolveAgreementScopeContext } from './agreement'
 import { canAccessApplicantRecipient } from './applicant-recipient-auth'
 import {

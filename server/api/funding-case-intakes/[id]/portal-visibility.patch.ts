@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { notFound, throwApiError } from '~~/server/utils/api-errors'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
-import { requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { assertBusinessStatusMutationAllowed } from '~~/server/utils/business-status-runtime'
 import { requireFundingCaseAccess } from '~~/server/utils/funding-case-access'
 

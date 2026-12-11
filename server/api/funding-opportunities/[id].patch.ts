@@ -2,7 +2,7 @@ import { validateIntakeAssignment } from '~~/server/utils/funding-opportunity-in
 import { createError, defineEventHandler, getRouterParam } from 'h3'
 import { FundingOpportunityPatchSchema } from '~~/shared/types/schemas'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
-import { requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { requireFundingOpportunityAccess } from '~~/server/utils/funding-case-access'
 import { isFundingOpportunityNameAvailable, listFundingOpportunityStreamIds, replaceFundingOpportunityAttachmentTypes, replaceFundingOpportunityLinks, replaceFundingOpportunityStreams, resolveFundingOpportunityStreams, validateFundingOpportunityAttachmentTypes, validateFundingOpportunityLinks, validateFundingOpportunityRetainedLinksForStreams } from '~~/server/utils/funding-opportunity-links'
 import { badRequest, notFound } from '~~/server/utils/api-errors'

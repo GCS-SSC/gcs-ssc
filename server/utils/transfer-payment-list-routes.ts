@@ -2,7 +2,7 @@ import { sql } from 'kysely'
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { TransferPaymentListQuery } from '~~/shared/types/schemas'
-import type { TransferPaymentVisibility } from './authorize'
+import type { TransferPaymentVisibility } from '~~/server/auth/authorize'
 import { buildListRouteResponse, emptyListRouteResponse } from './list-route-response'
 import { escapeLikePattern } from './sql-like'
 

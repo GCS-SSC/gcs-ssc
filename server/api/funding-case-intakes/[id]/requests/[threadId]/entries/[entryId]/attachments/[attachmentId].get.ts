@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { authorizeIntakeRequests, requireAgreementRequestId } from '~~/server/utils/agreement-requests'
 import { authorizeAgreementRequestAttachment, readAgreementRequestAttachment } from '~~/server/utils/agreement-request-files'
 

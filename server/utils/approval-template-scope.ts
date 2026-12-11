@@ -3,7 +3,7 @@ import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { notFound, throwApiError } from '~~/server/utils/api-errors'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { PublicationLifecycleConflictError } from './system-publication'
 

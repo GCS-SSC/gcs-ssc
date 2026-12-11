@@ -24,7 +24,7 @@ import { resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import {
   executeFreshAuthorizedAgreementWrite
 } from '~~/server/utils/agreement-write-transaction'
-import { authorizeFreshAssignedItem } from '~~/server/utils/authorize'
+import { authorizeFreshAssignedItem } from '~~/server/auth/authorize'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { assertAgreementFinancialBudgetControls, getAgreementFinancialBudgetViolation } from '~~/server/utils/agreement-financial-budget-controls'
 

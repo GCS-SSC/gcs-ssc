@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { readAccountReceivablePaymentOffset } from '~~/server/utils/account-receivable-recovery'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { sql } from 'kysely'
 import { prepareAgreementPaymentRoute } from '~~/server/utils/agreement-payment'
 import { badRequest, notFound } from '~~/server/utils/api-errors'

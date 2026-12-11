@@ -1,3 +1,4 @@
+import { authorizeReviewRouteTarget } from '~~/server/utils/review-route-authorization'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
@@ -7,13 +8,11 @@ import {
   prepareChecklistPersistence
 } from '~~/server/utils/checklist-runtime-persistence'
 import {
-  authorizeReviewRuntimeAction,
-  executeFreshAuthorizedReviewRuntimeWrite,
-  resolveReviewRuntimeEntityFromReview
+  executeFreshAuthorizedReviewRuntimeWrite
 } from '~~/server/utils/review-runtime-access'
 import { assertReviewNotLocked } from '~~/server/utils/review-runtime-state'
 import { ChecklistResponseEnvelopeSchema } from '~~/shared/types/schemas/checklist/checklist'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 export default defineEventHandler(async event => {
@@ -25,14 +24,10 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'CHECKLIST_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
-  const [review, runtimeEntity] = await Promise.all([
-    getChecklistMutationReview(db, reviewId),
-    resolveReviewRuntimeEntityFromReview(db, reviewId)
-  ])
-  if (!review || !runtimeEntity) {
-    return await notFound(event, 'CHECKLIST_NOT_FOUND', 'apiErrors.admin_common.not_found')
-  }
-  await authorizeReviewRuntimeAction(event, 'save_assessment', runtimeEntity)
+  const runtimeEntity = await authorizeReviewRouteTarget(event, reviewId, 'checklist', 'save_assessment')
+  const review = await getChecklistMutationReview(db, reviewId)
+  if (!review) return await notFound(event, 'CHECKLIST_NOT_FOUND', 'apiErrors.admin_common.not_found')
+
   await assertReviewNotLocked(event, review.runtimeState, review.reviewSetRuntimeState)
   const body = await readValidatedBodyI18n(event, ChecklistResponseEnvelopeSchema)
   if (!body) return await badRequest(event, 'INVALID_CHECKLIST_RESPONSE', 'apiErrors.request.validation_failed')

@@ -11,7 +11,6 @@ import {
   resolveExtensionLifecycleRuntime
 } from '~~/server/utils/extension-lifecycle-runtime'
 
-// eslint-disable-next-line local/require-authorize -- exact Recommendation assignment is revalidated in the locked transaction
 export default defineEventHandler(async event => {
   const query = await getValidatedQueryI18n(event, WorkflowRuntimeQuerySchema)
   const body = await readValidatedBodyI18n(event, WorkflowRecommendationSaveSchema)

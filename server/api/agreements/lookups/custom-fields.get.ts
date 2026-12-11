@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { authorizeAgreementStreamLookupRoute, prepareAgreementStreamLookupRoute } from '~~/server/utils/agreement-stream-lookup-routes'
 import { readAssignedAgencyCustomFieldDefinitions, readStreamCustomFieldSections } from '~~/server/utils/agreement-custom-fields'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'

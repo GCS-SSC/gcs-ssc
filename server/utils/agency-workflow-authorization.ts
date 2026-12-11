@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { authorize } from './authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { notFound } from './api-errors'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import type { Transaction } from 'kysely'

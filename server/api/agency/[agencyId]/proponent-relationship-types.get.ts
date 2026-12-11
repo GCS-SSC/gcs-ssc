@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { PaginationSchema } from '~~/shared/types/schemas'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { withActiveAgencyReadTransaction } from '~~/server/utils/agency-auth'
 import { fetchAgencyScopedList } from '~~/server/utils/agency-scoped-list'
 import { escapeLikePattern } from '~~/server/utils/sql-like'

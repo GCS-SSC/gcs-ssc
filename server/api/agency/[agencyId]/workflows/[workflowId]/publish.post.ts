@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { authorizeAgencyWorkflowSetup } from '~~/server/utils/agency-workflow-authorization'
 import { isExpectedPublicationFailure, isRiskSourcePublicationFailure, isWorkflowTerminalSuccessPublicationFailure } from '~~/server/utils/publication-errors'
 import { publishDefinition } from '~~/server/utils/system-publication'

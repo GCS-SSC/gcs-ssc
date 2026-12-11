@@ -4,7 +4,6 @@ import { assertStatusCanBeRestored, authorizeStatusDefinition } from '~~/server/
 import { statusCatalogService } from '~~/server/utils/status-catalog'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
-// eslint-disable-next-line local/require-authorize -- authorizeStatusDefinition scopes the row before a fresh Manager-authorized transaction.
 export default defineEventHandler(async event => {
   const statusId = getRouterParam(event, 'statusId')
   if (!statusId) return await badRequest(event, 'MISSING_ID', 'apiErrors.request.missing_id')

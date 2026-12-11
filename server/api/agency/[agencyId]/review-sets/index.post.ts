@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { validateReviewSetApprovalTemplateForAgency, validateReviewSetApprovalTemplatesForAgency } from '~~/server/utils/agency-review-set-dependencies'
 import { TransferPaymentStreamReviewSetupCreateSchema } from '~~/shared/types/schemas'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import {

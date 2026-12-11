@@ -4,7 +4,7 @@ import type { FetchError } from 'ofetch'
 import type { AbilityAction, AuthorizationSubject } from '~~/shared/utils/abilities'
 import type { RoleScopeType } from '~~/shared/utils/role-scope'
 import type { Scope } from '~~/shared/utils/scopes'
-import { staticGrantAllows } from '@gcs-ssc/authorization'
+import { staticGrantAllows } from '~~/shared/auth/grants'
 import type { StaticPermissionGrant } from '~~/shared/types/auth'
 import {
   StaticPermissionGrantSchema,

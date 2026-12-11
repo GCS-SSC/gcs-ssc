@@ -1,6 +1,6 @@
 import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
-import { authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import type { Database } from '~~/shared/types/database'
 import type { AbilityAction } from '~~/shared/utils/abilities'
 

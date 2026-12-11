@@ -1,7 +1,7 @@
 import { projectAgencyCostLineItem } from '~~/server/utils/cost-category-projection'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { PaginationSchema } from '~~/shared/types/schemas'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyReadTransaction } from '~~/server/utils/agency-auth'
 import { fetchAgencyScopedList } from '~~/server/utils/agency-scoped-list'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

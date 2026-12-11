@@ -1,9 +1,9 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { notFound, throwApiError } from '~~/server/utils/api-errors'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { DataCollectionDefinitionInvalidError, fetchRuntimeDataCollection } from '~~/server/utils/data-collection-runtime'
 import { canAccessCreditMemoTargetScopes } from '~~/server/utils/credit-memo-scope-authority'
-import { resolveAssignedItemGrant } from '~~/server/utils/rbac'
+import { resolveAssignedItemGrant } from '~~/server/auth/rbac'
 import {
   canManageEntityAssignments,
   canReadEntityAssignments,

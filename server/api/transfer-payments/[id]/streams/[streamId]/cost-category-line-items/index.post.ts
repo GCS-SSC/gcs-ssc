@@ -1,7 +1,7 @@
 import { projectStreamCostLineItem } from '~~/server/utils/cost-category-projection'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { TransferPaymentCostCategoryLineItemSchema } from '~~/shared/types/schemas'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { throwIfTransferPaymentUniqueConstraintError } from '~~/server/utils/transfer-payment-unique-constraint-errors'
 import { authorizeTransferPaymentStreamCreateScope, resolveTransferPaymentStreamScopeContextForRoute } from '~~/server/utils/transfer-payment-stream-scope'
 import { executeFreshAuthorizedTransferPaymentStreamWrite } from '~~/server/utils/transfer-payment-write-transaction'

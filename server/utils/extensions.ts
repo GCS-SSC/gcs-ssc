@@ -49,7 +49,7 @@ import { resolveAgreementMonitorRuntimeContext } from './agreement-monitor'
 import { resolveFundingOpportunityScope } from './funding-case'
 import { badRequest, throwApiError, validationError } from './api-errors'
 import { ZodError } from 'zod'
-import type { AuthContext } from './authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import type { Currency_Codes, Database, JsonValue } from '~~/shared/types/database'
 import type {
   GcsClientExtensionManifest,

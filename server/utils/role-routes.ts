@@ -3,7 +3,7 @@ import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import type { RoleInput, RolePermissionInput } from '~~/shared/types/schemas/rbac'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
-import { isRoleAbilitySubject } from '@gcs-ssc/authorization'
+import { isRoleAbilitySubject } from '~~/shared/auth/abilities'
 import { getRoleScopeType, isAbilityAllowedForRoleScope, type RoleScopeType } from '~~/shared/utils/role-scope'
 
 type RolePermission = {

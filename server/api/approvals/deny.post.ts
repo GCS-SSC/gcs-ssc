@@ -12,7 +12,7 @@ import {
 import { ReviewApprovalDenySchema } from '~~/shared/types/schemas/review-approval'
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas/common'
 import { advanceWorkflowAfterApprovalForRequest } from '~~/server/utils/workflow-runtime'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

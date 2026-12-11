@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { authorizeAgencyWorkflowSetup } from '~~/server/utils/agency-workflow-authorization'
 import { CommonWorkflowSetupMemberOwnersSchema } from '~~/shared/types/schemas'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'

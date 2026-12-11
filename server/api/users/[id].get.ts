@@ -6,7 +6,7 @@ import {
   requireAuthContext,
   resolveAuthorizedAgencyAccess,
   resolveUserScopes
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import { getActiveStructuralRoleAssignments } from '~~/server/utils/active-user-scopes'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 

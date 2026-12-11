@@ -6,7 +6,7 @@ import { resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import { resolveAgreementClaimRuntimeContext } from '~~/server/utils/agreement-claim'
 import { executeFreshAuthorizedAgreementWrite } from '~~/server/utils/agreement-write-transaction'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
-import { authorizeFreshAssignedItem } from '~~/server/utils/authorize'
+import { authorizeFreshAssignedItem } from '~~/server/auth/authorize'
 import { resolveBusinessStatusProtection } from '~~/server/utils/business-status-runtime'
 import {
   emitCompletionHook,

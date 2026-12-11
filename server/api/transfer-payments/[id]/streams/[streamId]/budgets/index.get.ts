@@ -16,7 +16,6 @@ const StreamBudgetListQuerySchema = PaginationSchema.extend({
   })
 })
 
-// eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentStreamResource
 export default defineEventHandler(async event => {
   const profileId = getRouterParam(event, 'id')
   const streamId = getRouterParam(event, 'streamId')
@@ -55,8 +54,9 @@ export default defineEventHandler(async event => {
           const currencies = monetaryMatches.get(minorAmount) ?? []
           currencies.push(currency)
           monetaryMatches.set(minorAmount, currencies)
-        // eslint-disable-next-line no-empty
-        } catch {}
+        } catch {
+          continue
+        }
       }
       baseQuery = baseQuery.where(eb =>
         eb.or([

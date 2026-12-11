@@ -1,5 +1,5 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { auth } from '~~/server/utils/auth'
 import { unauthorized } from '~~/server/utils/api-errors'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'

@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { requireFundingCaseAccess } from '~~/server/utils/funding-case-access'
 import { assertBusinessStatusMutationAllowed } from '~~/server/utils/business-status-runtime'
 import { badRequest, notFound } from '~~/server/utils/api-errors'

@@ -4,7 +4,7 @@ import { resolveCurrentCommonUser } from '~~/server/utils/additional-reviewer-ru
 import { authorizeApprovalTemplateById, executeApprovalTemplateScopeWrite } from '~~/server/utils/approval-template-scope'
 import { retireApprovalTemplate } from '~~/server/utils/approval-template-versioning'
 import { getApprovalTemplate } from '~~/server/utils/approval-templates'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

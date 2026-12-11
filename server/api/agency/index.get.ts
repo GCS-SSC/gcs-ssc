@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { PaginationSchema } from '~~/shared/types/schemas'
-import { authorize, resolveAnyAgency } from '~~/server/utils/authorize'
+import { authorize, resolveAnyAgency } from '~~/server/auth/authorize'
 import { listAgenciesForRoute } from '~~/server/utils/agency-list-route'
 
 export default defineEventHandler(async event => {

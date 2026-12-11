@@ -15,7 +15,6 @@ import { isDecimalDatabaseId } from '~~/server/utils/database-id'
 import { databaseMoneyText, databaseMoneyValue, parseDatabaseMoney } from '~~/server/utils/database-money'
 import { assertAgreementFinancialBudgetControls } from '~~/server/utils/agreement-financial-budget-controls'
 
-// eslint-disable-next-line local/require-authorize -- exact assignment is locked and revalidated by the shared claim mutation helper
 export default defineEventHandler(async event => {
   const reconcileId = getRouterParam(event, 'reconcileId')
   if (!isDecimalDatabaseId(reconcileId)) return await notFound(event, 'CLAIM_RECONCILIATION_NOT_FOUND', 'apiErrors.admin_common.not_found')

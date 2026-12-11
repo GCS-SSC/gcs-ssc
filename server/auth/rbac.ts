@@ -1,15 +1,13 @@
-import {
-  isRoleAbilitySubject,
-  UserAbilities
-} from '@gcs-ssc/authorization'
+import { isRoleAbilitySubject } from '~~/shared/auth/abilities'
+import { UserAbilities } from './role-grants'
 import {
   resolveAssignedItemGrant,
   resolveAssignedItemTargetGrant,
   StaticAuthorizationRepository
-} from '~~/server/authorization'
+} from './index'
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import { getActiveStructuralRoleAssignments } from './active-user-scopes'
+import { getActiveStructuralRoleAssignments } from '~~/server/utils/active-user-scopes'
 
 export const defineUserAbilities = async (
   userId: string,

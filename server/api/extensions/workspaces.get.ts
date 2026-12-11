@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3'
-import { authorize, resolveAnyAgency } from '~~/server/utils/authorize'
+import { authorize, resolveAnyAgency } from '~~/server/auth/authorize'
 import { getRegisteredExtensions } from '~~/server/utils/extensions'
 
 export default defineEventHandler(async event => {

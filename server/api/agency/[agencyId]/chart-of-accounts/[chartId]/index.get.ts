@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { sql } from 'kysely'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyReadTransaction } from '~~/server/utils/agency-auth'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { badRequest, notFound } from '~~/server/utils/api-errors'

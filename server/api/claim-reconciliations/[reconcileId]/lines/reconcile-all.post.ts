@@ -5,7 +5,6 @@ import { notFound } from '~~/server/utils/api-errors'
 import { isDecimalDatabaseId } from '~~/server/utils/database-id'
 import { FundingCaseAgreementClaimReconcileAllSchema } from '~~/shared/types/schemas'
 
-// eslint-disable-next-line local/require-authorize -- the reconciliation mutation freshly authorizes the exact aggregate under lock
 export default defineEventHandler(async event => {
   const reconcileId = getRouterParam(event, 'reconcileId')
   if (!isDecimalDatabaseId(reconcileId)) return await notFound(event, 'CLAIM_RECONCILIATION_NOT_FOUND', 'apiErrors.admin_common.not_found')

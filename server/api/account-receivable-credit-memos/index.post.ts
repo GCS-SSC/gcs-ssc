@@ -1,7 +1,7 @@
 import { defineEventHandler } from 'h3'
 import { AccountReceivableCreditMemoCreateSchema } from '~~/shared/types/schemas/account-receivable'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
-import { authorize, resolveTransferPaymentVisibility } from '~~/server/utils/authorize'
+import { authorize, resolveTransferPaymentVisibility } from '~~/server/auth/authorize'
 import { forbidden } from '~~/server/utils/api-errors'
 import { createAccountReceivableCreditMemo } from '~~/server/utils/account-receivable-credit-memo'
 

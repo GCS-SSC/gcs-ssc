@@ -3,7 +3,7 @@ import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { PaginationSchema } from '~~/shared/types/schemas'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { RoleIdSchema } from '~~/shared/types/schemas/rbac'
-import { authorize, requireAuthContext, resolveAnyAgency, resolveRoleScope } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext, resolveAnyAgency, resolveRoleScope } from '~~/server/auth/authorize'
 import { listRoleLookupAgencies } from '~~/server/utils/role-lookup-routes'
 
 const RoleAgencyLookupQuerySchema = PaginationSchema.extend({

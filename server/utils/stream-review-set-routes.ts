@@ -1,6 +1,6 @@
 import { getRouterParam, type H3Event } from 'h3'
 import { z } from 'zod'
-import { authorize } from './authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { badRequest, notFound, throwApiError } from './api-errors'
 import { readValidatedBodyI18n } from './api-validate'
 import { getDatabaseConstraintName } from './database-constraint-errors'

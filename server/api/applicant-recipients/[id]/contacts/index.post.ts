@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import type { Insertable } from 'kysely'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { ApplicantRecipientContactCreateSchema } from '~~/shared/types/schemas'
 import type { ApplicantRecipientContactTable, CommonContactTable } from '~~/shared/types/database'
 import { badRequest, notFound } from '~~/server/utils/api-errors'

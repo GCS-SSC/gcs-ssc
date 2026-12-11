@@ -1,6 +1,6 @@
 import { getRouterParam, type H3Event } from 'h3'
 import { sql } from 'kysely'
-import { authorize, requireAuthContext } from './authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { notFound } from './api-errors'
 import { canAccessApplicantRecipient, executeFreshAuthorizedApplicantRecipientWrite, resolveApplicantRecipientVisibility } from './applicant-recipient-auth'
 import { assertApplicantRecipientProfileExists } from './applicant-recipient-child-resources'

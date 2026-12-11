@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { throwIfReviewSetupMemberConstraintError } from '~~/server/utils/review-setup-member-constraint-errors'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

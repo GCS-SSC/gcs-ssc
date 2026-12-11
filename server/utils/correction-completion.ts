@@ -12,7 +12,7 @@ import { executeFreshAuthorizedAgreementWrite } from './agreement-write-transact
 import { cancelWorkflowRun, createCompletionTransition, resolveActiveWorkflowSetup } from './workflow-runtime'
 import { recordCorrectionTerminalOutcome } from './correction-posting'
 import { resolveReviewRuntimeEntityFromEntity } from './review-runtime-access'
-import { authorize } from './authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { notFound } from './api-errors'
 
 const resolveFreshCorrectionActor = async (trx: Transaction<Database>, authUserId: string) => {

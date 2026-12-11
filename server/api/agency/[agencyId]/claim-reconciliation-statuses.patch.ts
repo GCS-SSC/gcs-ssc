@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { AgencyClaimReconciliationStatusConfigurationSchema } from '~~/shared/types/schemas/agency'
 import { getDatabaseConstraintName } from '~~/server/utils/database-constraint-errors'

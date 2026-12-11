@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { canAccessApplicantRecipient, resolveApplicantRecipientVisibility } from '~~/server/utils/applicant-recipient-auth'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'

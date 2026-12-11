@@ -1,7 +1,7 @@
 import { isAmendmentTypeInUse } from '~~/server/utils/amendment-catalog-integrity'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { TransferPaymentAmendmentTypeSchema } from '~~/shared/types/schemas/transfer-payment'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { authorizeTransferPaymentStreamResource, createTransferPaymentScopedAuthorizeHandler } from '~~/server/utils/transfer-payment-route-authorization'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { resolveTransferPaymentAmendmentTypeScopeContext } from '~~/server/utils/transfer-payment-amendment-types'

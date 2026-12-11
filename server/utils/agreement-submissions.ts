@@ -29,7 +29,7 @@ import {
   assertAgreementCloseoutWriteAllowed,
   executeFreshAuthorizedAgreementWrite
 } from './agreement-write-transaction'
-import { authorize, authorizeWithFreshAuthContext, requireAuthContext, type AuthContext } from './authorize'
+import { authorize, authorizeWithFreshAuthContext, requireAuthContext, type AuthContext } from '~~/server/auth/authorize'
 import { badRequest, forbidden, notFound, throwApiError } from './api-errors'
 import { executeFreshReadSnapshot } from './fresh-read-snapshot'
 import { resolveAssignmentCommonUserId } from './entity-assignment'
@@ -38,7 +38,7 @@ import {
   SubmissionTargetError
 } from './agreement-submission-targets'
 import { assertBusinessStatusMutationAllowed, BusinessStatusViolation } from './business-status-runtime'
-import { resolveAssignedItemTargetGrant } from './rbac'
+import { resolveAssignedItemTargetGrant } from '~~/server/auth/rbac'
 import {
   applyLinkedSubmissionRevision,
   assertLinkedSubmissionTargetEditable,

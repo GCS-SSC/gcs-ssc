@@ -10,7 +10,7 @@ import {
 import { resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import { badRequest } from '~~/server/utils/api-errors'
 import { executeFreshAuthorizedAgreementWrite } from '~~/server/utils/agreement-write-transaction'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await authorize(event, 'agreement', 'create', async () => ({

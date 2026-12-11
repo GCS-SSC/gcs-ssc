@@ -3,7 +3,7 @@ import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { PositivePostgresBigintIdSchema, TransferPaymentListQuerySchema } from '~~/shared/types/schemas'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { RoleIdSchema } from '~~/shared/types/schemas/rbac'
-import { authorize, requireAuthContext, resolveRoleScope } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext, resolveRoleScope } from '~~/server/auth/authorize'
 import { listRoleLookupTransferPayments } from '~~/server/utils/role-lookup-routes'
 
 const RoleTransferPaymentLookupQuerySchema = TransferPaymentListQuerySchema.extend({

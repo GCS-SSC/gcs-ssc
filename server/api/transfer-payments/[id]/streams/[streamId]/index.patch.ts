@@ -8,7 +8,6 @@ import { executeFreshAuthorizedTransferPaymentStreamWrite } from '~~/server/util
 import { assertStreamBudgetFundingModeChange } from '~~/server/utils/transfer-payment-stream-budget-management'
 import { normalizeTextKey } from '~~/server/utils/transfer-payment-uniqueness'
 
-// eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentStreamResource
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')

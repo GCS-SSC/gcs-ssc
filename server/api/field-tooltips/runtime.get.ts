@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { readRuntimeFieldTooltips } from '~~/server/utils/field-tooltip'
 import { FieldTooltipRuntimeQuerySchema } from '~~/shared/types/schemas/field-tooltip'
 

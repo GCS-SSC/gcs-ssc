@@ -23,7 +23,7 @@ import { isBusinessStatusEntityType, resolveBusinessStatusProtection } from '~~/
 
 export default defineEventHandler(async event => {
   const query = await getValidatedQueryI18n(event, WorkflowSourceSchema)
-  const extensionRuntime = query.entityType?.includes(':')
+  const extensionRuntime = query.entityType.includes(':')
     ? await resolveExtensionLifecycleRuntime(event, query.entityType, query.entityId)
     : null
   const context = extensionRuntime?.context

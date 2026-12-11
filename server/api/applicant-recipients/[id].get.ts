@@ -1,10 +1,9 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import { canAccessApplicantRecipient, resolveApplicantRecipientMutationPermissions } from '~~/server/utils/applicant-recipient-auth'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
-// eslint-disable-next-line local/require-authorize -- authorization is performed with a fresh auth context inside the repeatable-read transaction.
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const id = getRouterParam(event, 'id')

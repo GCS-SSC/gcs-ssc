@@ -1,7 +1,7 @@
 import { paginateExtensionRegistry } from '~~/server/utils/extension-registry-pagination'
 import { defineEventHandler, getRouterParam } from 'h3'
 import type { ExtensionStreamRegistryItem } from '~~/shared/types/schemas/extensions'
-import { authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { getRegisteredExtensions, resolveExtensionStreamContext, toClientExtensionManifest } from '~~/server/utils/extensions'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { getExtensionConfigurationAction } from '~~/shared/utils/extensions'

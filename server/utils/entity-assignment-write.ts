@@ -1,11 +1,11 @@
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
-import type { AuthorizationResourceOwner } from '@gcs-ssc/authorization'
+import type { AuthorizationResourceOwner } from '~~/server/auth/owners'
 import { badRequest, forbidden, notFound, throwApiError } from '~~/server/utils/api-errors'
 import { resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import { resolveFundingCaseScope } from '~~/server/utils/funding-case'
 import { executeFreshAuthorizedAgreementWrite } from '~~/server/utils/agreement-write-transaction'
-import { requireFreshAuthContext } from '~~/server/utils/authorize'
+import { requireFreshAuthContext } from '~~/server/auth/authorize'
 import {
   isEntityAssignmentRosterWorkable,
   isProponentEntityAssigneeEligible,
@@ -17,7 +17,7 @@ import { executeQualifiedRuntimeTransaction, resolveQualifiedRuntimeTransactionP
 import { lockReviewRuntimeTarget, resolveReviewRuntimeEntityFromDataCollection } from './review-runtime-access'
 import { getActiveStructuralRoleAssignments } from '~~/server/utils/active-user-scopes'
 import { lockTransferPaymentStreams } from '~~/server/utils/transfer-payment-stream-lock'
-import { defineUserAbilities } from '~~/server/utils/rbac'
+import { defineUserAbilities } from '~~/server/auth/rbac'
 import type { AssignableEntityType, Database, Entity_Type } from '~~/shared/types/database'
 import { ENTITY_AUTHORIZATION_POLICIES } from '~~/shared/utils/entity-assignments'
 import {

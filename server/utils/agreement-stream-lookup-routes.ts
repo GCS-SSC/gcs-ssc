@@ -5,7 +5,7 @@ import type { Database } from '~~/shared/types/database'
 import type { Scope } from '~~/shared/utils/scopes'
 import { PaginationSchema, PositivePostgresBigintIdSchema } from '~~/shared/types/schemas'
 import { badRequest } from '~~/server/utils/api-errors'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import {
   canAccessAgreement,
   canAccessAgreementStream,

@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import type { Scope } from '~~/shared/utils/scopes'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { authorizeTransferPaymentCostCategoryLineItemResource, createTransferPaymentScopedAuthorizeHandler } from '~~/server/utils/transfer-payment-route-authorization'
 import { executeFreshAuthorizedTransferPaymentStreamWrite } from '~~/server/utils/transfer-payment-write-transaction'
 import { assertTransferPaymentCostCategoryLineItemNotInUse } from '~~/server/utils/cost-configuration-integrity'

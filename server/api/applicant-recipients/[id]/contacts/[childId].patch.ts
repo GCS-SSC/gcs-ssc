@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { throwIfApplicantRecipientUniqueConstraintError } from '~~/server/utils/applicant-recipient-unique-constraint-errors'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { ApplicantRecipientContactPatchSchema } from '~~/shared/types/schemas'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import {

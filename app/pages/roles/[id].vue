@@ -9,7 +9,7 @@ import RoleDetailGeneralTab from '~/components/Role/RoleDetailGeneralTab.vue'
 import { useRouteTabMap } from '~/composables/useRouteTabMap'
 import type { RoleInput, RolePermissionInput } from '~~/shared/types/schemas/rbac'
 import type { RoleDetail } from '~~/shared/types/roles'
-import { ROLE_ABILITY_SUBJECTS } from '@gcs-ssc/authorization'
+import { ROLE_ABILITY_SUBJECTS } from '~~/shared/auth/abilities'
 import type { RoleAbilitySubject } from '~~/shared/utils/abilities'
 import { getRoleScopeType, isAbilityAllowedForRoleScope } from '~~/shared/utils/role-scope'
 

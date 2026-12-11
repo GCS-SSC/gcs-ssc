@@ -4,7 +4,6 @@ import { authorizeTransferPaymentObjectiveResource } from '~~/server/utils/trans
 import { throwIfTransferPaymentUniqueConstraintError } from '~~/server/utils/transfer-payment-unique-constraint-errors'
 import { executeFreshAuthorizedTransferPaymentWrite } from '~~/server/utils/transfer-payment-write-transaction'
 
-// eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentObjectiveResource
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')

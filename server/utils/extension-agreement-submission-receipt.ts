@@ -20,7 +20,7 @@ import { throwIfAgreementFinancialBudgetError } from './agreement-financial-budg
 import { withAuditExecution } from '@gcs-ssc-portal-portail/audit/kysely'
 import { throwApiError } from './api-errors'
 import { parseI18n } from './api-validate'
-import { authorizeFreshAssignedItem, authorizeWithFreshAuthContext, type AuthContext } from './authorize'
+import { authorizeFreshAssignedItem, authorizeWithFreshAuthContext, type AuthContext } from '~~/server/auth/authorize'
 import { lockAndValidateAssignee } from './entity-assignment-write'
 import { lockExtensionLifecycleScope, lockRegisteredExtensionAgreementLifecycle } from './extensions'
 import { lockTransferPaymentStreams } from './transfer-payment-stream-lock'

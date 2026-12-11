@@ -2,7 +2,6 @@ import { defineEventHandler, getRouterParam } from 'h3'
 import { authorizeTransferPaymentStreamBudgetResource } from '~~/server/utils/transfer-payment-route-authorization'
 import { executeFreshAuthorizedTransferPaymentStreamWrite } from '~~/server/utils/transfer-payment-write-transaction'
 
-// eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentStreamBudgetResource
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')

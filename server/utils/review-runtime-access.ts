@@ -1,9 +1,10 @@
-import { resolveAssignedItemGrant } from './rbac'
+import { resolveAssignedItemGrant } from '~~/server/auth/rbac'
 import { canAccessCreditMemoTargetScopes } from './credit-memo-scope-authority'
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
-import { canReadExactRuntimeItem, type ExactEntityTarget } from '@gcs-ssc/authorization'
-import { resolveApprovalItemGrant } from '~~/server/authorization'
+import { canReadExactRuntimeItem } from '~~/server/auth/decisions'
+import type { ExactEntityTarget } from '~~/server/auth/exact-grants'
+import { resolveApprovalItemGrant } from '~~/server/auth'
 import { badRequest, forbidden, notFound, throwApiError } from '~~/server/utils/api-errors'
 import { canAccessAgreement, resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import {
@@ -11,8 +12,8 @@ import {
   resolveApplicantRecipientVisibility,
   executeFreshAuthorizedApplicantRecipientWrite
 } from '~~/server/utils/applicant-recipient-auth'
-import { authorize, authorizeAssignedItem, authorizeFreshAssignedItem, authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
-import type { AuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeAssignedItem, authorizeFreshAssignedItem, authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import type { Database, Entity_Type, Workflow_Purpose } from '~~/shared/types/database'
 import { resolveAgreementAmendmentRuntimeContext } from '~~/server/utils/agreement-amendment'
 import { resolveAgreementClaimReconcileRuntimeContext, resolveAgreementClaimRuntimeContext } from '~~/server/utils/agreement-claim'
@@ -836,9 +837,10 @@ export const resolveReviewRuntimeEntityFromRecommendation = async (
 
 export const resolveReviewRuntimeEntityFromReview = async (
   db: Kysely<Database>,
-  reviewId: string
+  reviewId: string,
+  reviewType?: 'assessment' | 'checklist'
 ): Promise<ReviewRuntimeEntityContext | null> => {
-  const review = await db
+  let query = db
     .selectFrom('Common_Review')
     .innerJoin('Common_Review_Set', 'Common_Review_Set.id', 'Common_Review.egcs_cn_reviewset')
     .innerJoin('Common_Runtime_Item as Review_Item', 'Review_Item.id', 'Common_Review.egcs_cn_runtimeitem')
@@ -862,7 +864,18 @@ export const resolveReviewRuntimeEntityFromReview = async (
     .where('Review_Item._deleted', '=', false)
     .where('Set_Item._deleted', '=', false)
     .where('Common_Runtime._deleted', '=', false)
-    .executeTakeFirst()
+
+  if (reviewType) {
+    query = query.where('Common_Review_Schema.egcs_cn_reviewtype', '=', reviewType)
+      .where(eb => eb.exists(eb.selectFrom('Common_Publication_Version').select('id')
+        .whereRef('Common_Publication_Version.id', '=', 'Review_Item.egcs_cn_publicationversion')))
+  }
+  if (reviewType === 'checklist') {
+    query = query.where(eb => eb.exists(eb.selectFrom('Common_Checklist').select('id')
+      .whereRef('Common_Checklist.egcs_cn_review', '=', 'Common_Review.id')
+      .where('Common_Checklist._deleted', '=', false)))
+  }
+  const review = await query.executeTakeFirst()
 
   if (!review) {
     return null

@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { UserProfilePatchSchema } from '~~/shared/types/schemas/user'
 import { sql } from 'kysely'
-import { authorize, authorizeFresh, requireAuthContext, resolveUserScopes } from '~~/server/utils/authorize'
+import { authorize, authorizeFresh, requireAuthContext, resolveUserScopes } from '~~/server/auth/authorize'
 import { syncCommonUser } from '~~/server/utils/common-user-sync'
 import { recordSecurityAuditEvent } from '~~/server/utils/security-audit'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

@@ -1,7 +1,7 @@
 import { defineEventHandler } from 'h3'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { ApprovalRuntimeQuerySchema } from '~~/shared/types/schemas/review-approval'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { resolveApprovalRuntimeEntityFromEntity, resolveApprovalRuntimeAgencyProjection } from '~~/server/utils/approval-runtime'
 import { authorizeReviewRuntimeAction, canAuthorizeReviewRuntimeAction } from '~~/server/utils/review-runtime-access'
 import { canCurrentUserAddApprovalStep } from '~~/server/utils/approval-runtime-common'

@@ -12,7 +12,7 @@ import {
   mergeApprovalTemplatePatch,
   syncApprovalTemplate
 } from '~~/server/utils/approval-templates'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { assertApprovalTemplateGroups } from '~~/server/utils/approval-template-groups'
 
 export default defineEventHandler(async event => {

@@ -13,8 +13,8 @@ import { parseI18n } from '~~/server/utils/api-validate'
 import {
   authorizeFreshAssignedItem,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
-import type { AuthContext } from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import {
   canAccessAgreementStream,
   isAgreementHoldbackBasisValid,

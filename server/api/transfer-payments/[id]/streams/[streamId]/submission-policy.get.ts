@@ -4,7 +4,6 @@ import { executeFreshAuthorizedTransferPaymentStreamRead } from '~~/server/utils
 import { effectiveStreamSubmissionPolicy } from '~~/shared/types/schemas/stream-submission-policy'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
-// eslint-disable-next-line local/require-authorize -- The Stream authorization helper checks the owning Program.
 export default defineEventHandler(async event => {
   const profileId = getRouterParam(event, 'id') ?? ''
   const streamId = getRouterParam(event, 'streamId') ?? ''

@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { AgencyAccountReceivableTypePatchSchema, AgencyAccountReceivableTypeSchema } from '~~/shared/types/schemas/agency'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { parseI18n, readValidatedBodyI18n } from '~~/server/utils/api-validate'

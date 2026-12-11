@@ -3,7 +3,7 @@ import { AgencyProfilePatchSchema } from '~~/shared/types/schemas'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import type { Updateable } from 'kysely'
 import type { AgencyProfileTable } from '~~/shared/types/database'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { throwIfAgencyUniqueConstraintError } from '~~/server/utils/agency-unique-constraint-errors'
 

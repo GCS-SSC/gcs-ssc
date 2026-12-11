@@ -5,7 +5,7 @@ import { TransferPaymentStreamSchema } from '~~/shared/types/schemas'
 import {
   authorizeWithFreshAuthContext,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import { lockRegisteredExtensionAgreementScopes } from '~~/server/utils/extensions'
 import { authorizeTransferPaymentProfileResource } from '~~/server/utils/transfer-payment-route-authorization'
 import { throwIfTransferPaymentUniqueConstraintError } from '~~/server/utils/transfer-payment-unique-constraint-errors'

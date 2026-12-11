@@ -10,7 +10,7 @@ import {
   resolveExtensionEntityAssignmentRuntime
 } from '~~/server/utils/extension-entity-assignment'
 import { resolveExtensionEligibleAssigneeIds } from '~~/server/utils/extension-lifecycle-context'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

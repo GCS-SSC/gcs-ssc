@@ -10,7 +10,7 @@ import { sql, type Kysely, type Transaction } from 'kysely'
 import type { Database, JsonValue } from '~~/shared/types/database'
 import type { AbilityAction } from '~~/shared/utils/abilities'
 import type { AccountReceivableCreditMemoCreate, AccountReceivableCreditMemoEdit } from '~~/shared/types/schemas/account-receivable'
-import { authorize, authorizeWithFreshAuthContext, requireAuthContext, type AuthContext } from './authorize'
+import { authorize, authorizeWithFreshAuthContext, requireAuthContext, type AuthContext } from '~~/server/auth/authorize'
 import { forbidden, notFound } from './api-errors'
 import { accountReceivableError } from './account-receivable-source'
 import { executeFreshAccountReceivableWrite, resolveAccountReceivableCreditMemoRuntimeContext, resolveAccountReceivableRuntimeContext } from './account-receivable-context'
@@ -22,7 +22,7 @@ import { canAccessApplicantRecipient } from './applicant-recipient-auth'
 import { resolveAgreementScopeContext, canAccessAgreement } from './agreement'
 import { readAccountReceivableAccount } from './account-receivable-configuration'
 import { withBusinessRecordState } from './business-record-state'
-import { resolveAssignedItemTargetGrant } from './rbac'
+import { resolveAssignedItemTargetGrant } from '~~/server/auth/rbac'
 
 export const assertAccountReceivableCreditMemoScopeAuthority = async (event: H3Event, db: Kysely<Database>, auth: AuthContext, id: string, action: AbilityAction | 'manage_assignments') => {
   const context = await resolveAccountReceivableCreditMemoRuntimeContext(db, id)

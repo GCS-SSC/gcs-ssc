@@ -8,7 +8,7 @@ import {
 import { EntityAssignmentTargetSchema } from '~~/shared/types/schemas'
 import { parseI18n } from '~~/server/utils/api-validate'
 import { canAccessAgreement, resolveAgreementScopeContext } from '~~/server/utils/agreement'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import type { AssignableEntityType } from '~~/shared/types/database'
 import {
   authorizeExtensionEntityAssignmentRead,

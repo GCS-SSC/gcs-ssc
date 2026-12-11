@@ -7,7 +7,7 @@ import type { Database } from '~~/shared/types/database'
 import type { CorrectionCreate, CorrectionEdit } from '~~/shared/types/schemas/correction'
 import { TransferPaymentStreamChartOfAccountDimensionSchema } from '~~/shared/types/schemas/transfer-payment'
 import { CorrectionAccountingError, validateCorrectionAdjustments } from '~~/shared/utils/correction'
-import { authorize, requireAuthContext } from './authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { forbidden, notFound, throwApiError } from './api-errors'
 import { resolveAgreementScopeContext } from './agreement'
 import { resolveCorrectionRuntimeContext } from './correction-context'
@@ -18,7 +18,7 @@ import { databaseMoneyText, databaseMoneyValue, parseDatabaseMoney } from './dat
 import { agreementPaymentIsFinal, canReadAgreementPaymentSources, readAgreementPaymentAccountingSource, requireAgreementPaymentSourceRead } from './agreement-payment-source'
 import { getAgreementAccountingCodingPools, getAgreementAccountingLines } from './agreement-accounting-projection'
 import { hasPositiveCompletionTerminus } from './completion-terminus'
-import { resolveAssignedItemTargetGrant } from './rbac'
+import { resolveAssignedItemTargetGrant } from '~~/server/auth/rbac'
 import { withBusinessRecordState } from './business-record-state'
 
 export const correctionError = async (event: H3Event, code: string): Promise<never> => {

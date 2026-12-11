@@ -1,9 +1,12 @@
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from './authorize'
+import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { notFound } from './api-errors'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
+
+import { authorizeApprovalTemplateById, resolveApprovalTemplateScopeContextFromTemplateId } from './approval-template-scope'
+import { authorizeAgencyWorkflowSetup } from './agency-workflow-authorization'
 
 type Db = Kysely<Database> | Transaction<Database>
 
@@ -26,6 +29,35 @@ export const authorizeGroup = async (
   const group = await requireGroup(event, db, id)
   await authorize(event, 'group', action, { type: 'agency', agencyId: String(group.egcs_cn_agency) })
   return group
+}
+
+export const authorizeGroupLookup = async (
+  event: H3Event,
+  { approvalTemplateId, workflowSetupId, requestedAgencyId }: {
+    approvalTemplateId?: string
+    workflowSetupId?: string
+    requestedAgencyId?: string
+  }
+) => {
+  let agencyId = requestedAgencyId
+  if (approvalTemplateId) {
+    const scope = await resolveApprovalTemplateScopeContextFromTemplateId(event.context.$db, approvalTemplateId)
+    if (!scope) return await notFound(event, 'APPROVAL_TEMPLATE_NOT_FOUND', 'apiErrors.admin_common.not_found')
+    const authorized = await authorizeApprovalTemplateById(event, 'update', scope.agencyId, approvalTemplateId)
+    agencyId = authorized.agencyId
+  } else if (workflowSetupId) {
+    const setup = await event.context.$db.selectFrom('Common_Workflow_Setup')
+      .innerJoin('Agency_Profile', 'Agency_Profile.id', 'Common_Workflow_Setup.egcs_cn_agency')
+      .select('Common_Workflow_Setup.egcs_cn_agency as agencyId')
+      .where('Common_Workflow_Setup.id', '=', workflowSetupId)
+      .where('Common_Workflow_Setup._deleted', '=', false).where('Agency_Profile._deleted', '=', false)
+      .executeTakeFirst()
+    if (!setup) return await notFound(event, 'WORKFLOW_SETUP_NOT_FOUND', 'apiErrors.admin_common.not_found')
+    agencyId = await authorizeAgencyWorkflowSetup(event, 'update', String(setup.agencyId), workflowSetupId)
+  }
+  if (!agencyId) return await notFound(event, 'AGENCY_NOT_FOUND', 'apiErrors.admin_common.not_found')
+  if (!approvalTemplateId && !workflowSetupId) await authorize(event, 'group', 'read', { type: 'agency', agencyId })
+  return agencyId
 }
 
 export const authorizeFreshGroup = async (

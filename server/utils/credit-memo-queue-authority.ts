@@ -1,5 +1,5 @@
 import { sql, type RawBuilder } from 'kysely'
-import type { StaticAuthorizationGrant } from '@gcs-ssc/authorization'
+import type { StaticAuthorizationGrant } from '~~/shared/auth/grants'
 
 export const creditMemoQueueAuthority = (grants: StaticAuthorizationGrant[], workAlias = 'work', action: 'read' | 'manage_assignments' = 'read') => {
   const predicates = grants.filter(grant => grant.subject === 'account_receivable' && grant.action === action).flatMap(grant => {

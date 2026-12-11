@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { throwIfAgencyUniqueConstraintError } from '~~/server/utils/agency-unique-constraint-errors'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import { cleanupTemplateUploads, patchAgencyDocumentTemplate } from '~~/server/utils/document-template-routes'

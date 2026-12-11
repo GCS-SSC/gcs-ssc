@@ -1,5 +1,5 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { getRegisteredExtensions } from '~~/server/utils/extensions'
 import { listEnabledSystemExtensionKeys } from '~~/server/utils/system-extension-enablement'
 import type { ExtensionSystemRegistryItem } from '~~/shared/types/schemas/extensions'

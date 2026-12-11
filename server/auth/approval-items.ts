@@ -1,6 +1,6 @@
 import type { Kysely } from 'kysely'
 import type { Database, Entity_Type } from '~~/shared/types/database'
-import type { ExactEntityGrant, ExactEntityTarget } from '@gcs-ssc/authorization'
+import type { ExactEntityGrant, ExactEntityTarget } from './exact-grants'
 
 export type ApprovalItemGrant = ExactEntityGrant<Entity_Type> & {
   commonUserId: string

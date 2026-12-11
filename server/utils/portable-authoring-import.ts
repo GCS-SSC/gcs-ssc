@@ -11,7 +11,7 @@ import {
   type PortableAuthoringSchema
 } from '~~/shared/utils/portable-authoring-schema'
 import { parseI18n, readValidatedBodyI18n } from './api-validate'
-import { requireAuthContext } from './authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { throwApiError } from './api-errors'
 import { throwIfMappedConstraintError } from './database-constraint-errors'
 

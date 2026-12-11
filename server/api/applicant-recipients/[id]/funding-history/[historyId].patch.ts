@@ -3,7 +3,7 @@ import { defineEventHandler, getRouterParam } from 'h3'
 import { sql } from 'kysely'
 import { z } from 'zod'
 import { FundingHistoryExternalCreateSchema, FundingHistoryExternalPatchSchema } from '~~/shared/types/schemas'
-import { authorize, authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { parseI18n } from '~~/server/utils/api-validate'
 import { badRequest } from '~~/server/utils/api-errors'
 import {

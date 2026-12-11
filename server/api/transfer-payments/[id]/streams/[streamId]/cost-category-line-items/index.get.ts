@@ -1,7 +1,7 @@
 import { projectAgencyCostLineItem, projectStreamCostLineItem } from '~~/server/utils/cost-category-projection'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { PaginationSchema } from '~~/shared/types/schemas'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { escapeLikePattern } from '~~/server/utils/sql-like'
 import { authorizeTransferPaymentStreamReadScope, resolveTransferPaymentStreamScopeContextForRoute } from '~~/server/utils/transfer-payment-stream-scope'
 import { buildListRouteResponse } from '~~/server/utils/list-route-response'

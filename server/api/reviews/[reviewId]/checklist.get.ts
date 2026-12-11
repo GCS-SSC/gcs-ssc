@@ -1,3 +1,4 @@
+import { authorizeReviewRouteTarget } from '~~/server/utils/review-route-authorization'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import {
@@ -6,17 +7,15 @@ import {
   loadChecklistResponses
 } from '~~/server/utils/checklist-runtime-persistence'
 import {
-  authorizeReviewRuntimeAction,
   canAuthorizeReviewRuntimeAction,
-  canAuthorizeReviewRuntimeWorkOwnerRole,
-  resolveReviewRuntimeEntityFromReview
+  canAuthorizeReviewRuntimeWorkOwnerRole
 } from '~~/server/utils/review-runtime-access'
 import { isReviewLockedStatus } from '~~/server/utils/review-runtime-state'
 import {
   countPendingReviewAdditionalReviewers,
   countReviewAdditionalReviewers
 } from '~~/server/utils/additional-reviewer-runtime'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 export default defineEventHandler(async event => {
@@ -28,21 +27,9 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'CHECKLIST_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
-  const [review, runtimeEntity] = await Promise.all([
-    getChecklistMutationReview(db, reviewId),
-    resolveReviewRuntimeEntityFromReview(db, reviewId)
-  ])
-  if (!review || !runtimeEntity) {
-    return await notFound(event, 'CHECKLIST_NOT_FOUND', 'apiErrors.admin_common.not_found')
-  }
-  try {
-    await authorizeReviewRuntimeAction(event, 'read_assessment', runtimeEntity)
-  } catch (error: unknown) {
-    if (typeof error === 'object' && error !== null && 'statusCode' in error && Number(error.statusCode) === 403) {
-      return await notFound(event, 'CHECKLIST_NOT_FOUND', 'apiErrors.admin_common.not_found')
-    }
-    throw error
-  }
+  const runtimeEntity = await authorizeReviewRouteTarget(event, reviewId, 'checklist', 'read_assessment')
+  const review = await getChecklistMutationReview(db, reviewId)
+  if (!review) return await notFound(event, 'CHECKLIST_NOT_FOUND', 'apiErrors.admin_common.not_found')
 
   const entityNamesPromise = runtimeEntity.entityType === 'applicantrecipient'
     ? db.selectFrom('Applicant_Recipient_Profile').select([

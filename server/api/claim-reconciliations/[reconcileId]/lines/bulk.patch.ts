@@ -8,7 +8,6 @@ import { notFound } from '~~/server/utils/api-errors'
 import { isDecimalDatabaseId } from '~~/server/utils/database-id'
 import { FundingCaseAgreementClaimReconcileLineItemBulkSaveSchema } from '~~/shared/types/schemas'
 
-// eslint-disable-next-line local/require-authorize -- shared bulk helper freshly authorizes and locks the exact reconciliation aggregate
 export default defineEventHandler(async event => {
   const reconcileId = getRouterParam(event, 'reconcileId')
   if (!isDecimalDatabaseId(reconcileId)) return await notFound(event, 'CLAIM_RECONCILIATION_NOT_FOUND', 'apiErrors.admin_common.not_found')

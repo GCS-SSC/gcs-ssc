@@ -5,7 +5,7 @@ import { fetchAgreementBudgetCostCategory } from '~~/server/utils/cost-configura
 import { prepareBudgetCalculation, recalculateBudgetAfterLineWrite, validateBudgetLinePatch } from '~~/server/utils/agreement-budget-calculation'
 import { loadAgreementBudgetManagement } from '~~/server/utils/agreement-funding-breakdown'
 import { defineEventHandler, getRouterParam, type H3Event } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { badRequest } from '~~/server/utils/api-errors'
 import { FundingCaseAgreementBudgetLineItemPatchSchema, type FundingCaseAgreementBudgetLineItemPatch } from '~~/shared/types/schemas'
 import type { Database } from '~~/shared/types/database'
@@ -24,49 +24,6 @@ import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { loadBudgetFundingSources, replaceBudgetFundingSources, validateBudgetFundingSources } from '~~/server/utils/agreement-budget-funding'
 
 type AgreementBudgetLineDb = Kysely<Database> | Transaction<Database>
-
-const getBudgetLinePatchRouteParams = async (event: H3Event): Promise<{
-  agreementId: string
-  childId: string
-} | {
-  response: unknown
-}> => {
-  const agreementId = getRouterParam(event, 'id')
-  const childId = getRouterParam(event, 'childId')
-
-  if (!agreementId || !childId) {
-    return { response: await badRequest(event, 'MISSING_ID', 'apiErrors.request.missing_id') }
-  }
-  if (!isPositivePostgresBigintText(childId)) {
-    return { response: await badRequest(event, 'AGREEMENT_BUDGET_LINE_ITEM_NOT_FOUND', 'apiErrors.agreement.budget_line_item_not_found') }
-  }
-
-  return { agreementId, childId }
-}
-
-const resolveBudgetLinePatchAgreementContext = async (
-  event: H3Event,
-  db: Kysely<Database>,
-  agreementId: string
-) => {
-  const agreementContext = await resolveAgreementScopeContext(agreementId, db)
-  if (!agreementContext) {
-    return { response: await badRequest(event, 'AGREEMENT_NOT_FOUND', 'apiErrors.agreement.not_found') }
-  }
-
-  await authorize(event, 'agreement', 'update', async ({ context }) => {
-    const canUpdate = await canAccessAgreement(context, 'update', agreementContext.scope, db)
-    if (canUpdate) return { bypass: true }
-    return { denied: true }
-  })
-
-  const agreement = await assertAgreementExists(event, agreementId, db)
-  if (!agreement || typeof agreement !== 'object' || !('id' in agreement)) {
-    return { response: agreement }
-  }
-
-  return { agreementContext }
-}
 
 const getExistingBudgetLineItem = async (
   event: H3Event,
@@ -375,17 +332,28 @@ const applyBudgetLinePatch = async (
 
 export default defineEventHandler(async event => {
   const db = event.context.$db as Kysely<Database>
-  const params = await getBudgetLinePatchRouteParams(event)
-  if ('response' in params) {
-    return params.response
+  const agreementId = getRouterParam(event, 'id')
+  const childId = getRouterParam(event, 'childId')
+  if (!agreementId || !childId) {
+    return await badRequest(event, 'MISSING_ID', 'apiErrors.request.missing_id')
   }
-  const { agreementId, childId } = params
+  if (!isPositivePostgresBigintText(childId)) {
+    return await badRequest(event, 'AGREEMENT_BUDGET_LINE_ITEM_NOT_FOUND', 'apiErrors.agreement.budget_line_item_not_found')
+  }
+  const agreementContext = await resolveAgreementScopeContext(agreementId, db)
+  if (!agreementContext) {
+    return await badRequest(event, 'AGREEMENT_NOT_FOUND', 'apiErrors.agreement.not_found')
+  }
 
-  const prepared = await resolveBudgetLinePatchAgreementContext(event, db, agreementId)
-  if ('response' in prepared) {
-    return prepared.response
+  await authorize(event, 'agreement', 'update', async ({ context }) => {
+    const canUpdate = await canAccessAgreement(context, 'update', agreementContext.scope, db)
+    return canUpdate ? { bypass: true } : { denied: true }
+  })
+
+  const agreement = await assertAgreementExists(event, agreementId, db)
+  if (!agreement || typeof agreement !== 'object' || !('id' in agreement)) {
+    return agreement
   }
-  const { agreementContext } = prepared
   try {
     return await executeFreshAuthorizedAgreementWrite(
       event,

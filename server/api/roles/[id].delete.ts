@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize, authorizeFresh, requireAuthContext, resolveRoleScope } from '~~/server/utils/authorize'
+import { authorize, authorizeFresh, requireAuthContext, resolveRoleScope } from '~~/server/auth/authorize'
 import { parseI18n } from '~~/server/utils/api-validate'
 import { recordSecurityAuditEvent } from '~~/server/utils/security-audit'
 import { RoleIdSchema } from '~~/shared/types/schemas/rbac'

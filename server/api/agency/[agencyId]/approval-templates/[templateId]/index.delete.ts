@@ -6,7 +6,7 @@ import {
   resolveApprovalTemplateScopeContextFromTemplateId
 } from '~~/server/utils/approval-template-scope'
 import { getApprovalTemplate, softDeleteApprovalTemplate } from '~~/server/utils/approval-templates'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

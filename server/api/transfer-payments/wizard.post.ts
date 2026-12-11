@@ -6,7 +6,7 @@ import {
   authorize,
   authorizeWithFreshAuthContext,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import { throwIfTransferPaymentUniqueConstraintError } from '~~/server/utils/transfer-payment-unique-constraint-errors'
 import { databaseMoneyValue } from '~~/server/utils/database-money'
 

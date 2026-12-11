@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { PaginationSchema, PositivePostgresBigintIdSchema } from '~~/shared/types/schemas'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { canAccessApplicantRecipient, resolveApplicantRecipientVisibility, type ApplicantRecipientVisibility } from '~~/server/utils/applicant-recipient-auth'
 import { escapeLikePattern } from '~~/server/utils/sql-like'
 import { z } from 'zod'

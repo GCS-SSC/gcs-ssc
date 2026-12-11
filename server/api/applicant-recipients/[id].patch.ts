@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { badRequest, throwApiError } from '~~/server/utils/api-errors'
 import { patchApplicantRecipientProfile } from '~~/server/utils/applicant-recipient'
 import { resolveApplicantRecipientAuthorization } from '~~/server/utils/applicant-recipient-auth'

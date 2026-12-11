@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { assertActiveAgencyProfile } from '~~/server/utils/agency-auth'
 import { notFound } from '~~/server/utils/api-errors'
 import { isAuthoringGenerationEnabled } from '~~/server/utils/openai-authoring'

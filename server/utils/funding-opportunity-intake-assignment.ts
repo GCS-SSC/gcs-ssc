@@ -1,7 +1,7 @@
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import type { AuthorizationScope } from '@gcs-ssc/authorization'
-import { defineUsersAbilities } from './rbac'
+import type { AuthorizationScope } from 'gcs-common-authorization'
+import { defineUsersAbilities } from '~~/server/auth/rbac'
 import { lockAssignableGroup } from './groups'
 
 const activeUsers = (db: Kysely<Database>) => db.selectFrom('Common_User')

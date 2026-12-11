@@ -3,7 +3,7 @@ import type { AssignableEntityType, Database } from '~~/shared/types/database'
 import type { Scope } from '~~/shared/utils/scopes'
 import type { AbilityAction } from '~~/shared/utils/abilities'
 import { isRuntimeAssignableEntityType } from '~~/shared/utils/entity-assignments'
-import type { AuthContext } from './authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import { resolveAgreementScopeContext } from './agreement'
 
 export const resolveCreditMemoAuthorityTarget = async (db: Kysely<Database>, entityType: AssignableEntityType, entityId: string) => {

@@ -1,9 +1,8 @@
 // @ts-check
 import withNuxt from './.nuxt/eslint.config.mjs'
 import vueI18n from '@intlify/eslint-plugin-vue-i18n'
-import requireAuthorize from './eslint-rules/require-authorize.js'
+import requireAuthorizationGuard from './eslint-rules/authorization-policy.js'
 import requireToastTitle from './eslint-rules/require-toast-title.js'
-// import validateAuthorizeParams from './eslint-rules/validate-authorize-params.js'
 import jsdoc from 'eslint-plugin-jsdoc'
 import preferArrow from 'eslint-plugin-prefer-arrow'
 
@@ -90,22 +89,11 @@ export default withNuxt(
       'jsdoc/require-param-description': 'error'
     }
   },
-  // 3. Add your custom local rules plugin
   {
-    files: ['server/api/**/*.ts', 'server/api/**/*.js'],
-    plugins: {
-      local: {
-        name: 'local',
-        rules: {
-          'require-authorize': requireAuthorize
-          // 'validate-authorize-params': validateAuthorizeParams
-        }
-      }
-    },
-    rules: {
-      'local/require-authorize': 'error'
-      // 'local/validate-authorize-params': 'error'
-    }
+    files: ['server/api/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
+    linterOptions: { noInlineConfig: true },
+    plugins: { gcs: { rules: { 'require-authorization-guard': requireAuthorizationGuard } } },
+    rules: { 'gcs/require-authorization-guard': 'error' }
   },
   {
     files: ['app/**/*.{js,ts,vue}'],

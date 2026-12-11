@@ -7,7 +7,6 @@ import {
 import { notFound } from '~~/server/utils/api-errors'
 import { isDecimalDatabaseId } from '~~/server/utils/database-id'
 
-// eslint-disable-next-line local/require-authorize -- exact assignment is locked and revalidated by the shared claim mutation helper
 export default defineEventHandler(async event => {
   const reconcileId = getRouterParam(event, 'reconcileId')
   if (!isDecimalDatabaseId(reconcileId)) return await notFound(event, 'CLAIM_RECONCILIATION_NOT_FOUND', 'apiErrors.admin_common.not_found')

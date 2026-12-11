@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { forbidden, notFound, throwApiError } from '~~/server/utils/api-errors'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { resolveAdditionalReviewerRowContext, resolveCurrentCommonUser, listAgencyScopedCommonUsers } from '~~/server/utils/additional-reviewer-runtime'
 import { authorizeReviewRuntimeAction, executeFreshAuthorizedReviewAdditionalReviewerWrite, getReviewRuntimeOwnerAgencyId } from '~~/server/utils/review-runtime-access'
 import { assertReviewNotLocked } from '~~/server/utils/review-runtime-state'

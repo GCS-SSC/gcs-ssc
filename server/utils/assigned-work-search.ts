@@ -1,6 +1,6 @@
 import { sql, type Kysely, type RawBuilder } from 'kysely'
 import type { H3Event } from 'h3'
-import type { AuthContext } from './authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import type { AssignableEntityType, Database } from '~~/shared/types/database'
 import type { SearchResult } from '~~/shared/types/search'
 import { ASSIGNABLE_ENTITY_TYPE_ENUM, WORKFLOW_TARGET_ENTITY_TYPE_ENUM } from '~~/shared/constants/enums'

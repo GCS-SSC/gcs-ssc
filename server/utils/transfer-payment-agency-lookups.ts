@@ -3,7 +3,7 @@ import { sql, type Kysely } from 'kysely'
 import type { H3Event } from 'h3'
 import type { Database } from '~~/shared/types/database'
 import { PaginationSchema, PositivePostgresBigintIdSchema } from '~~/shared/types/schemas'
-import { authorize, resolveAnyAgency } from './authorize'
+import { authorize, resolveAnyAgency } from '~~/server/auth/authorize'
 import { notFound } from './api-errors'
 import { escapeLikePattern } from './sql-like'
 import { authorizeTransferPaymentProfileResource } from './transfer-payment-route-authorization'
@@ -85,3 +85,24 @@ export const listTransferPaymentAgencyLookups = async (
   query: z.infer<typeof TransferPaymentAgencyLookupListQuerySchema>
 ) => await db.transaction().setIsolationLevel('repeatable read').setAccessMode('read only')
   .execute(trx => listTransferPaymentAgencyLookupsInSnapshot(trx, agencyIds, query))
+
+export const listAuthorizedTransferPaymentAgencyLookups = async (
+  event: H3Event,
+  query: z.infer<typeof TransferPaymentAgencyLookupListQuerySchema>
+) => {
+  const agencyIds = await resolveTransferPaymentAgencyLookupIds(event, query)
+  return await listTransferPaymentAgencyLookups(event.context.$db, agencyIds, query)
+}
+
+export const getAuthorizedTransferPaymentAgencyLookup = async (
+  event: H3Event,
+  query: z.infer<typeof TransferPaymentAgencyLookupQuerySchema>,
+  agencyId: string
+) => {
+  const agencyIds = await resolveTransferPaymentAgencyLookupIds(event, query, agencyId)
+  const agency = await transferPaymentAgencyLookupQuery(event.context.$db, agencyIds)
+    .where('id', '=', agencyId)
+    .select(['id', 'egcs_ay_name_en', 'egcs_ay_name_fr'])
+    .executeTakeFirst()
+  return agency ? { ...agency, id: String(agency.id) } : await notFound(event, 'AGENCY_NOT_FOUND', 'apiErrors.agency.not_found')
+}

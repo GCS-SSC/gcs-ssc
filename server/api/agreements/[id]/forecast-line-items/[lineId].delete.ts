@@ -6,7 +6,7 @@ import { assertAgreementForecastEditable, executeAgreementForecastMutation, prep
 import { resolveForecastLineAssignmentTarget } from '~~/server/utils/agreement-assignment-target'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { assertAgreementFinancialBudgetControls } from '~~/server/utils/agreement-financial-budget-controls'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { resolveAgreementScopeContext } from '~~/server/utils/agreement'
 
 export default defineEventHandler(async event => {

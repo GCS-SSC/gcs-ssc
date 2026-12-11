@@ -10,7 +10,7 @@ import {
   authorize,
   resolveAnyAgency,
   resolveAuthorizedAgencyAccess
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import { escapeLikePattern } from '~~/server/utils/sql-like'
 
 export default defineEventHandler(async event => {

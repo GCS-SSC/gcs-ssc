@@ -12,7 +12,7 @@ import {
 import { executeFreshAuthorizedAgreementWrite } from '~~/server/utils/agreement-write-transaction'
 import { AgreementDocumentGenerateSchema } from '~~/shared/types/schemas'
 import { acquireDocumentRenderSlot } from '~~/server/utils/document-render-admission'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { throwApiError } from '~~/server/utils/api-errors'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 

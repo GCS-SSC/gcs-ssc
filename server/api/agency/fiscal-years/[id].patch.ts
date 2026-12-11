@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { requireFreshAuthContext } from '~~/server/utils/authorize'
+import { requireFreshAuthContext } from '~~/server/auth/authorize'
 import { sql } from 'kysely'
 import { parseI18n } from '~~/server/utils/api-validate'
 import { AgencyFiscalYearSchema, AgencyFiscalYearPatchSchema } from '~~/shared/types/schemas'

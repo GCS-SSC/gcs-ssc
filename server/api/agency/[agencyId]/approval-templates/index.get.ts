@@ -3,7 +3,7 @@ import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { authorizeApprovalTemplateScope } from '~~/server/utils/approval-template-scope'
 import { listApprovalTemplates } from '~~/server/utils/approval-templates'
 import { ApprovalTemplateListQuerySchema } from '~~/shared/types/schemas'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { withActiveAgencyReadTransaction } from '~~/server/utils/agency-auth'
 
 export default defineEventHandler(async event => {

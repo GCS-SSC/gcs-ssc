@@ -8,7 +8,7 @@ import {
   resolveReviewRuntimeEntityFromRecommendation
 } from '~~/server/utils/review-runtime-access'
 import { WorkflowRecommendationSaveSchema } from '~~/shared/types/schemas/workflow'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { z } from 'zod'
 

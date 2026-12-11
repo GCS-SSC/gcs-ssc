@@ -5,17 +5,17 @@ import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas/common'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { notFound } from '~~/server/utils/api-errors'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { getAssessmentMutationReview } from '~~/server/utils/assessment-runtime-persistence'
 import { loadAssessmentResponse, prepareAssessmentCopy } from '~~/server/utils/assessment-runtime-response'
 import { getChecklistMutationReview, loadChecklistResponses, prepareChecklistPersistence } from '~~/server/utils/checklist-runtime-persistence'
 import {
-  authorizeReviewRuntimeAction,
   authorizeWorkflowOwnerRead,
   canAuthorizeWorkflowOwnerRead,
   resolveReviewRuntimeEntityFromReview
 } from '~~/server/utils/review-runtime-access'
 import { assertReviewNotLocked } from '~~/server/utils/review-runtime-state'
+import { authorizeReviewRouteTarget } from '~~/server/utils/review-route-authorization'
 
 const QuerySchema = z.object({
   kind: z.enum(['assessment', 'checklist'], { error: 'validation.invalid_selection' }),
@@ -26,17 +26,15 @@ export default defineEventHandler(async (event): Promise<ReviewCopyResult> => {
   const db = event.context.$db
   await requireAuthContext(event)
   const reviewId = getRouterParam(event, 'reviewId')
-  const missing = () => notFound(event, 'REVIEW_COPY_NOT_FOUND', 'apiErrors.admin_common.not_found')
-  if (!reviewId || !isPositivePostgresBigintText(reviewId)) return await missing()
+  if (!reviewId || !isPositivePostgresBigintText(reviewId)) {
+    return await notFound(event, 'REVIEW_COPY_NOT_FOUND', 'apiErrors.admin_common.not_found')
+  }
 
   const { kind, source } = await getValidatedQueryI18n(event, QuerySchema)
-  const [target, entity] = await Promise.all([
-    kind === 'assessment' ? getAssessmentMutationReview(db, reviewId) : getChecklistMutationReview(db, reviewId),
-    resolveReviewRuntimeEntityFromReview(db, reviewId)
-  ])
-  if (!target || !entity) return await missing()
-  await authorizeReviewRuntimeAction(event, 'save_assessment', entity)
-  await authorizeWorkflowOwnerRead(event, entity)
+  const entity = await authorizeReviewRouteTarget(event, reviewId, kind, 'copy_previous')
+  const missing = () => notFound(event, 'REVIEW_COPY_NOT_FOUND', 'apiErrors.admin_common.not_found')
+  const target = await (kind === 'assessment' ? getAssessmentMutationReview(db, reviewId) : getChecklistMutationReview(db, reviewId))
+  if (!target) return await missing()
   await assertReviewNotLocked(event, target.runtimeState, target.reviewSetRuntimeState)
 
   const history = db.selectFrom('Common_Completion as completion')

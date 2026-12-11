@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { sql } from 'kysely'
 import { authorizeCorrectionAgreement } from '~~/server/utils/correction'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { withBusinessRecordState } from '~~/server/utils/business-record-state'
 import { correctionCollectionQuery, CorrectionCollectionQuerySchema } from '~~/server/utils/correction-reporting'

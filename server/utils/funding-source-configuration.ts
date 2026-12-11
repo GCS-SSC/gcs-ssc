@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import { authorize } from './authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { notFound } from './api-errors'
 import { throwIfAgencyUniqueConstraintError } from './agency-unique-constraint-errors'
 import { withActiveAgencyMutationTransaction, withActiveAgencyReadTransaction } from './agency-auth'

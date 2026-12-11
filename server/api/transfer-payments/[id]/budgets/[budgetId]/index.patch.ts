@@ -10,7 +10,6 @@ import { databaseMoneyText, databaseMoneyValue, parseDatabaseMoney } from '~~/se
 import { compareMoney } from '~~/shared/utils/money'
 import { isProgramBudgetFiscalYearInUse } from '~~/server/utils/program-budget-fiscal-year-integrity'
 
-// eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentBudgetResource
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')

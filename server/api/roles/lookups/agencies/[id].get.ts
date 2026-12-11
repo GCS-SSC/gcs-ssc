@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { getValidatedQueryI18n, parseI18n } from '~~/server/utils/api-validate'
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas'
 import { RoleIdSchema } from '~~/shared/types/schemas/rbac'
-import { authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext, resolveRoleScope } from '~~/server/utils/authorize'
+import { authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext, resolveRoleScope } from '~~/server/auth/authorize'
 
 const RoleAgencyDetailLookupQuerySchema = z.object({
   role_id: RoleIdSchema.optional()

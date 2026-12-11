@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { sql } from 'kysely'
 import { AgencyFiscalYearSchema } from '~~/shared/types/schemas'
-import { authorize, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { assertActiveAgencyProfile, withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { throwIfAgencyUniqueConstraintError } from '~~/server/utils/agency-unique-constraint-errors'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

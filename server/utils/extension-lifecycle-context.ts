@@ -13,7 +13,7 @@ import type { ReviewRuntimeEntityContext } from './review-runtime-access'
 import { resolveCanonicalLifecycleIdentity } from './extension-lifecycle-identity'
 import { throwApiError } from './api-errors'
 import { resolveAgreementScopeContext } from './agreement'
-import { defineUsersAbilities } from './rbac'
+import { defineUsersAbilities } from '~~/server/auth/rbac'
 import {
   isExtensionEnabledForAgency,
   isExtensionEnabledForStream,

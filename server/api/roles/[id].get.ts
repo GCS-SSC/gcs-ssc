@@ -4,7 +4,7 @@ import {
   requireAuthContext,
   requireFreshAuthContext,
   resolveRoleScope
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import { parseI18n } from '~~/server/utils/api-validate'
 import { RoleIdSchema } from '~~/shared/types/schemas/rbac'
 import { getRoleScopeType } from '~~/shared/utils/role-scope'

@@ -7,7 +7,7 @@ import { escapeLikePattern } from '~~/server/utils/sql-like'
 import { authorizeAgreementResource } from '~~/server/utils/agreement'
 import { assertAgreementExists } from '~~/server/utils/agreement-child-resources'
 import { resolveApplicantRecipientVisibility } from '~~/server/utils/applicant-recipient-auth'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 

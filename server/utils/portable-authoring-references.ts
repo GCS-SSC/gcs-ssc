@@ -7,7 +7,7 @@ import type { PortableAuthoringImportReport, PortableAuthoringSchema } from '~~/
 import { listAgencyScopedCommonUsers } from './additional-reviewer-runtime'
 import { isAssignableGroup } from './group-eligibility'
 import { canAccessApplicantRecipient } from './applicant-recipient-auth'
-import { requireAuthContext } from './authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 type ReferenceRemoval = PortableAuthoringImportReport['removed'][number]
 type Approval = Extract<PortableAuthoringSchema, { kind: 'approval' }>

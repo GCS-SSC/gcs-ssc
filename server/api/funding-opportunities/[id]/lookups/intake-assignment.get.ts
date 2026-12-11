@@ -1,5 +1,5 @@
 import { createError, defineEventHandler, getRouterParam } from 'h3'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { notFound } from '~~/server/utils/api-errors'
 import { requireFundingOpportunityAccess } from '~~/server/utils/funding-case-access'
 import { listIntakeAssignmentOptions } from '~~/server/utils/funding-opportunity-intake-assignment'

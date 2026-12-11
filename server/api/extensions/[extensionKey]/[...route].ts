@@ -1,5 +1,5 @@
 import { defineEventHandler, type H3Event } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { dispatchExtensionServerRoute } from '~~/server/utils/extension-dispatch-route'
 
 export default defineEventHandler(async (event: H3Event) => {

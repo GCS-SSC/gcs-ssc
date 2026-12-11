@@ -8,9 +8,9 @@ import { assertAgreementExists } from '~~/server/utils/agreement-child-resources
 import type { AssignableEntityType, Database } from '~~/shared/types/database'
 import { FundingCaseAgreementMonitorPatchSchema } from '~~/shared/types/schemas'
 import { executeFreshAuthorizedAgreementWrite } from '~~/server/utils/agreement-write-transaction'
-import { authorizeFreshAssignedItem } from '~~/server/utils/authorize'
+import { authorizeFreshAssignedItem } from '~~/server/auth/authorize'
 import type { AgreementScopeContext } from '~~/server/utils/agreement'
-import type { ExactEntityTarget } from '@gcs-ssc/authorization'
+import type { ExactEntityTarget } from '~~/server/auth/exact-grants'
 import { assertBusinessStatusMutationAllowed, resolveBusinessStatusProtection } from '~~/server/utils/business-status-runtime'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 

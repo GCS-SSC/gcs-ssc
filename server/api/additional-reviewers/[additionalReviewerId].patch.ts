@@ -1,5 +1,5 @@
 import { badRequest, forbidden, notFound } from '~~/server/utils/api-errors'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import {
   listAgencyScopedCommonUsers,
   type AdditionalReviewerRowContext,
@@ -28,14 +28,6 @@ type AdditionalReviewerPatchBody = {
 type AdditionalReviewerUser = {
   id: string
   name: string
-}
-
-const readAdditionalReviewerId = async (event: H3Event) => {
-  const additionalReviewerId = getRouterParam(event, 'additionalReviewerId')
-
-  return additionalReviewerId
-    ? { additionalReviewerId }
-    : await badRequest(event, 'MISSING_ADDITIONAL_REVIEWER_ID', 'apiErrors.request.missing_id')
 }
 
 const loadAdditionalReviewerRowContext = async (
@@ -144,18 +136,16 @@ const mapAdditionalReviewerPatchResponse = (
 export default defineEventHandler(async event => {
   await requireAuthContext(event)
   const db = event.context.$db
-  const idResult = await readAdditionalReviewerId(event)
-  if (!('additionalReviewerId' in idResult)) {
-    return idResult
+  const additionalReviewerId = getRouterParam(event, 'additionalReviewerId')
+  if (!additionalReviewerId) {
+    return await badRequest(event, 'MISSING_ADDITIONAL_REVIEWER_ID', 'apiErrors.request.missing_id')
   }
-
-  const { additionalReviewerId } = idResult
   if (!isPositivePostgresBigintText(additionalReviewerId)) {
     return await notFound(event, 'ADDITIONAL_REVIEWER_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
-  const rowContext = await loadAdditionalReviewerRowContext(event, db, additionalReviewerId)
-  if (!('row' in rowContext)) {
-    return rowContext
+  const rowContext = await resolveAdditionalReviewerRowContext(db, additionalReviewerId)
+  if (!rowContext) {
+    return await notFound(event, 'ADDITIONAL_REVIEWER_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
   const accessResult = await assertAdditionalReviewerPatchAccess(event, rowContext)

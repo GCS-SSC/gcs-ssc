@@ -1,14 +1,12 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { forbidden, notFound } from '~~/server/utils/api-errors'
+import { notFound } from '~~/server/utils/api-errors'
 import {
   canManageEntityAssignments,
   canAccessEntityAssignmentOwner,
   canReadEntityAssignments,
-  isEntityAssignmentRosterWorkable,
-  resolveEntityAssignmentOwner,
-  resolveAssignmentActor
+  isEntityAssignmentRosterWorkable
 } from '~~/server/utils/entity-assignment'
-import { resolveAssignedItemGrant } from '~~/server/utils/rbac'
+import { resolveAssignedItemGrant } from '~~/server/auth/rbac'
 import { withBusinessRecordState } from '~~/server/utils/business-record-state'
 import { isBusinessStatusLineageLocked, resolveBusinessStatusProtection } from '~~/server/utils/business-status-runtime'
 import { sql } from 'kysely'
@@ -16,16 +14,14 @@ import { budgetLineDisplayText, budgetLineItemStableId } from '~~/server/utils/a
 import { canAccessAgreement, resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import { isDecimalDatabaseId } from '~~/server/utils/database-id'
 import { readPreviouslyReconciledAmounts } from '~~/server/utils/agreement-claim'
+import { authorizeClaimReconcileOwnerRead } from '~~/server/utils/claim-reconciliation-authorization'
 import { zeroMoney } from '~~/shared/utils/money'
 import { databaseMoneyText, parseDatabaseMoney } from '~~/server/utils/database-money'
 
-// eslint-disable-next-line local/require-authorize -- owning-entity business read is enforced below
 export default defineEventHandler(async event => {
   const reconcileId = getRouterParam(event, 'reconcileId')
   if (!isDecimalDatabaseId(reconcileId)) return await notFound(event, 'CLAIM_RECONCILIATION_NOT_FOUND', 'apiErrors.admin_common.not_found')
-  const actor = await resolveAssignmentActor(event)
-  const owner = await resolveEntityAssignmentOwner(event.context.$db, 'fundingclaimreconcile', reconcileId)
-  if (!owner || !await canAccessEntityAssignmentOwner(actor.auth, owner, 'read', event.context.$db)) return await forbidden(event)
+  const { actor, owner } = await authorizeClaimReconcileOwnerRead(event, reconcileId)
   const reconciliation = await event.context.$db.selectFrom('Funding_Case_Agreement_Claim_Reconcile')
     .innerJoin('Funding_Case_Agreement_Claim', 'Funding_Case_Agreement_Claim.id', 'Funding_Case_Agreement_Claim_Reconcile.egcs_fc_fundingagreementclaim')
     .innerJoin('Funding_Case_Agreement_Profile', 'Funding_Case_Agreement_Profile.id', 'Funding_Case_Agreement_Claim.egcs_fc_fundingagreement')

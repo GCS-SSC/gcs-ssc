@@ -6,7 +6,7 @@ import {
   prepareAgreementMonitorRoute,
   syncAgreementMonitorFollowupStatus
 } from '~~/server/utils/agreement-monitor'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 export default defineEventHandler(async event => {

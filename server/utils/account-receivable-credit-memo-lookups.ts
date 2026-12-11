@@ -6,7 +6,7 @@ import { PaginationSchema, PositivePostgresBigintIdSchema } from '~~/shared/type
 import { TransferPaymentStreamChartOfAccountDimensionSchema } from '~~/shared/types/schemas/transfer-payment'
 import { formatAccountingDimensions } from '~~/shared/utils/accounting-dimensions'
 import { getValidatedQueryI18n } from './api-validate'
-import { authorize } from './authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { authorizeAccountReceivable } from './account-receivable'
 import { escapeLikePattern } from './sql-like'
 

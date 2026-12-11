@@ -4,12 +4,12 @@
   "type": "module",
   "workspaces": [
     "extensions/*",
-    "packages/gcs-ssc-authorization",
     "packages/gcs-ssc-diagrams",
     "packages/gcs-ssc-extensions",
     "packages/gcs-ssc-guided-help",
     "packages/api-errors",
     "packages/audit",
+    "packages/eslint-plugin",
     "packages/gcs-common-authorization"
   ],
   "scripts": {
@@ -128,7 +128,6 @@
     "@fastify/busboy": "^3.2.2",
     "@gcs-ssc-portal-portail/api-errors": "workspace:*",
     "@gcs-ssc-portal-portail/audit": "workspace:*",
-    "@gcs-ssc/authorization": "workspace:*",
     "@gcs-ssc/diagrams": "workspace:*",
     "@gcs-ssc/extensions": "workspace:*",
     "@iconify-json/lucide": "^1.2.89",
@@ -147,6 +146,7 @@
     "content-disposition": "^2.0.0",
     "docxtemplater": "^3.68.7",
     "fuse.js": "^7.1.0",
+    "gcs-common-authorization": "workspace:*",
     "h3": "1.15.11",
     "jiti": "^2.6.1",
     "kysely": "^0.28.11",
@@ -169,6 +169,7 @@
     "papaparse": "^5.7.0"
   },
   "devDependencies": {
+    "@gcs-ssc-portal-portail/eslint-plugin": "workspace:*",
     "@vue/compiler-dom": "^3.5.44",
     "@vue/compiler-sfc": "^3.5.44",
     "@dbml/core": "10.1.1",

@@ -2,7 +2,7 @@ import { useNitroApp } from 'nitropack/runtime'
 import { captureParsedAuditRequestBody } from './audit-request'
 import { readGcsExtensionRequestBody, type GcsExtensionAgreementAccess } from '@gcs-ssc/extensions/server'
 import { runTransactionExtensionOperation } from './extension-admission'
-import { canonicalizeAuthorizationLockIds } from '@gcs-ssc/authorization/server'
+import { canonicalizeAuthorizationLockIds } from '~~/server/auth/lock-order'
 import type { H3Event } from 'h3'
 import { getQuery } from 'h3'
 import type { Kysely, Transaction, Updateable } from 'kysely'
@@ -12,7 +12,7 @@ import {
   authorizeFreshAssignedItem,
   requireAuthContext,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import { executeFreshAuthorizedApplicantRecipientWrite, listApplicantRecipientContributionAgencies } from '~~/server/utils/applicant-recipient-auth'
 import { lockRegisteredExtensionScopes } from '~~/server/utils/extensions'
 import { listVisibleAgreementOptions } from '~~/server/utils/agreement'

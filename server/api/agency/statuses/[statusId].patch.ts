@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { StatusDefinitionPatchSchema } from '~~/shared/types/schemas'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { assertTerminalStatusCompatibleWithPublishedWorkflows, authorizeStatusDefinition, throwIfStatusConstraintError } from '~~/server/utils/status-administration'
 import { statusCatalogService } from '~~/server/utils/status-catalog'

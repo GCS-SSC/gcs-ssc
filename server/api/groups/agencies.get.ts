@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3'
-import { authorize, resolveAnyAgency } from '~~/server/utils/authorize'
+import { authorize, resolveAnyAgency } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   const db = event.context.$db

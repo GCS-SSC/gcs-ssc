@@ -4,7 +4,6 @@ import { authorizeTransferPaymentBudgetResource } from '~~/server/utils/transfer
 import { sql } from 'kysely'
 import { databaseMoneyText, parseDatabaseMoney } from '~~/server/utils/database-money'
 
-// eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentBudgetResource
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')

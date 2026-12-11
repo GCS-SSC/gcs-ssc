@@ -1,8 +1,8 @@
 import type { H3Event } from 'h3'
 import type { Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import type { AuthContext } from './authorize'
-import { requireAuthContext, requireFreshAuthContext, requireFreshReadAuthContext } from './authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
+import { requireAuthContext, requireFreshAuthContext, requireFreshReadAuthContext } from '~~/server/auth/authorize'
 
 export const executeFreshReadSnapshot = async <T>(
   event: H3Event,

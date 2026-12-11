@@ -4,7 +4,7 @@ import type { Scope } from '~~/shared/utils/scopes'
 import type { GcsExtensionJsonConfig } from '@gcs-ssc/extensions'
 import { AgencyNotificationProviderSelectionSchema } from '~~/shared/types/schemas'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
-import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import {
   getRegisteredExtensions,
   lockExtensionLifecycleScope

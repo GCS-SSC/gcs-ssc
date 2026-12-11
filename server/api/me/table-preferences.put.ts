@@ -2,7 +2,7 @@ import { defineEventHandler, getHeader, setResponseHeader } from 'h3'
 import { sql } from 'kysely'
 import { forbidden, unauthorized } from '~~/server/utils/api-errors'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { TablePreferencesSchema, type TablePreferences } from '~~/shared/types/schemas/table-preferences'
 
 export default defineEventHandler(async event => {

@@ -1,5 +1,5 @@
 import type { Kysely } from 'kysely'
-import type { ExactEntityTarget } from '@gcs-ssc/authorization'
+import type { ExactEntityTarget } from '~~/server/auth/exact-grants'
 import type { AssignableEntityType, Database } from '~~/shared/types/database'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 

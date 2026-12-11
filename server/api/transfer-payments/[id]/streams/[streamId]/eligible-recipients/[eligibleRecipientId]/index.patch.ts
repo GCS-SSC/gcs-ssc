@@ -9,7 +9,6 @@ const EligibleRecipientPatchSchema = TransferPaymentEligibleRecipientSchema.exte
   egcs_tp_applicantrecipientsubtype: PositivePostgresBigintIdSchema
 }).partial()
 
-// eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentEligibleRecipientResource
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')

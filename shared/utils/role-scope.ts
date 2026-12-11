@@ -7,5 +7,5 @@ export {
   isRoleScopeType,
   ROLE_ABILITY_SCOPE_MATRIX,
   ROLE_SCOPE_TYPES
-} from '@gcs-ssc/authorization'
-export type { RoleScopeType } from '@gcs-ssc/authorization'
+} from '../auth/role-scopes'
+export type { RoleScopeType } from '../auth/role-scopes'

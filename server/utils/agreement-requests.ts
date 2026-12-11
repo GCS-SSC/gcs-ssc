@@ -16,13 +16,13 @@ import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { badRequest, forbidden, notFound, throwApiError } from './api-errors'
 import { authorizeAgreementResource } from './agreement'
 import { executeFreshAuthorizedAgreementWrite, lockAgreementProfileForUpdate } from './agreement-write-transaction'
-import { requireAuthContext, requireFreshAuthContext } from './authorize'
+import { requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { requireFundingCaseAccess } from './funding-case-access'
 import { lockBusinessStatus, BusinessStatusViolation } from './business-status-runtime'
 import type { IntakeRequestsOverview } from '~~/shared/types/intake-correspondence'
 import { resolveAssignmentCommonUserId } from './entity-assignment'
 import { assertStagedFileProvider, cleanupStoredFileUploads, persistStagedFile, stageStoredFile, type StoredFileInput, type StoredFileUpload } from './file-storage'
-import { resolveAssignedItemTargetGrant } from './rbac'
+import { resolveAssignedItemTargetGrant } from '~~/server/auth/rbac'
 
 type AgreementTarget = { entityType: AgreementRequestEntityType; entityId: string }
 type IntakeTarget = { entityType: 'fundingcaseintake'; entityId: string }

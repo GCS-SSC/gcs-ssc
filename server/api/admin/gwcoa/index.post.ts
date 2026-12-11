@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { CommonGwcoaCreateSchema } from '~~/shared/types/schemas'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { executeFreshAuthorizedGwcoaWrite } from '~~/server/utils/gwcoa-write-transaction'
 import { throwIfGwcoaConstraintError } from '~~/server/utils/gwcoa-constraint-errors'

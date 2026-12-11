@@ -5,7 +5,7 @@ import {
 } from '~~/shared/types/schemas'
 import { REVIEW_TYPE_ENUM } from '~~/shared/constants/enums'
 import { z } from 'zod'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyReadTransaction } from '~~/server/utils/agency-auth'
 import { fetchAgencySchemas } from '~~/server/utils/agency-schemas'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

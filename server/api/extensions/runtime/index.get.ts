@@ -1,7 +1,7 @@
 import { defineEventHandler, getQuery } from 'h3'
 import { z } from 'zod'
 import { parseI18n } from '~~/server/utils/api-validate'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { resolveExtensionRuntimeResponse } from '~~/server/utils/extension-runtime-route'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 

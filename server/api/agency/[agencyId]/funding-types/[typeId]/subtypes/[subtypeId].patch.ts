@@ -2,7 +2,6 @@ import { defineEventHandler, getRouterParam } from 'h3'
 import { AgencyFundingSubtypePatchSchema } from '~~/shared/types/schemas/funding-sources'
 import { requireFundingAgency, requireFundingType, requireFundingSubtype, withFundingAgencyWrite } from '~~/server/utils/funding-source-configuration'
 
-// eslint-disable-next-line local/require-authorize -- delegated to requireFundingAgency
 export default defineEventHandler(async event => {
   const agencyId = await requireFundingAgency(event, 'update', getRouterParam(event, 'agencyId'))
   const typeId = getRouterParam(event, 'typeId')

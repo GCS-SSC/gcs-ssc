@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { sql } from 'kysely'
 import { z } from 'zod'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { badRequest } from '~~/server/utils/api-errors'
 import { PaginationSchema } from '~~/shared/types/schemas'
 import { escapeLikePattern } from '~~/server/utils/sql-like'

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { AuthorizationSubject } from '~~/shared/utils/abilities'
-import { STATIC_GRANT_ACTIONS, type StaticGrantAction } from '@gcs-ssc/authorization'
+import { STATIC_GRANT_ACTIONS, type StaticGrantAction } from '../auth/actions'
 import {
   AUTHORIZATION_SUBJECTS,
   isAuthorizationSubject

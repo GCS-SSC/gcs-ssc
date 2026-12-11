@@ -1,6 +1,6 @@
 import { create as contentDisposition } from 'content-disposition'
 import { defineEventHandler, getRouterParam, setResponseHeader } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { badRequest, notFound, throwApiError } from '~~/server/utils/api-errors'
 import { readStoredFile } from '~~/server/utils/file-storage'
 import { createTransferPaymentScopedAuthorizeHandler } from '~~/server/utils/transfer-payment-route-authorization'

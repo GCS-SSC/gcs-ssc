@@ -15,7 +15,7 @@ import type { Session } from 'better-auth'
 import type { Kysely, Transaction } from 'kysely'
 import type { H3Event } from 'h3'
 import type { CompletionHookPayload } from '~~/shared/types/completion'
-import type { AuthContext } from '~~/server/utils/authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import type { StatusCatalogService } from '~~/server/utils/status-catalog'
 import type {
   ApplicantRecipientProfilePatch,

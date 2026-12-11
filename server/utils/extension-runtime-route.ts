@@ -12,7 +12,7 @@ import { forbidden, notFound } from '~~/server/utils/api-errors'
 import { authorizeAgencyWorkflowSetup } from './agency-workflow-authorization'
 import { readWorkflowBpmnTasks } from './workflow-bpmn-tasks'
 import { executeFreshReadSnapshot } from './fresh-read-snapshot'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { canAccessAgreement, resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import { canAccessApplicantRecipient, listApplicantRecipientContributionAgencies } from '~~/server/utils/applicant-recipient-auth'
 import {

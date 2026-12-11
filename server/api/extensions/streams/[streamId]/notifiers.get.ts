@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { resolveExtensionStreamContext } from '~~/server/utils/extensions'
 import { NOTIFICATION_NOTIFIERS } from '~~/shared/utils/notification-notifiers'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

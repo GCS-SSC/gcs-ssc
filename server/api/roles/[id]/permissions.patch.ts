@@ -7,11 +7,11 @@ import {
   requireAuthContext,
   requireFreshAuthContext,
   resolveRoleScope
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import { rejectInvalidRoleScopePermissions, setRolePermission } from '~~/server/utils/role-routes'
 import { getActiveStructuralRoles } from '~~/server/utils/active-user-scopes'
 import { recordSecurityAuditEvent } from '~~/server/utils/security-audit'
-import { isRoleAbilitySubject } from '@gcs-ssc/authorization'
+import { isRoleAbilitySubject } from '~~/shared/auth/abilities'
 
 export default defineEventHandler(async event => {
   const db = event.context.$db

@@ -1,8 +1,12 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import { authorizeTransferPaymentStreamResource, createTransferPaymentScopedAuthorizeHandler } from '~~/server/utils/transfer-payment-route-authorization'
-import { assertTransferPaymentStreamSetupExists, isTransferPaymentStreamSetupPatchRouteContext, prepareTransferPaymentStreamSetupPatchRoute } from '~~/server/utils/transfer-payment-stream-setup-routes'
+import {
+  isTransferPaymentStreamSetupPatchRouteContext,
+  prepareTransferPaymentStreamSetupPatchRoute,
+  requireTransferPaymentStreamCommitmentTypeLink
+} from '~~/server/utils/transfer-payment-stream-setup-routes'
 
 export default defineEventHandler(async event => {
   const db = event.context.$db
@@ -13,9 +17,7 @@ export default defineEventHandler(async event => {
   }
   const context = await prepareTransferPaymentStreamSetupPatchRoute(event, db, { childParam: 'commitmentTypeId' })
   if (!isTransferPaymentStreamSetupPatchRouteContext(context)) return context
-  await assertTransferPaymentStreamSetupExists(event, db.selectFrom('Transfer_Payment_Stream_Commitment_Type')
-    .select('id').where('id', '=', context.childId).where('egcs_tp_transferpaymentstream', '=', context.streamId)
-    .where('_deleted', '=', false).executeTakeFirst(), 'COMMITMENT_TYPE_NOT_FOUND', 'apiErrors.transfer_payment.commitment_type_not_found')
+  await requireTransferPaymentStreamCommitmentTypeLink(event, db, context)
   await authorize(event, 'transfer_payment', 'update', createTransferPaymentScopedAuthorizeHandler('update', context.streamContext.scope, db))
   return await badRequest(event, 'TRANSFER_PAYMENT_CATALOG_LINK_IMMUTABLE', 'apiErrors.transfer_payment.catalog_link_immutable')
 })

@@ -6,7 +6,6 @@ import { authorizeFreshAttachmentTarget } from '~~/server/utils/attachment-targe
 import { getAttachmentRouteTarget } from '~~/server/utils/attachment-route'
 import { escapeLikePattern } from '~~/server/utils/sql-like'
 
-// eslint-disable-next-line local/require-authorize -- authorizeFreshAttachmentTarget performs fresh scoped authorization inside the read transaction.
 export default defineEventHandler(async event => {
   const target = await getAttachmentRouteTarget(event)
   const query = await getValidatedQueryI18n(event, AttachmentTypeLookupQuerySchema)

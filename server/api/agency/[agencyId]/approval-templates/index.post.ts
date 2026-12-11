@@ -6,7 +6,7 @@ import { readPortableAuthoringCreate, withPortableAuthoringImport } from '~~/ser
 import { prepareApprovalImport } from '~~/server/utils/portable-authoring-references'
 import { authorizeApprovalTemplateScope, executeApprovalTemplateScopeWrite } from '~~/server/utils/approval-template-scope'
 import { getApprovalTemplate, syncApprovalTemplate } from '~~/server/utils/approval-templates'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { assertApprovalTemplateGroups } from '~~/server/utils/approval-template-groups'
 
 export default defineEventHandler(async event => {

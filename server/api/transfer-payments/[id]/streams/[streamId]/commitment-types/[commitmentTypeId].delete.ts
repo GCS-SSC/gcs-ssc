@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import { authorizeTransferPaymentStreamResource, createTransferPaymentScopedAuthorizeHandler } from '~~/server/utils/transfer-payment-route-authorization'
 import { assertTransferPaymentStreamSetupExists, isTransferPaymentStreamSetupPatchRouteContext, prepareTransferPaymentStreamSetupPatchRoute } from '~~/server/utils/transfer-payment-stream-setup-routes'

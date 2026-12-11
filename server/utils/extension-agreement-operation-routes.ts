@@ -1,21 +1,49 @@
-import type { Kysely } from 'kysely'
-import type { AuthContext } from '~~/server/utils/authorize'
+import type { H3Event } from 'h3'
+import type { Kysely, Transaction } from 'kysely'
+import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext, type AuthContext } from '~~/server/auth/authorize'
+import type { AuthorizationResolution } from '~~/server/auth/decisions'
 import {
   canAccessExtensionEntity,
   getExtensionConfigurationForEntity,
   getRegisteredExtensions,
+  resolveExtensionEntityContext,
   type ExtensionEntityContext
 } from '~~/server/utils/extensions'
 import type { Database } from '~~/shared/types/database'
 import type {
   ExtensionCreateActionItem,
-  ExtensionPaymentAmountCalculatorItem
+  ExtensionCreateActionsResponse,
+  ExtensionPaymentAmountCalculatorItem,
+  ExtensionPaymentAmountCalculatorsResponse
 } from '~~/shared/types/schemas/extensions'
 import type {
   GcsExtensionCreateOperation,
   GcsExtensionJsonConfig,
   GcsExtensionRbacRequirement
 } from '~~/shared/utils/extensions'
+
+const authorizeExtensionAgreementDiscovery = async (
+  event: H3Event,
+  agreementId: string | undefined,
+  transaction?: Transaction<Database>
+) => {
+  if (!agreementId) return null
+  const db = transaction ?? event.context.$db
+  const source = transaction
+    ? { kind: 'snapshot' as const, auth: await requireFreshAuthContext(event, transaction) }
+    : { kind: 'request' as const }
+  const entityContext = await resolveExtensionEntityContext(db, 'agreement', agreementId)
+  if (!entityContext?.agreementId || !entityContext.streamId) return null
+
+  const resolveAccess = async ({ context }: { context: AuthContext }): Promise<AuthorizationResolution> => {
+    const canAccess = await canAccessExtensionEntity(context, { subject: 'agreement', action: 'read' }, entityContext, db)
+    return canAccess ? { bypass: true } : { scope: entityContext.scope }
+  }
+  const auth = source.kind === 'snapshot'
+    ? await authorizeWithFreshAuthContext(event, source.auth, 'agreement', 'read', resolveAccess)
+    : await authorize(event, 'agreement', 'read', resolveAccess)
+  return { auth, entityContext }
+}
 
 interface ExtensionAgreementOperationContext<Operation extends GcsExtensionCreateOperation> {
   operation: Operation
@@ -51,7 +79,7 @@ const canAccessExtensionOperation = async (
   rbac: GcsExtensionRbacRequirement
 ) => await canAccessExtensionEntity(authContext, rbac, entityContext, db)
 
-export const listExtensionCreateActionItems = async (
+const listExtensionCreateActionItems = async (
   db: Kysely<Database>,
   authContext: AuthContext,
   operation: GcsExtensionCreateOperation,
@@ -92,7 +120,7 @@ export const listExtensionCreateActionItems = async (
   return items
 }
 
-export const listExtensionPaymentAmountCalculatorItems = async (
+const listExtensionPaymentAmountCalculatorItems = async (
   db: Kysely<Database>,
   authContext: AuthContext,
   operation: 'agreement.payments.create',
@@ -130,4 +158,40 @@ export const listExtensionPaymentAmountCalculatorItems = async (
   }
 
   return items
+}
+
+export const discoverExtensionCreateActions = async (
+  event: H3Event,
+  { operation, agreementId }: { operation: GcsExtensionCreateOperation; agreementId?: string }
+): Promise<ExtensionCreateActionsResponse> => {
+  const access = await authorizeExtensionAgreementDiscovery(event, agreementId)
+  const items = access
+    ? await listExtensionCreateActionItems(event.context.$db, access.auth, operation, access.entityContext)
+    : []
+  const conflict = items.filter(item => item.mode === 'replace').length > 1
+  return {
+    operation,
+    items,
+    conflict,
+    ...(conflict ? { conflictCode: 'EXTENSION_CREATE_OPERATION_CONFLICT' } : {})
+  }
+}
+
+export const discoverExtensionPaymentAmountCalculators = async (
+  event: H3Event,
+  { operation, agreementId }: { operation: ExtensionPaymentAmountCalculatorsResponse['operation']; agreementId?: string }
+): Promise<ExtensionPaymentAmountCalculatorsResponse> => {
+  if (!agreementId) return { operation, items: [], conflict: false }
+  return await event.context.$db.transaction().setIsolationLevel('repeatable read').execute(async trx => {
+    const access = await authorizeExtensionAgreementDiscovery(event, agreementId, trx)
+    if (!access) return { operation, items: [], conflict: false }
+    const items = await listExtensionPaymentAmountCalculatorItems(trx, access.auth, operation, access.entityContext)
+    const conflict = items.length > 1
+    return {
+      operation,
+      items,
+      conflict,
+      ...(conflict ? { conflictCode: 'EXTENSION_PAYMENT_AMOUNT_CALCULATOR_CONFLICT' } : {})
+    }
+  })
 }

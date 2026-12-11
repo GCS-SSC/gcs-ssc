@@ -15,7 +15,7 @@ import {
 import { WorkflowRuntimeQuerySchema } from '~~/shared/types/schemas/workflow'
 import { canAccessAgreement, resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import { forbidden } from '~~/server/utils/api-errors'
-import { resolveAssignedItemGrant } from '~~/server/utils/rbac'
+import { resolveAssignedItemGrant } from '~~/server/auth/rbac'
 import { canAccessEntityAssignmentOwner, canManageEntityAssignments, resolveEntityAssignmentOwner } from '~~/server/utils/entity-assignment'
 import { resolveCurrentCommonUser } from '~~/server/utils/additional-reviewer-runtime'
 import { isAssignableEntityType } from '~~/shared/utils/entity-assignments'
@@ -28,7 +28,7 @@ import { isBusinessStatusEntityType, resolveBusinessStatusProtection } from '~~/
 
 export default defineEventHandler(async event => {
   const query = await getValidatedQueryI18n(event, WorkflowRuntimeQuerySchema)
-  const extensionRuntime = query.entityType?.includes(':')
+  const extensionRuntime = query.entityType.includes(':')
     ? await resolveExtensionLifecycleRuntime(event, query.entityType, query.entityId)
     : null
   const context = extensionRuntime?.context

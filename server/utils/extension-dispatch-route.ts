@@ -31,7 +31,7 @@ import {
   authorizeWithFreshAuthContext,
   requireFreshAuthContext,
   type AuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import type { Database } from '~~/shared/types/database'
 import type { AuthorizationSubject } from '~~/shared/utils/abilities'
 import { isAuthorizationSubject } from '~~/shared/utils/abilities'

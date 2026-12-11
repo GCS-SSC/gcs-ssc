@@ -4,7 +4,7 @@ import { resolveAssignmentActor } from '~~/server/utils/entity-assignment'
 import { executeEntityAssignmentManagement } from '~~/server/utils/entity-assignment-write'
 import { EntityAssignmentCreateSchema, EntityAssignmentTargetSchema } from '~~/shared/types/schemas'
 import { parseI18n } from '~~/server/utils/api-validate'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

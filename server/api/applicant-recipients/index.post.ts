@@ -3,7 +3,7 @@ import type { Insertable, Kysely } from 'kysely'
 import { ApplicantRecipientProfileSchema } from '~~/shared/types/schemas'
 import type { ApplicantRecipientProfileTable, Database } from '~~/shared/types/database'
 import { badRequest } from '~~/server/utils/api-errors'
-import { authorize, authorizeFresh, requireAuthContext, type AuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeFresh, requireAuthContext, type AuthContext } from '~~/server/auth/authorize'
 import {
   mapApplicantRecipientWriteValues,
   validateApplicantRecipientReferences

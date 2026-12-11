@@ -3,7 +3,6 @@ import { requireFundingAgency, withFundingAgencyRead } from '~~/server/utils/fun
 import { PaginationSchema } from '~~/shared/types/schemas'
 import { escapeLikePattern } from '~~/server/utils/sql-like'
 
-// eslint-disable-next-line local/require-authorize -- delegated to requireFundingAgency
 export default defineEventHandler(async event => {
   const agencyId = await requireFundingAgency(event, 'read', getRouterParam(event, 'agencyId'))
   const { page, limit, search } = await getValidatedQueryI18n(event, PaginationSchema)

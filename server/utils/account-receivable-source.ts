@@ -2,7 +2,7 @@ import { compareMoney, subtractMoney, sumMoney, zeroMoney, type Money } from '~~
 import type { H3Event } from 'h3'
 import { sql, type Kysely } from 'kysely'
 import type { Database, Currency_Codes, JsonValue } from '~~/shared/types/database'
-import { authorize, authorizeWithFreshAuthContext, type AuthContext } from './authorize'
+import { authorize, authorizeWithFreshAuthContext, type AuthContext } from '~~/server/auth/authorize'
 import { resolveAgreementScopeContext } from './agreement'
 import { notFound, throwApiError } from './api-errors'
 import { databaseMoneyText, parseDatabaseMoney } from './database-money'

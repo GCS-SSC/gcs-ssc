@@ -13,7 +13,7 @@ import { ReviewApprovalApproveSchema } from '~~/shared/types/schemas/review-appr
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas/common'
 import { advanceWorkflowAfterApprovalForRequest } from '~~/server/utils/workflow-runtime'
 import { throwIfAgreementUniqueConstraintError } from '~~/server/utils/agreement-unique-constraint-errors'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { z } from 'zod'
 import { parseI18n } from '~~/server/utils/api-validate'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas'
 
 const AgencyGwcoaDetailQuerySchema = z.object({

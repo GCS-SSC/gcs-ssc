@@ -2,17 +2,23 @@ import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import {
   AUTHORIZATION_ACTIONS,
+  type AuthorizationAction
+} from '~~/shared/auth/actions'
+import {
   buildRoleGrantScope,
-  buildStaticGrantKey,
   canSubjectManageAssignments,
   isAbilityAllowedForRoleScope,
+  type RoleScopeType
+} from '~~/shared/auth/role-scopes'
+import {
+  buildStaticGrantKey,
+  UserAbilities
+} from './role-grants'
+import {
   isRoleAbilitySubject,
-  UserAbilities,
-  type AuthorizationAction,
-  type AuthorizationSubject,
-  type RoleScopeType,
-  type StaticAuthorizationGrant
-} from '@gcs-ssc/authorization'
+  type AuthorizationSubject
+} from '~~/shared/auth/abilities'
+import type { StaticAuthorizationGrant } from '~~/shared/auth/grants'
 
 export type ActiveStructuralRoleAssignment = {
   assignmentId: string

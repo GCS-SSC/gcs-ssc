@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createJiti } from 'jiti'
 import { addComponentsDir, addTemplate, defineNuxtModule, useLogger } from '@nuxt/kit'
 import type { Nuxt } from '@nuxt/schema'
-import { AUTHORIZATION_ACTIONS } from '@gcs-ssc/authorization'
+import { AUTHORIZATION_ACTIONS } from '../shared/auth/actions.ts'
 import type {
   GcsExtensionAssetDefinition,
   GcsExtensionCreateActionDefinition,
@@ -1760,8 +1760,9 @@ const configureExtensionNitro = (
         let assetDir = asset.dir
         if (!nuxt.options.dev && await containsProductionAssetSource(asset.dir)) {
           if (productionAssetStage === null) {
-            await mkdir(nuxt.options.buildDir, { recursive: true })
-            productionAssetStage = await mkdtemp(join(nuxt.options.buildDir, 'gcs-extension-assets-'))
+            const stagingRoot = join(nuxt.options.rootDir, '.tools')
+            await mkdir(stagingRoot, { recursive: true })
+            productionAssetStage = await mkdtemp(join(stagingRoot, 'gcs-extension-assets-'))
           }
           assetDir = join(
             productionAssetStage,

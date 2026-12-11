@@ -6,7 +6,7 @@ import {
   authorizeFreshAssignedItem,
   requireFreshAuthContext,
   type AuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import {
   resolveAgreementScopeContext,
   type AgreementScopeContext
@@ -22,7 +22,7 @@ import type { CoreLifecycleEntityType } from '~~/shared/constants/entity-registr
 import type { StatusId } from '~~/shared/types/status'
 import type { AbilityAction } from '~~/shared/utils/abilities'
 import { lockTransferPaymentStreams } from '~~/server/utils/transfer-payment-stream-lock'
-import type { ExactEntityTarget } from '@gcs-ssc/authorization'
+import type { ExactEntityTarget } from '~~/server/auth/exact-grants'
 import { resolveAssignmentTargetAgreementId } from '~~/server/utils/agreement-assignment-target'
 import { assertAgreementApprovalSubmissionUnlocked } from '~~/server/utils/agreement-approval-submission'
 import { hasActiveAgreementCloseoutWorkflow } from '~~/server/utils/agreement-closeout'

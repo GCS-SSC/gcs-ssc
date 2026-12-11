@@ -6,7 +6,7 @@ import {
 } from '~~/server/utils/additional-reviewer-runtime'
 import { authorizeReviewRuntimeAction, canAuthorizeReviewRuntimeAction } from '~~/server/utils/review-runtime-access'
 import { isReviewLockedStatus } from '~~/server/utils/review-runtime-state'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 type AdditionalReviewerItem = {

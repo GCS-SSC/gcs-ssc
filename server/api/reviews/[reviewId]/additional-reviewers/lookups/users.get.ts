@@ -8,7 +8,7 @@ import {
   authorizeAdditionalReviewerLookup
 } from '~~/server/utils/additional-reviewer-runtime'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 const UserLookupQuerySchema = PaginationSchema.extend({

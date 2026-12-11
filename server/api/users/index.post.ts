@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { UserProfileSchema } from '~~/shared/types/schemas'
-import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { syncCommonUser } from '~~/server/utils/common-user-sync'
 import { recordSecurityAuditEvent } from '~~/server/utils/security-audit'
 

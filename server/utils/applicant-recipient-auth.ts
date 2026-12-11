@@ -4,8 +4,8 @@ import type { Database } from '~~/shared/types/database'
 import type { Scope } from '~~/shared/utils/scopes'
 import type { AbilityAction } from '~~/shared/utils/abilities'
 import { badRequest, forbidden, notFound } from '~~/server/utils/api-errors'
-import { authorizeFreshAssignedItem, requireFreshAuthContext, type AuthContext } from '~~/server/utils/authorize'
-import { getUserAssignmentAgencyScopes } from '~~/server/utils/rbac'
+import { authorizeFreshAssignedItem, requireFreshAuthContext, type AuthContext } from '~~/server/auth/authorize'
+import { getUserAssignmentAgencyScopes } from '~~/server/auth/rbac'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 export interface ApplicantRecipientVisibility {

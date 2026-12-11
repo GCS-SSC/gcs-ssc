@@ -5,28 +5,27 @@ import {
   createAuthorizationService,
   type GrantFact,
   type PolicyRule,
-  type PolicyScope,
-  type StaticGrantAction,
-  type ExactEntityTarget,
-  type AuthorizationResolution
-} from '@gcs-ssc/authorization'
-import { canonicalizeAuthorizationLockIds } from '~~/server/authorization'
+  type PolicyScope
+} from 'gcs-common-authorization'
+import type { StaticGrantAction } from '~~/shared/auth/actions'
+import type { ExactEntityTarget } from './exact-grants'
+import type { AuthorizationResolution } from './decisions'
+import { canonicalizeAuthorizationLockIds } from './lock-order'
 import type { AbilityAction, AuthorizationSubject } from '~~/shared/utils/abilities'
 import type { Scope } from '~~/shared/utils/scopes'
 import type { AssignableEntityType, Database } from '~~/shared/types/database'
 import {
   defineUserAbilities,
   getUserAssignmentAgencyScopes,
-  resolveAssignedItemGrant,
   resolveAssignedItemTargetGrant
 } from './rbac'
-import { forbidden, notFound, unauthorized } from './api-errors'
-import { auth } from './auth'
+import { forbidden, notFound, unauthorized } from '~~/server/utils/api-errors'
+import { auth } from '~~/server/utils/auth'
 import {
   getActiveStructuralRoleAssignments,
   getActiveStructuralRoles,
   getActiveUserManagementScopes
-} from './active-user-scopes'
+} from '~~/server/utils/active-user-scopes'
 
 export interface AuthContext {
   userId: string
@@ -71,59 +70,53 @@ export interface AgencyAuthorizationAccess {
   hasGlobalAccess: boolean
 }
 
-type AssignedGrant = NonNullable<Awaited<ReturnType<typeof resolveAssignedItemGrant>>>
+type ExactAssignmentAccess = {
+  kind: 'assignment'
+  target: ExactEntityTarget<AssignableEntityType>
+  action: AbilityAction
+} & ({ principal: 'request' } | { principal: 'prepared'; context: AuthContext })
 
 const exactScope = (target: ExactEntityTarget): PolicyScope => ({
   type: 'exact',
   keys: [target.entityType, String(target.entityId)]
 })
 
-const authorizeExactAssignment = (
-  event: H3Event,
-  target: ExactEntityTarget<AssignableEntityType>,
-  action: AbilityAction,
-  loadGrant: (userId: string, transaction?: Kysely<Database>) => Promise<AssignedGrant | null>,
-  fresh?: { context: AuthContext; transaction: Kysely<Database> }
-): Promise<AuthContext> => {
-  const service = createAuthorizationService<
-    H3Event, { kind: 'assignment' }, Kysely<Database>, AuthContext, { assignment: GrantFact }, AuthContext
-  >({
-    rules: { assignment: { kind: 'grant', key: 'assignment', match: 'all' } },
-    loadPrincipal: ({ event }) => fresh?.context ?? requireAuthContext(event),
-    loadFacts: async ({ principal, source }) => {
-      const grant = await loadGrant(principal.userId, source.kind === 'transaction' ? source.transaction : undefined)
-      if (!grant) return {}
-      return {
-        assignment: {
-          grants: [{ subject: grant.source, actions: [...grant.actions], scope: exactScope(grant) }],
-          subject: 'assignment',
-          action,
-          scopes: [exactScope(target)]
-        }
+const exactAssignmentAuthorization = createAuthorizationService<
+  H3Event, ExactAssignmentAccess, Kysely<Database>, AuthContext, { assignment: GrantFact }, AuthContext
+>({
+  rules: { assignment: { kind: 'grant', key: 'assignment', match: 'all' } },
+  loadPrincipal: ({ event, access }) => access.principal === 'prepared' ? access.context : requireAuthContext(event),
+  loadFacts: async ({ event, access: { target, action }, principal, source }) => {
+    const grant = source.kind === 'transaction'
+      ? await resolveAssignedItemTargetGrant(principal.userId, target, source.transaction, { lock: true })
+      : await resolveAssignedItemTargetGrant(principal.userId, target, event.context.$db)
+    if (!grant) return {}
+    return {
+      assignment: {
+        grants: [{ subject: grant.source, actions: [...grant.actions], scope: exactScope(grant) }],
+        subject: 'assignment',
+        action,
+        scopes: [exactScope(target)]
       }
-    },
-    deny: ({ event }) => forbidden(event),
-    resolveAuthorized: ({ principal }) => principal
-  })
-  const access = { kind: 'assignment' } as const
-  return fresh ? service.authorizeFresh({ event, access, transaction: fresh.transaction }) : service.authorize({ event, access })
-}
+    }
+  },
+  deny: ({ event }) => forbidden(event),
+  resolveAuthorized: ({ principal }) => principal
+})
 
 export const authorizeAssignedItem = (
   event: H3Event,
   entityType: AssignableEntityType,
   entityId: string
-): Promise<AuthContext> => authorizeExactAssignment(
-  event, { entityType, entityId }, 'read',
-  userId => resolveAssignedItemGrant(userId, entityType, entityId, event.context.$db)
-)
+): Promise<AuthContext> => authorizeAssignedTarget(event, { entityType, entityId })
 
 export const authorizeAssignedTarget = (
   event: H3Event,
   target: ExactEntityTarget<AssignableEntityType>
-): Promise<AuthContext> => authorizeExactAssignment(
-  event, target, 'read', userId => resolveAssignedItemTargetGrant(userId, target, event.context.$db)
-)
+): Promise<AuthContext> => exactAssignmentAuthorization.authorize({
+  event,
+  access: { kind: 'assignment', target, action: 'read', principal: 'request' }
+})
 
 export const authorizeFreshAssignedItem = async (
   event: H3Event,
@@ -133,12 +126,12 @@ export const authorizeFreshAssignedItem = async (
   entityId: string,
   action: AbilityAction = 'update'
 ): Promise<void> => {
-  await authorizeExactAssignment(
-    event, { entityType, entityId }, action,
-    (userId, transaction) => resolveAssignedItemGrant(userId, entityType, entityId, transaction ?? trx, { lock: true }),
-    { context, transaction: trx }
-  )
-  const { resolveEntityAssignmentOwner } = await import('./entity-assignment')
+  await exactAssignmentAuthorization.authorizeFresh({
+    event,
+    access: { kind: 'assignment', target: { entityType, entityId }, action, principal: 'prepared', context },
+    transaction: trx
+  })
+  const { resolveEntityAssignmentOwner } = await import('~~/server/utils/entity-assignment')
   const owner = await resolveEntityAssignmentOwner(trx, entityType, entityId)
   if (!owner) return await forbidden(event)
   if (owner.kind === 'applicant_recipient') {
@@ -147,11 +140,11 @@ export const authorizeFreshAssignedItem = async (
         { type: 'agency', agencyId: owner.agencyId }
       ])
     }
-    const { resolveApplicantRecipientOwnerFacts } = await import('./applicant-recipient-auth')
+    const { resolveApplicantRecipientOwnerFacts } = await import('~~/server/utils/applicant-recipient-auth')
     const { scopes, hasRelationship } = await resolveApplicantRecipientOwnerFacts(context, owner.applicantRecipientId, action, trx)
     return await authorizeOwnerScopes(event, trx, context, 'applicant_recipient', action, scopes, hasRelationship)
   }
-  const { canAccessCreditMemoTargetScopes } = await import('./credit-memo-scope-authority')
+  const { canAccessCreditMemoTargetScopes } = await import('~~/server/utils/credit-memo-scope-authority')
   const authorizeMemoScope = async (scope: Scope) => {
     await authorizeOwnerScopes(event, trx, context, 'account_receivable', action, [scope])
     return true
@@ -160,7 +153,7 @@ export const authorizeFreshAssignedItem = async (
     return await forbidden(event)
   }
   if (owner.kind === 'agreement') {
-    const { resolveAgreementScopeContext } = await import('./agreement')
+    const { resolveAgreementScopeContext } = await import('~~/server/utils/agreement')
     const agreement = await resolveAgreementScopeContext(owner.agreementId, trx)
     if (!agreement) return await forbidden(event)
     return await authorizeOwnerScopes(event, trx, context, owner.subject ?? 'agreement', action, [agreement.scope])
@@ -175,7 +168,7 @@ export const authorizeFreshAssignedItem = async (
     }])
   }
   if (owner.kind === 'funding_case') {
-    const { resolveFundingCaseScope } = await import('./funding-case')
+    const { resolveFundingCaseScope } = await import('~~/server/utils/funding-case')
     const caseScope = await resolveFundingCaseScope(trx, owner.intakeId)
     if (!caseScope) return await forbidden(event)
     return await authorizeOwnerScopes(event, trx, context, 'funding_case', action, [caseScope.scope])
@@ -191,11 +184,11 @@ export const authorizeFreshAssignedTarget = async (
   context: AuthContext,
   target: ExactEntityTarget<AssignableEntityType>
 ): Promise<void> => {
-  await authorizeExactAssignment(
-    event, target, 'update',
-    (userId, transaction) => resolveAssignedItemTargetGrant(userId, target, transaction ?? trx, { lock: true }),
-    { context, transaction: trx }
-  )
+  await exactAssignmentAuthorization.authorizeFresh({
+    event,
+    access: { kind: 'assignment', target, action: 'update', principal: 'prepared', context },
+    transaction: trx
+  })
 }
 
 const requireSessionUserId = async (event: H3Event): Promise<string> => {
@@ -457,7 +450,7 @@ const authorizeWithSource = async <T>(
     : await service.authorize({ event, access })
 }
 
-export const authorizeWithFreshAuthContext = async <A extends AbilityAction, T = undefined>(
+const authorizeWithFreshAuthContext = async <A extends AbilityAction, T = undefined>(
   event: H3Event,
   context: AuthContext,
   subject: AuthorizationSubject,
@@ -467,14 +460,14 @@ export const authorizeWithFreshAuthContext = async <A extends AbilityAction, T =
   event, { kind: 'prepared', context }, subject, { kind: 'scope', action, scopeOrResolver }
 )
 
-export const authorize = async <A extends AbilityAction, T = undefined>(
+const authorize = async <A extends AbilityAction, T = undefined>(
   event: H3Event,
   subject: AuthorizationSubject,
   action: A,
   scopeOrResolver: Scope | AuthorizeResolver<T>
 ): Promise<AuthorizeResult<T>> => await authorizeWithSource(event, { kind: 'request' }, subject, { kind: 'scope', action, scopeOrResolver })
 
-export const authorizeFresh = async <A extends AbilityAction, T = undefined>(
+const authorizeFresh = async <A extends AbilityAction, T = undefined>(
   event: H3Event,
   subject: AuthorizationSubject,
   action: A,
@@ -484,6 +477,8 @@ export const authorizeFresh = async <A extends AbilityAction, T = undefined>(
 ): Promise<AuthorizeResult<T>> => await authorizeWithSource(
   event, { kind: 'locked', db, options }, subject, { kind: 'scope', action, scopeOrResolver }
 )
+
+export { authorizeWithFreshAuthContext, authorize, authorizeFresh }
 
 const authorizeOwnerScopes = async (
   event: H3Event,

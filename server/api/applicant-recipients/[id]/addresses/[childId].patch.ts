@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { ApplicantRecipientAddressPatchSchema, CommonAddressSubdivisionSchema } from '~~/shared/types/schemas'
 import type { CommonAddressTable } from '~~/shared/types/database'
 import { badRequest, notFound } from '~~/server/utils/api-errors'

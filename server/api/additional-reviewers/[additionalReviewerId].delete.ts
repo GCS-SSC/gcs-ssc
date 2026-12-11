@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { resolveAdditionalReviewerRowContext } from '~~/server/utils/additional-reviewer-runtime'
 import {
   authorizeReviewRuntimeAction,

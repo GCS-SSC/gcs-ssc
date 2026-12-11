@@ -12,7 +12,7 @@ import {
   executeFreshAuthorizedApprovalAddStepWrite
 } from '~~/server/utils/review-runtime-access'
 import { AddApprovalStepSchema } from '~~/shared/types/schemas/review-approval'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

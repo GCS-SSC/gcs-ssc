@@ -9,7 +9,7 @@ import {
 import { authorizeReviewRuntimeAction } from '~~/server/utils/review-runtime-access'
 import { CompletionExecuteSchema } from '~~/shared/types/schemas/completion'
 import { authorizeExtensionLifecycleRead, resolveExtensionLifecycleRuntime } from '~~/server/utils/extension-lifecycle-runtime'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

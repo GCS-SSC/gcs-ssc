@@ -3,7 +3,7 @@ import type { H3Event } from 'h3'
 import type { Database } from '~~/shared/types/database'
 import type { Scope } from '~~/shared/utils/scopes'
 import { notFound } from '~~/server/utils/api-errors'
-import type { AuthContext } from '~~/server/utils/authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 
 export interface TransferPaymentStreamScopeContext {
   agencyId: string

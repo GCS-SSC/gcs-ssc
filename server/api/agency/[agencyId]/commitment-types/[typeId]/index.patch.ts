@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { AgencyCommitmentTypePatchSchema } from '~~/shared/types/schemas/transfer-payment'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'

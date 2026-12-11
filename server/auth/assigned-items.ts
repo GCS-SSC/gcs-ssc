@@ -1,14 +1,14 @@
-import type { ExactGrantResolutionOptions } from '@gcs-ssc/authorization/server'
+import type { ExactGrantResolutionOptions } from './exact-authorization'
 import type { Kysely } from 'kysely'
 import type {
   Database,
   Entity_Type
 } from '~~/shared/types/database'
-import {
-  AUTHORIZATION_ACTIONS,
-  type ExactEntityGrant,
-  type ExactEntityTarget
-} from '@gcs-ssc/authorization'
+import { AUTHORIZATION_ACTIONS } from '~~/shared/auth/actions'
+import type {
+  ExactEntityGrant,
+  ExactEntityTarget
+} from './exact-grants'
 
 export type AssignedItemGrant = ExactEntityGrant<Entity_Type> & {
   commonUserId: string

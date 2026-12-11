@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { z } from 'zod'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { executeEntityAssignmentManagement } from '~~/server/utils/entity-assignment-write'
 import { isAssignableGroup } from '~~/server/utils/group-eligibility'

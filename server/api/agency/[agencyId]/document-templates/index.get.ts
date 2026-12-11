@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { assertActiveAgencyProfile, withActiveAgencyReadTransaction } from '~~/server/utils/agency-auth'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'

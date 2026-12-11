@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { TransferPaymentStreamReviewSetupPatchSchema } from '~~/shared/types/schemas'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { patchTransferPaymentReviewSetup } from '~~/server/utils/transfer-payment-review-setup-routes'

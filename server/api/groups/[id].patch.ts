@@ -4,7 +4,6 @@ import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { authorizeGroup, authorizeFreshGroup } from '~~/server/utils/groups'
 import { badRequest } from '~~/server/utils/api-errors'
 
-// eslint-disable-next-line local/require-authorize -- authorizeGroup applies the agency-scoped group grant.
 export default defineEventHandler(async event => {
   const id = getRouterParam(event, 'id') ?? ''
   await authorizeGroup(event, event.context.$db, id, 'update')

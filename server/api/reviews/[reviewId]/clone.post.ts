@@ -7,7 +7,7 @@ import {
 } from '~~/server/utils/review-runtime-access'
 import { cloneDeniedRuntimeReview } from '~~/server/utils/review-runtime'
 import { resolveCurrentCommonUser } from '~~/server/utils/additional-reviewer-runtime'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 export default defineEventHandler(async event => {

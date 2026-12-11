@@ -2,7 +2,7 @@ import { assertCurrencyMoneyValues } from '~~/server/utils/agreement-currency'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { sql } from 'kysely'
 import { FundingHistoryExternalCreateSchema } from '~~/shared/types/schemas'
-import { authorize, authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { badRequest } from '~~/server/utils/api-errors'
 import {
   lockActiveApplicantRecipientIds,

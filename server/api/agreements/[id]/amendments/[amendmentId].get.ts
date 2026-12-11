@@ -7,7 +7,7 @@ import { withBusinessRecordState } from '~~/server/utils/business-record-state'
 import { resolveBusinessStatusProtection } from '~~/server/utils/business-status-runtime'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { hasRiskRatingRuns, isRiskRatingWorkflowManaged, resolveLatestRiskRating } from '~~/server/utils/agreement-risk-rating'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { hasLinkedRiskRatingWorkflow } from '~~/server/utils/workflow-runtime'
 import { resolveAgreementActivityDuration } from '~~/server/utils/agreement-activity'
 

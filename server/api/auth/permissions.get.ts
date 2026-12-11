@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   const context = await authorize(event, 'system', 'read', async () => ({ bypass: true }))

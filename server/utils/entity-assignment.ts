@@ -1,15 +1,18 @@
 import type { H3Event } from 'h3'
 import { sql, type Kysely, type Transaction } from 'kysely'
-import type { AuthorizationResourceOwner, AuthorizationScope, ExactEntityTarget, UserAbilities } from '@gcs-ssc/authorization'
+import type { AuthorizationResourceOwner } from '~~/server/auth/owners'
+import type { AuthorizationScope } from 'gcs-common-authorization'
+import type { ExactEntityTarget } from '~~/server/auth/exact-grants'
+import type { UserAbilities } from '~~/server/auth/role-grants'
 import { notFound } from '~~/server/utils/api-errors'
-import { requireAuthContext, type AuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext, type AuthContext } from '~~/server/auth/authorize'
 import { resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import { canAccessApplicantRecipient } from '~~/server/utils/applicant-recipient-auth'
 import { resolveCurrentCommonUser } from '~~/server/utils/additional-reviewer-runtime'
 import type { AssignableEntityType, Database, Entity_Type } from '~~/shared/types/database'
 import { ASSIGNABLE_ENGINE_OPEN_QUEUE_STATUSES, isAssignableEntityType, isRuntimeAssignableEntityType, type RuntimeAssignableEntityType } from '~~/shared/utils/entity-assignments'
 import { getEntityAuthorizationPolicy } from '~~/server/utils/entity-authorization-policy'
-import { defineUsersAbilities } from '~~/server/utils/rbac'
+import { defineUsersAbilities } from '~~/server/auth/rbac'
 import { resolveCompletionEvidenceId } from '~~/server/utils/completion-runtime-core'
 import { resolveCanonicalLifecycleIdentity } from './extension-lifecycle-identity'
 import { loadExtensionLifecycleEntity, isExtensionEnabledForAgency, isExtensionEnabledForStream } from './extensions'
@@ -367,7 +370,7 @@ export const canManageEntityAssignmentsWithContext = async (
         type: 'agency', agencyId: owner.agencyId
       })
     }
-    const { getUserAssignmentAgencyScopes } = await import('./rbac')
+    const { getUserAssignmentAgencyScopes } = await import('~~/server/auth/rbac')
     if (context.userAbilities.canManageAssignments('applicant_recipient', { type: 'global' })) return true
     const scopes = await getUserAssignmentAgencyScopes(context.userId, db)
     return scopes.some(scope => context.userAbilities.canManageAssignments('applicant_recipient', {

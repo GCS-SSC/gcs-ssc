@@ -5,7 +5,7 @@ import {
   resolveApprovalTemplateScopeContextFromTemplateId
 } from '~~/server/utils/approval-template-scope'
 import { getApprovalTemplate } from '~~/server/utils/approval-templates'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { withActiveAgencyReadTransaction } from '~~/server/utils/agency-auth'
 
 export default defineEventHandler(async event => {

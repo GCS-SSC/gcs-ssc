@@ -110,6 +110,47 @@ export const assertTransferPaymentStreamSetupExists = async <T>(
   return row
 }
 
+export const requireTransferPaymentStreamChartOfAccountLink = async (
+  event: H3Event,
+  db: Kysely<Database>,
+  { childId, streamId, profileId }: TransferPaymentStreamSetupRouteIds
+): Promise<void> => {
+  await assertTransferPaymentStreamSetupExists(
+    event,
+    db.selectFrom('Transfer_Payment_Stream_Chart_of_Account')
+      .innerJoin('Transfer_Payment_Stream', 'Transfer_Payment_Stream.id', 'Transfer_Payment_Stream_Chart_of_Account.egcs_tp_transferpaymentstream')
+      .innerJoin('Transfer_Payment_Profile', 'Transfer_Payment_Profile.id', 'Transfer_Payment_Stream.egcs_tp_transferpaymentprofile')
+      .where('Transfer_Payment_Stream_Chart_of_Account.id', '=', childId)
+      .where('Transfer_Payment_Stream_Chart_of_Account.egcs_tp_transferpaymentstream', '=', streamId)
+      .where('Transfer_Payment_Stream.egcs_tp_transferpaymentprofile', '=', profileId)
+      .where('Transfer_Payment_Stream_Chart_of_Account._deleted', '=', false)
+      .where('Transfer_Payment_Stream._deleted', '=', false)
+      .where('Transfer_Payment_Profile._deleted', '=', false)
+      .select('Transfer_Payment_Stream_Chart_of_Account.id')
+      .executeTakeFirst(),
+    'CHART_OF_ACCOUNT_NOT_FOUND',
+    'apiErrors.transfer_payment.chart_of_account_not_found'
+  )
+}
+
+export const requireTransferPaymentStreamCommitmentTypeLink = async (
+  event: H3Event,
+  db: Kysely<Database>,
+  { childId, streamId }: TransferPaymentStreamSetupRouteIds
+): Promise<void> => {
+  await assertTransferPaymentStreamSetupExists(
+    event,
+    db.selectFrom('Transfer_Payment_Stream_Commitment_Type')
+      .select('id')
+      .where('id', '=', childId)
+      .where('egcs_tp_transferpaymentstream', '=', streamId)
+      .where('_deleted', '=', false)
+      .executeTakeFirst(),
+    'COMMITMENT_TYPE_NOT_FOUND',
+    'apiErrors.transfer_payment.commitment_type_not_found'
+  )
+}
+
 export const readTransferPaymentStreamSetupPatchBody = async <TSchema extends z.ZodTypeAny>(
   event: H3Event,
   schema: TSchema

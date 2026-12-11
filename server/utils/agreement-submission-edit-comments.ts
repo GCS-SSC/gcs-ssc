@@ -5,7 +5,7 @@ import type { AgreementSubmissionEditSection } from '~~/shared/types/agreement-s
 import type { Database } from '~~/shared/types/database'
 import { SubmissionEditCommentSchema } from '~~/shared/types/schemas/funding-case-agreement'
 import { forbidden } from './api-errors'
-import { requireAuthContext } from './authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { parseI18n } from './api-validate'
 
 export const recordSubmissionEditComments = async (

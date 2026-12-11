@@ -6,7 +6,7 @@ import {
   authorize,
   authorizeWithFreshAuthContext,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   const db = event.context.$db

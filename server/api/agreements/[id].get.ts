@@ -1,6 +1,6 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { canAccessAgreement, resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import { withBusinessRecordState } from '~~/server/utils/business-record-state'
 import { hasAgreementRiskRatingRuns, isAgreementRiskRatingWorkflowManaged, resolveLatestAgreementRiskRating, resolveAgreementRiskSource } from '~~/server/utils/agreement-risk-rating'
@@ -9,7 +9,6 @@ import { isAgreementFinancialNumberProviderError, resolveAgreementFinancialNumbe
 import { hasLinkedRiskRatingWorkflow } from '~~/server/utils/workflow-runtime'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 
-// eslint-disable-next-line local/require-authorize -- executeFreshReadSnapshot rebuilds auth before the in-snapshot authorization.
 export default defineEventHandler(async event => {
   const id = getRouterParam(event, 'id')
 

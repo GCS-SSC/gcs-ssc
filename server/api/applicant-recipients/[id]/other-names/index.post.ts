@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import type { Insertable } from 'kysely'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { ApplicantRecipientOtherNameCreateSchema } from '~~/shared/types/schemas'
 import type { ApplicantRecipientOtherNameTable } from '~~/shared/types/database'
 import { badRequest } from '~~/server/utils/api-errors'

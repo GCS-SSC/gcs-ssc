@@ -24,7 +24,6 @@ const QuerySchema = z.object({
   name: z.string()
 })
 
-// eslint-disable-next-line local/require-authorize -- intentionally public endpoint
 export default defineEventHandler(async event => {
   const query = await getValidatedQueryI18n(event, QuerySchema)
   const db = event.context.$db

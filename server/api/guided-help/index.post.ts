@@ -1,5 +1,5 @@
 import { defineEventHandler, getQuery } from 'h3'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { createGuidedHelp } from '~~/server/utils/guided-help'
 import { GuidedHelpCreateSchema } from '~~/shared/types/schemas/guided-help'
 

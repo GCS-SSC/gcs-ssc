@@ -1,6 +1,6 @@
 import { useNitroApp } from 'nitropack/runtime'
 import { defineEventHandler, setHeader } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { readQueueSnapshot } from '~~/server/utils/queue-registry'
 

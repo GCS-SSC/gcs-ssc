@@ -1,7 +1,7 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
 import { parseDecimalText } from '~~/shared/utils/money'
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { createTransferPaymentScopedAuthorizeHandler, authorizeTransferPaymentStreamResource } from '~~/server/utils/transfer-payment-route-authorization'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { notFound, badRequest } from '~~/server/utils/api-errors'

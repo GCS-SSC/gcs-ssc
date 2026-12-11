@@ -1,8 +1,8 @@
 import type { H3Event } from 'h3'
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import type { AuthContext } from './authorize'
-import { authorize, authorizeAssignedItem, authorizeFreshAssignedItem, authorizeWithFreshAuthContext } from './authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
+import { authorize, authorizeAssignedItem, authorizeFreshAssignedItem, authorizeWithFreshAuthContext } from '~~/server/auth/authorize'
 import { notFound } from './api-errors'
 import { resolveFundingCaseScope, resolveFundingOpportunityScope } from './funding-case'
 

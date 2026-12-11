@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { sql } from 'kysely'
 import { z } from 'zod'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { canAccessApplicantRecipient } from '~~/server/utils/applicant-recipient-auth'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'

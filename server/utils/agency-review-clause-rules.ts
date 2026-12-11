@@ -11,7 +11,7 @@ import { publishedAgencyClauses } from './agreement-clauses'
 import { withActiveAgencyMutationTransaction, withActiveAgencyReadTransaction } from './agency-auth'
 import { badRequest, notFound, throwApiError } from './api-errors'
 import { getValidatedQueryI18n, readValidatedBodyI18n } from './api-validate'
-import { authorize } from './authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { resolveRequestLocale } from './request-locale'
 import { escapeLikePattern } from './sql-like'
 

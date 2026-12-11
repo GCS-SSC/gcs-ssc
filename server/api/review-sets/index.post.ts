@@ -26,7 +26,7 @@ import {
   executeExtensionLifecycleWrite,
   resolveExtensionLifecycleRuntime
 } from '~~/server/utils/extension-lifecycle-runtime'
-import { requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { resolveApplicantRecipientVisibility } from '~~/server/utils/applicant-recipient-auth'
 
 const CreateReviewSetSchema = CoreOrExtensionEntityTargetSchema.safeExtend({

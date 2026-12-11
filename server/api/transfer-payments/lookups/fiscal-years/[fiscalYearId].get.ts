@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { getValidatedQueryI18n, parseI18n } from '~~/server/utils/api-validate'
 import { notFound } from '~~/server/utils/api-errors'
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas'

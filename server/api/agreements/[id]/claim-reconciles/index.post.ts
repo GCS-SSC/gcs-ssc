@@ -15,7 +15,7 @@ import { throwIfAgreementUniqueConstraintError } from '~~/server/utils/agreement
 import type { FundingCaseAgreementClaimReconcileTable } from '~~/shared/types/database'
 import { FundingCaseAgreementClaimReconcileCreateSchema } from '~~/shared/types/schemas'
 import { createPrimaryEntityAssignment } from '~~/server/utils/entity-assignment'
-import { authorizeAssignedItem } from '~~/server/utils/authorize'
+import { authorizeAssignedItem } from '~~/server/auth/authorize'
 import { BusinessStatusViolation, lockAgencyDraftStatus, lockBusinessStatus, transitionBusinessStatus } from '~~/server/utils/business-status-runtime'
 
 export default defineEventHandler(async event => {

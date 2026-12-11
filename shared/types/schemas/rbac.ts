@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ROLE_ABILITY_SUBJECTS, type RoleAbilitySubject } from '@gcs-ssc/authorization'
+import { ROLE_ABILITY_SUBJECTS, type RoleAbilitySubject } from '../../auth/abilities'
 import { canSubjectManageAssignments } from '~~/shared/utils/role-scope'
 import { PositivePostgresBigintIdSchema } from './common'
 

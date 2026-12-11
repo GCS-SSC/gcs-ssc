@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { isValidWorkflowRiskSource } from '~~/server/utils/workflow-risk-source'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { areAgencyWorkflowStatusesValid, authorizeAgencyWorkflowSetup } from '~~/server/utils/agency-workflow-authorization'
 import { replaceWorkflowConditions } from '~~/server/utils/workflow-conditions'
 import { CommonWorkflowSetupMemberPatchSchema } from '~~/shared/types/schemas'

@@ -2,7 +2,7 @@ import { paginateExtensionRegistry } from '~~/server/utils/extension-registry-pa
 import { defineEventHandler, getRouterParam } from 'h3'
 import type { Scope } from '~~/shared/utils/scopes'
 import type { ExtensionAgencyRegistryItem } from '~~/shared/types/schemas/extensions'
-import { authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorizeWithFreshAuthContext, requireAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { getRegisteredExtensions, toClientExtensionManifest } from '~~/server/utils/extensions'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { getExtensionConfigurationAction } from '~~/shared/utils/extensions'
@@ -20,7 +20,7 @@ export default defineEventHandler(async event => {
     return await badRequest(event, 'INVALID_ID', 'apiErrors.request.invalid_id')
   }
 
-  const extensions = (await getRegisteredExtensions()).filter(extension => extension.configurationScope !== 'system')
+  const registeredExtensions = await getRegisteredExtensions()
   return await db.transaction().setIsolationLevel('repeatable read').execute(async trx => {
     const auth = await requireFreshAuthContext(event, trx)
     await authorizeWithFreshAuthContext(event, auth, 'agency', 'read', scope)
@@ -54,6 +54,7 @@ export default defineEventHandler(async event => {
       .select('provider_key').where('agency_id', '=', agencyId).where('_deleted', '=', false).executeTakeFirst()
     const notificationSelection = await trx.selectFrom('extensions.agency_notification_selection')
       .select('provider_key').where('agency_id', '=', agencyId).where('_deleted', '=', false).executeTakeFirst()
+    const extensions = registeredExtensions.filter(extension => extension.configurationScope !== 'system')
     const items: ExtensionAgencyRegistryItem[] = extensions.map(extension => ({
       extension: toClientExtensionManifest(extension),
       canConfigure: auth.userAbilities.authorize('agency', getExtensionConfigurationAction(extension), scope),

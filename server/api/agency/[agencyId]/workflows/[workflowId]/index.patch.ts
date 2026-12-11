@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { areAgencyWorkflowStatusesValid, authorizeAgencyWorkflowSetup } from '~~/server/utils/agency-workflow-authorization'
 import { resolveEntityTypeLifecycleDefinition, supportsWorkflowConfiguration } from '~~/server/utils/entity-type-registry'
 import { readWorkflowConditions } from '~~/server/utils/workflow-conditions'

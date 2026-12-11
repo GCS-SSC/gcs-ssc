@@ -1,7 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { requireFundingAgency, withFundingAgencyRead } from '~~/server/utils/funding-source-configuration'
 
-// eslint-disable-next-line local/require-authorize -- delegated to requireFundingAgency
 export default defineEventHandler(async event => {
   const agencyId = await requireFundingAgency(event, 'read', getRouterParam(event, 'agencyId'))
   return await withFundingAgencyRead(event, agencyId, async db => ({

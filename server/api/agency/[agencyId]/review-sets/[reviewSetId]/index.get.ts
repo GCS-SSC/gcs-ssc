@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { readPublishedRiskAssessmentMembers } from '~~/server/utils/workflow-risk-source'
-import { authorize, authorizeWithFreshAuthContext, requireFreshReadAuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeWithFreshAuthContext, requireFreshReadAuthContext } from '~~/server/auth/authorize'
 import { mapReviewSetupMembers } from '~~/server/utils/transfer-payment-polymorphic'
 import { readReviewSetupPublicationMetadata } from '~~/server/utils/review-setup-versioning'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

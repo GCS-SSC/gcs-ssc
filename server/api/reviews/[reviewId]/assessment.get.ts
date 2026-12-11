@@ -1,3 +1,4 @@
+import { authorizeReviewRouteTarget } from '~~/server/utils/review-route-authorization'
 import { loadAssessmentResponse } from '~~/server/utils/assessment-runtime-response'
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
 import { defineEventHandler, getRouterParam } from 'h3'
@@ -14,13 +15,11 @@ import {
   countReviewAdditionalReviewers
 } from '~~/server/utils/additional-reviewer-runtime'
 import {
-  authorizeReviewRuntimeAction,
   canAuthorizeReviewRuntimeAction,
-  canAuthorizeReviewRuntimeWorkOwnerRole,
-  resolveReviewRuntimeEntityFromReview
+  canAuthorizeReviewRuntimeWorkOwnerRole
 } from '~~/server/utils/review-runtime-access'
 import { isReviewLockedStatus } from '~~/server/utils/review-runtime-state'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 export default defineEventHandler(async event => {
@@ -35,6 +34,7 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
+  const runtimeEntity = await authorizeReviewRouteTarget(event, reviewId, 'assessment', 'read_assessment')
   const review = await db
     .selectFrom('Common_Review')
     .innerJoin('Common_Review_Set', 'Common_Review_Set.id', 'Common_Review.egcs_cn_reviewset')
@@ -90,19 +90,6 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
-  const runtimeEntity = await resolveReviewRuntimeEntityFromReview(db, reviewId)
-  if (!runtimeEntity) {
-    return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
-  }
-
-  try {
-    await authorizeReviewRuntimeAction(event, 'read_assessment', runtimeEntity)
-  } catch (error: unknown) {
-    if (typeof error === 'object' && error !== null && 'statusCode' in error && Number(error.statusCode) === 403) {
-      return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
-    }
-    throw error
-  }
   const isLocked = isReviewLockedStatus(review.runtimeState, review.reviewSetRuntimeState)
   const canUpdateAssessment = !isLocked
     && await canAuthorizeReviewRuntimeAction(event, 'save_assessment', runtimeEntity)

@@ -14,7 +14,7 @@ import {
   authorize,
   authorizeWithFreshAuthContext,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import {
   canAccessAgreementStream,
   isAgreementHoldbackBasisValid,

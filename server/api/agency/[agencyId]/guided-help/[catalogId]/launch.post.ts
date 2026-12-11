@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { launchGuidedHelp } from '~~/server/utils/guided-help'
 import { GuidedHelpLaunchSchema } from '~~/shared/types/schemas/guided-help'
 

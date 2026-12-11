@@ -1,8 +1,8 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { assignedEntityIdsQuery } from '~~/server/authorization'
+import { assignedEntityIdsQuery } from '~~/server/auth'
 import { AssignedListViewSchema } from '~~/shared/types/schemas/assigned-list-view'
 import { sql } from 'kysely'
-import { authorizeWithFreshAuthContext, requireFreshAuthContext, type AuthContext } from '~~/server/utils/authorize'
+import { authorizeWithFreshAuthContext, requireFreshAuthContext, type AuthContext } from '~~/server/auth/authorize'
 import { badRequest, throwApiError } from '~~/server/utils/api-errors'
 import { canAccessAgreement, buildAgreementScope } from '~~/server/utils/agreement'
 import {
@@ -29,7 +29,6 @@ const addTotal = (totals: Map<string, Money>, currency: string, amount: Money): 
   totals.set(currency, addMoney(totals.get(currency) ?? zeroMoney(currency), amount))
 }
 
-// eslint-disable-next-line local/require-authorize -- fresh authorization is performed inside the repeatable-read transaction.
 export default defineEventHandler(async event => {
   const database = event.context.$db
   const applicantRecipientId = getRouterParam(event, 'id')

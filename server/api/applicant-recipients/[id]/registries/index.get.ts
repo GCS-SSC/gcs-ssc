@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { sql } from 'kysely'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import { PaginationSchema } from '~~/shared/types/schemas'
 import { escapeLikePattern } from '~~/server/utils/sql-like'

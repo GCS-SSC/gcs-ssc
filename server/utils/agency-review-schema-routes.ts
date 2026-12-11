@@ -6,7 +6,7 @@ import { AssessmentReviewSchemaPatchSchema, createAssessmentReviewSchemaPatchSch
 import { createAssessmentDefinitionSchemaForEntityType } from '~~/shared/types/schemas/assessment/assessment'
 import { InvalidPersistedAssessmentDefinitionError, normalizeAssessmentRuntimeSchema } from './assessment-runtime-schema'
 import { ChecklistDefinitionSchema } from '~~/shared/types/schemas/checklist/checklist'
-import { authorize } from './authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { notFound, throwApiError } from './api-errors'
 import { parseI18n, readValidatedBodyI18n } from './api-validate'
 import { withActiveAgencyMutationTransaction, withActiveAgencyReadTransaction } from './agency-auth'

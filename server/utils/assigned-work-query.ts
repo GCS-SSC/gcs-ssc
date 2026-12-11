@@ -2,7 +2,7 @@ import { buildAssignedWorkExtensionSources } from '~~/server/utils/assigned-work
 import { sql, type Kysely, type RawBuilder } from 'kysely'
 import type { H3Event } from 'h3'
 import type { z } from 'zod'
-import type { AuthContext } from '~~/server/utils/authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import { resolveCurrentCommonUser } from '~~/server/utils/additional-reviewer-runtime'
 import { notFound } from '~~/server/utils/api-errors'
 import type { AssignedWorkQuerySchema } from '~~/shared/types/schemas'

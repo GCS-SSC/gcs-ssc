@@ -9,7 +9,7 @@ import {
 } from '~~/server/utils/approval-runtime'
 import { authorizeReviewRuntimeAction } from '~~/server/utils/review-runtime-access'
 import { ApprovalRuntimeQuerySchema } from '~~/shared/types/schemas/review-approval'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { setCatalogCacheAgencies } from '~~/server/utils/catalog-cache'
 
 export default defineEventHandler(async event => {

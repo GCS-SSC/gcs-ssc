@@ -3,7 +3,7 @@ import { defineEventHandler, getRouterParam } from 'h3'
 import { badRequest } from '~~/server/utils/api-errors'
 import { executeAgreementMonitorMutation, prepareAgreementMonitorRoute } from '~~/server/utils/agreement-monitor'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await authorize(event, 'agreement', 'delete', async () => ({

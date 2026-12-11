@@ -1,7 +1,7 @@
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import type { AuthContext } from '~~/server/utils/authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import { canAccessAgreement, buildAgreementScope } from '~~/server/utils/agreement'
 import { canAccessApplicantRecipientIds } from '~~/server/utils/applicant-recipient-auth'
 import { badRequest, notFound, throwApiError } from '~~/server/utils/api-errors'

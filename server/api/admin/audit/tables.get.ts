@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { resolveAuditReadAccess } from '~~/server/utils/audit-browser'
 import { listAuditTableOptions } from '~~/server/utils/audit-table-options'
 

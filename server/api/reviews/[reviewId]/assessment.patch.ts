@@ -1,11 +1,10 @@
+import { authorizeReviewRouteTarget } from '~~/server/utils/review-route-authorization'
 import { defineEventHandler, getRouterParam } from 'h3'
 import { badRequest, notFound } from '~~/server/utils/api-errors'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { AssessmentResponseSchema } from '~~/shared/types/schemas/assessment/assessmentresponse'
 import {
-  authorizeReviewRuntimeAction,
-  executeFreshAuthorizedReviewRuntimeWrite,
-  resolveReviewRuntimeEntityFromReview
+  executeFreshAuthorizedReviewRuntimeWrite
 } from '~~/server/utils/review-runtime-access'
 import { assertReviewNotLocked } from '~~/server/utils/review-runtime-state'
 import {
@@ -14,7 +13,7 @@ import {
   prepareAssessmentPersistence
 } from '~~/server/utils/assessment-runtime-persistence'
 import type { PublishedReviewSchemaDefinition } from '~~/server/utils/review-schema-versioning'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 
 export default defineEventHandler(async event => {
@@ -29,18 +28,13 @@ export default defineEventHandler(async event => {
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
+  const runtimeEntity = await authorizeReviewRouteTarget(event, reviewId, 'assessment', 'save_assessment')
   const review = await getAssessmentMutationReview(db, reviewId)
 
   if (!review) {
     return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
   }
 
-  const runtimeEntity = await resolveReviewRuntimeEntityFromReview(db, reviewId)
-  if (!runtimeEntity) {
-    return await notFound(event, 'ASSESSMENT_NOT_FOUND', 'apiErrors.admin_common.not_found')
-  }
-
-  await authorizeReviewRuntimeAction(event, 'save_assessment', runtimeEntity)
   await assertReviewNotLocked(event, review.runtimeState, review.reviewSetRuntimeState)
   const body = await readValidatedBodyI18n(event, AssessmentResponseSchema)
   const { currentReview, persistedCustomOutcomes, prepared } = await executeFreshAuthorizedReviewRuntimeWrite(

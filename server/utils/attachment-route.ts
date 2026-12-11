@@ -1,7 +1,7 @@
 import { getRouterParam, type H3Event } from 'h3'
 import { AttachmentTargetSchema, type AttachmentTarget } from '~~/shared/types/schemas'
 import { parseI18n } from './api-validate'
-import { requireAuthContext } from './authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export const getAttachmentRouteTarget = async (event: H3Event): Promise<AttachmentTarget> => {
   await requireAuthContext(event)

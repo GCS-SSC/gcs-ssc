@@ -3,7 +3,7 @@ import { AgreementSubmissionCommandSchema } from '~~/shared/types/agreement-subm
 import { commandAgreementSubmission } from '~~/server/utils/agreement-submissions'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

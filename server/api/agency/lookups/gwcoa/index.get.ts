@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { z } from 'zod'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { buildListRouteResponse } from '~~/server/utils/list-route-response'
 import { escapeLikePattern } from '~~/server/utils/sql-like'
 import { PaginationSchema, RequiredStringId } from '~~/shared/types/schemas'

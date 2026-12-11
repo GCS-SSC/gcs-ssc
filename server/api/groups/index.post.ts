@@ -1,7 +1,7 @@
 import { defineEventHandler } from 'h3'
 import { GroupCreateSchema } from '~~/shared/types/schemas/group'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
-import { authorize, authorizeFresh } from '~~/server/utils/authorize'
+import { authorize, authorizeFresh } from '~~/server/auth/authorize'
 import { badRequest } from '~~/server/utils/api-errors'
 
 export default defineEventHandler(async event => {

@@ -9,7 +9,6 @@ const healthUnavailable = async (event: H3Event): Promise<never> => await throwA
   key: 'apiErrors.health.unavailable'
 })
 
-// eslint-disable-next-line local/require-authorize -- Deliberately public readiness probe with no environment details.
 export default defineEventHandler(async (event) => {
   const readiness = getMigrationReadiness()
   if (readiness !== 'ready') {

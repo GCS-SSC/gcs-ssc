@@ -1,7 +1,7 @@
 import { getRouterParam, type H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { badRequest, notFound } from './api-errors'
-import { authorize, authorizeWithFreshAuthContext } from './authorize'
+import { authorize, authorizeWithFreshAuthContext } from '~~/server/auth/authorize'
 import { createTransferPaymentScopedAuthorizeHandler } from './transfer-payment-route-authorization'
 import { executeFreshAuthorizedTransferPaymentWrite } from './transfer-payment-write-transaction'
 import type { Database } from '~~/shared/types/database'

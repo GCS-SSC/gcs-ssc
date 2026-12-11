@@ -1,7 +1,7 @@
 import { defineEventHandler } from 'h3'
 import { sql } from 'kysely'
 import { AdminCommonListQuerySchema } from '~~/shared/types/schemas'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { escapeLikePattern } from '~~/server/utils/sql-like'

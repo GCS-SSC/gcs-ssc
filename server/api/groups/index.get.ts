@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'h3'
-import { authorize, resolveAnyAgency } from '~~/server/utils/authorize'
+import { authorize, resolveAnyAgency } from '~~/server/auth/authorize'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { PaginationSchema } from '~~/shared/types/schemas'
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas/common'

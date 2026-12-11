@@ -2,7 +2,7 @@ import { defineEventHandler, getRouterParam } from 'h3'
 import { patchAgreementClaimReconcileLineItem, prepareAgreementClaimRoute } from '~~/server/utils/agreement-claim'
 import { badRequest } from '~~/server/utils/api-errors'
 import { resolveClaimReconcileLineAssignmentTarget } from '~~/server/utils/agreement-assignment-target'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { resolveAgreementScopeContext } from '~~/server/utils/agreement'
 
 export default defineEventHandler(async event => {

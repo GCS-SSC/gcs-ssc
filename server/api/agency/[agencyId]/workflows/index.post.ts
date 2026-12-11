@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { areAgencyWorkflowStatusesValid, authorizeAgencyWorkflowCatalog } from '~~/server/utils/agency-workflow-authorization'
 import { CommonWorkflowSetupCreateSchema } from '~~/shared/types/schemas'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'

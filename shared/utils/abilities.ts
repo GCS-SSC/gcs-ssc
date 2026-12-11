@@ -2,11 +2,11 @@ import {
   AUTHORIZATION_SUBJECTS,
   isAuthorizationSubject,
   isRoleAbility,
-  type AuthorizationAction,
   type AuthorizationSubject,
   type RoleAbility,
   type RoleAbilitySubject
-} from '@gcs-ssc/authorization'
+} from '../auth/abilities.ts'
+import type { AuthorizationAction } from '../auth/actions.ts'
 
 export { AUTHORIZATION_SUBJECTS, isAuthorizationSubject }
 

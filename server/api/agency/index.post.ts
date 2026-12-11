@@ -4,7 +4,7 @@ import {
   authorize,
   authorizeWithFreshAuthContext,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import { throwIfAgencyUniqueConstraintError } from '~~/server/utils/agency-unique-constraint-errors'
 
 export default defineEventHandler(async event => {

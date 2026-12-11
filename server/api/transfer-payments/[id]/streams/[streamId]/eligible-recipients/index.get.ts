@@ -11,7 +11,6 @@ const EligibleRecipientListQuerySchema = PaginationSchema.extend({
   })
 })
 
-// eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentStreamResource
 export default defineEventHandler(async event => {
   const profileId = getRouterParam(event, 'id')
   const streamId = getRouterParam(event, 'streamId')

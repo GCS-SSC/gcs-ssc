@@ -1,6 +1,6 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { sql } from 'kysely'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { requireFundingCaseAccess } from '~~/server/utils/funding-case-access'
 import { notFound } from '~~/server/utils/api-errors'
 

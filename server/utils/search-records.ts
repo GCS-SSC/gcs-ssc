@@ -3,7 +3,7 @@ import type { Database } from '~~/shared/types/database'
 import type { SearchRecordType, SearchResult } from '~~/shared/types/search'
 import type { AuthorizationSubject } from '~~/shared/utils/abilities'
 import { isCanonicalPostgresBigintText, isPositivePostgresBigintText } from '~~/shared/utils/database-id'
-import type { AuthContext } from './authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import { escapeLikePattern } from './sql-like'
 
 export const SEARCH_SOURCE_CANDIDATES = 25

@@ -6,7 +6,7 @@ import {
   type GlobalScope,
   type ProgramScope,
   type RoleScope
-} from '@gcs-ssc/authorization'
+} from 'gcs-common-authorization'
 
 export type { AgencyScope, EntityScope, GlobalScope, ProgramScope, RoleScope }
 export type Scope = AuthorizationScope

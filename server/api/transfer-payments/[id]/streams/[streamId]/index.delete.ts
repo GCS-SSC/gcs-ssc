@@ -3,7 +3,7 @@ import type { Scope } from '~~/shared/utils/scopes'
 import {
   authorizeWithFreshAuthContext,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import {
   authorizeTransferPaymentStreamResource,
   createTransferPaymentScopedAuthorizeHandler
@@ -20,7 +20,6 @@ class TransferPaymentStreamScopeChanged extends Error {
   }
 }
 
-// eslint-disable-next-line local/require-authorize -- delegated to authorizeTransferPaymentStreamResource
 export default defineEventHandler(async event => {
   const db = event.context.$db
   const profileId = getRouterParam(event, 'id')

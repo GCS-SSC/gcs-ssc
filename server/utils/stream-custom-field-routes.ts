@@ -1,5 +1,5 @@
 import { getQuery, getRouterParam, type H3Event } from 'h3'
-import { authorize } from './authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { authorizeTransferPaymentStreamResource } from './transfer-payment-route-authorization'
 import { executeFreshAuthorizedTransferPaymentStreamWrite } from './transfer-payment-write-transaction'
 import { badRequest, notFound, throwApiError } from './api-errors'

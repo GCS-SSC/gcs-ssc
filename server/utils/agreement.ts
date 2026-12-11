@@ -6,11 +6,11 @@ import {
   authorizeWithFreshAuthContext,
   requireFreshAuthContext,
   type AuthContext
-} from './authorize'
+} from '~~/server/auth/authorize'
 import {
   getUserAssignmentAgencyScopes,
   resolveAssignedItemTargetGrant
-} from './rbac'
+} from '~~/server/auth/rbac'
 import type {
   Agreement_Type,
   AssignableEntityType,
@@ -23,7 +23,7 @@ import type {
   FundingCaseAgreementProfilePatch
 } from '~~/shared/types/schemas'
 import type { AbilityAction } from '~~/shared/utils/abilities'
-import type { ExactEntityTarget } from '@gcs-ssc/authorization'
+import type { ExactEntityTarget } from '~~/server/auth/exact-grants'
 import { resolveAssignmentTargetAgreementId } from './agreement-assignment-target'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { dateOnlySql } from './database-date'

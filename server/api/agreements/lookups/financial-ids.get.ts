@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { z } from 'zod'
-import { authorize, requireAuthContext } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext } from '~~/server/auth/authorize'
 import { authorizeAgreementResource, canAccessAgreementStream, resolveAgreementStreamScopeContext } from '~~/server/utils/agreement'
 import { canAccessApplicantRecipientIds } from '~~/server/utils/applicant-recipient-auth'
 import { listAgreementFinancialIds } from '~~/server/utils/agreement-financial-ids'

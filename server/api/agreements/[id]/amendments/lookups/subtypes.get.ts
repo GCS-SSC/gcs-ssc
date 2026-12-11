@@ -8,20 +8,22 @@ import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { badRequest } from '~~/server/utils/api-errors'
 import { authorizeAgreementResource } from '~~/server/utils/agreement'
 
+const QuerySchema = z.object({
+  amendment_type_ids: z.string().default('').transform((value, ctx) => {
+    const parsed = z.array(PositivePostgresBigintIdSchema).safeParse(value === '' ? [] : value.split(','))
+    if (parsed.success) return parsed.data
+    for (const issue of parsed.error.issues) ctx.addIssue({ ...issue })
+    return z.NEVER
+  }),
+  amendmentId: PositivePostgresBigintIdSchema.optional()
+})
+
 const readRoute = defineEventHandler(async event => {
   const db = event.context.$db
   const agreementId = getRouterParam(event, 'id')
   if (!agreementId) return await badRequest(event, 'MISSING_ID', 'apiErrors.request.missing_id')
   if (!isPositivePostgresBigintText(agreementId)) return await badRequest(event, 'INVALID_ID', 'apiErrors.request.invalid')
-  const query = await getValidatedQueryI18n(event, z.object({
-    amendment_type_ids: z.string().default('').transform((value, ctx) => {
-      const parsed = z.array(PositivePostgresBigintIdSchema).safeParse(value === '' ? [] : value.split(','))
-      if (parsed.success) return parsed.data
-      for (const issue of parsed.error.issues) ctx.addIssue({ ...issue })
-      return z.NEVER
-    }),
-    amendmentId: PositivePostgresBigintIdSchema.optional()
-  }))
+  const query = await getValidatedQueryI18n(event, QuerySchema)
   let assignmentTarget
   if (query.amendmentId) {
     assignmentTarget = { entityType: 'fundingcaseamendment' as const, entityId: query.amendmentId }

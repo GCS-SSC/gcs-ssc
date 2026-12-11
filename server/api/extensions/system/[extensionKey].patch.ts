@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
 import { getRegisteredExtensions, runExtensionMigrations } from '~~/server/utils/extensions'
 import { lockSystemExtension } from '~~/server/utils/system-extension-enablement'

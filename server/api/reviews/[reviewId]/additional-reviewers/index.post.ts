@@ -12,7 +12,7 @@ import {
   executeFreshAuthorizedReviewRuntimeWrite
 } from '~~/server/utils/review-runtime-access'
 import { assertReviewNotLocked } from '~~/server/utils/review-runtime-state'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { lockAssignableGroup } from '~~/server/utils/groups'
 

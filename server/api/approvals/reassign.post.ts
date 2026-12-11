@@ -8,7 +8,7 @@ import {
 } from '~~/server/utils/review-approval-runtime'
 import { ReviewApprovalReassignSchema } from '~~/shared/types/schemas/review-approval'
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas/common'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 
 export default defineEventHandler(async event => {
   await requireAuthContext(event)

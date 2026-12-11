@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { PaginationSchema } from '~~/shared/types/schemas'
-import { authorize, requireAuthContext, resolveAuthorizedAgencyAccess, resolveUserScopes } from '~~/server/utils/authorize'
+import { authorize, requireAuthContext, resolveAuthorizedAgencyAccess, resolveUserScopes } from '~~/server/auth/authorize'
 import { getActiveStructuralRoles, selectActiveStructuralRoleIds } from '~~/server/utils/active-user-scopes'
 import { escapeLikePattern } from '~~/server/utils/sql-like'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

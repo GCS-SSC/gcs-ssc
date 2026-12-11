@@ -5,8 +5,8 @@ import { notFound, throwApiError } from '~~/server/utils/api-errors'
 import {
   authorizeWithFreshAuthContext,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
-import type { AuthContext } from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
+import type { AuthContext } from '~~/server/auth/authorize'
 import { lockRegisteredExtensionAgreementScopes } from '~~/server/utils/extensions'
 import type { Database } from '~~/shared/types/database'
 import type { AbilityAction } from '~~/shared/utils/abilities'

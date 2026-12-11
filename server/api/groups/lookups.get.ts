@@ -1,12 +1,9 @@
 import { defineEventHandler } from 'h3'
 import { z } from 'zod'
-import { authorize } from '~~/server/utils/authorize'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas/common'
 import { escapeLikePattern } from '~~/server/utils/sql-like'
-import { notFound } from '~~/server/utils/api-errors'
-import { authorizeApprovalTemplateById, resolveApprovalTemplateScopeContextFromTemplateId } from '~~/server/utils/approval-template-scope'
-import { authorizeAgencyWorkflowSetup } from '~~/server/utils/agency-workflow-authorization'
+import { authorizeGroupLookup } from '~~/server/utils/groups'
 
 const Query = z.object({
   agencyId: PositivePostgresBigintIdSchema.optional(),
@@ -19,24 +16,7 @@ const Query = z.object({
 
 export default defineEventHandler(async event => {
   const { approvalTemplateId, workflowSetupId, selectedIds, search, agencyId: requestedAgencyId } = await getValidatedQueryI18n(event, Query)
-  let agencyId = requestedAgencyId
-  if (approvalTemplateId) {
-    const scope = await resolveApprovalTemplateScopeContextFromTemplateId(event.context.$db, approvalTemplateId)
-    if (!scope) return await notFound(event, 'APPROVAL_TEMPLATE_NOT_FOUND', 'apiErrors.admin_common.not_found')
-    const authorized = await authorizeApprovalTemplateById(event, 'update', scope.agencyId, approvalTemplateId)
-    agencyId = authorized.agencyId
-  } else if (workflowSetupId) {
-    const setup = await event.context.$db.selectFrom('Common_Workflow_Setup')
-      .innerJoin('Agency_Profile', 'Agency_Profile.id', 'Common_Workflow_Setup.egcs_cn_agency')
-      .select('Common_Workflow_Setup.egcs_cn_agency as agencyId')
-      .where('Common_Workflow_Setup.id', '=', workflowSetupId)
-      .where('Common_Workflow_Setup._deleted', '=', false).where('Agency_Profile._deleted', '=', false)
-      .executeTakeFirst()
-    if (!setup) return await notFound(event, 'WORKFLOW_SETUP_NOT_FOUND', 'apiErrors.admin_common.not_found')
-    agencyId = await authorizeAgencyWorkflowSetup(event, 'update', String(setup.agencyId), workflowSetupId)
-  }
-  if (!agencyId) return await notFound(event, 'AGENCY_NOT_FOUND', 'apiErrors.admin_common.not_found')
-  if (!approvalTemplateId && !workflowSetupId) await authorize(event, 'group', 'read', { type: 'agency', agencyId })
+  const agencyId = await authorizeGroupLookup(event, { approvalTemplateId, workflowSetupId, requestedAgencyId })
   const rows = await event.context.$db.selectFrom('Common_Group')
     .select(['id', 'egcs_cn_name_en', 'egcs_cn_name_fr', 'egcs_cn_email'])
     .where('egcs_cn_agency', '=', agencyId).where('_deleted', '=', false)

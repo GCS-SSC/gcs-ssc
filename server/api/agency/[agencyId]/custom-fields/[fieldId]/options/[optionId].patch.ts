@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyMutationTransaction } from '~~/server/utils/agency-auth'
 import { readValidatedBodyI18n, parseI18n } from '~~/server/utils/api-validate'
 import { badRequest } from '~~/server/utils/api-errors'

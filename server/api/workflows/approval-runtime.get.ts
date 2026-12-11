@@ -1,22 +1,17 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
 import { defineEventHandler } from 'h3'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { forbidden } from '~~/server/utils/api-errors'
-import { resolveApprovalItemGrant } from '~~/server/authorization'
 import { getWorkflowRuntime } from '~~/server/utils/workflow-runtime'
-import { resolveCompletionRuntimeEntityFromEntity } from '~~/server/utils/completion-runtime'
+import { authorizeApprovalWorkflowRead } from '~~/server/utils/workflow-runtime-authorization'
 import { WorkflowRuntimeQuerySchema } from '~~/shared/types/schemas/workflow'
 
 export default defineEventHandler(async event => {
   const auth = await requireAuthContext(event)
   const query = await getValidatedQueryI18n(event, WorkflowRuntimeQuerySchema)
-  if (query.purpose !== 'approval_submission') return await forbidden(event)
+  const grant = await authorizeApprovalWorkflowRead(event, auth, query)
   const db = event.context.$db
-  const context = await resolveCompletionRuntimeEntityFromEntity(db, query.entityType, query.entityId)
-  if (!context) return await forbidden(event)
-  const grant = await resolveApprovalItemGrant(auth.userId, query, db, { runtimeId: query.runtimeId })
-  if (!grant) return await forbidden(event)
   const stage = await db.selectFrom('Common_Approval')
     .innerJoin('Common_Routing_Slip', 'Common_Routing_Slip.id', 'Common_Approval.egcs_cn_routingslip')
     .innerJoin('Common_Runtime_Item', 'Common_Runtime_Item.id', 'Common_Routing_Slip.egcs_cn_runtimeitem')

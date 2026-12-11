@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { executeEntityAssignmentManagement } from '~~/server/utils/entity-assignment-write'
 import { notFound } from '~~/server/utils/api-errors'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

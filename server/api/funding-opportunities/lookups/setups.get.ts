@@ -1,7 +1,7 @@
 import { defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { resolveFundingOpportunityStreams } from '~~/server/utils/funding-opportunity-links'
 import { badRequest } from '~~/server/utils/api-errors'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

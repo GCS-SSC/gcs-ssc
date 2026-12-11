@@ -9,7 +9,7 @@ import {
 } from '~~/server/utils/review-runtime-access'
 import { listEligibleRuntimeReviewSetSetupAgencyIds } from '~~/server/utils/review-runtime'
 import { authorizeExtensionLifecycleRead, resolveExtensionLifecycleRuntime } from '~~/server/utils/extension-lifecycle-runtime'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { resolveApplicantRecipientVisibility } from '~~/server/utils/applicant-recipient-auth'
 import { setCatalogCacheAgencies } from '~~/server/utils/catalog-cache'
 

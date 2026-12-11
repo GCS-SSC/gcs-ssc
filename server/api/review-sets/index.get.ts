@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { sql } from 'kysely'
-import { assignedEntityIdsQuery } from '~~/server/authorization'
+import { assignedEntityIdsQuery } from '~~/server/auth'
 import { PaginationSchema } from '~~/shared/types/schemas'
 import {
   CoreOrExtensionEntityTargetSchema,
@@ -20,7 +20,7 @@ import { escapeLikePattern } from '~~/server/utils/sql-like'
 import { readRuntimeReviewConfiguration } from '~~/server/utils/review-runtime'
 import { authorizeExtensionLifecycleRead, resolveExtensionLifecycleRuntime } from '~~/server/utils/extension-lifecycle-runtime'
 import { RUNTIME_TERMINAL_STATES } from '~~/shared/constants/system-lifecycle'
-import { requireAuthContext } from '~~/server/utils/authorize'
+import { requireAuthContext } from '~~/server/auth/authorize'
 import { resolveApplicantRecipientVisibility } from '~~/server/utils/applicant-recipient-auth'
 
 const ReviewSetListQuerySchema = PaginationSchema.safeExtend(CoreOrExtensionEntityTargetSchema.shape)

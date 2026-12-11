@@ -25,7 +25,7 @@ import {
   FundingCaseAgreementClaimReconcileLineItemPatchSchema
 } from '~~/shared/types/schemas'
 import type { AssignableEntityType, Database } from '~~/shared/types/database'
-import type { ExactEntityTarget } from '@gcs-ssc/authorization'
+import type { ExactEntityTarget } from '~~/server/auth/exact-grants'
 import { hasPositiveCompletionTerminus } from '~~/server/utils/completion-terminus'
 import type {
   FundingCaseAgreementClaimLineItemPatch,
@@ -34,7 +34,7 @@ import type {
   FundingCaseAgreementClaimReconcileLineItemPatch
 } from '~~/shared/types/schemas/funding-case-agreement'
 import { executeFreshAuthorizedAgreementWrite } from '~~/server/utils/agreement-write-transaction'
-import { authorizeFreshAssignedItem } from '~~/server/utils/authorize'
+import { authorizeFreshAssignedItem } from '~~/server/auth/authorize'
 import { budgetFiscalYearStableId, budgetLineItemStableId, readAgreementBudgetLineReference } from '~~/server/utils/agreement-budget-lineage'
 import { validateMergedFinancialPeriodPatch } from '~~/server/utils/agreement-financial-patch-validation'
 import { resolveCurrentCommonUser } from '~~/server/utils/additional-reviewer-runtime'

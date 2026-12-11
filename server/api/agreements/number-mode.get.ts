@@ -1,7 +1,7 @@
 import { defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { PositivePostgresBigintIdSchema } from '~~/shared/types/schemas/common'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { canAccessAgreementStream, resolveAgreementStreamScopeContext } from '~~/server/utils/agreement'
 import { resolveAgreementFinancialNumberPolicy } from '~~/server/utils/agreement-financial-number-provider'
 import { resolveAgreementNumberProvider } from '~~/server/utils/agreement-number-provider'

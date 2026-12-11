@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { withActiveAgencyReadTransaction } from '~~/server/utils/agency-auth'
 import { readWorkflowProfileChoices } from '~~/server/utils/workflow-profile-conditions'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'

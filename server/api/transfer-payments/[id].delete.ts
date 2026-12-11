@@ -5,7 +5,7 @@ import type { Scope } from '~~/shared/utils/scopes'
 import {
   authorizeWithFreshAuthContext,
   requireFreshAuthContext
-} from '~~/server/utils/authorize'
+} from '~~/server/auth/authorize'
 import {
   guardRegisteredExtensionScopeDeletion,
   lockRegisteredExtensionAgreementScopes

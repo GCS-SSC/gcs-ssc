@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { assignedEntityIdsQuery } from '~~/server/authorization'
+import { assignedEntityIdsQuery } from '~~/server/auth'
 import { AssignedListViewSchema } from '~~/shared/types/schemas/assigned-list-view'
-import { authorizeWithFreshAuthContext, requireFreshAuthContext, type AuthContext } from '~~/server/utils/authorize'
+import { authorizeWithFreshAuthContext, requireFreshAuthContext, type AuthContext } from '~~/server/auth/authorize'
 import { badRequest } from '~~/server/utils/api-errors'
 import { resolveAgreementPageMutationPermissions, resolveAgreementVisibility } from '~~/server/utils/agreement'
 import { assertApplicantRecipientProfileExists } from '~~/server/utils/applicant-recipient-child-resources'
@@ -11,7 +11,6 @@ import { resolveApplicantRecipientAuthorization } from '~~/server/utils/applican
 import type { Database } from '~~/shared/types/database'
 import type { Transaction } from 'kysely'
 
-// eslint-disable-next-line local/require-authorize -- fresh authorization is performed inside the repeatable-read transaction.
 export default defineEventHandler(async event => {
   const database = event.context.$db
   const applicantRecipientId = getRouterParam(event, 'id')

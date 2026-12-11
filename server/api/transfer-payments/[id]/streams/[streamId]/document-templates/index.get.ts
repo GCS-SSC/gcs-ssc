@@ -1,9 +1,8 @@
 import { defineEventHandler, getRouterParam } from 'h3'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
-import type { Scope } from '~~/shared/utils/scopes'
 import { sql } from 'kysely'
 import { PaginationSchema } from '~~/shared/types/schemas'
-import { authorize } from '~~/server/utils/authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { createTransferPaymentScopedAuthorizeHandler } from '~~/server/utils/transfer-payment-route-authorization'
 import { getValidatedQueryI18n } from '~~/server/utils/api-validate'
 import { resolveTransferPaymentAgreementSubtypeStreamScopeContext } from '~~/server/utils/transfer-payment-agreement-subtypes'
@@ -22,15 +21,11 @@ export default defineEventHandler(async event => {
 
   return await executeFreshReadSnapshot(event, async db => {
     const streamContext = await resolveTransferPaymentAgreementSubtypeStreamScopeContext(transferPaymentId, streamId, db)
-    const agency = streamContext && await db.selectFrom('Agency_Profile')
-      .where('id', '=', streamContext.agencyId)
-      .where('_deleted', '=', false)
-      .select('id').executeTakeFirst()
-    if (!streamContext || !agency) {
+    if (!streamContext) {
       return await notFound(event, 'TRANSFER_PAYMENT_STREAM_NOT_FOUND', 'apiErrors.transfer_payment.stream_not_found')
     }
 
-    await authorize(event, 'transfer_payment', 'read', createTransferPaymentScopedAuthorizeHandler('read', streamContext.scope as Scope, db))
+    await authorize(event, 'transfer_payment', 'read', createTransferPaymentScopedAuthorizeHandler('read', streamContext.scope, db))
 
     const { page, limit, search } = await getValidatedQueryI18n(event, PaginationSchema)
     const offset = (page - 1) * limit

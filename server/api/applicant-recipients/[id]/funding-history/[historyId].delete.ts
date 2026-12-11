@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { badRequest } from '~~/server/utils/api-errors'
 import { resolveApplicantRecipientAuthorization } from '~~/server/utils/applicant-recipient-auth'
 import { isValidFundingHistoryId } from '~~/server/utils/funding-history-id'

@@ -4,10 +4,10 @@ import {
   patchAgreementClaimReconcileLineItem,
   resolveAgreementClaimReconcileRuntimeContext
 } from '~~/server/utils/agreement-claim'
+import { resolveClaimReconcileLineMatch } from '~~/server/utils/claim-reconciliation-authorization'
 import { notFound } from '~~/server/utils/api-errors'
 import { isDecimalDatabaseId } from '~~/server/utils/database-id'
 
-// eslint-disable-next-line local/require-authorize -- exact assignment is locked and revalidated by the shared claim mutation helper
 export default defineEventHandler(async event => {
   const reconcileId = getRouterParam(event, 'reconcileId')
   const lineId = getRouterParam(event, 'lineId')
@@ -19,13 +19,7 @@ export default defineEventHandler(async event => {
     : null
   if (!runtime || !agreement) return await notFound(event, 'CLAIM_RECONCILIATION_NOT_FOUND', 'apiErrors.admin_common.not_found')
 
-  const line = await event.context.$db
-    .selectFrom('Funding_Case_Agreement_Claim_Reconcile_Line_Item')
-    .select('id')
-    .where('id', '=', lineId)
-    .where('egcs_fc_fundingagreementclaimreconcile', '=', reconcileId)
-    .where('_deleted', '=', false)
-    .executeTakeFirst()
+  const line = await resolveClaimReconcileLineMatch(event.context.$db, reconcileId, lineId)
   if (!line) return await notFound(event, 'CLAIM_RECONCILIATION_LINE_NOT_FOUND', 'apiErrors.admin_common.not_found')
 
   return await patchAgreementClaimReconcileLineItem(

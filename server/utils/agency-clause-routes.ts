@@ -11,7 +11,7 @@ import { withActiveAgencyMutationTransaction, withActiveAgencyReadTransaction } 
 import { assertAgencyClauseHasNoActiveReviewRules } from './agency-review-clause-rules'
 import { badRequest, notFound, throwApiError } from './api-errors'
 import { readValidatedBodyI18n } from './api-validate'
-import { authorize } from './authorize'
+import { authorize } from '~~/server/auth/authorize'
 import { throwIfMappedConstraintError } from './database-constraint-errors'
 import { publishDefinition, readPublicationMetadataBatch, retirePublication } from './system-publication'
 

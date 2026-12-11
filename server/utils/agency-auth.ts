@@ -5,8 +5,9 @@ import {
   authorizeWithFreshAuthContext,
   requireAuthContext,
   requireFreshAuthContext,
-  resolveAnyAgency
-} from './authorize'
+  resolveAnyAgency,
+  type AuthContext
+} from '~~/server/auth/authorize'
 import { notFound } from './api-errors'
 import { throwIfPublicationConflict } from './publication-errors'
 import type { Scope } from '~~/shared/utils/scopes'
@@ -34,7 +35,7 @@ const getAgencySubentityColumn = (tableName: AgencySubentityTable) =>
 
 export interface AgencyAuthContext {
   userId: string
-  userAbilities: Awaited<ReturnType<typeof defineUserAbilities>>
+  userAbilities: AuthContext['userAbilities']
 }
 
 type AgencyReadTransaction<T> = (trx: Transaction<Database>) => Promise<T>

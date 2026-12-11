@@ -1,7 +1,7 @@
 import { defineEventHandler } from 'h3'
 import { FundingOpportunityCreateSchema } from '~~/shared/types/schemas'
 import { readValidatedBodyI18n } from '~~/server/utils/api-validate'
-import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/utils/authorize'
+import { authorize, authorizeWithFreshAuthContext, requireFreshAuthContext } from '~~/server/auth/authorize'
 import { badRequest } from '~~/server/utils/api-errors'
 import type { JsonValue } from '~~/shared/types/database'
 import { isFundingOpportunityNameAvailable, replaceFundingOpportunityStreams, resolveFundingOpportunityStreams } from '~~/server/utils/funding-opportunity-links'
