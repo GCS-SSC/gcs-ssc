@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { withoutAccessLogCapture } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withoutAccessLogCapture } from 'gcs-common-audit/kysely'
 import { sql, type Kysely, type Selectable } from 'kysely'
 import type { ClusterQueueHandler, HostQueueContext } from './queue-registry'
 import type { Database } from '../../shared/types/database'

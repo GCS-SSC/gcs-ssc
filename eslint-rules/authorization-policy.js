@@ -2,7 +2,7 @@
 
 import { dirname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createAuthorizationGuard } from '@gcs-ssc-portal-portail/eslint-plugin'
+import { createAuthorizationGuard } from 'gcs-common-lint'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const routePath = filename => relative(root, filename).split(sep).join('/')
@@ -475,7 +475,7 @@ const checkBetterAuth = (handler, filename, helpers) => {
   const statements = block(handler.body)
   const dispatch = withoutAwait(expression(statements[0]))
   if (statements.length !== 1 || statements[0].type !== 'ReturnStatement' || !exactCall(dispatch, filename, helpers, {
-    '@gcs-ssc-portal-portail/audit/kysely': ['withAnonymousAudit']
+    'gcs-common-audit/kysely': ['withAnonymousAudit']
   }) || dispatch.arguments.length !== 3) return false
 
   const action = dispatch.arguments[1]

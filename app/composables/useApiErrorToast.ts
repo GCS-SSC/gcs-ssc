@@ -1,5 +1,5 @@
 import { h } from 'vue'
-import { ApiErrorTranslationSchema, readApiError, type ApiErrorTranslation } from '@gcs-ssc-portal-portail/api-errors'
+import { ApiErrorTranslationSchema, readApiError, type ApiErrorTranslation } from 'gcs-common-api-errors'
 import { localizeBilingualIssueParams } from '~~/shared/utils/zod-i18n'
 
 export const resolveApiErrorDescription = (error: unknown, fallback: string): string => {

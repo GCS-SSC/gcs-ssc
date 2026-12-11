@@ -1,5 +1,5 @@
 import { classifyExtensionAuditInputs } from './audit-request'
-import { withAuditExecution } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withAuditExecution } from 'gcs-common-audit/kysely'
 import { lockSystemExtension } from './system-extension-enablement'
 import { getRouterParam, type H3Event } from 'h3'
 import { getMethod, getQuery, isError } from 'h3'

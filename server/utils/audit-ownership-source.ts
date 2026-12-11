@@ -1,6 +1,6 @@
 import { CompiledQuery, type DatabaseConnection } from 'kysely'
 import { AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from '../database/audit-ownership-registry'
-import type { AuditCreationOwner } from '@gcs-ssc-portal-portail/audit/kysely'
+import type { AuditCreationOwner } from 'gcs-common-audit/kysely'
 import type { AuditOwnership, AuditOwnershipSource, AuditOwnershipRow } from './audit-ownership'
 
 const encodeOwnership = (value: unknown): string => JSON.stringify(value, (_key, item) => typeof item === 'bigint' ? String(item) : item)

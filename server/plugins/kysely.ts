@@ -2,7 +2,7 @@ import { setResponseHeader } from 'h3'
 import { defineNitroPlugin } from 'nitropack/runtime'
 import { randomUUID } from 'node:crypto'
 import { getMigrationPromise } from '../utils/migration-readiness'
-import type { AccessLogRequest } from '@gcs-ssc-portal-portail/audit/kysely'
+import type { AccessLogRequest } from 'gcs-common-audit/kysely'
 
 type RequestPluginState =
   | { kind: 'starting' }

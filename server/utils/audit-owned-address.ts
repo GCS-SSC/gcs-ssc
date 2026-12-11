@@ -1,6 +1,6 @@
 import { sql, type Insertable, type Transaction } from 'kysely'
 import type { CommonAddressTable, Database } from '../../shared/types/database'
-import { withAuditCreationOwner } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withAuditCreationOwner } from 'gcs-common-audit/kysely'
 
 export const insertOwnedAddress = async (
   db: Transaction<Database>,

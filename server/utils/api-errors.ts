@@ -2,7 +2,7 @@ import { createError, type H3Event } from 'h3'
 import { useTranslation } from '@intlify/h3'
 import type { ZodError } from 'zod'
 import { resolveZodIssuePresentation, localizeBilingualIssueParams } from '../../shared/utils/zod-i18n'
-import { ApiErrorTranslationSchema, type ApiErrorData, type ApiErrorDetail } from '@gcs-ssc-portal-portail/api-errors'
+import { ApiErrorTranslationSchema, type ApiErrorData, type ApiErrorDetail } from 'gcs-common-api-errors'
 import { resolveRequestLocale } from './request-locale'
 
 interface ThrowApiErrorOptions {

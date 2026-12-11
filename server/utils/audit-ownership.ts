@@ -1,7 +1,7 @@
 import { AUDIT_ENTITY_TABLES, AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from '../database/audit-ownership-registry'
-import type { AuditOwnership, AuditOwnershipRow } from '@gcs-ssc-portal-portail/audit/kysely'
+import type { AuditOwnership, AuditOwnershipRow } from 'gcs-common-audit/kysely'
 
-export type { AuditOwnership, AuditOwnershipRow } from '@gcs-ssc-portal-portail/audit/kysely'
+export type { AuditOwnership, AuditOwnershipRow } from 'gcs-common-audit/kysely'
 
 export type AuditOwnershipSource = {
   maintenance?: boolean

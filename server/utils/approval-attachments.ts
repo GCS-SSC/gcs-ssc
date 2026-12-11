@@ -8,7 +8,7 @@ import { resolveCurrentCommonUser } from './additional-reviewer-runtime'
 import { badRequest, forbidden, notFound, throwApiError } from './api-errors'
 import { resolveApprovalRuntimeAgencyProjection } from './approval-runtime'
 import { readApprovalAttachmentUpload } from './attachment-upload'
-import { withAuditCreationOwner } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withAuditCreationOwner } from 'gcs-common-audit/kysely'
 import { fetchCanonicalRoutingSlips } from './canonical-approval-runtime'
 import { setAppUserDbSession } from './db-session'
 import {

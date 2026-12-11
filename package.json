@@ -7,9 +7,9 @@
     "packages/gcs-ssc-diagrams",
     "packages/gcs-ssc-extensions",
     "packages/gcs-ssc-guided-help",
-    "packages/api-errors",
-    "packages/audit",
-    "packages/eslint-plugin",
+    "packages/gcs-common-api-errors",
+    "packages/gcs-common-audit",
+    "packages/gcs-common-lint",
     "packages/gcs-common-authorization"
   ],
   "scripts": {
@@ -126,8 +126,8 @@
     "@better-auth/kysely-adapter": "^1.5.0-beta.9",
     "@electric-sql/pglite": "0.3.16",
     "@fastify/busboy": "^3.2.2",
-    "@gcs-ssc-portal-portail/api-errors": "workspace:*",
-    "@gcs-ssc-portal-portail/audit": "workspace:*",
+    "gcs-common-api-errors": "workspace:*",
+    "gcs-common-audit": "workspace:*",
     "@gcs-ssc/diagrams": "workspace:*",
     "@gcs-ssc/extensions": "workspace:*",
     "@iconify-json/lucide": "^1.2.89",
@@ -169,7 +169,7 @@
     "papaparse": "^5.7.0"
   },
   "devDependencies": {
-    "@gcs-ssc-portal-portail/eslint-plugin": "workspace:*",
+    "gcs-common-lint": "workspace:*",
     "@vue/compiler-dom": "^3.5.44",
     "@vue/compiler-sfc": "^3.5.44",
     "@dbml/core": "10.1.1",

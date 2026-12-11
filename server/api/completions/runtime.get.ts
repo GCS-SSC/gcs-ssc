@@ -14,7 +14,7 @@ import type { Entity_Type } from '~~/shared/types/database'
 import { isCoreEntityType, requiresApprovalSubmissionAtCompletion } from '~~/shared/constants/entity-registry'
 import { requireAuthContext } from '~~/server/auth/authorize'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
-import type { ApiErrorDetail } from '@gcs-ssc-portal-portail/api-errors'
+import type { ApiErrorDetail } from 'gcs-common-api-errors'
 
 type CompletionTarget = {
   entityType: Entity_Type

@@ -1,7 +1,7 @@
 import type { Insertable, Kysely } from 'kysely'
 import { enqueueStorageCleanup } from './storage-cleanup-outbox'
 import { nanoid } from 'nanoid'
-import { withAuditCreationOwner } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withAuditCreationOwner } from 'gcs-common-audit/kysely'
 import type { GcsFileStoragePurpose, GcsFileStorageTarget } from '@gcs-ssc/extensions/server'
 import type { Database, CommonAttachmentTable, JsonValue } from '~~/shared/types/database'
 import { deleteProviderObject, readProviderObject, resolveAgencyStorageProvider, writeProviderObject } from './file-storage-provider'

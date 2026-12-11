@@ -1,4 +1,4 @@
-import { withAnonymousAudit } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withAnonymousAudit } from 'gcs-common-audit/kysely'
 import type { H3Event } from 'h3'
 import type { Kysely, Selectable } from 'kysely'
 import {

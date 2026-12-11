@@ -9,7 +9,7 @@ import { getActiveStructuralRoleAssignments, getActiveStructuralRoles } from './
 import { createPublication, publishDefinition, readPublicationMetadata, retirePublication, PublicationLifecycleConflictError } from './system-publication'
 import { throwApiError } from './api-errors'
 import { getDatabaseConstraintName } from './database-constraint-errors'
-import { withAuditExecution } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withAuditExecution } from 'gcs-common-audit/kysely'
 import { isPositivePostgresBigintText } from '~~/shared/utils/database-id'
 import { authorizeReviewRuntimeAction, getReviewRuntimeOwnerAgencyId, resolveReviewRuntimeEntityFromReview } from './review-runtime-access'
 import { authorizeAgreementResource, resolveAgreementVisibility } from './agreement'

@@ -1,4 +1,4 @@
-import { auditScope, createAuditDialect, withoutAuditCapture } from '@gcs-ssc-portal-portail/audit/kysely'
+import { auditScope, createAuditDialect, withoutAuditCapture } from 'gcs-common-audit/kysely'
 import { registerAuditControl, resolveAccessLogEnabled, resolveAuditRetention, type AuditControl } from '../utils/audit-runtime'
 import nodeProcess from 'node:process'
 import { Kysely, PostgresDialect, sql } from 'kysely'

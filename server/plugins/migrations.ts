@@ -1,5 +1,5 @@
 import { defineNitroPlugin, useNitroApp } from 'nitropack/runtime'
-import { withSystemAudit } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withSystemAudit } from 'gcs-common-audit/kysely'
 import { initializeAuditRuntime } from '../utils/audit-runtime'
 import { assertReferencedFileStorageProvidersRegistered } from '../utils/extensions'
 import {

@@ -1,7 +1,7 @@
 import { sql } from 'kysely'
 import type { Kysely } from 'kysely'
 import type { Database } from '../../shared/types/database'
-import { withoutAuditCapture } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withoutAuditCapture } from 'gcs-common-audit/kysely'
 import { auditControls, resolveAuditRetention } from './audit-runtime'
 import { registerQueueHandler, type HostQueueContext } from './queue-registry'
 

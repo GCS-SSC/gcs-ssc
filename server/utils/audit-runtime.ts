@@ -1,7 +1,7 @@
 import nodeProcess from 'node:process'
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
-import { withoutAuditCapture, type AuditControl as DriverAuditControl } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withoutAuditCapture, type AuditControl as DriverAuditControl } from 'gcs-common-audit/kysely'
 import type { AuditOwnershipRule } from '../database/audit-ownership-registry'
 import { auditOwnershipRegistrationIssues } from '../database/audit-ownership-validation'
 import { AUDIT_EFFECTIVE_REGISTRY_SQL } from './audit-ownership-source'

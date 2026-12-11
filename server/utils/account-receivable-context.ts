@@ -8,7 +8,7 @@ import { forbidden, notFound } from './api-errors'
 import { lockRegisteredExtensionAgreementScopes, lockRegisteredExtensionAgreementLifecycle } from './extensions'
 import { lockTransferPaymentStreams } from './transfer-payment-stream-lock'
 import { assertAgreementCorrectionFinancialWriteAllowed } from './correction-lock'
-import { withAuditExecution } from '@gcs-ssc-portal-portail/audit/kysely'
+import { withAuditExecution } from 'gcs-common-audit/kysely'
 import { assertAgreementCloseoutWriteAllowed } from './agreement-write-transaction'
 import { assertBusinessStatusMutationAllowed } from './business-status-runtime'
 

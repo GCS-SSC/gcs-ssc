@@ -1,4 +1,4 @@
-import { combinedScope } from '@gcs-ssc-portal-portail/audit/kysely'
+import { combinedScope } from 'gcs-common-audit/kysely'
 import type { CompiledQuery } from 'kysely'
 import { AUDIT_TABLE_OWNERSHIP, type AuditOwnershipRule } from '../database/audit-ownership-registry'
 import { createAuditOwnershipResolver, type AuditOwnership, type AuditOwnershipRow, type AuditOwnershipSource } from './audit-ownership'
