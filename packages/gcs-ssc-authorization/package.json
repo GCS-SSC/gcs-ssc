@@ -11,6 +11,9 @@
     "test:unit": "vitest run --config vitest.config.ts",
     "test:coverage": "vitest run --coverage --config vitest.config.ts"
   },
+  "dependencies": {
+    "gcs-common-authorization": "workspace:*"
+  },
   "peerDependencies": {
     "kysely": "^0.28.11"
   }

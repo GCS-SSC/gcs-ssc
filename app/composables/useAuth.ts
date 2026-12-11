@@ -4,7 +4,7 @@ import type { FetchError } from 'ofetch'
 import type { AbilityAction, AuthorizationSubject } from '~~/shared/utils/abilities'
 import type { RoleScopeType } from '~~/shared/utils/role-scope'
 import type { Scope } from '~~/shared/utils/scopes'
-import { isScopeCovered } from '~~/shared/utils/scopes'
+import { staticGrantAllows } from '@gcs-ssc/authorization'
 import type { StaticPermissionGrant } from '~~/shared/types/auth'
 import {
   StaticPermissionGrantSchema,
@@ -137,22 +137,13 @@ export const useAuth = () => {
   refreshPermissionsForUser(userId.value)
   watch(userId, refreshPermissionsForUser, { flush: 'sync' })
 
-  const matchesPermissionGrant = <A extends AbilityAction>(
-    permission: StaticPermissionGrant,
-    subject: AuthorizationSubject,
-    action: A,
-    scope: Scope
-  ): boolean => permission.subject === subject
-    && permission.action === action
-    && isScopeCovered(permission.scope, scope)
-
   const authorize = <A extends AbilityAction>(
     subject: AuthorizationSubject,
     action: A,
     scope: Scope
   ): boolean => {
     return userPermissions.value.some(permission =>
-      matchesPermissionGrant(permission, subject, action, scope)
+      staticGrantAllows(permission, subject, action, scope)
     )
   }
 
@@ -170,9 +161,7 @@ export const useAuth = () => {
     subject: AuthorizationSubject,
     scope?: Scope
   ): boolean => userPermissions.value.some(permission =>
-    permission.subject === subject
-    && permission.action === 'manage_assignments'
-    && (scope === undefined || isScopeCovered(permission.scope, scope))
+    staticGrantAllows(permission, subject, 'manage_assignments', scope ?? permission.scope)
   )
 
   return {

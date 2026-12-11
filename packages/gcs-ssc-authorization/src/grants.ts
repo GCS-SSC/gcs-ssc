@@ -1,4 +1,5 @@
 /* eslint-disable jsdoc/require-jsdoc -- Grant types and evaluator methods are documented by their explicit authorization vocabulary. */
+import { grantAllows } from 'gcs-common-authorization'
 import type { AuthorizationAction, StaticGrantAction } from './actions.ts'
 import type { AuthorizationSubject, RoleAbilitySubject } from './abilities.ts'
 import { isRoleAbility, ROLE_PERMISSION_SUBJECTS } from './abilities.ts'
@@ -48,6 +49,17 @@ export const buildStaticGrantKey = (grant: StaticAuthorizationGrant): string => 
   return `${grant.source}:${grant.action}:${grant.subject}:${buildScopeKey(grant.scope)}`
 }
 
+export const staticGrantAllows = (
+  grant: Pick<StaticAuthorizationGrant, 'subject' | 'action' | 'scope'>,
+  subject: AuthorizationSubject,
+  action: StaticGrantAction,
+  scope: AuthorizationScope
+): boolean => grantAllows<AuthorizationSubject, StaticGrantAction, AuthorizationScope>(
+  { subject: grant.subject, actions: [grant.action], scope: grant.scope },
+  { subject, action, scope },
+  isAuthorizationScopeCovered
+)
+
 /** Canonical evaluator for expanded role grants and independent roster-management grants. */
 export class UserAbilities {
   private readonly grants: StaticAuthorizationGrant[]
@@ -69,21 +81,15 @@ export class UserAbilities {
   }
 
   canViewAuditInputs(requiredScope: AuthorizationScope): boolean {
-    return this.grants.some(grant => grant.subject === 'audit'
-      && grant.action === 'view_audit_inputs'
-      && isAuthorizationScopeCovered(grant.scope, requiredScope))
+    return this.grants.some(grant => staticGrantAllows(grant, 'audit', 'view_audit_inputs', requiredScope))
   }
 
   canOverridePaymentDebt(requiredScope: AuthorizationScope): boolean {
-    return this.grants.some(grant => grant.subject === 'debt_management'
-      && grant.action === 'override_payment_debt'
-      && isAuthorizationScopeCovered(grant.scope, requiredScope))
+    return this.grants.some(grant => staticGrantAllows(grant, 'debt_management', 'override_payment_debt', requiredScope))
   }
 
   canManageAssignments(subject: AuthorizationSubject, requiredScope: AuthorizationScope): boolean {
-    return this.grants.some(grant => grant.subject === subject
-      && grant.action === 'manage_assignments'
-      && isAuthorizationScopeCovered(grant.scope, requiredScope))
+    return this.grants.some(grant => staticGrantAllows(grant, subject, 'manage_assignments', requiredScope))
   }
 
   authorize(
@@ -91,11 +97,7 @@ export class UserAbilities {
     action: AuthorizationAction,
     requiredScope: AuthorizationScope
   ): boolean {
-    return this.grants.some(grant => {
-      return grant.subject === subject
-        && grant.action === action
-        && isAuthorizationScopeCovered(grant.scope, requiredScope)
-    })
+    return this.grants.some(grant => staticGrantAllows(grant, subject, action, requiredScope))
   }
 }
 
