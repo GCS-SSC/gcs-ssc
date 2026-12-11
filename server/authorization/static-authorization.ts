@@ -1,20 +1,18 @@
-/* eslint-disable jsdoc/require-jsdoc -- Repository contracts use explicit authorization types. */
 import type { Kysely } from 'kysely'
-import type { Database } from '../../../../shared/types/database'
-import { AUTHORIZATION_ACTIONS, type AuthorizationAction } from '../actions'
-import type { AuthorizationSubject } from '../abilities'
-import { isRoleAbilitySubject } from '../abilities'
-import { canSubjectManageAssignments } from '../role-scopes'
+import type { Database } from '~~/shared/types/database'
 import {
-  buildStaticGrantKey,
-  type StaticAuthorizationGrant,
-  UserAbilities
-} from '../grants'
-import {
+  AUTHORIZATION_ACTIONS,
   buildRoleGrantScope,
+  buildStaticGrantKey,
+  canSubjectManageAssignments,
   isAbilityAllowedForRoleScope,
-  type RoleScopeType
-} from '../role-scopes'
+  isRoleAbilitySubject,
+  UserAbilities,
+  type AuthorizationAction,
+  type AuthorizationSubject,
+  type RoleScopeType,
+  type StaticAuthorizationGrant
+} from '@gcs-ssc/authorization'
 
 export type ActiveStructuralRoleAssignment = {
   assignmentId: string
@@ -76,7 +74,6 @@ const buildRoleGrant = (
   return grants
 }
 
-/** Loads cumulative role permissions and expands them into the static CRUD grant graph. */
 export class StaticAuthorizationRepository {
   constructor(
     private readonly db: Kysely<Database>,
@@ -87,11 +84,6 @@ export class StaticAuthorizationRepository {
     return (await this.loadUsersAbilities([userId])).get(userId) ?? new UserAbilities([])
   }
 
-  /**
-   * Loads static authorization graphs for multiple users without repeating role queries.
-   * @param userIds Application-user identifiers to load.
-   * @returns One evaluator for every requested identifier, including empty evaluators for inactive users.
-   */
   async loadUsersAbilities(userIds: string[]): Promise<Map<string, UserAbilities>> {
     const uniqueUserIds = [...new Set(userIds.map(String))]
     if (uniqueUserIds.length === 0) return new Map()

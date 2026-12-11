@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import type { Database } from '~~/shared/types/database'
+import type { Scope } from '~~/shared/utils/scopes'
 import type { AbilityAction } from '~~/shared/utils/abilities'
 import { badRequest, forbidden, notFound } from '~~/server/utils/api-errors'
 import { authorizeFreshAssignedItem, requireFreshAuthContext, type AuthContext } from '~~/server/utils/authorize'
@@ -114,6 +115,26 @@ export const listApplicantRecipientContributionAgencies = async (
     nameEn: row.egcs_ay_name_en,
     nameFr: row.egcs_ay_name_fr
   }))
+}
+
+export const resolveApplicantRecipientOwnerFacts = async (
+  context: AuthContext,
+  applicantRecipientId: string,
+  action: AbilityAction,
+  db: Kysely<Database>
+): Promise<{ scopes: Scope[]; hasRelationship: boolean }> => {
+  const global = { type: 'global' } as const
+  const [access, agencyScopes] = await Promise.all([
+    resolveApplicantRecipientAccess(context, db, [applicantRecipientId], action !== 'read'),
+    context.userAbilities.authorize('applicant_recipient', action, global)
+      ? []
+      : getUserAssignmentAgencyScopes(context.userId, db)
+  ])
+  const target = access.get(String(applicantRecipientId))
+  return {
+    scopes: [global, ...agencyScopes.map(({ agencyId }) => ({ type: 'agency' as const, agencyId }))],
+    hasRelationship: target !== undefined && (action === 'read' || target.isAssigned)
+  }
 }
 
 export const canAccessApplicantRecipient = async (

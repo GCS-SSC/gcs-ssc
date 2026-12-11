@@ -80,7 +80,7 @@ In Bash, initialize the public SDK and extension workspaces, then install depend
 ```bash
 mapfile -t workspace_submodules < <(
   git config --file .gitmodules --get-regexp path |
-    awk '$2 ~ /^extensions\// || $2 == "packages/gcs-ssc-extensions" { print $2 }'
+    awk '$2 ~ /^extensions\// || $2 == "packages" { print $2 }'
 )
 git submodule update --init --recursive -- "${workspace_submodules[@]}"
 bun install --frozen-lockfile

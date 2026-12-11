@@ -1,14 +1,12 @@
-/* eslint-disable jsdoc/require-jsdoc -- Repository contracts use the package's exact-grant vocabulary. */
 import type { Kysely } from 'kysely'
-import type { Database, Entity_Type } from '../../../../shared/types/database'
-import type { ExactEntityGrant, ExactEntityTarget } from '../grants'
+import type { Database, Entity_Type } from '~~/shared/types/database'
+import type { ExactEntityGrant, ExactEntityTarget } from '@gcs-ssc/authorization'
 
 export type ApprovalItemGrant = ExactEntityGrant<Entity_Type> & {
   commonUserId: string
   approvalId: string
 }
 
-/** Resolves a read-only exact grant contributed by an active runtime approval assignment. */
 export class ApprovalItemAuthorizationRepository {
   constructor(private readonly db: Kysely<Database>) {}
 

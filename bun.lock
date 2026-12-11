@@ -416,7 +416,7 @@
         "vue": "^3.5.28",
       },
     },
-    "packages/gcs-packages/api-errors": {
+    "packages/api-errors": {
       "name": "@gcs-ssc-portal-portail/api-errors",
       "version": "0.1.0",
       "dependencies": {
@@ -429,7 +429,7 @@
         "h3",
       ],
     },
-    "packages/gcs-packages/audit": {
+    "packages/audit": {
       "name": "@gcs-ssc-portal-portail/audit",
       "dependencies": {
         "pg": "8.18.0",
@@ -438,7 +438,7 @@
         "kysely": "^0.28.11",
       },
     },
-    "packages/gcs-packages/gcs-common-authorization": {
+    "packages/gcs-common-authorization": {
       "name": "gcs-common-authorization",
       "version": "0.1.0",
     },
@@ -447,9 +447,6 @@
       "version": "0.1.0",
       "dependencies": {
         "gcs-common-authorization": "workspace:*",
-      },
-      "peerDependencies": {
-        "kysely": "^0.28.11",
       },
     },
     "packages/gcs-ssc-diagrams": {
@@ -492,6 +489,10 @@
         "@vue/compiler-sfc": "3.5.28",
         "driver.js": "^1.4.0",
         "zod": "4.3.6",
+      },
+      "devDependencies": {
+        "@vue/test-utils": "2.4.6",
+        "jsdom": "28.1.0",
       },
       "peerDependencies": {
         "vue": "^3.5.28",
@@ -789,9 +790,9 @@
 
     "@floating-ui/vue": ["@floating-ui/vue@2.0.1", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@floating-ui/utils": "^0.2.12" }, "peerDependencies": { "vue": ">=3.3.0" } }, "sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA=="],
 
-    "@gcs-ssc-portal-portail/api-errors": ["@gcs-ssc-portal-portail/api-errors@workspace:packages/gcs-packages/api-errors"],
+    "@gcs-ssc-portal-portail/api-errors": ["@gcs-ssc-portal-portail/api-errors@workspace:packages/api-errors"],
 
-    "@gcs-ssc-portal-portail/audit": ["@gcs-ssc-portal-portail/audit@workspace:packages/gcs-packages/audit"],
+    "@gcs-ssc-portal-portail/audit": ["@gcs-ssc-portal-portail/audit@workspace:packages/audit"],
 
     "@gcs-ssc/authorization": ["@gcs-ssc/authorization@workspace:packages/gcs-ssc-authorization"],
 
@@ -2113,7 +2114,7 @@
 
     "fuzzysort": ["fuzzysort@4.0.2", "", {}, "sha512-3c7yD6rK1EXIsqpcu1ZVzXJugODWNMzvUij6yTiziaAHrpNS8kzFOI9mJLE8pmG4K9JOaVgzQRgklfOEk8f4Tg=="],
 
-    "gcs-common-authorization": ["gcs-common-authorization@workspace:packages/gcs-packages/gcs-common-authorization"],
+    "gcs-common-authorization": ["gcs-common-authorization@workspace:packages/gcs-common-authorization"],
 
     "generic-names": ["generic-names@4.0.0", "", { "dependencies": { "loader-utils": "^3.2.0" } }, "sha512-ySFolZQfw9FoDb3ed9d80Cm9f0+r7qj+HJkWjeD9RBfpxEVTlVhol+gvaQB/78WbwYfbnNh8nWHHBSlg072y6A=="],
 

@@ -8,9 +8,9 @@
     "packages/gcs-ssc-diagrams",
     "packages/gcs-ssc-extensions",
     "packages/gcs-ssc-guided-help",
-    "packages/gcs-packages/api-errors",
-    "packages/gcs-packages/audit",
-    "packages/gcs-packages/gcs-common-authorization"
+    "packages/api-errors",
+    "packages/audit",
+    "packages/gcs-common-authorization"
   ],
   "scripts": {
     "build": "bun run build:extension-sdk && bun run build:app",

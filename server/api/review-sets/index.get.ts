@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { sql } from 'kysely'
-import { assignedEntityIdsQuery } from '@gcs-ssc/authorization/server'
+import { assignedEntityIdsQuery } from '~~/server/authorization'
 import { PaginationSchema } from '~~/shared/types/schemas'
 import {
   CoreOrExtensionEntityTargetSchema,

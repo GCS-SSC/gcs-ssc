@@ -3,7 +3,7 @@ import { canAccessCreditMemoTargetScopes } from './credit-memo-scope-authority'
 import type { H3Event } from 'h3'
 import type { Kysely, Transaction } from 'kysely'
 import { canReadExactRuntimeItem, type ExactEntityTarget } from '@gcs-ssc/authorization'
-import { resolveApprovalItemGrant } from '@gcs-ssc/authorization/server'
+import { resolveApprovalItemGrant } from '~~/server/authorization'
 import { badRequest, forbidden, notFound, throwApiError } from '~~/server/utils/api-errors'
 import { canAccessAgreement, resolveAgreementScopeContext } from '~~/server/utils/agreement'
 import {

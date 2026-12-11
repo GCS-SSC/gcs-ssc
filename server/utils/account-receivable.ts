@@ -20,7 +20,7 @@ import { databaseMoneyText, databaseMoneyValue, parseDatabaseMoney } from './dat
 import { canAccessApplicantRecipient } from './applicant-recipient-auth'
 import { withBusinessRecordState } from './business-record-state'
 import { resolveAssignedItemTargetGrant } from './rbac'
-import { assignedEntityIdsQuery } from '@gcs-ssc/authorization/server'
+import { assignedEntityIdsQuery } from '~~/server/authorization'
 import { accountReceivableSourceUsage, accountReceivableAdvanceUsage, executeFreshAccountReceivableWrite, resolveAccountReceivableRuntimeContext } from './account-receivable-context'
 import { accountReceivableError, readAccountReceivableSources, requireAccountReceivableSourceRead, type CapturedAccountReceivableSource } from './account-receivable-source'
 import { setCatalogCacheAgencies } from './catalog-cache'

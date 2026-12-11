@@ -23,17 +23,9 @@ RUN apt-get update \
 COPY package.json bun.lock ./
 COPY patches/ ./patches/
 
-# This core workspace is stored in the main repository rather than a submodule.
-# Stage it before installation so Bun can resolve the root workspace dependency
-# and Nuxt's install-time preparation can load its source exports.
-COPY packages/gcs-ssc-authorization ./packages/gcs-ssc-authorization
-COPY packages/gcs-ssc-diagrams ./packages/gcs-ssc-diagrams
-COPY packages/gcs-ssc-guided-help ./packages/gcs-ssc-guided-help
-
 # Prefer complete source checkouts, including private extension repositories.
 # Remote contexts without submodule contents fall back to the pinned commits.
-COPY packages/gcs-ssc-extensions/ ./packages/gcs-ssc-extensions/
-COPY packages/gcs-packages/ ./packages/gcs-packages/
+COPY packages/ ./packages/
 COPY extensions/ ./extensions/
 RUN set -eux; \
   fetch_workspace() { \
@@ -47,7 +39,7 @@ RUN set -eux; \
     git -C "$destination" checkout --detach FETCH_HEAD; \
     rm -rf "$destination/.git"; \
   }; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-packages.git packages/gcs-packages c85df3071678fd2f82d8db2e1ad6b18ed4d25e91; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-packages.git packages e2d33ef8fe882949584173674fb86ba142b3d3a0; \
   fetch_workspace https://github.com/GCS-SSC/gcs-ssc-extensions.git packages/gcs-ssc-extensions c0b4206f6296a74b3cbf2a6548c58cf749976fd5; \
   fetch_workspace https://github.com/GCS-SSC/gcs-agreement-number.git extensions/gcs-agreement-number e38b1441bc58fae25121d2fe0d0b4e114e843e50; \
   fetch_workspace https://github.com/GCS-SSC/gcs-automated-payments.git extensions/gcs-automated-payments 442ae57a94abafda7b52697c29fc5e126ed10b18; \

@@ -6,7 +6,7 @@ import {
   resolveAssignedItemGrant,
   resolveAssignedItemTargetGrant,
   StaticAuthorizationRepository
-} from '@gcs-ssc/authorization/server'
+} from '~~/server/authorization'
 import type { Kysely } from 'kysely'
 import type { Database } from '~~/shared/types/database'
 import { getActiveStructuralRoleAssignments } from './active-user-scopes'

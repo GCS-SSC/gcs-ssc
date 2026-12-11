@@ -1,15 +1,14 @@
-/* eslint-disable jsdoc/require-jsdoc -- Repository/service contracts use explicit authorization types. */
+import type { ExactGrantResolutionOptions } from '@gcs-ssc/authorization/server'
 import type { Kysely } from 'kysely'
 import type {
   Database,
   Entity_Type
-} from '../../../../shared/types/database'
-import { AUTHORIZATION_ACTIONS, type AuthorizationAction } from '../actions'
+} from '~~/shared/types/database'
 import {
-  exactEntityGrantAllows,
+  AUTHORIZATION_ACTIONS,
   type ExactEntityGrant,
   type ExactEntityTarget
-} from '../grants'
+} from '@gcs-ssc/authorization'
 
 export type AssignedItemGrant = ExactEntityGrant<Entity_Type> & {
   commonUserId: string
@@ -17,9 +16,6 @@ export type AssignedItemGrant = ExactEntityGrant<Entity_Type> & {
   isPrimary: boolean
 }
 
-export type ExactGrantResolutionOptions = { lock?: boolean }
-
-/** Resolves active assignment grants for one exact supported item. */
 export class AssignedItemAuthorizationRepository {
   constructor(private readonly db: Kysely<Database>) {}
 
@@ -80,44 +76,6 @@ export class AssignedItemAuthorizationRepository {
   }
 }
 
-export interface ExactGrantRepository<Context, EntityType extends string> {
-  assertFreshContext(context: Context): void
-  resolve(
-    context: Context,
-    entityType: EntityType,
-    entityId: string,
-    options?: ExactGrantResolutionOptions
-  ): Promise<ExactEntityGrant<EntityType> | null>
-}
-
-/** Evaluates exact grants and explicitly distinguishes cached and fresh resolution. */
-export class ExactAuthorizationService<Context, EntityType extends string> {
-  constructor(private readonly repository: ExactGrantRepository<Context, EntityType>) {}
-
-  async can(
-    context: Context,
-    entityType: EntityType,
-    entityId: string,
-    action: AuthorizationAction
-  ): Promise<boolean> {
-    const grant = await this.repository.resolve(context, entityType, entityId)
-    if (!grant) return false
-    return exactEntityGrantAllows(grant, entityType, entityId, action)
-  }
-
-  async canFresh(
-    context: Context,
-    entityType: EntityType,
-    entityId: string,
-    action: AuthorizationAction
-  ): Promise<boolean> {
-    this.repository.assertFreshContext(context)
-    const grant = await this.repository.resolve(context, entityType, entityId, { lock: true })
-    if (!grant) return false
-    return exactEntityGrantAllows(grant, entityType, entityId, action)
-  }
-}
-
 export const resolveAssignedItemGrant = async (
   applicationUserId: string,
   entityType: Entity_Type,
@@ -139,13 +97,6 @@ export const resolveAssignedItemTargetGrant = async (
   return await repository.resolveTarget(applicationUserId, target, options)
 }
 
-/**
- * Builds a typed active-assignment subquery; collection read permissions remain mandatory.
- * @param db - Database snapshot used for collection reads.
- * @param applicationUserId - Authenticated application user.
- * @param entityType - Explicit assignment root type.
- * @returns Subquery selecting active assigned entity IDs.
- */
 export const assignedEntityIdsQuery = (
   db: Kysely<Database>,
   applicationUserId: string,

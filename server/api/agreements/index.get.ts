@@ -1,6 +1,6 @@
 import { parseSafeDecimal } from '~~/shared/utils/decimal'
 import { defineEventHandler } from 'h3'
-import { assignedEntityIdsQuery } from '@gcs-ssc/authorization/server'
+import { assignedEntityIdsQuery } from '~~/server/authorization'
 import { AssignedListViewSchema } from '~~/shared/types/schemas/assigned-list-view'
 import { z } from 'zod'
 import { authorize, requireAuthContext } from '~~/server/utils/authorize'

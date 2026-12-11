@@ -1,5 +1,5 @@
 import { defineEventHandler, getRouterParam } from 'h3'
-import { assignedEntityIdsQuery } from '@gcs-ssc/authorization/server'
+import { assignedEntityIdsQuery } from '~~/server/authorization'
 import { AssignedListViewSchema } from '~~/shared/types/schemas/assigned-list-view'
 import { sql } from 'kysely'
 import { authorizeWithFreshAuthContext, requireFreshAuthContext, type AuthContext } from '~~/server/utils/authorize'

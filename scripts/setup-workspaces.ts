@@ -39,7 +39,7 @@ const getWorkspaceSubmodulePaths = (): string[] => {
   return result.stdout
     .split('\n')
     .map(line => line.trim().split(/\s+/)[1])
-    .filter((path): path is string => Boolean(path) && (path.startsWith('extensions/') || path.startsWith('packages/')))
+    .filter((path): path is string => Boolean(path) && (path.startsWith('extensions/') || path === 'packages'))
 }
 
 run('bun', ['run', 'tooling:setup'])

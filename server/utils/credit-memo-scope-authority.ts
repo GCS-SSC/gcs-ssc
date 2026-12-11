@@ -1,5 +1,6 @@
 import type { Kysely } from 'kysely'
 import type { AssignableEntityType, Database } from '~~/shared/types/database'
+import type { Scope } from '~~/shared/utils/scopes'
 import type { AbilityAction } from '~~/shared/utils/abilities'
 import { isRuntimeAssignableEntityType } from '~~/shared/utils/entity-assignments'
 import type { AuthContext } from './authorize'
@@ -21,24 +22,22 @@ export const resolveCreditMemoAuthorityTarget = async (db: Kysely<Database>, ent
 }
 
 export const canAccessCreditMemoTargetScopes = async (
-  db: Kysely<Database>, auth: AuthContext, entityType: AssignableEntityType, entityId: string, action: AbilityAction | 'manage_assignments'
+  db: Kysely<Database>, auth: AuthContext, entityType: AssignableEntityType, entityId: string,
+  action: AbilityAction | 'manage_assignments',
+  allowsScope: (scope: Scope) => boolean | Promise<boolean> = scope => action === 'manage_assignments'
+    ? auth.userAbilities.canManageAssignments('account_receivable', scope)
+    : auth.userAbilities.authorize('account_receivable', action, scope)
 ) => {
   const id = await resolveCreditMemoAuthorityTarget(db, entityType, entityId)
   if (!id) return true
   const { resolveAccountReceivableCreditMemoRuntimeContext } = await import('./account-receivable-context')
   const context = await resolveAccountReceivableCreditMemoRuntimeContext(db, id)
   if (!context) return false
-  const ownerAllowed = action === 'manage_assignments'
-    ? auth.userAbilities.canManageAssignments('account_receivable', context.scope)
-    : auth.userAbilities.authorize('account_receivable', action, context.scope)
-  if (!ownerAllowed) return false
+  if (!await allowsScope(context.scope)) return false
   for (const agreementId of context.agreementIds) {
     const owner = await resolveAgreementScopeContext(agreementId, db)
     if (!owner || owner.agencyId !== context.agencyId) return false
-    const allowed = action === 'manage_assignments'
-      ? auth.userAbilities.canManageAssignments('account_receivable', owner.scope)
-      : auth.userAbilities.authorize('account_receivable', action, owner.scope)
-    if (!allowed) return false
+    if (!await allowsScope(owner.scope)) return false
   }
   return true
 }

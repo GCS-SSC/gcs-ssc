@@ -166,13 +166,13 @@ export const catalogVueForms = (file: string, source: string): CatalogForm[] => 
 const ignoredDirectories = new Set(['node_modules', '.git', '.nuxt', '.output', 'tests', 'dist', 'coverage'])
 export const collectVueFiles = async (root: string): Promise<string[]> => {
   const files: string[] = []
-  const upstreamPackages = resolve(root, 'packages/gcs-packages')
+  const packagesRoot = resolve(root, 'packages')
   const walk = async (directory: string): Promise<void> => {
-    if (directory === upstreamPackages) return
     for (const entry of await readdir(directory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
       if (error.code === 'ENOENT') return []
       throw error
     })) {
+      if (directory === packagesRoot && !entry.name.startsWith('gcs-ssc-')) continue
       if (entry.isDirectory() && !ignoredDirectories.has(entry.name)) await walk(resolve(directory, entry.name))
       else if (entry.isFile() && entry.name.endsWith('.vue')) files.push(resolve(directory, entry.name))
     }

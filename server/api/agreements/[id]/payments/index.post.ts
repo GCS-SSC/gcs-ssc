@@ -14,7 +14,8 @@ import {
 import { runExtensionCreateOperationHooks } from '~~/server/utils/extensions'
 import { executeFreshAuthorizedAgreementWrite } from '~~/server/utils/agreement-write-transaction'
 import { createPrimaryEntityAssignment, resolveAssignmentCommonUserId } from '~~/server/utils/entity-assignment'
-import { forbidden, notFound } from '~~/server/utils/api-errors'
+import { notFound } from '~~/server/utils/api-errors'
+import { authorizePaymentDebtOverride } from '~~/server/utils/authorize'
 import { lockAgencyDraftStatus } from '~~/server/utils/business-status-runtime'
 import { databaseMoneyText, databaseMoneyValue, parseDatabaseMoney } from '~~/server/utils/database-money'
 import { allocateAgreementPayment } from '~~/server/utils/agreement-coding-allocator'
@@ -35,7 +36,7 @@ export default defineEventHandler(async event => {
     const currency = await assertAgreementCurrency(event, trx, agreementId, validated.egcs_fc_currency)
     await assertCurrencyMoneyValues(event, currency, [validated.egcs_fc_paymentamount])
     const overrideReason = validated.egcs_fc_aroverridereason
-    if (overrideReason && !auth.userAbilities.canOverridePaymentDebt(currentContext.scope)) return await forbidden(event)
+    if (overrideReason) await authorizePaymentDebtOverride(event, auth, currentContext.scope)
     await assertPaymentRecoveryAllowed(event, trx, { agreementId, applicantRecipientId: validated.egcs_fc_applicantrecipient, currency: validated.egcs_fc_currency },
       { skipRecovery: Boolean(overrideReason) })
     const commitment = await resolveActiveAgreementPaymentCommitmentByType(

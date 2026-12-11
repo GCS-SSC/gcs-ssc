@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { getUserAssignmentAgencyScopes } from '~~/server/utils/rbac'
-import { assignedEntityIdsQuery } from '@gcs-ssc/authorization/server'
+import { assignedEntityIdsQuery } from '~~/server/authorization'
 import { AssignedListViewSchema } from '~~/shared/types/schemas/assigned-list-view'
 import { executeFreshReadSnapshot } from '~~/server/utils/fresh-read-snapshot'
 import { authorize } from '~~/server/utils/authorize'
