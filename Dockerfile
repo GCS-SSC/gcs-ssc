@@ -41,19 +41,19 @@ RUN set -eux; \
   }; \
   fetch_workspace https://github.com/GCS-SSC/gcs-packages.git packages 9a165fb44d79c55b56c46775d04c2773a8bee292; \
   fetch_workspace https://github.com/GCS-SSC/gcs-ssc-extensions.git packages/gcs-ssc-extensions 130055dbf952b2a3a4ffc74ea2b79596d40749d7; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-agreement-number.git extensions/gcs-agreement-number e38b1441bc58fae25121d2fe0d0b4e114e843e50; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-automated-payments.git extensions/gcs-automated-payments 442ae57a94abafda7b52697c29fc5e126ed10b18; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-agreement-number.git extensions/gcs-agreement-number 1cfb708138a79130143660ea542a82c9e12e73dd; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-automated-payments.git extensions/gcs-automated-payments b29f4605a2cc57e7676aefba1e6b03e5770394b8; \
   fetch_workspace https://github.com/GCS-SSC/gcs-bpmn.git extensions/gcs-bpmn 5a9873246127de502dacf20cad120b60eb939f7c; \
   fetch_workspace https://github.com/GCS-SSC/gcs-feedback.git extensions/gcs-feedback 95b1735dea81cca50e0f4805575c925b4b1cefc9; \
   fetch_workspace https://github.com/GCS-SSC/gcs-file-authoring.git extensions/gcs-file-authoring 658932f8a468b383159c65fae099fd425b946b9f; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-gcforms-integration.git extensions/gcs-gcforms-integration 9a94cfcb132fbd807a9fb38302dc7d75b16968bb; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-machine-translation.git extensions/gcs-machine-translation e69302dda77193c0cf44bcd5573d98ca455ff69e; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-narrative-quality.git extensions/gcs-narrative-quality 3763ddeb60701b44df0e59c8141b8804bac787b2; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-narrative-tags.git extensions/gcs-narrative-tags 393f304413603635f74e2c5695f1222f1f2aafe2; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-outcome-cost-allocation.git extensions/gcs-outcome-cost-allocation 28bb0ebe324baed204086249cc31e5b2e18a4052; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-gcforms-integration.git extensions/gcs-gcforms-integration c8d2f288eae2e2f0a0c4356ee26a308a8d6e36cc; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-machine-translation.git extensions/gcs-machine-translation 5007c720c75a0a2ef94fd406057d0d200fd249e9; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-narrative-quality.git extensions/gcs-narrative-quality 49cf1583aa3732b8e11c21e6dea68a19e8542857; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-narrative-tags.git extensions/gcs-narrative-tags d6c47f0a306c82efc39afc25276e1954672e8298; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-outcome-cost-allocation.git extensions/gcs-outcome-cost-allocation f5bdb5f201514fff7849f4cb02903bd92def2114; \
   fetch_workspace https://github.com/GCS-SSC/gcs-portal-connector.git extensions/gcs-portal-connector 1880c982f20a79eb1a46f81406f499449e977555; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-storage-local.git extensions/gcs-storage-local 7f46dc38d004462d2e8282932054550935a810ef; \
-  fetch_workspace https://github.com/GCS-SSC/gcs-storage-s3.git extensions/gcs-storage-s3 4a428601472a912f0760fd5bf9a2f4bd6495f845; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-storage-local.git extensions/gcs-storage-local 9ced1b3cc94072266af1a6361ef770c449a0dc29; \
+  fetch_workspace https://github.com/GCS-SSC/gcs-storage-s3.git extensions/gcs-storage-s3 4d8b632fd90b3d7154ba2eb1a4ae1c87a119d450; \
   fetch_workspace https://github.com/GCS-SSC/gcs-ssc-gcnotify.git extensions/gcs-ssc-gcnotify e17b6db228dde4f716eaa63206f39de4046814e5
 
 RUN bun install --frozen-lockfile

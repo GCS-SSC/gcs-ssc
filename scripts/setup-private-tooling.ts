@@ -61,9 +61,7 @@ const ensureLink = async (spec: LinkSpec): Promise<void> => {
   await symlink(relative(dirname(absoluteLink), absoluteTarget), absoluteLink, kind)
 }
 
-ensurePrivateToolingCheckout()
-
-const links: LinkSpec[] = [
+export const privateToolingLinks: LinkSpec[] = [
   { link: 'tests', target: 'tooling/gcs-ssc/tests', kind: 'dir' },
   { link: 'architecture', target: 'tooling/gcs-ssc/architecture', kind: 'dir' },
   { link: '.agents/skills/gcs-ssc', target: 'tooling/gcs-ssc', kind: 'dir' },
@@ -84,5 +82,8 @@ const links: LinkSpec[] = [
   }))
 ]
 
-for (const link of links) await ensureLink(link)
-console.info(`Private tooling is ready at ${relative(repositoryRoot, toolingRoot)}.`)
+if (import.meta.main) {
+  ensurePrivateToolingCheckout()
+  for (const link of privateToolingLinks) await ensureLink(link)
+  console.info(`Private tooling is ready at ${relative(repositoryRoot, toolingRoot)}.`)
+}

@@ -104,6 +104,25 @@ export default withNuxt(
     },
     rules: { 'notifications/require-title': 'error' }
   },
+  {
+    files: ['{app,server,shared,i18n,modules}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'Literal[bigint]', message: 'Use BigInt(...) for host bundle target compatibility.' },
+        { selector: 'JSXElement, JSXFragment', message: 'Use Vue SFC templates for host UI markup.' }
+      ]
+    }
+  },
+  {
+    files: ['{app,server,shared,i18n,modules}/**/*.vue'],
+    rules: {
+      'vue/no-restricted-syntax': [
+        'error',
+        { selector: 'Literal[bigint]', message: 'Use BigInt(...) for host bundle target compatibility.' }
+      ]
+    }
+  },
   // Your custom configs here
   {
     rules: {

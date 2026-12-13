@@ -39,7 +39,6 @@ The [AWS runbook](docs/deployment-aws.md#one-command-demo-refresh) covers previe
 
 ## 📚 Documentation
 
-- [Browser demo build](#build-the-browser-demo)
 - [Shared container image and release promotion](docs/container-images.md)
 - [AWS deployment](docs/deployment-aws.md)
 - [Railway deployment](docs/deployment-railway.md)
@@ -49,7 +48,7 @@ The [AWS runbook](docs/deployment-aws.md#one-command-demo-refresh) covers previe
 
 ## 🛠 Tech Stack
 
-- **Runtime:** Node.js 24.22.1 LTS (server); Bun 1.3.13 (package manager and builds)
+- **Runtime:** Node.js (server) and Bun (package manager and builds)
 - **Framework:** Nuxt 4 + Vue 3 (Composition API)
 - **UI:** Nuxt UI v4 (Tailwind-based)
 - **Database:** PostgreSQL (PGlite in dev) + Kysely
@@ -61,13 +60,14 @@ The [AWS runbook](docs/deployment-aws.md#one-command-demo-refresh) covers previe
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 24.22.1 LTS and [Bun](https://bun.sh/) 1.3.13 must be installed.
+- Install the [Node.js version in `.nvmrc`](.nvmrc) and the [Bun version in `package.json`](package.json).
 - In Bash with [nvm](https://github.com/nvm-sh/nvm) loaded, run `nvm install` and `nvm use` from the repository root to select the pinned Node version.
 
-For fish, select the Node binary already installed by nvm using fish's built-in path helper. Run this in fish after installing Node 24.22.1 through nvm in Bash; do not source `nvm.sh` in fish:
+After installing the pinned Node version through nvm in Bash, select that binary from the repository root in fish:
 
 ```fish
-fish_add_path --universal --move "$HOME/.nvm/versions/node/v24.22.1/bin"
+set -l node_version (string trim (cat .nvmrc))
+fish_add_path --universal --move "$HOME/.nvm/versions/node/v$node_version/bin"
 node --version
 ```
 
@@ -107,12 +107,7 @@ Set `DOCGEN_ENV_FILE` to update a different Nuxt environment file. The [installe
 
 ### Seeded Data
 
-The development database comes pre-seeded with test users (Password: `password123`):
-
-- **Root Admin:** `root@example.com`
-- **Agency User:** `agency@example.com`
-- **Program User:** `program@example.com`
-- **Standard Users:** `user03@example.com` ... `user20@example.com`
+For a fresh development database, use the demo root login above. Other seeded identities come from the [demo snapshot](server/database/seeds/demo.json) and the [seed migration](server/database/migrations/9999_seed.ts).
 
 ## Testing and quality
 

@@ -58,48 +58,9 @@ VPC origins do not support `cac1-az3`; AZ names vary between AWS accounts.
 
 ## Budget
 
-The dedicated GCS access-history instance adds its own RDS compute, storage,
-backup, and secret costs. It is new infrastructure; applying this source change
-requires an operator-reviewed CDK diff. Existing GCS, Portal and Metabase
-resource identities are preserved. Historical access rows from the business
-database are not automatically copied into the new store.
+Estimate the current GCS, Portal, and Metabase stack in Canada Central before deployment. Include all four PostgreSQL instances, Fargate tasks and their public IPv4 addresses, internal load balancers, CloudFront traffic, EFS and backups, retained S3 data, Secrets Manager, and CloudWatch logs. Use the [AWS Pricing Calculator](https://calculator.aws/).
 
-The previous single-app estimate was **CAD 150–220/month** before tax. Portal
-and Metabase add two tasks, two databases, two load balancers, two CloudFront
-distributions, and two public IPv4 addresses. Recalculate the combined cost with the [AWS Pricing Calculator](https://calculator.aws/)
-before deployment; the previous estimate and the default USD 200 monthly budget
-do not establish a spending ceiling for the expanded stack. The earlier GCS-only
-September 18, 2026 estimate used 730 hours/month:
-
-| Item | Estimated USD/month |
-| --- | ---: |
-| Fargate, 1 vCPU / 4 GiB | 46.73 |
-| RDS `db.t4g.micro` | 13.14 |
-| RDS gp3, 20 GiB | 2.54 |
-| Private ALB fixed hourly charge | 18.07 |
-| One task public IPv4 | 3.65 |
-| Load-balancer capacity, EFS/backups, logs, secrets, image storage, CloudFront and transfer | 20–70 allowance |
-
-The empty future S3 bucket adds no fixed bucket fee; stored objects, versions,
-and requests are billed when used. The estimates exclude free-tier credits and
-assume light traffic and small data volumes. Database CPU credits, data growth,
-internet traffic, retained resources, and additional deployments can raise costs.
-Use a fresh [AWS Pricing Calculator](https://calculator.aws/) estimate before
-deployment; this is a planning allowance, not a spending guarantee.
-
-Set the USD budget threshold with
-`-c monthlyBudgetUsd=…` and keep that context consistent on later deployments.
-**Budget alerts do not stop resources or enforce a hard cap.** Without
-`budgetEmail`, the budget exists but sends no email notifications.
-
-Pricing references: [Fargate](https://aws.amazon.com/fargate/pricing/),
-[RDS PostgreSQL](https://aws.amazon.com/rds/postgresql/pricing/),
-[ALB](https://aws.amazon.com/elasticloadbalancing/pricing/), and
-[public IPv4](https://aws.amazon.com/vpc/pricing/). The regional AWS price lists
-used for the fixed calculations are
-[ECS](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/current/ca-central-1/index.json),
-[RDS](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ca-central-1/index.json), and
-[ELB](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSELB/current/ca-central-1/index.json).
+Set the account-wide alert threshold with `-c monthlyBudgetUsd=…` and the recipient with `-c budgetEmail=…`. Keep that context consistent on later deployments. The budget defaults to USD 200 and sends email at 80% and 100% of actual spend when a recipient is configured. Alerts leave resources running.
 
 ## Prerequisites
 

@@ -8,31 +8,16 @@ neither platform needs to rebuild it.
 
 ## Build and publish
 
-The workflow:
+The [publishing workflow](../.github/workflows/publish-demo-image.yml) builds the
+image from public workspaces, then checks out pinned private tooling to test it
+against disposable business and access-history PostgreSQL instances. Configure
+`PRIVATE_TOOLING_READ_TOKEN` with read access to `GCS-SSC/gcs-ssc-tooling` for
+verification. The workflow publishes the tested image with `GITHUB_TOKEN`.
 
-1. Checks out the host commit and its pinned public SDK/extension submodules.
-   It excludes the private `tooling/gcs-ssc` checkout. No PAT or extra repository
-   secret is required; the workflow's `GITHUB_TOKEN` publishes the package.
-2. Builds once for `linux/amd64`, with `ENVIRONMENT_TYPE=demo` and
-   `AWS_RDS_CA_BUNDLE=true`. The image includes demo migrations/assets, the RDS CA
-   bundle, Chromium, LibreOffice, and both startup entry points.
-3. Loads that image locally and tests it against a disposable PostgreSQL 17
-   container: migrations/readiness, English/French pages, required artifacts,
-   persistent files after replacing the application container, and the NCIA seed
-   with thirteen agreements and completed Payments 168/172.
-4. Pushes that exact tested image with a unique commit/run/attempt tag, records
-   its registry digest, and uploads a `demo-image` workflow artifact containing
-   `demo-image.json`.
-5. Verifies an anonymous pull with an empty Docker credential directory.
-6. For runs on `main` only, also tags and pushes that verified image as
-   `ghcr.io/gcs-ssc/gcs-ssc-demo:latest`. Branch builds keep their unique tags
-   and release artifacts without updating `latest`.
-
-The existing GitHub Pages/WebContainer workflow is independent. Publishing an
-image does not automatically deploy AWS or Railway. The moving `latest` tag
-identifies the last verified image published from `main`; it updates only when
-the manual workflow runs. Existing deployment manifests still require immutable
-digests. Image builds never receive database or application secrets.
+The `demo-image` workflow artifact contains the immutable registry reference in
+`demo-image.json`. The workflow verifies anonymous pull access and updates `latest`
+only for a verified `main` build. Promote the digest separately to deploy AWS or
+Railway. GitHub Pages has its own [browser-demo workflow](../.github/workflows/deploy-demo.yml).
 
 ### One-time public package setting
 

@@ -1,11 +1,7 @@
-## Quality checklist
+## Summary
 
-- [ ] I ran `bun run quality:pr`.
-- [ ] I ran `bun run lint`.
-- [ ] I ran `bun run typecheck`.
-- [ ] I ran relevant unit tests.
-- [ ] I added/updated tests for new behaviour.
-- [ ] I checked authorization for new/changed `server/api/**` routes.
-- [ ] I checked i18n/bilingual requirements for user-facing text and DB name/description fields.
-- [ ] I checked soft deletion rules for delete-like behaviour.
-- [ ] I reviewed generated reports under `.agent/reports/pr/`.
+<!-- Describe the change and its effect on users or operators. -->
+
+## Verification
+
+<!-- Summarize `bun run quality:pr` against the PR base, additional checks for affected behavior or workspaces, and reasons for skipped checks. Link evidence where available. -->
